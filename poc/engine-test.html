@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Engine test</title>
+<script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script></head>
+<body><pre id="log"></pre><script>
+// Headless check of the Java engine:  node poc/tools/test-engine.cjs http://localhost:PORT/poc/engine-test.html
+window.log = []; const t0 = performance.now();
+const L = (m) => { const s = ((performance.now() - t0) / 1000).toFixed(1) + "s  " + m; window.log.push(s); console.log("LOG " + s); document.getElementById("log").textContent += s + "\n"; };
+const base = location.pathname.replace(/[^/]*$/, "");
+const show = (s) => JSON.stringify(s.replace(/\u0001/g, "[").replace(/\u0002/g, "]"));
+(async () => {
+  try {
+    await cheerpjInit({ version: 17, status: "none" }); L("JVM ready");
+    const lib = await cheerpjRunLibrary(`/app${base}fhrunner.jar:/app${base}ecj.jar`);
+    const R = await lib.FhRunner; L("runner loaded");
+    const hello = `import java.util.Scanner;
+public class Main {
+  public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    System.out.print("Name? ");
+    String name = sc.nextLine();
+    System.out.print("Marks? ");
+    int marks = sc.nextInt();
+    System.out.println("Hello, " + name + "! Marks: " + marks + (marks >= 50 ? " PASS" : " FAIL"));
+  }
+}`;
+    let c = await R.compile("Main.java", hello); L("compile#1 (cold) -> " + show(c));
+    c = await R.compile("Main.java", hello); L("compile#2 (warm) -> " + show(c));
+    for (const mode of [0, -1, 4000]) { const r = await R.run("Main", "Priya\n72\n", mode); L(`run mode ${mode} -> ` + show(r)); }
+    let r = await R.run("Main", "Priya\n", 0); L("run (missing input) -> " + show(r));
+    r = await R.run("Main", "Priya\nseventy\n", 0); L("run (text for nextInt) -> " + show(r));
+    c = await R.compile("Main.java", `public class Main {\n  public static void main(String[] a) {\n    int x = 5\n    System.out.println(y);\n  }\n}`);
+    L("compile bad -> " + show(c));
+    await R.compile("Main.java", `public class Main {\n  public static void main(String[] a) {\n    int[] v = new int[3];\n    System.out.println(v[3]);\n  }\n}`);
+    r = await R.run("Main", "", 0); L("run exception -> " + show(r));
+    await R.compile("Main.java", `public class Main { public static void main(String[] a) { int i = 0; while (true) System.out.println(i++); } }`);
+    r = await R.run("Main", "", 0); L("run print-forever -> " + show(r.slice(0, 40)) + " ... (" + r.length + " chars)");
+    await R.compile("Main.java", `public class Main { public static void main(String[] a) { var s = switch (a.length) { case 0 -> "Java 17 switch works"; default -> "?"; }; record P(int x, int y) {} System.out.println(s + " " + new P(1, 2)); } }`);
+    r = await R.run("Main", "", 0); L("run after recompile (Java 17 features) -> " + show(r));
+    // A CPU-only endless loop: does the page stay alive so a JS timer can fire?
+    await R.compile("Main.java", `public class Main { public static void main(String[] a) { long i = 0; while (true) { i++; } } }`);
+    const t = performance.now();
+    const winner = await Promise.race([R.run("Main", "", 0).then(() => "java returned"), new Promise((ok) => setTimeout(() => ok("JS timer fired"), 3000))]);
+    L(`busy loop -> ${winner} after ${((performance.now() - t) / 1000).toFixed(1)}s (page stays responsive: ${winner === "JS timer fired"})`);
+  } catch (e) { L("ERR " + e + " " + (e.stack || "")); }
+  window.done = true;
+})();
+</script></body></html>

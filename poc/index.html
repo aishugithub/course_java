@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foothold Java · Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!-- CheerpJ: OpenJDK 17 compiled to WebAssembly — real Java, running in the student's browser -->
+<script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script>
+<style>
+  /* Foothold palette (same tokens as course_python/src/kit/theme.js) */
+  :root {
+    --bg: #F1EEE6; --surface: #FBF9F4; --card: #FFFFFF; --deep: #EDE8DC; --border: #E7E0D2; --border2: #D6CCB8;
+    --text: #16294A; --slate: #40506A; --muted: #7A879B; --navy: #16294A; --amber: #E7A13E;
+    --blue: #2B5FB3; --green: #1F7A4D; --red: #B0322F; --orange: #B0651F; --purple: #6B4FA8; --teal: #0E7C86;
+    --codeBg: #FFFDF8; --gutter: #F5F1E8; --kw: #7A3E9D; --str: #1F7A4D; --num: #B0651F; --com: #8A97AB;
+    --termBg: #16294A; --termText: #E7EAF0; --termErr: #FFA195; --termIn: #F0B860;
+    --code: ui-monospace, 'Cascadia Code', Consolas, 'Space Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 'Space Grotesk', system-ui, sans-serif; }
+  header { background: var(--navy); color: #fff; padding: 14px 16px; }
+  header .in, main { max-width: 860px; margin: 0 auto; }
+  header .brand { font-weight: 700; letter-spacing: .5px; } header .brand b { color: var(--amber); }
+  header .crumb { color: #B9C4D8; font-size: 13px; }
+  main { padding: 20px 16px 60px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 8px 0 4px; }
+  h2 { font-size: 20px; margin: 28px 0 8px; }
+  .lede { color: var(--slate); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin: 16px 0; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .cmp { grid-template-columns: 1fr; } }
+  .cmp > div { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .cmp .tag { font: 700 11px 'Space Mono', monospace; letter-spacing: 1.5px; color: var(--muted); }
+  pre { margin: 0; overflow-x: auto; }
+  pre.show, .cmp pre { font: 13.5px/1.55 var(--code); background: var(--codeBg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 8px 0; color: var(--text); }
+  .k { color: var(--kw); font-weight: 600; } .s { color: var(--str); } .n { color: var(--num); } .c { color: var(--com); font-style: italic; }
+  .key { border-left: 4px solid var(--purple); background: #6B4FA80f; padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 12px 0; }
+  code.i { font: 14px var(--code); background: var(--deep); padding: 1px 5px; border-radius: 4px; }
+
+  /* exercise */
+  .ex-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ex-head h3 { margin: 0; font-size: 18px; }
+  .kind { color: #fff; font: 700 11px 'Space Mono', monospace; letter-spacing: 1.5px; padding: 3px 8px; border-radius: 6px; }
+  .done-badge { margin-left: auto; color: var(--green); font-weight: 700; font-size: 14px; }
+  .verb { color: var(--muted); font-size: 14px; margin: 6px 0 2px; }
+  .task { margin: 6px 0 8px; } .task p { margin: 6px 0; }
+  .file { display: flex; justify-content: space-between; align-items: center; background: var(--gutter); border: 1px solid var(--border); border-bottom: 0; border-radius: 8px 8px 0 0; padding: 5px 10px; font: 12.5px var(--code); color: var(--slate); margin-top: 10px; }
+  .pill { font: 600 12px 'Space Grotesk', sans-serif; padding: 1px 8px; border-radius: 99px; background: #E7A13E22; color: var(--orange); }
+  .pill[data-s=ready] { background: #1F7A4D18; color: var(--green); }
+  .pill[data-s=failed] { background: #B0322F18; color: var(--red); }
+  .editor { display: flex; border: 1px solid var(--border2); border-radius: 0 0 8px 8px; background: var(--codeBg); height: 270px; overflow: hidden; }
+  .gutter { font: 14px/1.55 var(--code); color: var(--muted); background: var(--gutter); padding: 10px 8px; text-align: right; white-space: pre; overflow: hidden; user-select: none; min-width: 38px; }
+  textarea.code { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font: 14px/1.55 var(--code); padding: 10px 12px; white-space: pre; overflow: auto; tab-size: 4; }
+  .note { margin-top: 6px; color: var(--orange); font-size: 14px; }
+  .bar { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+  .btn { font: 700 14px 'Space Grotesk', sans-serif; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.run { background: var(--navy); color: #fff; } .btn.check { background: var(--green); color: #fff; }
+  .btn.ghost { background: transparent; border: 1px solid var(--border2); color: var(--slate); }
+  .term { background: var(--termBg); color: var(--termText); border-radius: 10px; padding: 12px 14px; min-height: 64px; max-height: 280px; overflow: auto; }
+  .term pre { font: 13.5px/1.55 var(--code); white-space: pre-wrap; }
+  .term .muted, .muted { color: #8EA0BF; font-size: 13px; }
+  .term .err { color: var(--termErr); margin-top: 6px; }
+  .typed { color: var(--termIn); font-weight: 700; }
+  input.ask { font: 700 13.5px var(--code); color: var(--termIn); background: #ffffff14; border: 1.5px solid var(--termIn); border-radius: 4px; padding: 1px 6px; width: 11em; max-width: 55%; outline: 0; }
+  button.enter { font: 700 12px var(--code); margin-left: 6px; padding: 2px 8px; border-radius: 4px; border: 0; background: var(--termIn); color: var(--navy); cursor: pointer; }
+  .waiting { margin-top: 8px; font-size: 12.5px; color: #B9C4D8; }
+  .verdict:not(:empty) { margin-top: 10px; }
+  .pass { background: #1F7A4D14; border: 1px solid #1F7A4D55; color: var(--green); border-radius: 10px; padding: 10px 14px; }
+  .fail { background: #B0651F12; border: 1px solid #B0651F44; color: var(--orange); border-radius: 10px; padding: 10px 14px; }
+  .items { list-style: none; padding: 0; margin: 8px 0; font-size: 14px; } .items li { padding: 3px 0; }
+  .items .ok { color: var(--green); } .items .bad { color: var(--red); }
+  .coach { background: #B0322F10; border: 1px solid #B0322F44; border-radius: 10px; padding: 12px 14px; margin-top: 8px; }
+  .coach-title { color: var(--red); font-weight: 700; } .coach-body { color: var(--slate); font-size: 14.5px; }
+  .coach-src { font: 13px var(--code); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; margin: 6px 0; overflow-x: auto; white-space: pre; }
+  .coach-tip { margin-top: 6px; font-size: 14.5px; }
+  .coach details { margin-top: 6px; font-size: 12.5px; color: var(--muted); } .coach details code { font: 12.5px var(--code); }
+  .hints:not(:empty) { margin-top: 10px; display: grid; gap: 8px; }
+  .hint { background: #E7A13E18; border: 1px solid #E7A13E55; border-radius: 10px; padding: 8px 12px; font-size: 14.5px; }
+  .solution summary { cursor: pointer; color: var(--slate); font-size: 14px; }
+  .poc { background: #0E7C860f; border: 1px dashed var(--teal); border-radius: 10px; padding: 10px 14px; font-size: 14px; color: var(--slate); }
+  .poc b { color: var(--teal); }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 30px; }
+</style>
+</head>
+<body>
+<header><div class="in"><div class="brand">FOOTHOLD <b>JAVA</b></div><div class="crumb">Module 1 · Unit 1.3 — sample lesson (feasibility demo)</div></div></header>
+<main>
+  <div class="poc"><b>Feasibility demo.</b> Everything below runs <b>real Java 17 inside your browser</b> — compiled by the Eclipse Java compiler and run on OpenJDK compiled to WebAssembly (CheerpJ). No server, no install, nothing for the college to host. The first visit downloads Java once (~20–30 s); after that it is cached.</div>
+
+  <h1>Talking to your program: <code class="i">Scanner</code></h1>
+  <p class="lede">Your programs so far always printed the same thing. Today they start <b>listening</b>: the user types, the program reads, and its answer depends on what was typed.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">You already know this from Python</h2>
+    <div class="cmp">
+      <div><div class="tag">PYTHON</div>
+<pre><span class="k">name</span> = input(<span class="s">"Name? "</span>)
+print(<span class="s">"Hi"</span>, name)</pre></div>
+      <div><div class="tag">JAVA</div>
+<pre><span class="k">Scanner</span> sc = <span class="k">new</span> Scanner(System.in);
+System.out.print(<span class="s">"Name? "</span>);
+<span class="k">String</span> name = sc.nextLine();
+System.out.println(<span class="s">"Hi "</span> + name);</pre></div>
+    </div>
+    <div class="key">💡 <b>Key idea.</b> Java splits Python's <code class="i">input()</code> into two jobs: <code class="i">print</code> the question, then ask a <b>Scanner</b> for the answer. And Java wants to know the <b>type</b> up front: <code class="i">nextLine()</code> gives a <code class="i">String</code>, <code class="i">nextInt()</code> gives an <code class="i">int</code>.</div>
+    <p style="margin:0">Scanner is not built in like <code class="i">String</code> — it lives in <code class="i">java.util</code>, so the program starts with <code class="i">import java.util.Scanner;</code></p>
+  </div>
+
+  <div class="card" id="ex1"></div>
+  <div class="card" id="ex2"></div>
+  <div class="card" id="ex3"></div>
+
+  <footer>Foothold Java · feasibility demo · Sri Ramachandra Faculty of Engineering and Technology</footer>
+</main>
+
+<script type="module">
+import { mountExercise } from "./kit/exercise.js";
+
+const SKELETON = `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        // your code here
+    }
+}
+`;
+
+mountExercise(document.getElementById("ex1"), {
+  id: "u13-type-greet", kind: "type", title: "Your first conversation",
+  task: `<p>Type this program <b>exactly</b> (every <code class="i">;</code>, every capital letter). Press ▶ Run and answer it.</p>`,
+  show: `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("What is your name? ");
+        String name = sc.nextLine();
+        System.out.println("Welcome to Java, " + name + "!");
+    }
+}`,
+  starter: "",
+  tests: [
+    { inputs: ["Priya"], expect: "What is your name? Priya\nWelcome to Java, Priya!" },
+    { inputs: ["Arjun Kumar"], expect: "What is your name? Arjun Kumar\nWelcome to Java, Arjun Kumar!", hidden: true, why: "Use the variable name — not a fixed name." },
+  ],
+  requires: [{ re: /new\s+Scanner\s*\(\s*System\.in\s*\)/, msg: "Create a Scanner that reads System.in." }],
+  hints: ["Java is case-sensitive: <code class='i'>String</code>, <code class='i'>System</code> and <code class='i'>Scanner</code> start with capitals.", "Every statement ends with <code class='i'>;</code> — but lines that end in <code class='i'>{</code> or <code class='i'>}</code> don't."],
+  praise: "Your program just listened to you.",
+});
+
+mountExercise(document.getElementById("ex2"), {
+  id: "u13-write-passfail", kind: "write", title: "Pass or fail?",
+  task: `<p>Ask for a student's name and marks, then say whether they passed. <b>50 or more is a pass.</b></p>
+<pre class="show">Name: <b style="color:var(--orange)">Priya</b>
+Marks: <b style="color:var(--orange)">72</b>
+Priya scored 72: PASS</pre>
+<p>Use <code class="i">sc.nextLine()</code> for the name and <code class="i">sc.nextInt()</code> for the marks.</p>`,
+  starter: SKELETON,
+  tests: [
+    { inputs: ["Priya", "72"], expect: "Name: Priya\nMarks: 72\nPriya scored 72: PASS" },
+    { inputs: ["Arjun", "41"], expect: "Name: Arjun\nMarks: 41\nArjun scored 41: FAIL", hidden: true, why: "A low mark should FAIL." },
+    { inputs: ["Meena", "50"], expect: "Name: Meena\nMarks: 50\nMeena scored 50: PASS", hidden: true, why: "Exactly 50 is a pass — check > versus >=." },
+  ],
+  requires: [{ re: /\bif\s*\(/, msg: "Use an if statement to decide PASS or FAIL." }, { re: /\.nextInt\s*\(/, msg: "Read the marks with sc.nextInt()." }],
+  hints: ["Read both values first: <code class='i'>String name = sc.nextLine();</code> then <code class='i'>int marks = sc.nextInt();</code> (each after its own <code class='i'>System.out.print</code> question).",
+          "<code class='i'>if (marks >= 50) { ... } else { ... }</code> — and remember Java joins text with <code class='i'>+</code>."],
+  solution: `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Name: ");
+        String name = sc.nextLine();
+        System.out.print("Marks: ");
+        int marks = sc.nextInt();
+        if (marks >= 50) {
+            System.out.println(name + " scored " + marks + ": PASS");
+        } else {
+            System.out.println(name + " scored " + marks + ": FAIL");
+        }
+    }
+}`,
+  praise: "Including the tricky 50 — that's the boundary examiners love.",
+});
+
+mountExercise(document.getElementById("ex3"), {
+  id: "u13-fix-nextline", kind: "fix", title: "The city that vanished",
+  task: `<p>This program should print <code class="i">Chennai is home to a 19-year-old coder.</code> It has <b>two</b> bugs: one Java refuses to compile, and one that only shows up when you run it. Find both.</p>`,
+  starter: `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Age: ");
+        int age = sc.nextInt();
+        System.out.print("City: ");
+        string city = sc.nextLine();
+        System.out.println(city + " is home to a " + age + "-year-old coder.");
+    }
+}
+`,
+  allowPaste: true,
+  tests: [
+    { inputs: ["19", "Chennai"], expect: "Age: 19\nCity: Chennai\nChennai is home to a 19-year-old coder.",
+      check: (out) => /City:\s+is home/.test(out) ? "The city came out empty! nextInt() read 19 but left the Enter key behind — and nextLine() read that empty leftover line instead of waiting for Chennai." : null },
+    { inputs: ["20", "Navi Mumbai"], expect: "Age: 20\nCity: Navi Mumbai\nNavi Mumbai is home to a 20-year-old coder.", hidden: true, why: "Cities can have spaces — read the whole line." },
+  ],
+  hints: ["First bug: Java's text type is <code class='i'>String</code> with a capital S.",
+          "Second bug: after <code class='i'>sc.nextInt()</code>, the Enter you pressed is still waiting. Add one extra <code class='i'>sc.nextLine();</code> straight after reading the age, to swallow it."],
+  solution: `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Age: ");
+        int age = sc.nextInt();
+        sc.nextLine();              // swallow the Enter left behind by nextInt()
+        System.out.print("City: ");
+        String city = sc.nextLine();
+        System.out.println(city + " is home to a " + age + "-year-old coder.");
+    }
+}`,
+  praise: "You've just beaten the most famous Scanner trap in Java.",
+});
+</script>
+</body>
+</html>
