@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LessonShell from "../kit/Lesson.jsx";
 
 const C = {
   bg: "#F1EEE6", surface: "#FBF9F4", card: "#FFFFFF",
@@ -8,16 +9,16 @@ const C = {
   text: "#16294A", muted: "#40506A", border: "#D6CCB8",
 };
 
-const p = { color: C.muted, fontSize: 13, marginBottom: 16, lineHeight: 1.7 };
+const p = { color: C.muted, fontSize: 15.5, marginBottom: 16, lineHeight: 1.75, maxWidth: "78ch" };
 const box = (col) => ({ background: C.card, border: `1.5px solid ${col}55`, borderRadius: 10, padding: 14 });
 const btn = (col, solid) => ({
-  padding: "7px 14px", borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: "pointer",
+  padding: "7px 14px", borderRadius: 7, fontSize: 13.5, fontWeight: 600, cursor: "pointer",
   background: solid ? col : col + "18", border: `1px solid ${col}`, color: solid ? "#fff" : col,
 });
 
 function KeyInsight({ color = C.purple, children }) {
   return (
-    <div style={{ marginTop: 18, background: color + "18", border: `1px solid ${color}44`, borderRadius: 8, padding: "12px 16px", fontSize: 13, color: C.muted, lineHeight: 1.7 }}>
+    <div style={{ marginTop: 18, background: color + "18", border: `1px solid ${color}44`, borderRadius: 8, padding: "12px 16px", fontSize: 14.5, color: C.muted, lineHeight: 1.7 }}>
       🔑 {children}
     </div>
   );
@@ -49,7 +50,7 @@ function OrderWidget() {
   return (
     <div>
       <p style={p}>
-        Unit 1.3 ended in 1995 with a launch on stage. What happened next was an explosion.
+        Lesson 1.3 ended in 1995 with a launch on stage. What happened next was an explosion.
         <strong style={{ color: C.text }}> Click the events in the order they happened</strong> — earliest first.
         A wrong click shakes the card; no penalty.
       </p>
@@ -61,7 +62,7 @@ function OrderWidget() {
           return (
             <button key={i} onClick={() => pick(i)} disabled={placed} style={{
               ...box(col), borderColor: col, textAlign: "left", cursor: placed ? "default" : "pointer",
-              opacity: placed ? 0.45 : 1, fontSize: 13, color: C.text, fontFamily: "inherit",
+              opacity: placed ? 0.45 : 1, fontSize: 14.5, color: C.text, fontFamily: "inherit",
               animation: wrong === i ? "fhShake .3s" : "none",
             }}>
               {EVENTS[i].t}
@@ -70,15 +71,15 @@ function OrderWidget() {
         })}
       </div>
       <style>{`@keyframes fhShake { 25% { transform: translateX(-5px) } 75% { transform: translateX(5px) } }`}</style>
-      {wrong !== null && <div style={{ fontSize: 12, color: C.red, marginBottom: 10 }}>Not yet — something else happened before "{EVENTS[wrong].t}".</div>}
+      {wrong !== null && <div style={{ fontSize: 13.5, color: C.red, marginBottom: 10 }}>Not yet — something else happened before "{EVENTS[wrong].t}".</div>}
 
       <div style={{ ...box(C.teal), position: "relative" }}>
-        <div style={{ fontSize: 10, color: C.teal, letterSpacing: 1, marginBottom: 8 }}>YOUR TIMELINE</div>
-        {order.length === 0 && <div style={{ fontSize: 12, color: C.muted }}>Empty. Click the earliest event above.</div>}
+        <div style={{ fontSize: 11.5, color: C.teal, letterSpacing: 1, marginBottom: 8 }}>YOUR TIMELINE</div>
+        {order.length === 0 && <div style={{ fontSize: 13.5, color: C.muted }}>Empty. Click the earliest event above.</div>}
         {order.map((i) => (
           <div key={i} style={{ display: "flex", gap: 12, padding: "6px 0", borderTop: `1px dashed ${C.border}` }}>
             <div style={{ fontFamily: "monospace", fontWeight: 700, color: C.teal, width: 44 }}>{EVENTS[i].y}</div>
-            <div style={{ fontSize: 12.5, lineHeight: 1.6 }}><strong>{EVENTS[i].t}.</strong> <span style={{ color: C.muted }}>{EVENTS[i].d}</span></div>
+            <div style={{ fontSize: 14, lineHeight: 1.6 }}><strong>{EVENTS[i].t}.</strong> <span style={{ color: C.muted }}>{EVENTS[i].d}</span></div>
           </div>
         ))}
         {done && <button style={{ ...btn(C.muted), marginTop: 8 }} onClick={() => { setOrder([]); setWrong(null); }}>↺ Try again</button>}
@@ -99,7 +100,7 @@ const SPOTS = [
   { e: "💳", n: "The chip on your SIM / debit card", java: true, why: "Many smart cards run Java Card — a tiny Java for chips. Billions of SIM cards carry it." },
   { e: "⛏️", n: "Minecraft: Java Edition", java: true, why: "The name says it. Mods are written in Java too." },
   { e: "🛒", n: "A big shopping site's servers", java: true, why: "Order, payment and stock systems on large e-commerce sites are very often Java (frameworks like Spring)." },
-  { e: "🖱️", n: "The buttons inside a web page", java: false, why: "That's JavaScript — remember Unit 1.3: Java ≠ JavaScript." },
+  { e: "🖱️", n: "The buttons inside a web page", java: false, why: "That's JavaScript — remember Lesson 1.3: Java ≠ JavaScript." },
   { e: "🐧", n: "The Windows / Linux kernel", java: false, why: "Operating-system kernels are written in C (with some C++ and assembly). Java runs ON the OS, not as it." },
   { e: "📊", n: "Hadoop / Kafka big-data tools", java: true, why: "Hadoop is written in Java and Kafka runs on the JVM. Data teams at many companies use them every day." },
 ];
@@ -120,14 +121,14 @@ function HidingWidget() {
           return (
             <div key={i} style={{ ...box(col), borderColor: col }}>
               <div style={{ fontSize: 26 }}>{s.e}</div>
-              <div style={{ fontWeight: 700, fontSize: 13, margin: "4px 0 8px" }}>{s.n}</div>
+              <div style={{ fontWeight: 700, fontSize: 14.5, margin: "4px 0 8px" }}>{s.n}</div>
               {g === undefined ? (
                 <div style={{ display: "flex", gap: 6 }}>
                   <button style={btn(C.green)} onClick={() => setGuess({ ...guess, [i]: true })}>☕ Java</button>
                   <button style={btn(C.muted)} onClick={() => setGuess({ ...guess, [i]: false })}>Not Java</button>
                 </div>
               ) : (
-                <div style={{ fontSize: 12, lineHeight: 1.6, color: C.muted }}>
+                <div style={{ fontSize: 13.5, lineHeight: 1.6, color: C.muted }}>
                   <strong style={{ color: col }}>{g === s.java ? "✓ Right." : "✗ Not quite."} {s.java ? "Java inside." : "Not Java."}</strong> {s.why}
                 </div>
               )}
@@ -135,7 +136,7 @@ function HidingWidget() {
           );
         })}
       </div>
-      <div style={{ fontSize: 12, color: C.muted, marginTop: 10 }}>Correct: <strong style={{ color: C.green }}>{right}</strong> / {SPOTS.length}</div>
+      <div style={{ fontSize: 13.5, color: C.muted, marginTop: 10 }}>Correct: <strong style={{ color: C.green }}>{right}</strong> / {SPOTS.length}</div>
 
       <KeyInsight>
         <strong style={{ color: C.purple }}>Java mostly hides on servers and inside devices.</strong> You rarely
@@ -163,21 +164,21 @@ function OwnerWidget() {
         In 1995 one company held Java. Today it belongs, in practice, to everyone. <strong style={{ color: C.text }}>Drag the slider through time.</strong>
       </p>
       <input type="range" min={0} max={ERAS.length - 1} value={k} onChange={(ev) => setK(+ev.target.value)} style={{ width: "100%" }} />
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: C.muted, fontFamily: "monospace", marginBottom: 12 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: C.muted, fontFamily: "monospace", marginBottom: 12 }}>
         {ERAS.map((x) => <span key={x.y}>{x.y}</span>)}
       </div>
       <div style={{ ...box(C.accent) }}>
-        <div style={{ fontSize: 10, color: C.accent, letterSpacing: 1 }}>{e.y} · WHO STEERS JAVA</div>
+        <div style={{ fontSize: 11.5, color: C.accent, letterSpacing: 1 }}>{e.y} · WHO STEERS JAVA</div>
         <div style={{ fontSize: 18, fontWeight: 700, margin: "4px 0 8px" }}>{e.who}</div>
-        <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.7, marginBottom: 12 }}>{e.txt}</div>
-        <div style={{ fontSize: 11, color: C.muted, marginBottom: 4 }}>How open is it?</div>
+        <div style={{ fontSize: 14.5, color: C.muted, lineHeight: 1.7, marginBottom: 12 }}>{e.txt}</div>
+        <div style={{ fontSize: 12.5, color: C.muted, marginBottom: 4 }}>How open is it?</div>
         <div style={{ height: 14, background: C.bg, borderRadius: 7, border: `1px solid ${C.border}` }}>
           <div style={{ width: `${e.open}%`, height: "100%", background: C.green, borderRadius: 7, transition: "width .4s" }} />
         </div>
       </div>
       <KeyInsight color={C.green}>
         <strong style={{ color: C.green }}>The JDK you install is free and open source.</strong> "OpenJDK" is the
-        shared code; Temurin, Corretto and Oracle's builds are different packagings of it. You'll meet the JDK properly in Unit 2.4.
+        shared code; Temurin, Corretto and Oracle's builds are different packagings of it. You'll meet the JDK properly in Lesson 2.4.
       </KeyInsight>
     </div>
   );
@@ -190,7 +191,7 @@ const WORDS = [
   { w: "Exception handling", j: true, m: "The exceptions module" },
   { w: "Collections", j: true, m: "The collections module (ArrayList, HashMap)" },
   { w: "Multithreading", j: true, m: "The threads module" },
-  { w: "JDBC", j: true, m: "Java's way to talk to databases" },
+  { w: "Generics", j: true, m: "Type-safe collections (syllabus Unit IV)" },
   { w: "Spring Boot", j: true, m: "A Java framework — built on everything above" },
   { w: "Photoshop", j: false },
   { w: "CSS", j: false },
@@ -207,9 +208,9 @@ function CareerWidget() {
         Java is one of the most-hired skills in Indian IT. Here is a typical fresher job post.
         <strong style={{ color: C.text }}> Click every skill that belongs to the Java world.</strong>
       </p>
-      <div style={{ ...box(C.border), fontSize: 13, lineHeight: 2, marginBottom: 12 }}>
+      <div style={{ ...box(C.border), fontSize: 14.5, lineHeight: 2, marginBottom: 12 }}>
         <div style={{ fontWeight: 700 }}>Graduate Engineer Trainee — Software</div>
-        <div style={{ color: C.muted, fontSize: 12, marginBottom: 6 }}>B.Tech / B.E. (any branch) · Bengaluru · Chennai · Pune</div>
+        <div style={{ color: C.muted, fontSize: 13.5, marginBottom: 6 }}>B.Tech / B.E. (any branch) · Bengaluru · Chennai · Pune</div>
         Required skills:{" "}
         {WORDS.map((x, i) => {
           const on = hit.includes(i);
@@ -221,12 +222,12 @@ function CareerWidget() {
           );
         })}
       </div>
-      <div style={{ fontSize: 12, color: C.muted, marginBottom: 8 }}>Java skills found: <strong style={{ color: C.green }}>{found}</strong> / {javaWords}</div>
+      <div style={{ fontSize: 13.5, color: C.muted, marginBottom: 8 }}>Java skills found: <strong style={{ color: C.green }}>{found}</strong> / {javaWords}</div>
       {hit.length > 0 && (
         <div style={{ ...box(C.teal) }}>
-          <div style={{ fontSize: 10, color: C.teal, letterSpacing: 1, marginBottom: 6 }}>WHERE THIS COURSE TEACHES IT</div>
+          <div style={{ fontSize: 11.5, color: C.teal, letterSpacing: 1, marginBottom: 6 }}>WHERE THIS COURSE TEACHES IT</div>
           {hit.map((i) => (
-            <div key={i} style={{ fontSize: 12.5, padding: "3px 0", color: WORDS[i].j ? C.text : C.red }}>
+            <div key={i} style={{ fontSize: 14, padding: "3px 0", color: WORDS[i].j ? C.text : C.red }}>
               {WORDS[i].j ? `☕ ${WORDS[i].w} → ${WORDS[i].m}` : `✗ ${WORDS[i].w} isn't Java — it's a design or web skill.`}
             </div>
           ))}
@@ -241,9 +242,14 @@ function CareerWidget() {
   );
 }
 
-// ── Quiz ──
-function Quiz({ onComplete }) {
-  const questions = [
+const sections = [
+  { label: "1996 → Today", kicker: "PUT IT IN ORDER", title: "The Java Big Bang: 1996 → Today", blocks: [<div style={{ maxWidth: 900 }}><OrderWidget /></div>] },
+  { label: "Where Is Java Hiding?", kicker: "SPOT THE JAVA", title: "Where Is Java Hiding?", blocks: [<div style={{ maxWidth: 900 }}><HidingWidget /></div>] },
+  { label: "Who Owns Java?", kicker: "SUN → ORACLE → EVERYONE", title: "Who Owns Java?", blocks: [<div style={{ maxWidth: 900 }}><OwnerWidget /></div>] },
+  { label: "Java and Your Career", kicker: "JOBS", title: "Java and Your Career", blocks: [<div style={{ maxWidth: 900 }}><CareerWidget /></div>] },
+];
+
+const quiz = [
     {
       q: "Which came first?",
       options: ["Android phones running Java apps", "JDK 1.0 released", "Oracle buys Sun", "Minecraft 1.0"],
@@ -270,150 +276,10 @@ function Quiz({ onComplete }) {
     },
   ];
 
-  const [current, setCurrent] = useState(0);
-  const [selected, setSelected] = useState(null);
-  const [score, setScore] = useState(0);
-  const [done, setDone] = useState(false);
-
-  const choose = (i) => {
-    if (selected !== null) return;
-    setSelected(i);
-    if (i === questions[current].answer) setScore((s) => s + 1);
-  };
-  const next = () => {
-    if (current < questions.length - 1) { setCurrent((c) => c + 1); setSelected(null); }
-    else { setDone(true); onComplete && onComplete(); }
-  };
-
-  if (done) {
-    return (
-      <div style={{ textAlign: "center", padding: 20 }}>
-        <div style={{ fontSize: 52 }}>{score >= 3 ? "🎉" : "👍"}</div>
-        <div style={{ fontSize: 24, fontWeight: 700, color: C.text, marginTop: 10 }}>You scored {score} / {questions.length}</div>
-        <div style={{ color: C.muted, marginTop: 8, marginBottom: 20 }}>
-          {score === 4 ? "Perfect! You know where Java went after 1995." :
-            score >= 2 ? "Good. Replay the timeline once more — the order tells the story." :
-              "Revisit \"Where Is Java Hiding?\" and the timeline, then try again."}
-        </div>
-        <div style={{ padding: 20, borderRadius: 12, background: `linear-gradient(135deg, ${C.accent}22, ${C.purple}22)`, border: `1px solid ${C.accent}55` }}>
-          <div style={{ color: C.accent, fontWeight: 700, fontSize: 16, marginBottom: 8 }}>🎓 Unit 1.4 Complete!</div>
-          <div style={{ color: C.muted, fontSize: 13, lineHeight: 1.7 }}>
-            You've followed Java from JDK 1.0 to banks, phones, smart cards and games — and seen why it's still hired for.<br /><br />
-            <strong style={{ color: C.accent }}>Next up: Unit 1.5 — Why Java Was Different.</strong> Run the same bug in C and
-            in Java and watch one crash while the other explains itself.
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const q = questions[current];
+export default function Unit1_4(props) {
   return (
-    <div>
-      <div style={{ color: C.muted, fontSize: 12, marginBottom: 8 }}>Question {current + 1} of {questions.length}</div>
-      <div style={{ color: C.text, fontWeight: 600, fontSize: 15, marginBottom: 16, whiteSpace: "pre-wrap" }}>{q.q}</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {q.options.map((opt, i) => {
-          let bg = C.card, border = C.border, col = C.text;
-          if (selected !== null) {
-            if (i === q.answer) { bg = C.green + "22"; border = C.green; col = C.green; }
-            else if (i === selected) { bg = C.red + "22"; border = C.red; col = C.red; }
-          }
-          return (
-            <button key={i} onClick={() => choose(i)} style={{
-              textAlign: "left", padding: "10px 14px", borderRadius: 8,
-              background: bg, border: `1.5px solid ${border}`, color: col,
-              cursor: selected !== null ? "default" : "pointer", fontSize: 13, transition: "all 0.25s",
-            }}>
-              {i === q.answer && selected !== null ? "✓ " : i === selected && selected !== q.answer ? "✗ " : ""}{opt}
-            </button>
-          );
-        })}
-      </div>
-      {selected !== null && (
-        <div style={{ marginTop: 12, padding: "10px 14px", borderRadius: 8, background: C.purple + "18", border: `1px solid ${C.purple}44`, color: C.muted, fontSize: 13 }}>
-          💡 {q.explain}
-        </div>
-      )}
-      {selected !== null && (
-        <button onClick={next} style={{ marginTop: 14, padding: "10px 24px", borderRadius: 8, background: C.accentGlow, border: "none", color: "#fff", fontWeight: 600, cursor: "pointer", fontSize: 14 }}>
-          {current < questions.length - 1 ? "Next Question →" : "See Results"}
-        </button>
-      )}
-    </div>
-  );
-}
-
-// ── Main ──
-export default function Unit1_4({ student, onUnitComplete }) {
-  const sections = [
-    { id: "order", label: "1996 → Today" },
-    { id: "hiding", label: "Where Is Java Hiding?" },
-    { id: "owner", label: "Who Owns Java?" },
-    { id: "career", label: "Java and Your Career" },
-    { id: "quiz", label: "Quiz & Wrap-up" },
-  ];
-
-  const [activeSection, setActiveSection] = useState(0);
-  const [completed, setCompleted] = useState([]);
-
-  const markComplete = (idx) => { if (!completed.includes(idx)) setCompleted((prev) => [...prev, idx]); };
-  const goNext = () => { markComplete(activeSection); setActiveSection((s) => Math.min(sections.length - 1, s + 1)); };
-
-  const h3 = { color: C.text, marginBottom: 6, marginTop: 0 };
-  const content = [
-    <div><h3 style={h3}>The Java Big Bang: 1996 → Today</h3><OrderWidget /></div>,
-    <div><h3 style={h3}>Where Is Java Hiding?</h3><HidingWidget /></div>,
-    <div><h3 style={h3}>Who Owns Java?</h3><OwnerWidget /></div>,
-    <div><h3 style={h3}>Java and Your Career</h3><CareerWidget /></div>,
-    <div>
-      <h3 style={h3}>Quick Quiz</h3>
-      <p style={{ color: C.muted, fontSize: 13, marginBottom: 20 }}>4 questions on Java after 1995.</p>
-      <Quiz onComplete={() => { markComplete(4); onUnitComplete && onUnitComplete(); }} />
-    </div>,
-  ];
-
-  return (
-    <div style={{ background: C.bg, minHeight: "100vh", fontFamily: "'Space Grotesk', system-ui, sans-serif", color: C.text, paddingBottom: 40 }}>
-      <div style={{ background: C.surface, borderBottom: `1px solid ${C.border}`, padding: "14px 24px", display: "flex", alignItems: "center", gap: 12 }}>
-        <div style={{ width: 32, height: 32, borderRadius: 8, background: C.accentGlow, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>☕</div>
-        <div>
-          <div style={{ fontSize: 12, color: C.muted, letterSpacing: 1 }}>MODULE 1 › UNIT 1.4</div>
-          <div style={{ fontSize: 15, fontWeight: 600 }}>The Java Big Bang</div>
-        </div>
-        <div style={{ marginLeft: "auto", fontSize: 12, color: C.muted }}>{completed.length} / {sections.length} done</div>
-      </div>
-
-      <div style={{ height: 3, background: C.border }}>
-        <div style={{ height: "100%", width: `${(completed.length / sections.length) * 100}%`, background: C.green, transition: "width 0.4s ease" }} />
-      </div>
-
-      <div style={{ maxWidth: 780, margin: "0 auto", padding: "24px 16px" }}>
-        <div style={{ display: "flex", gap: 4, marginBottom: 24, background: C.surface, borderRadius: 10, padding: 4, border: `1px solid ${C.border}`, flexWrap: "wrap" }}>
-          {sections.map((s, i) => (
-            <button key={i} onClick={() => setActiveSection(i)} style={{
-              flex: 1, minWidth: 80, padding: "8px 6px", borderRadius: 7,
-              background: activeSection === i ? C.accentGlow : "transparent",
-              border: "none", color: activeSection === i ? "#fff" : C.muted,
-              cursor: "pointer", fontSize: 11, fontWeight: activeSection === i ? 600 : 400,
-              display: "flex", alignItems: "center", justifyContent: "center", gap: 4, transition: "all 0.2s",
-            }}>
-              {completed.includes(i) && <span style={{ color: C.green }}>✓</span>}
-              {s.label}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ background: C.surface, borderRadius: 12, padding: "24px 20px", border: `1px solid ${C.border}`, minHeight: 300 }}>
-          {content[activeSection]}
-        </div>
-
-        {activeSection < sections.length - 1 && (
-          <button onClick={goNext} style={{ marginTop: 16, width: "100%", padding: 12, borderRadius: 8, background: C.accentGlow, border: "none", color: "#fff", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
-            Mark Complete &amp; Continue →
-          </button>
-        )}
-      </div>
-    </div>
+    <LessonShell {...props} unitId="Unit1_4" crumb="MODULE 1 › LESSON 1.4" title="The Java Big Bang"
+      sections={sections} quiz={quiz}
+      next={{ title: "Lesson 1.5 — Why Java Was Different", text: "Run the same bug in C and in Java and watch one crash while the other explains itself." }} />
   );
 }

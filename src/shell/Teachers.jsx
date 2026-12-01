@@ -92,7 +92,7 @@ function Card({ children, style }) {
 const GETS = [
   ['Your own course site', 'The whole course on your own web address, with your course title on it. Hosting is free.'],
   ['Your own record book', 'Sign-ins and progress are saved in your own Google Sheet. Your students’ data stays with you; nobody else can see it, including the author.'],
-  ['A class dashboard', 'See who is progressing, who has gone quiet for a week, which programs the class finds hard, and the most common Java errors in each unit.'],
+  ['A class dashboard', 'See who is progressing, who has gone quiet for a week, which programs the class finds hard, and the most common Java errors in each lesson.'],
   ['A course that keeps growing', 'New modules reach your site on their own, every night. Your settings and your students’ records are never touched.'],
   ['A certificate with your name', 'Students who clear all ten Crucibles earn a course certificate that carries your name as the teacher.'],
   ['Help with the set-up', 'Follow the written guide, or let Claude take you through it one step at a time. Stuck? Write to us and we help.'],
@@ -277,7 +277,7 @@ export default function Teachers({ onBack }) {
                 <li style={{ marginTop: 8 }}>
                   <strong style={{ color: D.ink }}>Keep the usage signal switched on.</strong> Once a week
                   your copy sends the author three counts: students registered, students active that
-                  week and units completed that week. No student data is ever sent: no names, emails,
+                  week and lessons completed that week. No student data is ever sent: no names, emails,
                   passwords, code or answers.
                 </li>
               </ul>

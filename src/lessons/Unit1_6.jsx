@@ -2,13 +2,13 @@ import { useState } from "react";
 import LessonShell, { P, KeyIdea, Note, CodeBlock } from "../kit/Lesson.jsx";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 
-// ── Mission checklist: each tool → the unit that gave it to you ──
+// ── Mission checklist: each tool → the lesson that gave it to you ──
 const CHECK = [
-  ["Why a program must be rebuilt for every C machine", "Unit 1.1"],
-  ["Oak: one small interpreter (VM) per chip", "Unit 1.2"],
-  ["javac → Hello.class → any JVM (Write Once, Run Anywhere)", "Unit 1.3"],
-  ["The JDK is free: OpenJDK builds", "Unit 1.4"],
-  ["javac catches mistakes before the program runs", "Unit 1.5"],
+  ["Why a program must be rebuilt for every C machine", "Lesson 1.1"],
+  ["Oak: one small interpreter (VM) per platform", "Lesson 1.2"],
+  ["javac → Hello.class → any JVM (Write Once, Run Anywhere)", "Lesson 1.3"],
+  ["The JDK is free: OpenJDK builds", "Lesson 1.4"],
+  ["javac catches mistakes before the program runs", "Lesson 1.5"],
 ];
 
 function Mission() {
@@ -28,15 +28,15 @@ function Mission() {
           </button>
         );
       })}
-      <div style={{ fontSize: 13, color: T.muted }}>Tick what you remember ({ticked.length}/{CHECK.length}). Anything unticked? That unit is one click away on the dashboard.</div>
+      <div style={{ fontSize: 13, color: T.muted }}>Tick what you remember ({ticked.length}/{CHECK.length}). Anything unticked? That lesson is one click away on the dashboard.</div>
     </div>
   );
 }
 
-// ── Click-the-parts preview of Hello World (Unit 2.1 goes deeper) ──
+// ── Click-the-parts preview of Hello World (Lesson 2.1 goes deeper) ──
 const PARTS = [
   { k: "class", txt: "public class Main {", d: "Every Java program lives inside a class. Main is its name — the file is Main.java.", c: T.blue },
-  { k: "main", txt: "    public static void main(String[] args) {", d: "Where the program starts — like int main() in C. Copy it exactly for now; Unit 2.1 explains every word.", c: T.purple },
+  { k: "main", txt: "    public static void main(String[] args) {", d: "Where the program starts — like int main() in C. Copy it exactly for now; Lesson 2.1 explains every word.", c: T.purple },
   { k: "print", txt: "        System.out.println(\"Hello from 1995!\");", d: "Prints the text and moves to a new line. C's printf(\"...\\n\") does the same job.", c: T.green },
   { k: "semi", txt: "        System.out.println(\"Write once, run anywhere.\");", d: "Every statement ends with ; — Java's full stop. Forget it and javac complains.", c: T.orange },
   { k: "close1", txt: "    }", d: "Closes main. Every { needs its }.", c: T.teal },
@@ -181,7 +181,7 @@ const sections = [
   {
     label: "The Mission", kicker: "CAPSTONE · MODULE 1", title: "Hello from 1995",
     blocks: [
-      <P>Five units of history. Now you do what millions did after 23 May 1995: write a Java program, compile it with javac, and run it on a JVM — the one inside <em>your browser</em>.</P>,
+      <P>Five lessons of history. Now you do what millions did after 23 May 1995: write a Java program, compile it with javac, and run it on a JVM — the one inside <em>your browser</em>.</P>,
       <Mission />,
       <P>Here is the whole program. <strong>Click each line</strong> to see what it does.</P>,
       <Parts />,
@@ -204,11 +204,12 @@ const sections = [
   {
     label: "Fix It", kicker: "THREE BUGS", title: "javac is on your side",
     blocks: [
-      <P>Unit 1.5 promised that Java catches mistakes <em>before</em> the program runs. Prove it: each program below fails to compile. Run it, read the coach's card, fix it.</P>,
+      <P>Lesson 1.5 promised that Java catches mistakes <em>before</em> the program runs. Prove it: each program below fails to compile. Run it, read the coach's card, fix it.</P>,
       E.fixSemi,
       E.fixString,
       E.fixPrintf,
       <Note color={T.green} icon="✅">All three were compile-time errors: javac refused to make a .class file, so nothing broken ever ran. In C, some mistakes slip through and crash later.</Note>,
+      <Note color={T.blue} icon="ℹ️">The Java compiler on this site runs inside your browser, and the coach's card explains its messages in plain words. In the lab, javac words its messages a little differently (for a missing semicolon: <code>error: ';' expected</code>), but it points at the same line.</Note>,
     ],
   },
   {
@@ -230,7 +231,7 @@ const quiz = [
     explain: "Each println prints its text and ends the line, so two printlns make two lines.",
   },
   {
-    q: "javac says: Syntax error, insert \";\" to complete BlockStatements. What's the fix?",
+    q: "javac says: error: ';' expected. What's the fix?",
     options: ["Add a semicolon at the end of the statement", "Rename the class", "Add #include <stdio.h>", "Restart the computer"],
     answer: 0,
     explain: "Every Java statement ends with ; — the error names the exact line.",
@@ -254,11 +255,11 @@ export default function Unit1_6(props) {
     <LessonShell
       {...props}
       unitId="Unit1_6"
-      crumb="MODULE 1 › UNIT 1.6"
+      crumb="MODULE 1 › LESSON 1.6"
       title="Capstone: Hello from 1995"
       sections={sections}
       quiz={quiz}
-      next={{ title: "Module 1 complete! Next: Module 2 — From Your Code to Any Machine", text: "Follow your Main.java through javac, bytecode and the JVM, all the way to the CPU." }}
+      next={{ title: "Theory Corner: Features of Java", text: "The question-bank answer on Java's features and a short note on its history. Then Module 2." }}
     />
   );
 }

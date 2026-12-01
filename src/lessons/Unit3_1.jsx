@@ -401,7 +401,7 @@ const sections = [
     blocks: [
       <P>An architect draws one plan for a flat; the builder builds a hundred flats from it. Every flat has the same rooms, but different families, different curtains. The plan is the <strong>class</strong>; each flat is an <strong>object</strong>. Sort these:</P>,
       <ClassOrObject />,
-      <P>Now build some. Every press of the blue button runs <code>new Student()</code>: Java copies the blueprint into the <strong>heap</strong> (the memory area from Unit 2.3) and puts a label (a <strong>reference</strong>) on the stack that points to it.</P>,
+      <P>Now build some. Every press of the blue button runs <code>new Student()</code>: Java copies the blueprint into the <strong>heap</strong> (the memory area from Lesson 2.3) and puts a label (a <strong>reference</strong>) on the stack that points to it.</P>,
       <Stamper />,
       <KeyIdea>One class, many objects. Each object has its own copy of the fields, so changing Asha never changes Ravi. <code>new</code> is the word that actually builds one.</KeyIdea>,
     ],
@@ -413,7 +413,7 @@ const sections = [
       <HasDoes />,
       <P>C, which you used last semester, can bundle the <em>data</em> in a <code>struct</code>, but the actions stay outside as separate functions. A Java class keeps both together:</P>,
       <div className="fh-two"><CodeBlock title="C: struct + separate function" code={C_CODE} /><CodeBlock title="Java: one class" code={J_CODE} /></div>,
-      <Note color={T.blue} icon="ℹ️">Remember <code>static</code> on main in Unit 2.1? <code>introduce()</code> has no <code>static</code>: it belongs to each object, so you call it on one: <code>a.introduce()</code>. For now every field is a <code>String</code>; Module 4 brings numbers and the other types.</Note>,
+      <Note color={T.blue} icon="ℹ️">Remember <code>static</code> on main in Lesson 2.1? <code>introduce()</code> has no <code>static</code>: it belongs to each object, so you call it on one: <code>a.introduce()</code>. For now every field is a <code>String</code>; Module 4 brings numbers and the other types.</Note>,
       <KeyIdea>Properties become <strong>fields</strong>. Actions become <strong>methods</strong>. The dot reaches inside one object: <code>a.name</code>, <code>a.introduce()</code>.</KeyIdea>,
     ],
   },
@@ -440,8 +440,8 @@ const quiz = [
 
 export default function Unit3_1(props) {
   return (
-    <LessonShell {...props} unitId="Unit3_1" crumb="MODULE 3 › UNIT 3.1" title="Blueprint vs Thing"
+    <LessonShell {...props} unitId="Unit3_1" crumb="MODULE 3 › LESSON 3.1" title="Blueprint vs Thing"
       sections={sections} quiz={quiz}
-      next={{ title: "Unit 3.2 — The Four Pillars in Real Life", text: "An ATM that guards your balance, a car that hides its engine, a family of animals that each speak differently. Four big OOP words, all things you already use." }} />
+      next={{ title: "Lesson 3.2 — The Four Pillars in Real Life", text: "An ATM that guards your balance, a car that hides its engine, a family of animals that each speak differently. Four big OOP words, all things you already use." }} />
   );
 }

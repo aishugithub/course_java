@@ -173,7 +173,7 @@ function Terminal() {
 const ERRS = [
   { t: "Missing ; after println(\"Hi\")", a: "compile", d: "javac reads every line before anything runs — a missing ; stops it cold." },
   { t: "System.out.println(10 / 0);", a: "run", d: "Grammatically perfect, so javac is happy. Only when the division actually happens does Java throw ArithmeticException." },
-  { t: "system.out.println(\"Hi\");", a: "compile", d: "javac can't find anything called system (small s): \"system cannot be resolved\"." },
+  { t: "system.out.println(\"Hi\");", a: "compile", d: "javac can't find anything called system (small s): \"error: package system does not exist\"." },
   { t: "public class Main saved as Hello.java", a: "compile", d: "javac checks the file name against the public class." },
   { t: "Printed \"Totel\" instead of \"Total\"", a: "neither", d: "No error at all! Java prints exactly what you wrote. Only a human (or a test) catches a logic/typo bug." },
   { t: "java Main when Main.class doesn't exist yet", a: "run", d: "Nothing wrong with the code — the JVM just has no class file to load. Compile first." },
@@ -271,7 +271,7 @@ const sections = [
   {
     label: "Two Roads", kicker: "C vs JAVA", title: "One build per machine — or one build for all",
     blocks: [
-      <P>Unit 1.1's problem, now as a pipeline. Follow each road to the end and watch which machines can run the result.</P>,
+      <P>Lesson 1.1's problem, now as a pipeline. Follow each road to the end and watch which machines can run the result.</P>,
       <Roads />,
       <KeyIdea>C compiles straight to one chip's machine code. Java compiles to <strong>bytecode</strong> — instructions for an imaginary machine, the JVM — and every real machine brings its own JVM.</KeyIdea>,
     ],
@@ -316,8 +316,8 @@ const quiz = [
 
 export default function Unit2_2(props) {
   return (
-    <LessonShell {...props} unitId="Unit2_2" crumb="MODULE 2 › UNIT 2.2" title="Compile, Then Run"
+    <LessonShell {...props} unitId="Unit2_2" crumb="MODULE 2 › LESSON 2.2" title="Compile, Then Run"
       sections={sections} quiz={quiz}
-      next={{ title: "Unit 2.3 — Inside the JVM", text: "The class loader, the verifier, the JIT compiler that makes Java fast, and the garbage collector that cleans up after you." }} />
+      next={{ title: "Lesson 2.3 — Inside the JVM", text: "The class loader, the verifier, the JIT compiler that makes Java fast, and the garbage collector that cleans up after you." }} />
   );
 }

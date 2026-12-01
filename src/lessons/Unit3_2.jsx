@@ -228,7 +228,7 @@ function ManyForms() {
   );
 }
 
-// ── Exercises (read-and-predict: the full syntax comes in Unit II) ──
+// ── Exercises (read-and-predict: the full syntax comes in syllabus Unit II) ──
 const INHERIT = `class Animal {
     String name;
 
@@ -348,7 +348,7 @@ const sections = [
       <BankVault />,
       <P>Like a medicine capsule, the data is sealed inside; the only way in is through the methods the class chooses to offer. In Java the seal is one word, <code>private</code>:</P>,
       <CodeBlock title="Account.java (the idea)" code={ACC} />,
-      <Note color={T.blue} icon="ℹ️">You'll write real <code>private</code> fields and checks in Unit II, after <code>int</code> (Module 4) and <code>if</code> (Module 6).</Note>,
+      <Note color={T.blue} icon="ℹ️">You'll write real <code>private</code> fields and checks in syllabus Unit II, after <code>int</code> (Module 4) and <code>if</code> (Module 6).</Note>,
       <KeyIdea><strong>Encapsulation</strong> = data + the methods that work on it, packed together, with the data hidden. Nobody outside can set <code>balance</code> to a crazy value.</KeyIdea>,
     ],
   },
@@ -359,7 +359,7 @@ const sections = [
       <CarViews />,
       <P>You meet abstraction all day. You see or hidden?</P>,
       <SeeOrHidden />,
-      <Note color={T.purple} icon="💡">You have used <code>System.out.println</code> since Unit 1.6 without ever seeing how it reaches the screen. That's abstraction working for you.</Note>,
+      <Note color={T.purple} icon="💡">You have used <code>System.out.println</code> since Lesson 1.6 without ever seeing how it reaches the screen. That's abstraction working for you.</Note>,
       <KeyIdea><strong>Abstraction</strong> = show only the essential controls, hide the details. Encapsulation hides the <em>data</em>; abstraction hides the <em>complexity</em>.</KeyIdea>,
     ],
   },
@@ -383,7 +383,7 @@ const sections = [
       <P>Objects do the same. Tell four different animals the same thing, <code>makeSound()</code>, and each answers in its own way:</P>,
       <OneCall />,
       E.poly,
-      <Note color={T.blue} icon="ℹ️">This is <strong>overriding</strong> (a child rewrites a parent's method). Its cousin <strong>overloading</strong> (same method name, different inputs, like <code>println(5)</code> and <code>println("Hi")</code>) comes in Unit III.</Note>,
+      <Note color={T.blue} icon="ℹ️">This is <strong>overriding</strong> (a child rewrites a parent's method). Its cousin <strong>overloading</strong> (same method name, different inputs, like <code>println(5)</code> and <code>println("Hi")</code>) comes in syllabus Unit III.</Note>,
       <KeyIdea><strong>Polymorphism</strong> = the same call does different things depending on which object receives it. The caller doesn't need to know which animal it has.</KeyIdea>,
     ],
   },
@@ -398,8 +398,8 @@ const quiz = [
 
 export default function Unit3_2(props) {
   return (
-    <LessonShell {...props} unitId="Unit3_2" crumb="MODULE 3 › UNIT 3.2" title="The Four Pillars in Real Life"
+    <LessonShell {...props} unitId="Unit3_2" crumb="MODULE 3 › LESSON 3.2" title="The Four Pillars in Real Life"
       sections={sections} quiz={quiz}
-      next={{ title: "Unit 3.3 — Model It", text: "A college and a food app, described in plain words. Find the classes, what they have, what they do, and which pillar each one uses." }} />
+      next={{ title: "Lesson 3.3 — Model It", text: "A college and a food app, described in plain words. Find the classes, what they have, what they do, and which pillar each one uses." }} />
   );
 }

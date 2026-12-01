@@ -21,18 +21,18 @@ function Flip({ front, back, sub, col }) {
 const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, margin: "6px 0 10px" };
 
 const GONE = [
-  { f: "Applets", s: "1995 → removed JDK 26 (2026)", b: "Java programs inside web pages (Unit 1.3). Browsers dropped the plugin; deprecated in JDK 9, the whole java.applet API was finally removed in JDK 26. Replaced by: JavaScript in the browser, Java on the server." },
+  { f: "Applets", s: "1995 → removed JDK 26 (2026)", b: "Java programs inside web pages (Lesson 1.3). Browsers dropped the plugin; deprecated in JDK 9, the whole java.applet API was finally removed in JDK 26. Replaced by: JavaScript in the browser, Java on the server." },
   { f: "Browser plugin", s: "removed JDK 11 (2018)", b: "The thing that ran applets in Internet Explorer and Firefox — and a favourite target of attackers. Gone with JDK 11." },
-  { f: "Java Web Start", s: "removed JDK 11 (2018)", b: "Click a link, download and launch a desktop Java app. Removed in JDK 11; apps now ship with their own runtime (jlink, Unit 2.4)." },
+  { f: "Java Web Start", s: "removed JDK 11 (2018)", b: "Click a link, download and launch a desktop Java app. Removed in JDK 11; apps now ship with their own runtime (jlink, Lesson 2.4)." },
   { f: "Security Manager", s: "disabled JDK 24 (2025)", b: "The sandbox that kept applets from touching your files. Deprecated in JDK 17 and permanently disabled in JDK 24. Today isolation comes from containers and the operating system." },
   { f: "The separate JRE", s: "gone from JDK 11", b: "No more 'Java Update available' pop-ups: you install one JDK, or apps carry their own trimmed runtime." },
 ];
 
 const NOW = [
   { f: "Containers & cloud", s: "Docker, Kubernetes", b: "Most Java today runs on servers, packed in containers. The JVM knows it's in a container and sizes its memory to fit. Your bank and food-delivery app's back end are likely here." },
-  { f: "GraalVM native image", s: "ahead-of-time", b: "Compiles a Java app all the way to a native executable that starts in milliseconds — Java borrowing C's trick (Unit 2.2) for when start-up time matters." },
+  { f: "GraalVM native image", s: "ahead-of-time", b: "Compiles a Java app all the way to a native executable that starts in milliseconds — Java borrowing C's trick (Lesson 2.2) for when start-up time matters." },
   { f: "Virtual threads", s: "JDK 21 (2023)", b: "A server can now handle a million tasks at once, each in its own cheap 'virtual' thread. You'll meet threads in a later module." },
-  { f: "Records", s: "JDK 16 (2021)", b: "One line — record Student(String name, int marks) {} — replaces ~40 lines of boilerplate class code. Module 3 will make you appreciate this." },
+  { f: "Records", s: "JDK 16 (2021)", b: "One line — record Student(String name, int marks) {} — replaces a whole class: fields, a constructor and helper methods, all written for you. You'll appreciate it once you've written those by hand later in the course." },
   { f: "Shorter main", s: "JDK 25 (2025)", b: "void main() { IO.println(\"Hello\"); } is a whole program now. No class line, no static, no String[] args. You still learn the full form — every existing program uses it." },
 ];
 
@@ -48,7 +48,7 @@ const RELEASES = [
   { v: 24, y: "2025", f: "Security Manager permanently disabled." },
   { v: 25, y: "2025", lts: true, f: "Compact source files: void main() { IO.println(…); } is a full program." },
   { v: 26, y: "2026", f: "Applet API removed after 31 years." },
-  { v: 27, y: "2026", f: "The current release as this unit was written (September 2026)." },
+  { v: 27, y: "2026", f: "The current release as this lesson was written (September 2026)." },
 ];
 
 function Train() {
@@ -107,7 +107,7 @@ export const EXERCISES = {
         System.out.println(2023 - 2021);
     }
 }`,
-    hints: ["Text in quotes prints as-is; numbers without quotes are calculated (Unit 2.2's 7 * 24).", "System.out.println(2023 - 2021);"],
+    hints: ["Text in quotes prints as-is; numbers without quotes are calculated (Lesson 2.2's 7 * 24).", "System.out.println(2023 - 2021);"],
     tests: [{ expect: "Years from 17 to 21:\n2" }],
     requires: [{ re: /2023\s*-\s*2021/, msg: "Let Java calculate it: println(2023 - 2021) — don't type the 2 yourself." }],
   },
@@ -157,8 +157,8 @@ const quiz = [
 
 export default function Unit2_5(props) {
   return (
-    <LessonShell {...props} unitId="Unit2_5" crumb="MODULE 2 › UNIT 2.5" title="Java Then and Now"
+    <LessonShell {...props} unitId="Unit2_5" crumb="MODULE 2 › LESSON 2.5" title="Java Then and Now"
       sections={sections} quiz={quiz}
-      next={{ title: "Unit 2.6 — Capstone: Your Machine, Any Machine", text: "Put Module 2 to work: print your college ID card and your timetable, fix three bugs, and know exactly what happens when you press Run." }} />
+      next={{ title: "Lesson 2.6 — Capstone: Your Machine, Any Machine", text: "Put Module 2 to work: print your student ID card and your timetable, fix three bugs, and know exactly what happens when you press Run." }} />
   );
 }
