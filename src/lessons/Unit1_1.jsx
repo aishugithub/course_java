@@ -158,8 +158,8 @@ function makeSteps() {
   const mem = Array(12).fill(null);
   const push = (line, narr, extra = {}) => steps.push({ line, mem: [...mem], narr, out: [], hit: -1, ...extra });
   push(1, "The struct gets 12 bytes: 8 for name (bytes 0–7) and 4 for marks (bytes 8–11). Nothing is set yet — just leftover garbage (??).");
-  mem[8] = "_"; mem[9] = "\0"; mem[10] = "\0"; mem[11] = "\0";
-  push(2, "marks = 95. In hex, 95 is 5F, stored in bytes 8–11 as 5F 00 00 00.");
+  mem[8] = "#5F"; mem[9] = "#00"; mem[10] = "#00"; mem[11] = "#00";
+  push(2, "marks = 95. Memory holds numbers in binary, not as the digits '9' '5'. 95 in hex is 0x0000005F, and the machine stores the lowest byte first, so bytes 8–11 read 5F 00 00 00. Together, those four bytes mean 95.");
   for (let i = 0; i < 8; i++) mem[i] = NAME[i];
   push(3, "strcpy starts copying \"Subramaniam\" one byte at a time. The first 8 letters “Subraman” fill name exactly. name is now full.");
   const tail = ["i", "a", "m", "\0"];
@@ -171,7 +171,7 @@ function makeSteps() {
       : `'${ch}' goes into byte ${8 + k}. Still marks' territory. No error, no warning.`, { hit: 8 + k });
   });
   push(4, "Printing the name works perfectly — “Subramaniam”. Nothing looks wrong…", { out: ["Name: Subramaniam"] });
-  push(5, "…until we print marks. The bytes 69 61 6D 00 are read as one number: 7168361. The student's 95 is gone, and nobody wrote a single line touching marks.",
+  push(5, "…until we print marks. The bytes 69 61 6D 00 are read lowest byte first as one number, 0x006D6169 = 7168361. The student's 95 is gone, and nobody wrote a single line touching marks.",
     { out: ["Name: Subramaniam", "Marks: 7168361"] });
   return steps;
 }
@@ -218,8 +218,8 @@ function OverflowTrace() {
                 <div style={{
                   border: `1.5px solid ${col}`, borderRadius: 4, padding: "6px 0", background: hit ? C.red + "33" : "transparent",
                   fontFamily: "monospace", fontSize: 13, color: ch === null ? C.border : C.text, transition: "all .3s",
-                }}>{ch === null ? "??" : ch === "\0" ? "\\0" : ch === "_" ? "·" : ch}</div>
-                <div style={{ fontFamily: "monospace", fontSize: 9, color: C.muted, marginTop: 2 }}>{ch === "_" ? "5F" : hex(ch)}</div>
+                }}>{ch === null ? "??" : ch.startsWith("#") ? ch.slice(1) : ch === "\0" ? "\\0" : ch}</div>
+                <div style={{ fontFamily: "monospace", fontSize: 9, color: C.muted, marginTop: 2 }}>{ch !== null && ch.startsWith("#") ? "int byte" : hex(ch)}</div>
                 <div style={{ fontSize: 9, color: C.border }}>{k}</div>
               </div>
             );
@@ -227,7 +227,9 @@ function OverflowTrace() {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "8fr 4fr", gap: 3, marginTop: 4, fontSize: 10, textAlign: "center" }}>
           <div style={{ color: C.teal, borderTop: `1px solid ${C.teal}` }}>name[8]</div>
-          <div style={{ color: C.yellow, borderTop: `1px solid ${C.yellow}` }}>marks</div>
+          <div style={{ color: C.yellow, borderTop: `1px solid ${C.yellow}` }}>
+            marks{s.mem[8] === "#5F" ? " = 95" : s.mem[11] === "\0" ? " = 7168361" : ""}
+          </div>
         </div>
       </div>
 
