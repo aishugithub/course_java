@@ -49,7 +49,7 @@ When they answer:
    **Workflow permissions** → **Read and write permissions** → **Save**.
 
 **Part 2 — Your record book (Google Sheets, 10 min)**
-4. Copy the record book: TEMPLATE_SHEET_COPY_LINK
+4. Copy the record book: https://docs.google.com/spreadsheets/d/1ckCXkmwDD59Jb4lQnN371QSMFYs3bQZJLHv23CotmYY/copy
    → **Make a copy**. It already has the scripts inside; rename it if you like.
 5. In your copy: **Extensions → Apps Script** → function list → **setupSheets** → **Run** →
    allow it (**Advanced → Go to Foothold Java backend (unsafe) → Allow**).
