@@ -70,39 +70,37 @@ function Travel() {
 // ── Exercises ──
 const ID = `public class Main {
     public static void main(String[] args) {
-        System.out.println("=============================");
-        System.out.println("   SRI VENKATESWARA COLLEGE");
-        System.out.println("=============================");
-        System.out.println("Name   : Priya Raman");
+        System.out.println("=== STUDENT ID CARD ===");
+        System.out.println("SRI VENKATESWARA COLLEGE");
+        System.out.println("Name: Priya Raman");
         System.out.println("Roll No: 24CSE107");
-        System.out.println("Branch : B.Tech CSE");
-        System.out.println("Valid  : 2024 - 2028");
-        System.out.println("=============================");
+        System.out.println("Branch: B.Tech CSE");
+        System.out.println("Valid: 2024 - 2028");
     }
 }`;
-const ID_OUT = "=============================\n   SRI VENKATESWARA COLLEGE\n=============================\nName   : Priya Raman\nRoll No: 24CSE107\nBranch : B.Tech CSE\nValid  : 2024 - 2028\n=============================";
+const ID_OUT = "=== STUDENT ID CARD ===\nSRI VENKATESWARA COLLEGE\nName: Priya Raman\nRoll No: 24CSE107\nBranch: B.Tech CSE\nValid: 2024 - 2028";
 
 export const EXERCISES = {
   idCard: {
     id: "idCard", kind: "type", title: "Step 1 · Type the ID card",
-    task: <>Type this college ID card exactly — spacing included — and run it.</>,
+    task: <>Type this college ID card and run it. Watch the capitals and the colons.</>,
     show: ID, starter: "", solution: ID,
-    hints: ["8 println lines inside main.", "The colons line up because of the spaces before them: \"Name   :\" has three spaces."],
+    hints: ["6 println lines inside main.", "Each label is followed by a colon and one space: \"Name: \"."],
     tests: [{ expect: ID_OUT }],
   },
   myId: {
     id: "myId", kind: "modify", title: "Step 2 · Make it yours",
-    task: <>Change the card to <strong>your</strong> name, roll number, branch and college. Keep the layout: 8 lines, borders of <code>=</code> on lines 1, 3 and 8, and the four labels <code>Name</code>, <code>Roll No</code>, <code>Branch</code>, <code>Valid</code>.</>,
+    task: <>Change the card to <strong>your</strong> name, roll number, branch and college. Keep the layout: 6 lines, the <code>=== STUDENT ID CARD ===</code> title, your college on line 2, and the four labels <code>Name</code>, <code>Roll No</code>, <code>Branch</code>, <code>Valid</code>.</>,
     starter: ID,
     solution: ID.replace("Priya Raman", "Arjun K").replace("24CSE107", "24ECE042").replace("B.Tech CSE", "B.Tech ECE"),
-    hints: ["Only change the text inside the quotes.", "Keep the label part (\"Name   : \") and change what comes after it."],
+    hints: ["Only change the text inside the quotes.", "Keep the label part (\"Name: \") and change what comes after it."],
     tests: [{
       check: (out) => {
         const l = out.replace(/\r/g, "").split("\n").filter((s) => s.trim() !== "");
-        if (l.length !== 8) return `Keep 8 lines (you have ${l.length}).`;
-        if (![0, 2, 7].every((i) => /^=+$/.test(l[i].trim()))) return "Lines 1, 3 and 8 should be = borders.";
-        for (const [i, lab] of [[3, "Name"], [4, "Roll No"], [5, "Branch"], [6, "Valid"]]) if (!l[i].startsWith(lab)) return `Line ${i + 1} should start with "${lab}".`;
-        if (l[3].includes("Priya Raman") && l[4].includes("24CSE107")) return "Now put YOUR name and roll number in.";
+        if (l.length !== 6) return `Keep 6 lines (you have ${l.length}).`;
+        if (!/ID CARD/i.test(l[0])) return "Line 1 should be the title: === STUDENT ID CARD ===";
+        for (const [i, lab] of [[2, "Name"], [3, "Roll No"], [4, "Branch"], [5, "Valid"]]) if (!l[i].startsWith(lab)) return `Line ${i + 1} should start with "${lab}".`;
+        if (l[2].includes("Priya Raman") && l[3].includes("24CSE107")) return "Now put YOUR name and roll number in.";
         return null;
       },
     }],
@@ -126,39 +124,39 @@ export const EXERCISES = {
   },
   bug2: {
     id: "bug2", kind: "fix", title: "Bug 2 · Single quotes",
-    task: <>A habit from C (where 'A' is one character). Fix it so it prints <code>Branch : B.Tech CSE</code>.</>,
+    task: <>A habit from C (where 'A' is one character). Fix it so it prints <code>Branch: B.Tech CSE</code>.</>,
     starter: `public class Main {
     public static void main(String[] args) {
-        System.out.println('Branch : B.Tech CSE');
+        System.out.println('Branch: B.Tech CSE');
     }
 }`,
     solution: `public class Main {
     public static void main(String[] args) {
-        System.out.println("Branch : B.Tech CSE");
+        System.out.println("Branch: B.Tech CSE");
     }
 }`,
     hints: ["Text (a String) uses double quotes in Java.", "'…' is only for a single character, like 'A'."],
-    tests: [{ expect: "Branch : B.Tech CSE" }],
+    tests: [{ expect: "Branch: B.Tech CSE" }],
   },
   bug3: {
     id: "bug3", kind: "fix", title: "Bug 3 · It runs, but it's wrong",
-    task: <>This one compiles and runs — no error at all! But the course is 4 years: after <code>Years  :</code> it should print <code>4</code>, calculated by Java.</>,
+    task: <>This one compiles and runs — no error at all! But the course is 4 years: after <code>Years:</code> it should print <code>4</code>, calculated by Java.</>,
     starter: `public class Main {
     public static void main(String[] args) {
-        System.out.println("Valid  : 2024 - 2028");
-        System.out.println("Years  :");
+        System.out.println("Valid: 2024 - 2028");
+        System.out.println("Years:");
         System.out.println(2028 + 2024);
     }
 }`,
     solution: `public class Main {
     public static void main(String[] args) {
-        System.out.println("Valid  : 2024 - 2028");
-        System.out.println("Years  :");
+        System.out.println("Valid: 2024 - 2028");
+        System.out.println("Years:");
         System.out.println(2028 - 2024);
     }
 }`,
     hints: ["Run it: 4052 years? Which operator gives the gap between two years?", "2028 - 2024"],
-    tests: [{ expect: "Valid  : 2024 - 2028\nYears  :\n4" }],
+    tests: [{ expect: "Valid: 2024 - 2028\nYears:\n4" }],
     requires: [{ re: /2028\s*-\s*2024/, msg: "Keep it calculated by Java: println(2028 - 2024)." }],
   },
   timetable: {
@@ -171,15 +169,14 @@ export const EXERCISES = {
 }`,
     solution: `public class Main {
     public static void main(String[] args) {
-        System.out.println("===== MONDAY =====");
-        System.out.println("9:00  - Java (OOP)");
+        System.out.println("=== MONDAY ===");
+        System.out.println("9:00 - Java (OOP)");
         System.out.println("10:00 - Maths II");
         System.out.println("11:15 - Physics Lab");
-        System.out.println("2:00  - English");
-        System.out.println("==================");
+        System.out.println("2:00 - English");
     }
 }`,
-    hints: ["Plan on paper first: title, periods, a closing border.", "Each period: System.out.println(\"9:00  - Java\");"],
+    hints: ["Plan on paper first: a title line, then one line per period.", "Each period: System.out.println(\"9:00 - Java\");"],
     tests: [{
       check: (out) => {
         const t = out.replace(/\r/g, "");
@@ -208,7 +205,7 @@ const sections = [
     blocks: [
       E.idCard,
       E.myId,
-      <KeyIdea>Layout is just text: spaces inside the quotes line things up. One println per line of the card.</KeyIdea>,
+      <KeyIdea>Layout is just text: whatever is inside the quotes is printed exactly. One println per line of the card.</KeyIdea>,
     ],
   },
   {

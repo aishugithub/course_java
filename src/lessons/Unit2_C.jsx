@@ -67,35 +67,35 @@ export const EXERCISES = {
   },
   forge2: {
     id: "forge2", kind: "complete", title: "Forge 2 · Draw the pipeline",
-    task: <>Finish the drawing of Module 2. The output must be exactly these 7 lines (the <code>|</code> lines have two spaces before them):
-      <pre style={{ margin: "8px 0 0", fontSize: 13 }}>{"Main.java\n  | javac\nMain.class\n  | class loader + verifier\nJVM\n  | JIT\nmachine code"}</pre></>,
+    task: <>Finish the drawing of Module 2. The output must be exactly these 7 lines (the arrow lines start with <code>|</code> and one space):
+      <pre style={{ margin: "8px 0 0", fontSize: 13 }}>{"Main.java\n| javac\nMain.class\n| class loader + verifier\nJVM\n| JIT\nmachine code"}</pre></>,
     starter: SKEL(`        System.out.println("Main.java");
-        System.out.println("  | javac");
+        System.out.println("| javac");
         // finish the pipeline`),
     solution: SKEL(`        System.out.println("Main.java");
-        System.out.println("  | javac");
+        System.out.println("| javac");
         System.out.println("Main.class");
-        System.out.println("  | class loader + verifier");
+        System.out.println("| class loader + verifier");
         System.out.println("JVM");
-        System.out.println("  | JIT");
+        System.out.println("| JIT");
         System.out.println("machine code");`),
-    hints: ["Five more println lines.", "Copy the spacing of \"  | javac\" for the other arrows."],
-    tests: [{ expect: "Main.java\n  | javac\nMain.class\n  | class loader + verifier\nJVM\n  | JIT\nmachine code" }],
+    hints: ["Five more println lines.", "Each arrow line looks like \"| javac\"."],
+    tests: [{ expect: "Main.java\n| javac\nMain.class\n| class loader + verifier\nJVM\n| JIT\nmachine code" }],
   },
   temper: {
     id: "temper", kind: "write", title: "Temper · A boarding pass for your bytecode",
     task: <>From a blank editor, write a program that prints exactly:
-      <pre style={{ margin: "8px 0" , fontSize: 13 }}>{"BOARDING PASS\nFROM : Main.java\nVIA  : javac\nTO   : any JVM\nSeconds in a day:\n86400"}</pre>
+      <pre style={{ margin: "8px 0" , fontSize: 13 }}>{"BOARDING PASS\nFROM: Main.java\nVIA: javac\nTO: any JVM\nSeconds in a day:\n86400"}</pre>
       The last number must be calculated by Java from <code>24 * 60 * 60</code>, not typed.</>,
     starter: "",
     solution: SKEL(`        System.out.println("BOARDING PASS");
-        System.out.println("FROM : Main.java");
-        System.out.println("VIA  : javac");
-        System.out.println("TO   : any JVM");
+        System.out.println("FROM: Main.java");
+        System.out.println("VIA: javac");
+        System.out.println("TO: any JVM");
         System.out.println("Seconds in a day:");
         System.out.println(24 * 60 * 60);`),
-    hints: ["Start with the class + main skeleton — from memory.", "Six println lines. Mind the spaces after VIA and TO.", "System.out.println(24 * 60 * 60);"],
-    tests: [{ expect: "BOARDING PASS\nFROM : Main.java\nVIA  : javac\nTO   : any JVM\nSeconds in a day:\n86400" }],
+    hints: ["Start with the class + main skeleton — from memory.", "Six println lines. Each label is followed by a colon and one space.", "System.out.println(24 * 60 * 60);"],
+    tests: [{ expect: "BOARDING PASS\nFROM: Main.java\nVIA: javac\nTO: any JVM\nSeconds in a day:\n86400" }],
     requires: [{ re: /24\s*\*\s*60\s*\*\s*60/, msg: "Calculate it in Java: 24 * 60 * 60." }],
     forbids: [{ re: /86400/, msg: "Don't type 86400 yourself — let Java calculate 24 * 60 * 60." }],
     success: "Written from nothing, compiled, verified, run. The Crucible is cleared.",

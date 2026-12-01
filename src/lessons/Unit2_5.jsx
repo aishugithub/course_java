@@ -79,7 +79,7 @@ function Train() {
 const LTS_START = `public class Main {
     public static void main(String[] args) {
         System.out.println("Java LTS releases:");
-        System.out.println("Java 8  - 2014");
+        System.out.println("Java 8 - 2014");
         System.out.println("Java 11 - 2018");
         System.out.println("Java 17 - 2021");
     }
@@ -90,8 +90,8 @@ export const EXERCISES = {
     task: <>The list stops at Java 17. Add the <strong>two</strong> LTS releases after it, in the same format, so the last two lines are <code>Java 21 - 2023</code> and <code>Java 25 - 2025</code>.</>,
     starter: LTS_START,
     solution: LTS_START.replace('System.out.println("Java 17 - 2021");', 'System.out.println("Java 17 - 2021");\n        System.out.println("Java 21 - 2023");\n        System.out.println("Java 25 - 2025");'),
-    hints: ["Look at the train above: which amber releases come after 17?", "Two more println lines, same spacing: \"Java 21 - 2023\""],
-    tests: [{ expect: "Java LTS releases:\nJava 8  - 2014\nJava 11 - 2018\nJava 17 - 2021\nJava 21 - 2023\nJava 25 - 2025" }],
+    hints: ["Look at the train above: which amber releases come after 17?", "Two more println lines, same format: \"Java 21 - 2023\""],
+    tests: [{ expect: "Java LTS releases:\nJava 8 - 2014\nJava 11 - 2018\nJava 17 - 2021\nJava 21 - 2023\nJava 25 - 2025" }],
   },
   gap: {
     id: "gap", kind: "make", title: "How long between LTS releases?",
