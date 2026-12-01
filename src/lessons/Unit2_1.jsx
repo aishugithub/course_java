@@ -143,13 +143,13 @@ function FileName() {
 // ── Exercises ──
 const CARD = `public class Main {
     public static void main(String[] args) {
-        System.out.println("+-----------------------+");
-        System.out.println("|   Happy Diwali, Amma! |");
-        System.out.println("|   Love, Karthik       |");
-        System.out.println("+-----------------------+");
+        System.out.println("*** Happy Diwali ***");
+        System.out.println("Dear Amma,");
+        System.out.println("Wishing you light and joy.");
+        System.out.println("Love, Karthik");
     }
 }`;
-const CARD_OUT = "+-----------------------+\n|   Happy Diwali, Amma! |\n|   Love, Karthik       |\n+-----------------------+";
+const CARD_OUT = "*** Happy Diwali ***\nDear Amma,\nWishing you light and joy.\nLove, Karthik";
 
 export const EXERCISES = {
   card: {
@@ -193,7 +193,7 @@ export const EXERCISES = {
   },
   myCard: {
     id: "myCard", kind: "make", title: "Your own greeting card",
-    task: <>Make a card for someone real — a friend's birthday, a festival, a thank-you to a teacher. At least <strong>4 lines</strong>: a top border, at least two lines of message, and a bottom border identical to the top one.</>,
+    task: <>Make a card for someone real — a friend's birthday, a festival, a thank-you to a teacher. At least <strong>4 lines</strong>: a top border, at least two lines of message, and a bottom border. A border is any short line of symbols, like <code>***</code> or <code>~~~</code>; it doesn't have to match the top one.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         // your card here
@@ -201,19 +201,20 @@ export const EXERCISES = {
 }`,
     solution: `public class Main {
     public static void main(String[] args) {
-        System.out.println("~~~~~~~~~~~~~~~~~~~~~~~~~~");
-        System.out.println("  Happy Birthday, Divya!");
-        System.out.println("  From the whole CSE-A gang");
-        System.out.println("~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        System.out.println("~~~");
+        System.out.println("Happy Birthday, Divya!");
+        System.out.println("From the whole CSE-A gang");
+        System.out.println("~~~");
     }
 }`,
-    hints: ["Plan the lines first: border, message, message, border.", "Copy-paste isn't allowed — but you can type the border line twice."],
+    hints: ["Plan the lines first: border, message, message, border.", "A border can be as short as *** — no need to count long lines."],
     tests: [{
       check: (out) => {
         const l = out.replace(/\r/g, "").split("\n").map((s) => s.trimEnd()).filter((s) => s !== "");
         if (l.length < 4) return `Your card has ${l.length} line(s); it needs at least 4.`;
-        if (l[0].trim().length < 5) return "Make the top border at least 5 characters long.";
-        if (l[l.length - 1] !== l[0]) return "The bottom border should be exactly the same as the top one.";
+        const isBorder = (s) => s.trim().length >= 3 && !/[A-Za-z0-9]/.test(s);
+        if (!isBorder(l[0])) return "Start with a border line: 3 or more symbols and no letters, like ***.";
+        if (!isBorder(l[l.length - 1])) return "End with a border line: 3 or more symbols and no letters, like ***.";
         if (l.slice(1, -1).filter((s) => /[A-Za-z]/.test(s)).length < 2) return "Put at least two lines of message (with words) between the borders.";
         return null;
       },

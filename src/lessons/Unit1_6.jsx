@@ -146,7 +146,7 @@ export const EXERCISES = {
   },
   banner: {
     id: "banner", kind: "make", title: "Your name banner",
-    task: <>Print a banner about <strong>you</strong>, at least 4 lines: a top border made only of <code>*</code> (10 or more), your name on one line, your branch or college on another, and a bottom border of <code>*</code> exactly as long as the top one.</>,
+    task: <>Print a banner about <strong>you</strong>, at least 4 lines: a top border made only of <code>*</code> (3 or more), your name on one line, your branch or college on another, and a bottom border of <code>*</code> (3 or more; it doesn't need to match the top).</>,
     starter: `public class Main {
     public static void main(String[] args) {
         // your banner here
@@ -154,19 +154,19 @@ export const EXERCISES = {
 }`,
     solution: `public class Main {
     public static void main(String[] args) {
-        System.out.println("**************************");
-        System.out.println("*  Hello! I am Priya     *");
-        System.out.println("*  B.Tech CSE, 1st year  *");
-        System.out.println("**************************");
+        System.out.println("*****");
+        System.out.println("Hello! I am Priya");
+        System.out.println("B.Tech CSE, 1st year");
+        System.out.println("*****");
     }
 }`,
-    hints: ["One System.out.println per line of the banner.", "Copy the top border line to make the bottom one — same number of stars."],
+    hints: ["One System.out.println per line of the banner.", "Keep borders short, like ***** — no need to count a long row of stars."],
     tests: [{
       check: (out) => {
         const l = out.replace(/\r/g, "").split("\n").map((s) => s.trimEnd()).filter((s) => s !== "");
         if (l.length < 4) return `Your banner has ${l.length} line${l.length === 1 ? "" : "s"}; it needs at least 4.`;
-        if (!/^\*{10,}$/.test(l[0])) return "The first line should be only * characters, 10 or more.";
-        if (l[l.length - 1] !== l[0]) return "The last line should be a star border exactly like the first.";
+        if (!/^\*{3,}$/.test(l[0].trim())) return "The first line should be only * characters, 3 or more.";
+        if (!/^\*{3,}$/.test(l[l.length - 1].trim())) return "The last line should be only * characters, 3 or more.";
         if (l.slice(1, -1).every((s) => /^\*+$/.test(s))) return "Put your name and your branch/college between the borders.";
         return null;
       },
