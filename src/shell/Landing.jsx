@@ -126,9 +126,9 @@ export default function Landing({ onExploreGuest, onGoToLogin }) {
           padding: '20px 24px', fontFamily: MONO, fontSize: 14, lineHeight: 1.8,
           overflowX: 'auto', textAlign: 'left',
         }}>
-          <div><span style={{ color: D.amber }}>&gt;&gt;&gt;</span> print(<span style={{ color: D.amber }}>"Hello, climber."</span>)</div>
+          <div><span style={{ color: D.amber }}>jshell&gt;</span> System.out.println(<span style={{ color: D.amber }}>"Hello, climber."</span>);</div>
           <div>Hello, climber.</div>
-          <div style={{ color: '#8A97AB' }}># {totalUnits}+ interactive lessons between you and the summit.</div>
+          <div style={{ color: '#8A97AB' }}>// {totalUnits}+ interactive lessons between you and the summit.</div>
         </div>
       </div>
 
