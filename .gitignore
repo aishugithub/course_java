@@ -1,2 +1,4 @@
 node_modules/
-poc/runner/classes/
+dist/
+engine/classes/
+.claude/

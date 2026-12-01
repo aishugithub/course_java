@@ -1,0 +1,110 @@
+// ============================================================
+//  COURSE CONFIG — the course's structure: modules, units, blurbs.
+//  Edited only in the original repository (aishugithub/course_java).
+//
+//  `hook`  — the two attention lines at the top of the Dashboard.
+//  `blurb` — one catchy line per module and per unit, shown by the
+//            accordion Dashboard to pull learners into clicking.
+//            Blurbs are optional: a unit without one still renders.
+//  `label` — optional module chip text on the Dashboard (default:
+//            "MODULE <n>" from the moduleId).
+//  `hidden`— optional: true keeps a module out of the Dashboard (and
+//            out of the course %) without deleting it.
+//  `labRecord` — marks the e-Lab Record module: its units are all
+//            mandatory lab work, counted on their own (not in the course %).
+//  `tag`   — optional chip text for an optional unit.
+//
+//  Per-site settings (the teacher's backend, certificate signer, …) are NOT in
+//  this file: they come from config/site.js, which reads the GitHub repository
+//  variables. That way a teacher's copy never edits a tracked file, and pulling
+//  new modules from the original can never clash with their changes.
+// ============================================================
+
+import SITE from "./site.js";
+
+const COURSE_CONFIG = {
+
+  courseId:    "course_java",
+  courseTitle: "Object Oriented Programming with Java",
+  subtitle:    "From your first class to your own objects",
+  batch:       "2026",
+
+  // "original" is the author's own site; a teacher's copy says "copy".
+  // A copy shows the credit line below on its landing page and does not show
+  // the author's research note (its learners' data goes to the teacher only).
+  edition:     SITE.edition,
+
+  // Licence condition: every copy keeps this line, linked, on its landing page.
+  credit: {
+    text: "Foothold Java course by Aishwarya S.",
+    url:  "https://aishugithub.github.io/course_java/",
+  },
+
+  // Who signs the course certificate — set by each site (see config/site.js).
+  certificate: {
+    signer:     SITE.signer,
+    signerRole: SITE.signerRole,
+  },
+
+  // "For teachers": the strip on top of the landing page and the dashboard, and
+  // the card on the landing page. They show on every copy of the course and lead
+  // to the page for teachers on the original site (its address ends #/teachers),
+  // where a teacher registers and is emailed the set-up guide.
+  adoption: {
+    registerUrl:  SITE.registerUrl,
+    contactEmail: "foothold.aishwarya@gmail.com",
+    licenceUrl:   "https://github.com/aishugithub/course_java/blob/main/LICENSE.md",
+  },
+
+  hook: {
+    line1: "Billions of devices. One language that refused to care which machine it ran on.",
+    line2: "Have you got your foothold on Java yet? Open Module 1 and find out why it was built that way.",
+  },
+
+  modules: [
+    {
+      moduleId:    "M1",
+      moduleTitle: "Konjam Java History: The Language That Refused to Care About Your Machine",
+      icon:        "",
+      blurb: "In 1991 every chip wanted its own program. A small team at Sun said: write it once. This is how that bet was won.",
+      units: [
+        { unitId: "Unit1_1", title: "The World Before Java",
+          blurb: "One C program, four machines, four builds — and one stray pointer that crashes them all." },
+        { unitId: "Unit1_2", title: "The Green Project",
+          blurb: "A secret team, a TV remote with a cartoon mascot, and a language called Oak. It flopped. Almost." },
+        { unitId: "Unit1_3", title: "The Web Changes Everything",
+          blurb: "1995: browsers arrive, Oak becomes Java, and \"Write Once, Run Anywhere\" goes live on stage." },
+        { unitId: "Unit1_4", title: "The Java Big Bang",
+          blurb: "Banks, Android, Minecraft, the job you'll apply for — spot where Java is hiding." },
+        { unitId: "Unit1_5", title: "Why Java Was Different",
+          blurb: "The same bug crashes C and gets a polite error from Java. Click to see why." },
+        { unitId: "Unit1_6", title: "Capstone: Hello from 1995",
+          blurb: "Type your first real Java program, compile it, break it, fix it. Welcome aboard." },
+      ],
+    },
+    {
+      moduleId:    "M2",
+      moduleTitle: "From Your Code to Any Machine: How Java Runs",
+      icon:        "",
+      blurb: "javac, bytecode, JVM, JIT, garbage collector — follow one program all the way to the CPU.",
+      units: [
+        { unitId: "Unit2_1", title: "Anatomy of a Java Program",
+          blurb: "public static void main(String[] args). Hover over every word until it stops being scary." },
+        { unitId: "Unit2_2", title: "Compile, Then Run",
+          blurb: "C compiles to one machine. Java compiles to all of them. Watch the bytecode appear." },
+        { unitId: "Unit2_3", title: "Inside the JVM",
+          blurb: "Loader, verifier, JIT, garbage collector — the machine inside the machine, live." },
+        { unitId: "Unit2_4", title: "JDK vs JRE vs JVM",
+          blurb: "Three boxes inside each other. Drag every tool into the right one." },
+        { unitId: "Unit2_5", title: "Java Then and Now",
+          blurb: "Applets died, containers arrived, a new Java ships every six months. Flip the cards." },
+        { unitId: "Unit2_6", title: "Capstone: Your Machine, Any Machine",
+          blurb: "Your college ID card and timetable, printed by Java — on any machine you like." },
+        { unitId: "Unit2_C", title: "The Crucible", optional: true,
+          blurb: "Four stages. Rising heat. Prove Modules 1 and 2 didn't just pass through you." },
+      ],
+    },
+  ],
+};
+
+export default COURSE_CONFIG;
