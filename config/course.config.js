@@ -104,6 +104,22 @@ const COURSE_CONFIG = {
           blurb: "Four stages. Rising heat. Prove Modules 1 and 2 didn't just pass through you." },
       ],
     },
+    {
+      moduleId:    "M3",
+      moduleTitle: "Thinking in Objects",
+      icon:        "",
+      blurb: "Before the syntax, the idea: Java sees the world as objects that have things and do things.",
+      units: [
+        { unitId: "Unit3_1", title: "Blueprint vs Thing",
+          blurb: "One plan, a hundred flats. Stamp out objects from a class and watch them land in memory." },
+        { unitId: "Unit3_2", title: "The Four Pillars in Real Life",
+          blurb: "An ATM, a car, a family of animals. Four big words, four things you already use every day." },
+        { unitId: "Unit3_3", title: "Model It",
+          blurb: "A college, a food app. Find the objects hiding in a story before anyone writes code." },
+        { unitId: "Unit3_T", title: "Theory Corner",
+          blurb: "The exam questions on OOP, with the answers written the way examiners want them." },
+      ],
+    },
   ],
 };
 

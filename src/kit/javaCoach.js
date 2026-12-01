@@ -78,8 +78,12 @@ export function coachCompile(e, code = "") {
     if (from === "double" && to === "int") return out("A decimal won't fit in an int", "An int holds whole numbers only. Java refuses to throw away the decimal part silently.", "Make the variable a double, or convert on purpose: (int) value.");
     return out(`A ${from} can't go into a ${to}`, `Every variable in Java has a fixed type. This value is a ${from}, but the place it's going expects a ${to}.`, "Change the variable's type, or convert the value.");
   }
-  if ((m = msg.match(/^The local variable (\w+) may not have been initialized/)))
+  if ((m = msg.match(/^The local variable (\w+) may not have been initialized/))) {
+    const decl = code.match(new RegExp(`\\b([A-Z]\\w*)\\s+${m[1]}\\s*;`));
+    if (decl && decl[1] !== "String")
+      return out(`${m[1]} points to no object`, `${decl[1]} ${m[1]}; only makes a label. No ${decl[1]} object exists until new builds one.`, `Write  ${decl[1]} ${m[1]} = new ${decl[1]}();`);
     return out(`${m[1]} has no value yet`, `Java insists that a variable gets a value before it is read. On some path through your code, ${m[1]} is used before anything is stored in it.`, `Give it a starting value, e.g.  int ${m[1]} = 0;`);
+  }
   if ((m = msg.match(/^(\w+) cannot be resolved or is not a field/)) && m[1] === "length")
     return out("length( ) needs brackets for a String", "For a String, length is a method: name.length(). (Arrays are different: arr.length, no brackets.)", "Write .length()");
   if ((m = msg.match(/^The public type (\w+) must be defined in its own file/)))
