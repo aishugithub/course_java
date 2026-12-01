@@ -1,10 +1,20 @@
 // ── Java error coach ── (the twin of Foothold Python's errorCoach.js)
 // Turns a compiler message or an exception into a beginner-friendly card: what Java is
-// complaining about, where, and what to try. Many students arrive from Python, so Python
-// habits (print(), True, 'single quotes', no semicolons) get their own explanations.
+// complaining about, where, and what to try. Students arrive from C (and some from Python),
+// so C habits (printf, scanf, NULL, bool, #include) and Python habits get their own explanations.
 
 const lineOf = (code, n) => (n ? (code.split("\n")[n - 1] || "").trim() : "");
 
+// name → [Java's version, explanation, language it came from]
+const C_HABITS = {
+  printf: ["System.out.printf", "Java has printf too, but it belongs to System.out: System.out.printf(\"%d\\n\", n);  For a simple line, System.out.println(...) is easier.", "C"],
+  puts: ["System.out.println", "Java's version of puts is System.out.println(...).", "C"],
+  scanf: ["a Scanner", "Java reads typed input with a Scanner: sc.nextInt() for a whole number, sc.nextLine() for a line of text. No & and no %d.", "C"],
+  strlen: [".length()", "In Java a String knows its own length: name.length().", "C"],
+  NULL: ["null", "Java's \"nothing\" value is null, in lowercase.", "C"],
+  malloc: ["new", "Java makes objects with new and frees them for you (the garbage collector). No malloc, no free.", "C"],
+  free: ["nothing", "Java frees memory for you — the garbage collector does it. Just delete this line.", "C"],
+};
 const PY_HABITS = {
   True: ["true", "Java's booleans are lowercase: true and false."],
   False: ["false", "Java's booleans are lowercase: true and false."],
@@ -17,6 +27,8 @@ const PY_HABITS = {
 };
 
 const TYPES_LOWER = { string: "String", scanner: "Scanner", system: "System", integer: "Integer", math: "Math" };
+const C_TYPES = { bool: "boolean", unsigned: "int", FILE: "a Scanner / File", struct: "a class" };
+const habit = (name) => (C_HABITS[name] ? [...C_HABITS[name]] : PY_HABITS[name] ? [...PY_HABITS[name], "Python"] : null);
 
 export function coachCompile(e, code = "") {
   const msg = e.msg || "";
@@ -34,10 +46,11 @@ export function coachCompile(e, code = "") {
   if (/String literal is not properly closed/.test(msg))
     return out("A string is missing its closing \"", "Text in Java goes between two double quotes. This one starts with \" but never ends.", "Add the closing \" before the bracket.");
   if (/Invalid character constant/.test(msg))
-    return out("Text needs \"double quotes\"", "In Python 'hello' and \"hello\" are the same. In Java single quotes hold exactly ONE character (a char, like 'A'); text (a String) needs double quotes.", "Write \"hello\", not 'hello'.");
+    return out("Text needs \"double quotes\"", "Same as in C: single quotes hold exactly ONE character (a char, like 'A'); text (a String) needs double quotes.", "Write \"hello\", not 'hello'.");
   if ((m = msg.match(/^(\w+) cannot be resolved to a variable/))) {
     const name = m[1];
-    if (PY_HABITS[name]) return out(`"${name}" is Python, not Java`, PY_HABITS[name][1], `Use ${PY_HABITS[name][0]}.`);
+    const h = habit(name);
+    if (h) return out(`"${name}" is ${h[2]}, not Java`, h[1], `Use ${h[0]}.`);
     const declared = [...code.matchAll(/\b(?:int|double|String|boolean|char|long|float|var|Scanner)\s+([A-Za-z_]\w*)/g)].map((x) => x[1]);
     const near = declared.find((d) => d.toLowerCase() === name.toLowerCase());
     if (near) return out(`"${name}" is not "${near}"`, `Java is case-sensitive: ${name} and ${near} are different names.`, `Write ${near}.`);
@@ -46,6 +59,7 @@ export function coachCompile(e, code = "") {
   if ((m = msg.match(/^([\w.]+) cannot be resolved to a type/))) {
     const t = m[1];
     if (t === "Scanner") return out("Java can't find Scanner", "Scanner lives in the package java.util. Java only knows classes from java.lang (String, System, Math…) without being told where to look.", "Add  import java.util.Scanner;  as the very first line.");
+    if (C_TYPES[t]) return out(`"${t}" is C, not Java`, t === "bool" ? "Java's true/false type is spelt boolean." : `Java has no ${t}. Use ${C_TYPES[t]}.`, `Use ${C_TYPES[t]}.`);
     const first = t.split(".")[0];
     if (TYPES_LOWER[first]) return out(`"${first}" needs a capital letter`, `Class names in Java start with a capital: ${TYPES_LOWER[first]}. Java is case-sensitive.`, `Write ${TYPES_LOWER[first]}.`);
     return out(`Java doesn't know the type "${t}"`, "Is it spelt right, with the right capitals? If it comes from a library, it needs an import line at the top.", "Check the spelling, or add the import.");
@@ -53,7 +67,8 @@ export function coachCompile(e, code = "") {
   if ((m = msg.match(/^The method (\w+)\((.*)\) is undefined for the type (\w+)/))) {
     const [, name, , type] = m;
     if (type === "PrintStream") return out(`System.out has no method "${name}"`, "System.out knows print, println and printf.", "Check the spelling: println is p-r-i-n-t-l-n (\"print line\").");
-    if (PY_HABITS[name]) return out(`"${name}( )" is Python, not Java`, PY_HABITS[name][1], `Use ${PY_HABITS[name][0]}.`);
+    const h = habit(name);
+    if (h) return out(`"${name}( )" is ${h[2]}, not Java`, h[1], `Use ${h[0]}.`);
     return out(`There is no method "${name}" here`, `Java looked for a method called ${name} in ${type} and found none. Check the spelling and the capitals.`, "Fix the method name.");
   }
   if ((m = msg.match(/^Type mismatch: cannot convert from (\S+) to (\S+)/))) {
@@ -73,6 +88,8 @@ export function coachCompile(e, code = "") {
     return out("Some path doesn't return", "The method promises to return a value, but on at least one path (e.g. when the if is false) it reaches the end without a return.", "Add a return for every path — often at the end of the method.");
   if (/^Unreachable code/.test(msg))
     return out("This line can never run", "It comes after a return, break or endless loop, so Java can never reach it — and Java treats that as a mistake.", "Move or remove the line.");
+  if (/Syntax error on token "#"/.test(msg) || /^\s*#\s*include/.test(src))
+    return out("#include is C, not Java", "Java has no preprocessor. Classes from java.lang (System, String, Math) need nothing; others are brought in with import, e.g.  import java.util.Scanner;", "Delete the #include line.");
   return out("Java can't compile this yet", msg, "Read the line Java points to, and the one just above it.");
 }
 
@@ -94,4 +111,24 @@ export function coachRuntime(err, code = "") {
   const r = RUNTIME[err.type];
   if (!r) return { title: `${err.type}`, body: "The program stopped with this exception.", tip: "Read what the program was doing just before it stopped.", line: err.line, src: lineOf(code, err.line) };
   return { title: r[0], body: r[1], tip: r[2], line: err.line, src: lineOf(code, err.line) };
+}
+
+// ── One entry point for CodeExercise / grade (same shape as Foothold Python's coach) ──
+export function coach(err, code = "") {
+  if (!err) return null;
+  return err.type === "CompileError" ? coachCompile(err, code) : coachRuntime(err, code);
+}
+
+export const norm = (s) => s.replace(/\r/g, "").split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
+
+export function diffHint(got, expected) {
+  const g = norm(got), e = norm(expected);
+  if (g === e) return null;
+  if (g === "") return "Your program printed nothing. Did you use System.out.println( )?";
+  if (g.toLowerCase() === e.toLowerCase()) return "So close — the letters match but the capitals don't. Output must match exactly.";
+  if (g.replace(/\s+/g, "") === e.replace(/\s+/g, "")) return "The characters are right but the spacing differs — check spaces, and print vs println.";
+  const gl = g.split("\n"), el = e.split("\n");
+  const i = el.findIndex((l, k) => l !== gl[k]);
+  if (i === -1) return `Your output has ${gl.length} lines; the expected output has ${el.length}. Each println makes one line.`;
+  return `Line ${i + 1} differs. Expected "${el[i]}" but got "${gl[i] ?? "(nothing)"}".`;
 }
