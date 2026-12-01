@@ -137,7 +137,7 @@ export default function Teachers({ onBack }) {
       // address does not answer a CORS preflight), exactly like api.js does.
       const res = await fetch(REGISTER_URL, {
         method: 'POST',
-        body: JSON.stringify({ type: 'register', ...f }),
+        body: JSON.stringify({ type: 'register', course: COURSE_CONFIG.courseId, ...f }),
         signal: controller.signal,
       });
       const r = await res.json();
