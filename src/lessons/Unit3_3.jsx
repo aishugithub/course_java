@@ -14,7 +14,7 @@ const ROLE = { cls: ["Class", T.purple], fld: ["Field", T.teal], mth: ["Method",
 const CYCLE = [null, "cls", "fld", "mth"];
 // [text, answer] — answer null = plain text
 const STORY = [
-  ["At Kalam College, every ", null], ["student", "cls"], [" has a ", null], ["name", "fld"], [", a ", null], ["roll number", "fld"],
+  ["At our college, every ", null], ["student", "cls"], [" has a ", null], ["name", "fld"], [", a ", null], ["roll number", "fld"],
   [" and a ", null], ["department", "fld"], [". A student can ", null], ["register", "mth"], [" for a ", null], ["course", "cls"],
   [" and ", null], ["pay fees", "mth"], [". Each course has a ", null], ["title", "fld"], [" and a ", null], ["course code", "fld"],
   [". A ", null], ["faculty", "cls"], [" member has a name and an ", null], ["employee ID", "fld"], ["; faculty ", null],
@@ -100,10 +100,10 @@ function ClassCards() {
       )}
       {pulled && (
         <div style={{ ...panel(T.purple), marginTop: 10, textAlign: "center" }}>
-          <div style={{ fontFamily: CODE_FONT, fontWeight: 700 }}>class Person {"{ name; introduce() }"}</div>
+          <div style={{ fontFamily: CODE_FONT, fontWeight: 700 }}>class Person {"{ name }"}</div>
           <div style={{ color: T.muted }}>↙ ↘</div>
           <div style={{ fontFamily: CODE_FONT, fontSize: 13.5 }}>Student · Faculty <span style={{ color: T.muted }}>(both extends Person)</span></div>
-          <div style={{ fontSize: 13, color: T.slate, marginTop: 6 }}>That's Unit 3.2's inheritance, discovered from a plain-English story.</div>
+          <div style={{ fontSize: 13, color: T.slate, marginTop: 6 }}>That's Lesson 3.2's inheritance, discovered from a plain-English story.</div>
         </div>
       )}
     </div>
@@ -268,7 +268,7 @@ public class Main {
     public static void main(String[] args) {
         Customer c = new Customer();
         c.name = "Divya";
-        c.address = "Anna Nagar";
+        c.address = "12 Lake Road";
 
         DeliveryPartner d = new DeliveryPartner();
         d.name = "Ravi";
@@ -347,8 +347,8 @@ const quiz = [
 
 export default function Unit3_3(props) {
   return (
-    <LessonShell {...props} unitId="Unit3_3" crumb="MODULE 3 › UNIT 3.3" title="Model It"
+    <LessonShell {...props} unitId="Unit3_3" crumb="MODULE 3 › LESSON 3.3" title="Model It"
       sections={sections} quiz={quiz}
-      next={{ title: "Unit 3.T — Theory Corner", text: "The OOP questions from the question bank, with model answers written the way the exam expects. Then Module 4: data types." }} />
+      next={{ title: "Theory Corner", text: "The OOP questions from the question bank, with model answers written the way the exam expects. Then Module 4: data types." }} />
   );
 }

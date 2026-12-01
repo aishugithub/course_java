@@ -12,9 +12,9 @@ const CARDS = [
   ["Class", T.purple, "A blueprint that defines the fields (data) and methods (behaviour) its objects will have.", "Student: every student has a name and can introduce()", "class Student { … }"],
   ["Object", T.teal, "An instance of a class: a real thing in memory with its own values for the fields.", "Asha, CSE, roll no. 21", "Student a = new Student();"],
   ["Encapsulation", T.green, "Wrapping data and the methods that use it into one unit, and hiding the data from outside access.", "ATM: you can't touch the balance, only withdraw() through checks", "private int balance;"],
-  ["Abstraction", T.blue, "Showing only the essential features and hiding the implementation details.", "Car: steering and pedals, not the fuel-injection system", "abstract class / interface (Unit II)"],
+  ["Abstraction", T.blue, "Showing only the essential features and hiding the implementation details.", "Car: steering and pedals, not the fuel-injection system", "abstract class / interface (syllabus Unit II)"],
   ["Inheritance", T.orange, "One class acquiring the fields and methods of another (IS-A relationship); promotes reuse.", "Dog IS AN Animal: gets eat() and sleep() free", "class Dog extends Animal"],
-  ["Polymorphism", T.red, "One name, many forms: the same method call behaves differently depending on the object.", "makeSound(): Woof, Meow, Moo", "overriding, overloading (Unit III)"],
+  ["Polymorphism", T.red, "One name, many forms: the same method call behaves differently depending on the object.", "makeSound(): Woof, Meow, Moo", "overriding, overloading (syllabus Unit III)"],
 ];
 
 function Flashcards() {
@@ -162,7 +162,7 @@ const sections = [
   {
     label: "Long Answer", kicker: "THE BIG QUESTION", title: "Explain the OOP concepts with an example",
     blocks: [
-      <P>The question bank's big Module 1 theory question. A full answer has seven parts:</P>,
+      <P>The question bank's big theory question on OOP (syllabus Unit I). A full answer has seven parts:</P>,
       <LongAnswer />,
       <P>Close with one small program that shows several pillars at once:</P>,
       <CodeBlock title="One example, four ideas" code={SNIPPET} />,

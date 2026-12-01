@@ -39,8 +39,8 @@ function IPOWidget() {
 // ── Why languages: the same job at three levels ──
 const LEVELS = [
   { n: "Machine code", c: T.red, code: "B8 01 00 00 00 BF 01 00 00 00 48 BE\n00 20 40 00 00 00 00 00 BA 0D 00 00\n00 0F 05 ...", d: "What the CPU really runs: numbers. Different for every chip family. Nobody writes this by hand any more." },
-  { n: "C", c: T.orange, code: '#include <stdio.h>\n\nint main(void) {\n    printf("Hello\\n");\n    return 0;\n}', d: "Readable, but the compiler turns it into machine code for ONE kind of machine (Unit 1.1)." },
-  { n: "Java", c: T.blue, code: 'public class Hello {\n    public static void main(String[] args) {\n        System.out.println("Hello");\n    }\n}', d: "Readable, and compiled once into bytecode that any JVM runs (Unit 1.3). A little more ceremony — this unit explains every word." },
+  { n: "C", c: T.orange, code: '#include <stdio.h>\n\nint main(void) {\n    printf("Hello\\n");\n    return 0;\n}', d: "Readable, but the compiler turns it into machine code for ONE kind of machine (Lesson 1.1)." },
+  { n: "Java", c: T.blue, code: 'public class Hello {\n    public static void main(String[] args) {\n        System.out.println("Hello");\n    }\n}', d: "Readable, and compiled once into bytecode that any JVM runs (Lesson 1.3). A little more ceremony — this lesson explains every word." },
 ];
 
 function Levels() {
@@ -238,7 +238,7 @@ const sections = [
   {
     label: "Anatomy", kicker: "WORD BY WORD", title: "public static void main — decoded",
     blocks: [
-      <P>In Unit 1.6 you copied the skeleton on trust. Now every word earns its place. The orange boxes show what C does instead.</P>,
+      <P>In Lesson 1.6 you copied the skeleton on trust. Now every word earns its place. The orange boxes show what C does instead.</P>,
       <Anatomy />,
       <KeyIdea>Two layers: a <strong>class</strong> (the container) holding a <strong>main method</strong> (the starting point). Your statements go inside main, one per line, each ending in ;.</KeyIdea>,
     ],
@@ -284,8 +284,8 @@ const quiz = [
 
 export default function Unit2_1(props) {
   return (
-    <LessonShell {...props} unitId="Unit2_1" crumb="MODULE 2 › UNIT 2.1" title="Anatomy of a Java Program"
+    <LessonShell {...props} unitId="Unit2_1" crumb="MODULE 2 › LESSON 2.1" title="Anatomy of a Java Program"
       sections={sections} quiz={quiz}
-      next={{ title: "Unit 2.2 — Compile, Then Run", text: "Watch your Main.java turn into bytecode, and learn which mistakes javac catches and which slip through to run-time." }} />
+      next={{ title: "Lesson 2.2 — Compile, Then Run", text: "Watch your Main.java turn into bytecode, and learn which mistakes javac catches and which slip through to run-time." }} />
   );
 }

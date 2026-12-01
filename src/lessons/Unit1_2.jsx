@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LessonShell from "../kit/Lesson.jsx";
 
 const C = {
   bg: "#F1EEE6", surface: "#FBF9F4", card: "#FFFFFF",
@@ -8,16 +9,16 @@ const C = {
   text: "#16294A", muted: "#40506A", border: "#D6CCB8",
 };
 
-const p = { color: C.muted, fontSize: 13, marginBottom: 16, lineHeight: 1.7 };
+const p = { color: C.muted, fontSize: 15.5, marginBottom: 16, lineHeight: 1.75, maxWidth: "78ch" };
 const box = (col) => ({ background: C.card, border: `1.5px solid ${col}55`, borderRadius: 10, padding: 14 });
 const btn = (col, solid) => ({
-  padding: "7px 14px", borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: "pointer",
+  padding: "7px 14px", borderRadius: 7, fontSize: 13.5, fontWeight: 600, cursor: "pointer",
   background: solid ? col : col + "18", border: `1px solid ${col}`, color: solid ? "#fff" : col,
 });
 
 function KeyInsight({ color = C.purple, children }) {
   return (
-    <div style={{ marginTop: 18, background: color + "18", border: `1px solid ${color}44`, borderRadius: 8, padding: "12px 16px", fontSize: 13, color: C.muted, lineHeight: 1.7 }}>
+    <div style={{ marginTop: 18, background: color + "18", border: `1px solid ${color}44`, borderRadius: 8, padding: "12px 16px", fontSize: 14.5, color: C.muted, lineHeight: 1.7 }}>
       🔑 {children}
     </div>
   );
@@ -41,12 +42,12 @@ function ChipLottery() {
         cheapest that year. Pick how many programs your box runs, then press <strong style={{ color: C.text }}>Next year →</strong>.
       </p>
 
-      <label style={{ color: C.muted, fontSize: 12 }}>programs on the box (TV guide, remote, games…) = <strong style={{ color: C.accent }}>{apps}</strong></label>
+      <label style={{ color: C.muted, fontSize: 13.5 }}>programs on the box (TV guide, remote, games…) = <strong style={{ color: C.accent }}>{apps}</strong></label>
       <input type="range" min={1} max={10} value={apps} onChange={(e) => setApps(+e.target.value)} style={{ width: "100%", accentColor: C.accent, marginBottom: 12 }} />
 
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
         <div style={{ ...box(C.teal), padding: "8px 14px" }}>
-          <span style={{ fontSize: 11, color: C.muted }}>{1991 + year} · this year's chip: </span>
+          <span style={{ fontSize: 12.5, color: C.muted }}>{1991 + year} · this year's chip: </span>
           <strong style={{ color: C.teal, fontFamily: "monospace" }}>{CHIPS[year]}</strong>
         </div>
         <button style={btn(C.accentGlow, true)} disabled={year === CHIPS.length - 1} onClick={() => setYear((y) => y + 1)}>Next year →</button>
@@ -55,19 +56,19 @@ function ChipLottery() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <div style={box(C.orange)}>
-          <div style={{ color: C.orange, fontWeight: 700, fontSize: 11, marginBottom: 8 }}>⚙️ THE C / C++ WAY</div>
-          <div style={{ fontSize: 12, color: C.muted }}>Every program rebuilt + retested for every chip</div>
+          <div style={{ color: C.orange, fontWeight: 700, fontSize: 12.5, marginBottom: 8 }}>⚙️ THE C / C++ WAY</div>
+          <div style={{ fontSize: 13.5, color: C.muted }}>Every program rebuilt + retested for every chip</div>
           <div style={{ fontSize: 28, fontWeight: 700, color: C.orange }}>{cWork}</div>
           {chipsSoFar.map((c) => (
-            <div key={c} style={{ fontSize: 11, color: C.muted, fontFamily: "monospace" }}>{c}: {apps} rebuild{apps > 1 ? "s" : ""}</div>
+            <div key={c} style={{ fontSize: 12.5, color: C.muted, fontFamily: "monospace" }}>{c}: {apps} rebuild{apps > 1 ? "s" : ""}</div>
           ))}
         </div>
         <div style={box(C.green)}>
-          <div style={{ color: C.green, fontWeight: 700, fontSize: 11, marginBottom: 8 }}>🌳 THE GREEN TEAM'S IDEA</div>
-          <div style={{ fontSize: 12, color: C.muted }}>Programs compiled ONCE; one small interpreter per chip</div>
+          <div style={{ color: C.green, fontWeight: 700, fontSize: 12.5, marginBottom: 8 }}>🌳 THE GREEN TEAM'S IDEA</div>
+          <div style={{ fontSize: 13.5, color: C.muted }}>Programs compiled ONCE; one small interpreter per chip</div>
           <div style={{ fontSize: 28, fontWeight: 700, color: C.green }}>{oakWork}</div>
           {chipsSoFar.map((c) => (
-            <div key={c} style={{ fontSize: 11, color: C.muted, fontFamily: "monospace" }}>{c}: 1 interpreter</div>
+            <div key={c} style={{ fontSize: 12.5, color: C.muted, fontFamily: "monospace" }}>{c}: 1 interpreter</div>
           ))}
         </div>
       </div>
@@ -75,7 +76,8 @@ function ChipLottery() {
       <KeyInsight color={C.green}>
         <strong style={{ color: C.green }}>Don't port the programs — port one small interpreter.</strong> Compile
         every program for an <em>imaginary</em> machine, then teach each real chip to run that imaginary
-        machine. Adding more programs costs nothing extra. You'll meet this imaginary machine by name in Module 2: the JVM.
+        machine. Adding more programs costs nothing extra. On computers that also have an operating system, it's one
+        interpreter per <em>platform</em> (chip + operating system). You'll meet this imaginary machine by name in Module 2: the JVM.
       </KeyInsight>
     </div>
   );
@@ -109,32 +111,32 @@ function MatchWidget() {
     <div>
       <p style={p}>
         James Gosling first tried to build the device software in C++. He kept hitting the same walls
-        you saw in Unit 1.1, so he started a new language. <strong style={{ color: C.text }}>Click a headache, then click the design decision that cures it.</strong>
+        you saw in Lesson 1.1, so he started a new language. <strong style={{ color: C.text }}>Click a headache, then click the design decision that cures it.</strong>
       </p>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div style={{ color: C.orange, fontSize: 11, fontWeight: 700 }}>⚙️ C/C++ HEADACHE</div>
+          <div style={{ color: C.orange, fontSize: 12.5, fontWeight: 700 }}>⚙️ C/C++ HEADACHE</div>
           {HEADACHES.map((h) => {
             const ok = done.includes(h.id), on = pick === h.id;
             return (
               <button key={h.id} disabled={ok} onClick={() => { setPick(h.id); setMsg(null); }} style={{
                 ...box(ok ? C.green : on ? C.accent : C.orange), textAlign: "left", cursor: ok ? "default" : "pointer",
-                color: C.text, fontSize: 13, borderColor: ok ? C.green : on ? C.accent : C.orange + "55",
+                color: C.text, fontSize: 14.5, borderColor: ok ? C.green : on ? C.accent : C.orange + "55",
               }}>
                 {ok ? "✓ " : ""}{h.text}
-                <div style={{ fontSize: 10, color: C.muted, marginTop: 4 }}>from Unit {h.from}</div>
+                <div style={{ fontSize: 11.5, color: C.muted, marginTop: 4 }}>from Lesson {h.from}</div>
               </button>
             );
           })}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <div style={{ color: C.green, fontSize: 11, fontWeight: 700 }}>🌳 OAK DESIGN DECISION</div>
+          <div style={{ color: C.green, fontSize: 12.5, fontWeight: 700 }}>🌳 OAK DESIGN DECISION</div>
           {DECISIONS.map((d) => {
             const ok = done.includes(d.id);
             return (
               <button key={d.id} onClick={() => tryMatch(d)} style={{
-                ...box(ok ? C.green : C.border), textAlign: "left", color: ok ? C.green : C.text, fontSize: 12.5,
+                ...box(ok ? C.green : C.border), textAlign: "left", color: ok ? C.green : C.text, fontSize: 14,
                 cursor: pick && !ok ? "pointer" : "default", opacity: pick || ok ? 1 : 0.7,
               }}>{ok ? "✓ " : ""}{d.text}</button>
             );
@@ -142,7 +144,7 @@ function MatchWidget() {
         </div>
       </div>
 
-      <div style={{ minHeight: 24, marginTop: 10, fontSize: 12.5, color: msg ? (msg.ok ? C.green : C.red) : C.muted }}>
+      <div style={{ minHeight: 24, marginTop: 10, fontSize: 14, color: msg ? (msg.ok ? C.green : C.red) : C.muted }}>
         {done.length === 3 ? "All three cured. Notice: none of them is about speed." : msg ? msg.t : pick ? "Now click the decision on the right." : "Start with any headache on the left."}
       </div>
 
@@ -188,18 +190,18 @@ function Timeline() {
           }} />
         ))}
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 9.5, color: C.muted, marginBottom: 14 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, color: C.muted, marginBottom: 14 }}>
         {EVENTS.map((ev, i) => <span key={i} style={{ width: 20, textAlign: "center", whiteSpace: "nowrap", color: sel === i ? C.accent : C.muted }}>{ev.y.replace(/^\w+ /, "")}</span>)}
       </div>
 
       <div style={{ ...box(C.accent), minHeight: 120 }}>
-        <div style={{ fontSize: 11, color: C.accent, letterSpacing: 1 }}>{e.y.toUpperCase()}</div>
-        <div style={{ fontSize: 17, fontWeight: 700, margin: "4px 0 8px" }}>{e.t}</div>
-        <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.7 }}>{e.d}</div>
+        <div style={{ fontSize: 12.5, color: C.accent, letterSpacing: 1 }}>{e.y.toUpperCase()}</div>
+        <div style={{ fontSize: 18, fontWeight: 700, margin: "4px 0 8px" }}>{e.t}</div>
+        <div style={{ fontSize: 14.5, color: C.muted, lineHeight: 1.7 }}>{e.d}</div>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10 }}>
         <button style={btn(C.muted)} disabled={sel === 0} onClick={() => open(sel - 1)}>◀ Earlier</button>
-        <span style={{ fontSize: 12, color: C.muted, alignSelf: "center" }}>{seen.length} / {EVENTS.length} explored</span>
+        <span style={{ fontSize: 13.5, color: C.muted, alignSelf: "center" }}>{seen.length} / {EVENTS.length} explored</span>
         <button style={btn(C.accent)} disabled={sel === EVENTS.length - 1} onClick={() => open(sel + 1)}>Later ▶</button>
       </div>
 
@@ -236,7 +238,7 @@ function PivotChoice() {
           const col = on ? (c.real ? C.green : C.yellow) : was ? C.muted : C.border;
           return (
             <button key={i} onClick={() => { setCur(i); setTried((t) => (t.includes(i) ? t : [...t, i])); }} style={{
-              ...box(col), borderColor: col, textAlign: "left", color: C.text, fontSize: 13, cursor: "pointer",
+              ...box(col), borderColor: col, textAlign: "left", color: C.text, fontSize: 14.5, cursor: "pointer",
             }}>
               {was ? (c.real ? "🌐 " : "· ") : "○ "}{c.t}
             </button>
@@ -245,35 +247,40 @@ function PivotChoice() {
       </div>
 
       {cur !== null && (
-        <div style={{ ...box(CHOICES[cur].real ? C.green : C.yellow), marginTop: 12, fontSize: 13, color: C.muted, lineHeight: 1.7 }}>
+        <div style={{ ...box(CHOICES[cur].real ? C.green : C.yellow), marginTop: 12, fontSize: 14.5, color: C.muted, lineHeight: 1.7 }}>
           <strong style={{ color: CHOICES[cur].real ? C.green : C.yellow }}>{CHOICES[cur].real ? "✓ The real history" : "Likely outcome"}:</strong> {CHOICES[cur].r}
         </div>
       )}
-      <div style={{ fontSize: 12, color: C.muted, marginTop: 8 }}>{tried.length} / {CHOICES.length} options explored</div>
+      <div style={{ fontSize: 13.5, color: C.muted, marginTop: 8 }}>{tried.length} / {CHOICES.length} options explored</div>
 
       <KeyInsight color={C.green}>
         <strong style={{ color: C.green }}>A failed product, a perfect fit.</strong> Everything that made Oak
         right for many cheap chips also made it right for a network of many different computers. How
-        that pivot played out is Unit 1.3.
+        that pivot played out is Lesson 1.3.
       </KeyInsight>
     </div>
   );
 }
 
-// ── Quiz ──
-function Quiz({ onComplete }) {
-  const questions = [
+const sections = [
+  { label: "The Chip Lottery", kicker: "1991 · SMART DEVICES", title: "The Chip Lottery", blocks: [<div style={{ maxWidth: 900 }}><ChipLottery /></div>] },
+  { label: "Fix C++ or Start Fresh?", kicker: "MATCH THE CURE", title: "Fix C++ or Start Fresh?", blocks: [<div style={{ maxWidth: 900 }}><MatchWidget /></div>] },
+  { label: "The Green Timeline", kicker: "1990 → 1994", title: "The Green Timeline (1990–1994)", blocks: [<div style={{ maxWidth: 900 }}><Timeline /></div>] },
+  { label: "What Would You Do?", kicker: "YOUR CALL", title: "What Would You Do?", blocks: [<div style={{ maxWidth: 900 }}><PivotChoice /></div>] },
+];
+
+const quiz = [
     {
       q: "Why did the Green team need one program to run on many different chips?",
       options: ["Sun wanted to sell more SPARC workstations", "Device makers kept switching to whichever chip was cheapest", "C compilers didn't exist for small devices", "Programs ran faster that way"],
       answer: 1,
-      explain: "Consumer devices are built as cheaply as possible, so the chip inside changes often. Rebuilding every program for every chip (Unit 1.1) was too costly.",
+      explain: "Consumer devices are built as cheaply as possible, so the chip inside changes often. Rebuilding every program for every chip (Lesson 1.1) was too costly.",
     },
     {
       q: "Java's first name was Oak. Where did that name come from?",
       options: ["Object-Aware Kernel", "An oak tree outside James Gosling's office window", "The town where Sun was founded", "Oracle"],
       answer: 1,
-      explain: "Gosling named the language after the oak tree he could see from his office. It was renamed Java before its public release (Unit 1.3).",
+      explain: "Gosling named the language after the oak tree he could see from his office. It was renamed Java before its public release (Lesson 1.3).",
     },
     {
       q: "What was *7 (\"Star Seven\")?",
@@ -282,158 +289,17 @@ function Quiz({ onComplete }) {
       explain: "*7 was the Green team's 1992 demo device, running Oak — and it introduced Duke, who became Java's mascot.",
     },
     {
-      q: "Which Oak design decision cures the \"stray write\" bug from Unit 1.1?",
+      q: "Which Oak design decision cures the \"stray write\" bug from Lesson 1.1?",
       options: ["Making programs run faster than C", "Fixed 32-bit int", "No pointer arithmetic and every array index checked", "One interpreter per chip"],
       answer: 2,
       explain: "If every array access is checked and you can't do arithmetic on pointers, a long name can never spill into the marks next door.",
     },
   ];
 
-  const [current, setCurrent] = useState(0);
-  const [selected, setSelected] = useState(null);
-  const [score, setScore] = useState(0);
-  const [done, setDone] = useState(false);
-
-  const choose = (i) => {
-    if (selected !== null) return;
-    setSelected(i);
-    if (i === questions[current].answer) setScore((s) => s + 1);
-  };
-  const next = () => {
-    if (current < questions.length - 1) { setCurrent((c) => c + 1); setSelected(null); }
-    else { setDone(true); onComplete && onComplete(); }
-  };
-
-  if (done) {
-    return (
-      <div style={{ textAlign: "center", padding: 20 }}>
-        <div style={{ fontSize: 52 }}>{score >= 3 ? "🎉" : "👍"}</div>
-        <div style={{ fontSize: 24, fontWeight: 700, color: C.text, marginTop: 10 }}>You scored {score} / {questions.length}</div>
-        <div style={{ color: C.muted, marginTop: 8, marginBottom: 20 }}>
-          {score === 4 ? "Perfect! You know Java's secret origin story." :
-            score >= 2 ? "Good. Replay \"Fix C++ or Start Fresh?\" — those three decisions come back in Unit 1.5." :
-              "Revisit the timeline and the matching game, then try again."}
-        </div>
-        <div style={{ padding: 20, borderRadius: 12, background: `linear-gradient(135deg, ${C.accentGlow}22, ${C.purple}22)`, border: `1px solid ${C.accent}55` }}>
-          <div style={{ color: C.accent, fontWeight: 700, fontSize: 16, marginBottom: 8 }}>🎓 Unit 1.2 Complete!</div>
-          <div style={{ color: C.muted, fontSize: 13, lineHeight: 1.7 }}>
-            You know why Oak was invented, which C problems it set out to cure, and why its first
-            market failed.<br /><br />
-            <strong style={{ color: C.accent }}>Next up: Unit 1.3 — The Web Changes Everything.</strong> A browser
-            that runs programs, a new name over coffee, and a stage in May 1995.
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const q = questions[current];
+export default function Unit1_2(props) {
   return (
-    <div>
-      <div style={{ color: C.muted, fontSize: 12, marginBottom: 8 }}>Question {current + 1} of {questions.length}</div>
-      <div style={{ color: C.text, fontWeight: 600, fontSize: 15, marginBottom: 16, whiteSpace: "pre-wrap" }}>{q.q}</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {q.options.map((opt, i) => {
-          let bg = C.card, border = C.border, col = C.text;
-          if (selected !== null) {
-            if (i === q.answer) { bg = C.green + "22"; border = C.green; col = C.green; }
-            else if (i === selected) { bg = C.red + "22"; border = C.red; col = C.red; }
-          }
-          return (
-            <button key={i} onClick={() => choose(i)} style={{
-              textAlign: "left", padding: "10px 14px", borderRadius: 8,
-              background: bg, border: `1.5px solid ${border}`, color: col,
-              cursor: selected !== null ? "default" : "pointer", fontSize: 13, transition: "all 0.25s",
-            }}>
-              {i === q.answer && selected !== null ? "✓ " : i === selected && selected !== q.answer ? "✗ " : ""}{opt}
-            </button>
-          );
-        })}
-      </div>
-      {selected !== null && (
-        <div style={{ marginTop: 12, padding: "10px 14px", borderRadius: 8, background: C.purple + "18", border: `1px solid ${C.purple}44`, color: C.muted, fontSize: 13 }}>
-          💡 {q.explain}
-        </div>
-      )}
-      {selected !== null && (
-        <button onClick={next} style={{ marginTop: 14, padding: "10px 24px", borderRadius: 8, background: C.accentGlow, border: "none", color: "#fff", fontWeight: 600, cursor: "pointer", fontSize: 14 }}>
-          {current < questions.length - 1 ? "Next Question →" : "See Results"}
-        </button>
-      )}
-    </div>
-  );
-}
-
-// ── Main ──
-export default function Unit1_2({ student, onUnitComplete }) {
-  const sections = [
-    { id: "chips", label: "The Chip Lottery" },
-    { id: "match", label: "Fix C++ or Start Fresh?" },
-    { id: "time", label: "The Green Timeline" },
-    { id: "pivot", label: "What Would You Do?" },
-    { id: "quiz", label: "Quiz & Wrap-up" },
-  ];
-
-  const [activeSection, setActiveSection] = useState(0);
-  const [completed, setCompleted] = useState([]);
-
-  const markComplete = (idx) => { if (!completed.includes(idx)) setCompleted((prev) => [...prev, idx]); };
-  const goNext = () => { markComplete(activeSection); setActiveSection((s) => Math.min(sections.length - 1, s + 1)); };
-
-  const h3 = { color: C.text, marginBottom: 6, marginTop: 0 };
-  const content = [
-    <div><h3 style={h3}>The Chip Lottery</h3><ChipLottery /></div>,
-    <div><h3 style={h3}>Fix C++ or Start Fresh?</h3><MatchWidget /></div>,
-    <div><h3 style={h3}>The Green Timeline (1990–1994)</h3><Timeline /></div>,
-    <div><h3 style={h3}>What Would You Do?</h3><PivotChoice /></div>,
-    <div>
-      <h3 style={h3}>Quick Quiz</h3>
-      <p style={{ color: C.muted, fontSize: 13, marginBottom: 20 }}>4 questions on the Green Project.</p>
-      <Quiz onComplete={() => { markComplete(4); onUnitComplete && onUnitComplete(); }} />
-    </div>,
-  ];
-
-  return (
-    <div style={{ background: C.bg, minHeight: "100vh", fontFamily: "'Space Grotesk', system-ui, sans-serif", color: C.text, paddingBottom: 40 }}>
-      <div style={{ background: C.surface, borderBottom: `1px solid ${C.border}`, padding: "14px 24px", display: "flex", alignItems: "center", gap: 12 }}>
-        <div style={{ width: 32, height: 32, borderRadius: 8, background: C.accentGlow, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>☕</div>
-        <div>
-          <div style={{ fontSize: 12, color: C.muted, letterSpacing: 1 }}>MODULE 1 › UNIT 1.2</div>
-          <div style={{ fontSize: 15, fontWeight: 600 }}>The Green Project</div>
-        </div>
-        <div style={{ marginLeft: "auto", fontSize: 12, color: C.muted }}>{completed.length} / {sections.length} done</div>
-      </div>
-
-      <div style={{ height: 3, background: C.border }}>
-        <div style={{ height: "100%", width: `${(completed.length / sections.length) * 100}%`, background: C.green, transition: "width 0.4s ease" }} />
-      </div>
-
-      <div style={{ maxWidth: 780, margin: "0 auto", padding: "24px 16px" }}>
-        <div style={{ display: "flex", gap: 4, marginBottom: 24, background: C.surface, borderRadius: 10, padding: 4, border: `1px solid ${C.border}`, flexWrap: "wrap" }}>
-          {sections.map((s, i) => (
-            <button key={i} onClick={() => setActiveSection(i)} style={{
-              flex: 1, minWidth: 80, padding: "8px 6px", borderRadius: 7,
-              background: activeSection === i ? C.accentGlow : "transparent",
-              border: "none", color: activeSection === i ? "#fff" : C.muted,
-              cursor: "pointer", fontSize: 11, fontWeight: activeSection === i ? 600 : 400,
-              display: "flex", alignItems: "center", justifyContent: "center", gap: 4, transition: "all 0.2s",
-            }}>
-              {completed.includes(i) && <span style={{ color: C.green }}>✓</span>}
-              {s.label}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ background: C.surface, borderRadius: 12, padding: "24px 20px", border: `1px solid ${C.border}`, minHeight: 300 }}>
-          {content[activeSection]}
-        </div>
-
-        {activeSection < sections.length - 1 && (
-          <button onClick={goNext} style={{ marginTop: 16, width: "100%", padding: 12, borderRadius: 8, background: C.accentGlow, border: "none", color: "#fff", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
-            Mark Complete &amp; Continue →
-          </button>
-        )}
-      </div>
-    </div>
+    <LessonShell {...props} unitId="Unit1_2" crumb="MODULE 1 › LESSON 1.2" title="The Green Project"
+      sections={sections} quiz={quiz}
+      next={{ title: "Lesson 1.3 — The Web Changes Everything", text: "A browser that runs programs, a new name over coffee, and a stage in May 1995." }} />
   );
 }

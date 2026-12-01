@@ -125,6 +125,13 @@ function Logo() {
 
 // ── LessonShell ──
 // lockAhead (Crucibles): a tab opens only when every earlier section is done.
+// "MODULE 1 › LESSON 1.1" → "Lesson 1.1". A crumb without a lesson number
+// (e.g. "MODULE 3 › THEORY CORNER") falls back to the lesson's title.
+const doneName = (crumb, title) => {
+  const last = crumb.split("›").pop().trim();
+  return /^LESSON\s/.test(last) ? last.replace("LESSON", "Lesson") : title;
+};
+
 export default function LessonShell({ unitId, crumb, title, sections, quiz, next, challengeProgress = [], onStageComplete, onUnitComplete, lockAhead = false, student }) {
   const skipsLogged = useRef(new Set());
   const allSpecs = useMemo(() => sections.flatMap((s, si) => (s.blocks || []).filter(isSpec).map((spec) => ({ spec, si }))), [sections]);
@@ -233,7 +240,7 @@ export default function LessonShell({ unitId, crumb, title, sections, quiz, next
                 <div style={{ marginTop: 10, fontSize: 13, color: T.muted, maxWidth: "78ch", lineHeight: 1.6 }}>
                   {lockAhead
                     ? "🔒 In the Crucible, each stage opens only when the one before it is finished."
-                    : <>Already know this? If you're sure you want to skip, click the next section in the bar at the top. The unit gets its ✓ only when every program is written.</>}
+                    : <>Already know this? If you're sure you want to skip, click the next section in the bar at the top. The lesson gets its ✓ only when every program is written.</>}
                 </div>
               )}
             </>
@@ -248,13 +255,13 @@ export default function LessonShell({ unitId, crumb, title, sections, quiz, next
                 <div style={{ maxWidth: 820 }}>
                   <div style={{ fontSize: 46 }}>{quizResult.score === quizResult.total ? "🎉" : quizResult.score >= quizResult.total / 2 ? "👍" : "💪"}</div>
                   <div style={{ fontSize: 24, fontWeight: 700, margin: "6px 0" }}>Quiz: {quizResult.score} / {quizResult.total}</div>
-                  <P>{quizResult.score === quizResult.total ? (required.length ? "Perfect score — and you wrote every program yourself." : "Perfect score.") : quizResult.score >= quizResult.total / 2 ? "Good work. Re-read the explanations above for the ones you missed." : "Worth another look: revisit the sections, re-run your programs, then retake the quiz."}</P>
+                  <P>{quizResult.score === quizResult.total ? (required.length ? "Perfect score — and you wrote every program yourself." : "Perfect score.") : quizResult.score >= quizResult.total / 2 ? "Good work. Re-read the explanations above for the ones you missed." : `Worth another look: revisit the sections${required.length ? ", re-run your programs" : ""}, then retake the quiz.`}</P>
                   <button onClick={() => setQuizResult(null)} style={{ ...btnStyle(T.card, T.text), border: `1px solid ${T.border}`, marginBottom: 18 }}>↺ Retake quiz</button>
 
                   {missing.length > 0 ? (
                     <div style={{ background: tint(T.amber, "14"), border: `1.5px solid ${T.amber}`, borderRadius: 12, padding: "16px 18px" }}>
                       <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 6 }}>✍️ {missing.length} program{missing.length > 1 ? "s" : ""} still to write</div>
-                      <div style={{ fontSize: 14, color: T.slate, marginBottom: 10 }}>This unit is complete only when you've written every program yourself.</div>
+                      <div style={{ fontSize: 14, color: T.slate, marginBottom: 10 }}>This lesson is complete only when you've written every program yourself.</div>
                       {missing.map((x) => (
                         <button key={x.spec.id} onClick={() => { setActive(x.si); window.scrollTo({ top: 0 }); }} style={{ display: "block", background: "none", border: "none", color: T.blue, fontSize: 14, cursor: "pointer", padding: "3px 0", fontFamily: "inherit", textAlign: "left" }}>
                           → {sections[x.si].label}: {x.spec.title}
@@ -263,13 +270,13 @@ export default function LessonShell({ unitId, crumb, title, sections, quiz, next
                     </div>
                   ) : (
                     <div style={{ background: `linear-gradient(135deg, ${tint(T.amber, "22")}, ${tint(T.green, "18")})`, border: `1.5px solid ${T.amber}`, borderRadius: 14, padding: "20px 22px" }}>
-                      <div style={{ fontWeight: 700, fontSize: 19, marginBottom: 6 }}>🎓 {crumb.split("›").pop().trim().replace("UNIT", "Unit")} complete!</div>
+                      <div style={{ fontWeight: 700, fontSize: 19, marginBottom: 6 }}>🎓 {doneName(crumb, title)} complete!</div>
                       <div style={{ fontSize: 14.5, color: T.slate, lineHeight: 1.65, marginBottom: 14 }}>
-                        You wrote {required.length} real Java programs in this unit.
-                        {next && <><br /><strong style={{ color: T.text }}>Next up: {next.title}.</strong> {next.text}</>}
+                        {required.length > 0 && <>You wrote {required.length} real Java program{required.length > 1 ? "s" : ""} in this lesson.</>}
+                        {next && <>{required.length > 0 && <br />}<strong style={{ color: T.text }}>Next up: {next.title}.</strong> {next.text}</>}
                       </div>
                       <button onClick={() => onUnitComplete?.({ quiz: quizResult.score, of: quizResult.total, programs: required.length })} style={btnStyle(T.green)}>
-                        Finish unit & save progress ✓
+                        Finish lesson & save progress ✓
                       </button>
                     </div>
                   )}

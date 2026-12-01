@@ -206,7 +206,7 @@ export default function Landing({ onExploreGuest, onGoToLogin }) {
           </h2>
           <p style={{ color: D.inkSoft, fontSize: 15.5, lineHeight: 1.7, margin: 0 }}>
             Once you're in the Dashboard, click whichever module interests you, in any order.
-            That said, since each unit builds on the ones before it, we{' '}
+            That said, since each lesson builds on the ones before it, we{' '}
             <strong style={{ color: D.ink }}>recommend going step by step</strong> the first
             time through — it makes for the smoothest climb. Already know a topic? Skip ahead
             inside any lesson. Only the Crucibles — the ten challenges that earn your

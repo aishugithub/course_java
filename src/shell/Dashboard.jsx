@@ -284,15 +284,15 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
 
 
         {/* Module 1 is the story (code arrives in its capstone). Someone who wants to start
-            typing Java straight away gets a one-click jump to Unit 1.6. */}
+            typing Java straight away gets a one-click jump to Lesson 1.6. */}
         {!doneSet.has('Unit1_6') && MODULES.some(m => m.moduleId === 'M1') && (
           <div style={{ background: D.surface, border: `1px dashed ${D.amber}`, borderRadius: 12, padding: '12px 18px', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 220, color: D.inkSoft, fontSize: 13.5, lineHeight: 1.55 }}>
-              <strong style={{ color: D.ink }}>Want to write code right away?</strong> Units 1.1–1.5 are the story of
-              why Java exists. You can come back to them — your first Java program is in Unit 1.6.
+              <strong style={{ color: D.ink }}>Want to write code right away?</strong> Lessons 1.1–1.5 are the story of
+              why Java exists. You can come back to them — your first Java program is in Lesson 1.6.
             </div>
             <button onClick={() => selectUnit('Unit1_6', 'M1')} style={{ background: D.amber, color: '#111A2E', border: 'none', borderRadius: 8, padding: '9px 16px', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', fontFamily: FONT }}>
-              Start coding → Unit 1.6
+              Start coding → Lesson 1.6
             </button>
           </div>
         )}

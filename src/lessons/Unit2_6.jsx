@@ -2,13 +2,13 @@ import { useState } from "react";
 import LessonShell, { P, KeyIdea, Note } from "../kit/Lesson.jsx";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 
-// ── Mission checklist: each tool → the unit that taught it ──
+// ── Mission checklist: each tool → the lesson that taught it ──
 const CHECK = [
-  ["Class + main skeleton; file name = class name", "Unit 2.1"],
-  ["javac → Main.class → java Main; compile-time vs run-time errors", "Unit 2.2"],
-  ["Loader → verifier → interpreter + JIT → GC", "Unit 2.3"],
-  ["You need the JDK to write it; any JVM runs it", "Unit 2.4"],
-  ["Same bytecode keeps running on newer JVMs", "Unit 2.5"],
+  ["Class + main skeleton; file name = class name", "Lesson 2.1"],
+  ["javac → Main.class → java Main; compile-time vs run-time errors", "Lesson 2.2"],
+  ["Loader → verifier → interpreter + JIT → GC", "Lesson 2.3"],
+  ["You need the JDK to write it; any JVM runs it", "Lesson 2.4"],
+  ["Same bytecode keeps running on newer JVMs", "Lesson 2.5"],
 ];
 
 function Mission() {
@@ -71,26 +71,26 @@ function Travel() {
 const ID = `public class Main {
     public static void main(String[] args) {
         System.out.println("=== STUDENT ID CARD ===");
-        System.out.println("SRI VENKATESWARA COLLEGE");
+        System.out.println("JAVA COMMUNITY");
         System.out.println("Name: Priya Raman");
         System.out.println("Roll No: 24CSE107");
         System.out.println("Branch: B.Tech CSE");
         System.out.println("Valid: 2024 - 2028");
     }
 }`;
-const ID_OUT = "=== STUDENT ID CARD ===\nSRI VENKATESWARA COLLEGE\nName: Priya Raman\nRoll No: 24CSE107\nBranch: B.Tech CSE\nValid: 2024 - 2028";
+const ID_OUT = "=== STUDENT ID CARD ===\nJAVA COMMUNITY\nName: Priya Raman\nRoll No: 24CSE107\nBranch: B.Tech CSE\nValid: 2024 - 2028";
 
 export const EXERCISES = {
   idCard: {
     id: "idCard", kind: "type", title: "Step 1 · Type the ID card",
-    task: <>Type this college ID card and run it. Watch the capitals and the colons.</>,
+    task: <>Type this student ID card and run it. Watch the capitals and the colons.</>,
     show: ID, starter: "", solution: ID,
     hints: ["6 println lines inside main.", "Each label is followed by a colon and one space: \"Name: \"."],
     tests: [{ expect: ID_OUT }],
   },
   myId: {
     id: "myId", kind: "modify", title: "Step 2 · Make it yours",
-    task: <>Change the card to <strong>your</strong> name, roll number, branch and college. Keep the layout: 6 lines, the <code>=== STUDENT ID CARD ===</code> title, your college on line 2, and the four labels <code>Name</code>, <code>Roll No</code>, <code>Branch</code>, <code>Valid</code>.</>,
+    task: <>Change the card to <strong>your</strong> name, roll number and branch. Keep the layout: 6 lines, the <code>=== STUDENT ID CARD ===</code> title, the <code>JAVA COMMUNITY</code> line, and the four labels <code>Name</code>, <code>Roll No</code>, <code>Branch</code>, <code>Valid</code>.</>,
     starter: ID,
     solution: ID.replace("Priya Raman", "Arjun K").replace("24CSE107", "24ECE042").replace("B.Tech CSE", "B.Tech ECE"),
     hints: ["Only change the text inside the quotes.", "Keep the label part (\"Name: \") and change what comes after it."],
@@ -118,7 +118,7 @@ export const EXERCISES = {
         System.out.println("Roll No: 24CSE107");
     }
 }`,
-    hints: ["Unit 2.1: file name = public class name.", "public class Main"],
+    hints: ["Lesson 2.1: file name = public class name.", "public class Main"],
     tests: [{ expect: "Roll No: 24CSE107" }],
     requires: [{ re: /public\s+class\s+Main\b/, msg: "The file is Main.java, so the class must be called Main." }],
   },
@@ -195,13 +195,13 @@ const sections = [
   {
     label: "The Mission", kicker: "CAPSTONE · MODULE 2", title: "Your machine, any machine",
     blocks: [
-      <P>Five units on how Java runs. Now you'll write println-only programs and know exactly what happens to each one after ▶ Run. Check your toolkit:</P>,
+      <P>Five lessons on how Java runs. Now you'll write println-only programs and know exactly what happens to each one after ▶ Run. Check your toolkit:</P>,
       <Mission />,
-      <KeyIdea>Every program in this unit goes: you type → javac checks and makes bytecode → a JVM loads, verifies, runs it.</KeyIdea>,
+      <KeyIdea>Every program in this lesson goes: you type → javac checks and makes bytecode → a JVM loads, verifies, runs it.</KeyIdea>,
     ],
   },
   {
-    label: "Build in Steps", kicker: "TYPE, THEN MAKE IT YOURS", title: "A college ID card",
+    label: "Build in Steps", kicker: "TYPE, THEN MAKE IT YOURS", title: "A student ID card",
     blocks: [
       E.idCard,
       E.myId,
@@ -237,8 +237,8 @@ const quiz = [
 
 export default function Unit2_6(props) {
   return (
-    <LessonShell {...props} unitId="Unit2_6" crumb="MODULE 2 › UNIT 2.6" title="Capstone: Your Machine, Any Machine"
+    <LessonShell {...props} unitId="Unit2_6" crumb="MODULE 2 › LESSON 2.6" title="Capstone: Your Machine, Any Machine"
       sections={sections} quiz={quiz}
-      next={{ title: "Module 2 complete! Next: The Crucible (optional) and Module 3 — Thinking in Objects", text: "You know how Java runs. Next, you learn how Java thinks: classes, objects and the four pillars of OOP." }} />
+      next={{ title: "Theory Corner: How Java Runs", text: "JDK, JRE and JVM, the differences examiners ask for, and the model answer on how a Java program runs." }} />
   );
 }

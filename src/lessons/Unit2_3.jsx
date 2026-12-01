@@ -5,7 +5,7 @@ import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 // ── The JVM pipeline, stage by stage ──
 const STAGES = [
   { n: "Class Loader", ic: "📥", c: T.blue, d: "Finds Main.class (on disk, in a .jar, even over the network) and loads it into memory. It also loads every class Main uses — System, String… — only when first needed.", tamper: "Main.class loaded (it was modified by someone after javac…)" },
-  { n: "Bytecode Verifier", ic: "🛡️", c: T.purple, d: "Checks the bytecode is safe BEFORE it runs: no jumping into the middle of an instruction, no treating a number as a memory address, no stack overflows built in. This is why a downloaded applet couldn't take over your PC (Unit 1.5).", tamper: "❌ java.lang.VerifyError: Bad type on operand stack — the JVM refuses to run it. Nothing ran." },
+  { n: "Bytecode Verifier", ic: "🛡️", c: T.purple, d: "Checks the bytecode is safe BEFORE it runs: no jumping into the middle of an instruction, no treating a number as a memory address, no stack overflows built in. This is why a downloaded applet couldn't take over your PC (Lesson 1.5).", tamper: "❌ java.lang.VerifyError: Bad type on operand stack — the JVM refuses to run it. Nothing ran." },
   { n: "Interpreter", ic: "🐢", c: T.orange, d: "Reads bytecode one instruction at a time and does what it says. Starts instantly, but slowish — like reading a recipe line by line every time.", tamper: null },
   { n: "JIT Compiler", ic: "🚀", c: T.green, d: "Watches which methods run MANY times ('hot' code) and compiles them to real machine code for THIS chip. From then on they run at native speed. Just-In-Time: compiled only when worth it.", tamper: null },
   { n: "Garbage Collector", ic: "🧹", c: T.teal, d: "Finds objects nothing points to any more and frees their memory automatically. In C you call free() yourself — forget it and memory leaks; do it twice and the program crashes.", tamper: null },
@@ -199,7 +199,8 @@ const sections = [
       <StackHeap />,
       E.tickets,
       E.tenTickets,
-      <KeyIdea>Objects you stop pointing at don't vanish on their own — the garbage collector reclaims them. No malloc, no free, no dangling pointers (Unit 1.1's crash can't happen).</KeyIdea>,
+      <Note color={T.blue} icon="ℹ️">We wrote <code>new String(…)</code> so you can see the object being built. In everyday Java you just write <code>String s = "Ticket " + i;</code> and Java makes the String object for you.</Note>,
+      <KeyIdea>Objects you stop pointing at don't vanish on their own — the garbage collector reclaims them. No malloc, no free, no dangling pointers, no double-free.</KeyIdea>,
     ],
   },
 ];
@@ -213,8 +214,8 @@ const quiz = [
 
 export default function Unit2_3(props) {
   return (
-    <LessonShell {...props} unitId="Unit2_3" crumb="MODULE 2 › UNIT 2.3" title="Inside the JVM"
+    <LessonShell {...props} unitId="Unit2_3" crumb="MODULE 2 › LESSON 2.3" title="Inside the JVM"
       sections={sections} quiz={quiz}
-      next={{ title: "Unit 2.4 — JDK vs JRE vs JVM", text: "Three acronyms every viva asks about. Three boxes, one inside the other — drag every tool into the right one." }} />
+      next={{ title: "Lesson 2.4 — JDK vs JRE vs JVM", text: "Three acronyms every viva asks about. Three boxes, one inside the other — drag every tool into the right one." }} />
   );
 }

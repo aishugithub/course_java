@@ -62,7 +62,7 @@ export const EXERCISES = {
     }
 }`,
     solution: SKEL(`        System.out.println("Loaded, verified, run!");`),
-    hints: ["Every program needs a starting point (Unit 2.1).", "public static void main(String[] args) {"],
+    hints: ["Every program needs a starting point (Lesson 2.1).", "public static void main(String[] args) {"],
     tests: [{ expect: "Loaded, verified, run!" }],
   },
   forge2: {

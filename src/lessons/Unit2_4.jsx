@@ -6,7 +6,7 @@ import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 const BOXES = {
   jdk: { n: "JDK", full: "Java Development Kit", c: T.blue, tech: "Everything to WRITE Java: the JRE plus developer tools — javac, jshell, jar, javadoc, jdb, javap.", kit: "🧑‍🍳 The whole restaurant kitchen + the chef's knives and recipe book. You need this to COOK (develop).", who: "You — a programmer." },
   jre: { n: "JRE", full: "Java Runtime Environment", c: T.purple, tech: "Everything to RUN Java: the JVM plus the standard class library (String, System, Scanner, ArrayList… thousands of ready classes).", kit: "🍽️ A kitchen with a stove AND a fully stocked pantry. Enough to heat and serve a ready meal, but no tools to create new dishes.", who: "Someone who only runs Java apps." },
-  jvm: { n: "JVM", full: "Java Virtual Machine", c: T.teal, tech: "The engine that executes bytecode: class loader, verifier, interpreter, JIT, garbage collector (Unit 2.3). One per OS + chip.", kit: "🔥 The stove itself. It cooks whatever is put on it, but alone it has no ingredients.", who: "Nobody installs it alone — it comes inside the JRE/JDK." },
+  jvm: { n: "JVM", full: "Java Virtual Machine", c: T.teal, tech: "The engine that executes bytecode: class loader, verifier, interpreter, JIT, garbage collector (Lesson 2.3). One per OS + chip.", kit: "🔥 The stove itself. It cooks whatever is put on it, but alone it has no ingredients.", who: "Nobody installs it alone — it comes inside the JRE/JDK." },
 };
 
 function Nested() {
@@ -60,7 +60,7 @@ const TOOLS = [
   { t: "jdb (debugger)", a: "jdk", d: "Steps through your program line by line. Developer tool." },
   { t: "String, System, Math classes", a: "jre", d: "The standard library: any running program needs these, so they're in the JRE — outside the JVM engine." },
   { t: "java (the launcher)", a: "jre", d: "The command that starts a JVM and hands it your class. Needed to RUN, so it's in the JRE." },
-  { t: "Class loader", a: "jvm", d: "Part of the engine itself (Unit 2.3)." },
+  { t: "Class loader", a: "jvm", d: "Part of the engine itself (Lesson 2.3)." },
   { t: "Bytecode verifier", a: "jvm", d: "Part of the engine — checks bytecode before it runs." },
   { t: "JIT compiler", a: "jvm", d: "Not javac! The JIT is inside the JVM, compiling hot bytecode at run-time." },
   { t: "Garbage collector", a: "jvm", d: "Part of the engine — frees unreachable objects." },
@@ -204,8 +204,8 @@ const quiz = [
 
 export default function Unit2_4(props) {
   return (
-    <LessonShell {...props} unitId="Unit2_4" crumb="MODULE 2 › UNIT 2.4" title="JDK vs JRE vs JVM"
+    <LessonShell {...props} unitId="Unit2_4" crumb="MODULE 2 › LESSON 2.4" title="JDK vs JRE vs JVM"
       sections={sections} quiz={quiz}
-      next={{ title: "Unit 2.5 — Java Then and Now", text: "Applets are gone, a new Java ships every six months, and Hello World just got shorter. Flip the cards." }} />
+      next={{ title: "Lesson 2.5 — Java Then and Now", text: "Applets are gone, a new Java ships every six months, and Hello World just got shorter. Flip the cards." }} />
   );
 }
