@@ -46,7 +46,7 @@ repository's name in place of `REPO`.
 Sign in to Google with the account that should hold your class records.
 
 1. Open this link and press **Make a copy**:
-   **TEMPLATE_SHEET_COPY_LINK**
+   **https://docs.google.com/spreadsheets/d/1ckCXkmwDD59Jb4lQnN371QSMFYs3bQZJLHv23CotmYY/copy**
    You get your own Sheet with both scripts already attached (`Code.gs` and
    `ClassDashboard.gs`); there is nothing to paste. Rename it, for example
    `Java course records`.
