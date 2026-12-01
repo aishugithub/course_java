@@ -185,9 +185,9 @@ export default function LessonShell({ unitId, crumb, title, sections, quiz, next
               <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1.4, color: T.bronze }}>{crumb}</div>
               <div style={{ fontSize: 17, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</div>
             </div>
-            <div style={{ marginLeft: "auto", textAlign: "right", fontSize: 12.5, color: T.slate, whiteSpace: "nowrap" }}>
+            {required.length > 0 && <div style={{ marginLeft: "auto", textAlign: "right", fontSize: 12.5, color: T.slate, whiteSpace: "nowrap" }}>
               <strong style={{ color: T.text }}>{solvedCount}</strong> / {required.length} programs written
-            </div>
+            </div>}
           </div>
           <div style={{ height: 3, background: T.deep }}>
             <div style={{ height: "100%", width: `${pct * 100}%`, background: T.green, transition: "width .4s" }} />
@@ -248,7 +248,7 @@ export default function LessonShell({ unitId, crumb, title, sections, quiz, next
                 <div style={{ maxWidth: 820 }}>
                   <div style={{ fontSize: 46 }}>{quizResult.score === quizResult.total ? "🎉" : quizResult.score >= quizResult.total / 2 ? "👍" : "💪"}</div>
                   <div style={{ fontSize: 24, fontWeight: 700, margin: "6px 0" }}>Quiz: {quizResult.score} / {quizResult.total}</div>
-                  <P>{quizResult.score === quizResult.total ? "Perfect score — and you wrote every program yourself." : quizResult.score >= quizResult.total / 2 ? "Good work. Re-read the explanations above for the ones you missed." : "Worth another look: revisit the sections, re-run your programs, then retake the quiz."}</P>
+                  <P>{quizResult.score === quizResult.total ? (required.length ? "Perfect score — and you wrote every program yourself." : "Perfect score.") : quizResult.score >= quizResult.total / 2 ? "Good work. Re-read the explanations above for the ones you missed." : "Worth another look: revisit the sections, re-run your programs, then retake the quiz."}</P>
                   <button onClick={() => setQuizResult(null)} style={{ ...btnStyle(T.card, T.text), border: `1px solid ${T.border}`, marginBottom: 18 }}>↺ Retake quiz</button>
 
                   {missing.length > 0 ? (

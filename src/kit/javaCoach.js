@@ -78,6 +78,8 @@ export function coachCompile(e, code = "") {
     if (from === "double" && to === "int") return out("A decimal won't fit in an int", "An int holds whole numbers only. Java refuses to throw away the decimal part silently.", "Make the variable a double, or convert on purpose: (int) value.");
     return out(`A ${from} can't go into a ${to}`, `Every variable in Java has a fixed type. This value is a ${from}, but the place it's going expects a ${to}.`, "Change the variable's type, or convert the value.");
   }
+  if (/\bclass\s+\w+\s+(extend|extent|extents|inherits)\s+\w+/.test(src || ""))
+    return out("extends needs its s", "Java's inheritance keyword is spelled exactly extends.", "Write  class Child extends Parent {");
   if ((m = msg.match(/^The local variable (\w+) may not have been initialized/))) {
     const decl = code.match(new RegExp(`\\b([A-Z]\\w*)\\s+${m[1]}\\s*;`));
     if (decl && decl[1] !== "String")
