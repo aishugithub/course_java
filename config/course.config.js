@@ -124,6 +124,28 @@ const COURSE_CONFIG = {
           blurb: "The exam questions on OOP, with the answers written the way examiners want them." },
       ],
     },
+    {
+      moduleId:    "M4",
+      moduleTitle: "Boxes for Data: Types, Variables and Constants",
+      icon:        "",
+      blurb: "\"85\" + 5 is \"855\". Pick the right box for every value, pour between boxes, and lock the ones that must never change.",
+      units: [
+        { unitId: "Unit4_1", title: "Eight Boxes: Primitive Types",
+          blurb: "byte to boolean: eight boxes, eight sizes, and a view counter that wraps round to minus two billion." },
+        { unitId: "Unit4_2", title: "Pouring Between Boxes: Type Casting",
+          blurb: "Small cup into big cup: safe. Big into small: it spills. Find out exactly what gets lost." },
+        { unitId: "Unit4_3", title: "Labelled Boxes: Variables",
+          blurb: "Declare it, fill it, change it, and learn the names javac refuses to accept." },
+        { unitId: "Unit4_4", title: "Local, Instance, Static",
+          blurb: "One box per method call, one per object, or one for everybody. Watch all three live in memory." },
+        { unitId: "Unit4_5", title: "Locked Boxes: Constants",
+          blurb: "Change the exam to 50 marks without breaking every percentage. One keyword: final." },
+        { unitId: "Unit4_6", title: "Capstone: Student Report",
+          blurb: "Every kind of box in one class: a report card for every student, built in three versions." },
+        { unitId: "Unit4_T", title: "Theory Corner",
+          blurb: "\"List and explain the data types\" and \"Types of variables\": exam answers, part by part." },
+      ],
+    },
   ],
 };
 
