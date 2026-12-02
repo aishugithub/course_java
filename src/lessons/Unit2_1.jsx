@@ -36,19 +36,20 @@ function IPOWidget() {
   );
 }
 
-// ── Why languages: the same job at three levels ──
+// ── Why languages: the same job at four levels ──
 const LEVELS = [
-  { n: "Machine code", c: T.red, code: "B8 01 00 00 00 BF 01 00 00 00 48 BE\n00 20 40 00 00 00 00 00 BA 0D 00 00\n00 0F 05 ...", d: "What the CPU really runs: numbers. Different for every chip family. Nobody writes this by hand any more." },
+  { n: "Machine code", c: T.red, code: "B8 01 00 00 00 BF 01 00 00 00 48 BE\n00 20 40 00 00 00 00 00 BA 06 00 00\n00 0F 05 ...", d: "What the CPU really runs: numbers. Different for every chip family. Nobody writes this by hand any more." },
+  { n: "Assembly", c: T.purple, code: "mov eax, 1     ; job 1 = write\nmov edi, 1     ; where: the screen\nmov rsi, msg   ; what: \"Hello\\n\"\nmov edx, 6     ; how many bytes\nsyscall        ; ask the OS to do it", d: "The same machine code (slide one step left), one line per instruction, with names instead of numbers (B8 01 00 00 00 is mov eax, 1). An assembler turns it back into numbers. Still tied to ONE chip family: this is x86-64; a phone's ARM chip needs a different program." },
   { n: "C", c: T.orange, code: '#include <stdio.h>\n\nint main(void) {\n    printf("Hello\\n");\n    return 0;\n}', d: "Readable, but the compiler turns it into machine code for ONE kind of machine (Lesson 1.1)." },
   { n: "Java", c: T.blue, code: 'public class Hello {\n    public static void main(String[] args) {\n        System.out.println("Hello");\n    }\n}', d: "Readable, and compiled once into bytecode that any JVM runs (Lesson 1.3). A little more ceremony — this lesson explains every word." },
 ];
 
 function Levels() {
-  const [i, setI] = useState(2);
+  const [i, setI] = useState(LEVELS.length - 1);
   const L = LEVELS[i];
   return (
     <div style={{ margin: "6px 0 10px" }}>
-      <input type="range" min={0} max={2} value={i} onChange={(e) => setI(+e.target.value)} style={{ width: "100%", maxWidth: 520, accentColor: L.c }} />
+      <input type="range" min={0} max={LEVELS.length - 1}value={i} onChange={(e) => setI(+e.target.value)} style={{ width: "100%", maxWidth: 520, accentColor: L.c }} />
       <div style={{ display: "flex", justifyContent: "space-between", maxWidth: 520, fontSize: 12, color: T.muted, fontFamily: MONO }}>
         <span>CPU-friendly</span><span>human-friendly</span>
       </div>
