@@ -165,7 +165,7 @@ export const EXERCISES = {
     }
 }`,
     hints: ["GST_RATE is final: delete the line that changes it.", "Add: final double FESTIVAL_GST = 0.08;", "Use FESTIVAL_GST in the second println."],
-    tests: [{ expect: "Price: 1180.0\nFestival price: 1062.0" }],
+    tests: [{ expect: "Price: 1180.0\nFestival price: 1080.0" }],
     requires: [{ re: /final\s+double\s+GST_RATE\s*=\s*0\.18/, msg: "Keep final double GST_RATE = 0.18;" }, { re: /final\s+double\s+FESTIVAL_GST\s*=\s*0\.08/, msg: "Add final double FESTIVAL_GST = 0.08;" }],
     forbids: [{ re: /GST_RATE\s*=\s*(?!=)[^;]*;[\s\S]*GST_RATE\s*=(?!=)/, msg: "GST_RATE is assigned twice. A final variable gets its value once." }],
   },
