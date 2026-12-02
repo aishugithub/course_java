@@ -168,6 +168,28 @@ const COURSE_CONFIG = {
           blurb: "\"List and explain the various types of operators\": the exam answer, type by type." },
       ],
     },
+    {
+      moduleId:    "M6",
+      moduleTitle: "Decisions & Loops: Programs That Choose and Repeat",
+      icon:        "",
+      blurb: "Pass or fail? Print the table 10 times or 1000? Teach your program to pick a road and to go round again, then crack every classic exam program.",
+      units: [
+        { unitId: "Unit6_1", title: "Fork in the Road: if, else, else if",
+          blurb: "Positive or negative, largest of three, grade O to F. Watch a marks slider light up one rung of the ladder." },
+        { unitId: "Unit6_2", title: "The Menu: switch",
+          blurb: "Press 1 to add, 2 to subtract. One switch replaces a tower of ifs, until a missing break falls through." },
+        { unitId: "Unit6_3", title: "Going Round: while, do-while, for",
+          blurb: "Five hundred println lines or four lines of loop? Step through every round, and meet the loop that always runs once." },
+        { unitId: "Unit6_4", title: "Number Tricks: Digit by Digit",
+          blurb: "Factorial, Fibonacci, reverse, palindrome, Armstrong: peel a number apart with % 10 and / 10." },
+        { unitId: "Unit6_5", title: "Escape Hatches: break and continue",
+          blurb: "Stop the search the moment you find it, skip the rounds you don't want. Then: is 97 prime?" },
+        { unitId: "Unit6_6", title: "Capstone: The Number Detective",
+          blurb: "Give it any number: prime? palindrome? Armstrong? A menu, a switch and every loop in one program." },
+        { unitId: "Unit6_T", title: "Theory Corner",
+          blurb: "\"Explain control statements\", entry vs exit controlled, break vs continue: exam answers, part by part." },
+      ],
+    },
   ],
 };
 
