@@ -146,6 +146,28 @@ const COURSE_CONFIG = {
           blurb: "\"List and explain the data types\" and \"Types of variables\": exam answers, part by part." },
       ],
     },
+    {
+      moduleId:    "M5",
+      moduleTitle: "Operators: Making Values Work",
+      icon:        "",
+      blurb: "2 + 3 * 4 is 14, \"Sum: \" + 4 + 5 is \"Sum: 45\", and 10 / 0 stops everything. Meet every Java operator and the order they fire in.",
+      units: [
+        { unitId: "Unit5_1", title: "The Calculator Inside Java: Arithmetic",
+          blurb: "Split a canteen bill four ways: / gives the shares, % gives the coins left on the table." },
+        { unitId: "Unit5_2", title: "Shortcuts: Assignment, ++ and --",
+          blurb: "score += 6 for a SIX. Then the trap: does a++ add before or after it's used?" },
+        { unitId: "Unit5_3", title: "Asking Questions: Relational and Logical",
+          blurb: "Can you vote? Scholarship? Leap year? Operators that answer true or false, and stop early on purpose." },
+        { unitId: "Unit5_4", title: "Bits and the One-Line If",
+          blurb: "Flip the switches inside a number with & | ^ ~ and shifts, then pick a value with ? :" },
+        { unitId: "Unit5_5", title: "Who Goes First? Precedence",
+          blurb: "Fourteen rungs on a ladder decide every expression. Step through them one operator at a time." },
+        { unitId: "Unit5_6", title: "Capstone: The Canteen Bill",
+          blurb: "Totals, GST, a student discount and a fair split: every operator in one real program." },
+        { unitId: "Unit5_T", title: "Theory Corner",
+          blurb: "\"List and explain the various types of operators\": the exam answer, type by type." },
+      ],
+    },
   ],
 };
 

@@ -2,13 +2,13 @@
 // For every exercise in a unit: the model solution must PASS, and the
 // starter (or an empty editor) must FAIL. Run from the browser console on
 // the dev server:
-//   const { selfTest } = await import("/src/kit/selfTest.js");
+//   const { selfTest } = await import("/course_java/src/kit/selfTest.js");
 //   await selfTest("Unit4_1");
 
 import { grade } from "./grade.js";
 
 export async function selfTest(unitId) {
-  const mod = await import(/* @vite-ignore */ `/src/lessons/${unitId}.jsx?t=${Date.now()}`);
+  const mod = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL}src/lessons/${unitId}.jsx?t=${Date.now()}`);
   const specs = Object.values(mod.EXERCISES || {});
   const rows = [];
   for (const spec of specs) {
@@ -27,7 +27,7 @@ export async function selfTest(unitId) {
 
 // Render check: mount each unit off-screen, open every section tab, and
 // collect any React errors. Usage (browser console on the dev server):
-//   const { renderCheck } = await import("/src/kit/selfTest.js");
+//   const { renderCheck } = await import("/course_java/src/kit/selfTest.js");
 //   await renderCheck(["Unit11_1", "Unit11_2"]);
 export async function renderCheck(ids) {
   const React = await import("react");
@@ -40,7 +40,7 @@ export async function renderCheck(ids) {
     const div = document.createElement("div");
     document.body.appendChild(div);
     try {
-      const mod = await import(/* @vite-ignore */ `/src/lessons/${id}.jsx?t=${Date.now()}`);
+      const mod = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL}src/lessons/${id}.jsx?t=${Date.now()}`);
       const root = createRoot(div);
       root.render(React.createElement(mod.default, { student: {}, onStageComplete() {}, onUnitComplete() {}, challengeProgress: [] }));
       await new Promise((r) => setTimeout(r, 500));
