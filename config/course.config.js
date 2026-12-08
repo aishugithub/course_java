@@ -234,6 +234,28 @@ const COURSE_CONFIG = {
           blurb: "Constructors and their types, access specifiers, static vs instance, local vs instance: exam answers, part by part." },
       ],
     },
+    {
+      moduleId:    "M9",
+      moduleTitle: "Inheritance: Families of Classes",
+      icon:        "",
+      blurb: "Student, Staff and Guest all copy the same lines. Write them once in a parent, pass them down, and sign contracts your classes must keep.",
+      units: [
+        { unitId: "Unit9_1", title: "Write It Once: extends",
+          blurb: "One change, three classes to edit. Unless they all extend Person. The IS-A test, and one object with two parts." },
+        { unitId: "Unit9_2", title: "Calling the Parent: super",
+          blurb: "Who builds the Person part of a Student? super(name), parents built first, and a child that rewrites a parent's method." },
+        { unitId: "Unit9_3", title: "Types of Inheritance",
+          blurb: "Single, multilevel, hierarchical, and the diamond Java refuses to draw. Walk up the family tree to find a method." },
+        { unitId: "Unit9_4", title: "Abstract Classes and final",
+          blurb: "What is the area of a \"shape\"? abstract forces every child to answer, and final says: no more changes." },
+        { unitId: "Unit9_5", title: "Interfaces: Sign the Contract",
+          blurb: "UPI, card, cash: the checkout doesn't care, as long as you can pay(). implements, many interfaces, and abstract class vs interface." },
+        { unitId: "Unit9_6", title: "Capstone: College People",
+          blurb: "Abstract Person, Student and Staff, a Payable contract and one loop that greets everyone. The whole module in one program." },
+        { unitId: "Unit9_T", title: "Theory Corner",
+          blurb: "\"Explain inheritance and its types\", abstract class vs interface, three uses of final: exam answers, part by part." },
+      ],
+    },
   ],
 };
 
