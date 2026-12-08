@@ -29,7 +29,7 @@ show: POUR, typeLines: [2, 4, 8, 12], solution: POUR,
 - WRITE IT and MAKE IT exercises stay as full typing: they test writing
   from scratch.
 
-Lines chosen so far (keep the rotation going in Module 9 and later):
+Lines chosen so far (keep the rotation going in Module 10 and later):
 
 | Module | Lesson → typeLines |
 |---|---|
@@ -41,6 +41,7 @@ Lines chosen so far (keep the rotation going in Module 9 and later):
 | 6 | 6.1 [1,4,6,8] · 6.2 [2,5,12,14,18] · 6.3 [4,5,6] · 6.4 [1,5,6] · 6.5 [2,5,6,8] · 6.6 [6,7,12,14,20,25] |
 | 7 | 7.1 [1,3,4,6] · 7.2 [2,5,6,8] · 7.3 [6,7,8,12,13] · 7.4 [3,8,9,10,12] · 7.5 [1,5,8] |
 | 8 | 8.1 [2,3,6,11,15] · 8.2 [2,5,6,11] · 8.3 [5,6,7,11,17] · 8.4 [2,5,10,11,22] · 8.5 [2,6,11,13] · 8.6 [2,7,14,15,19,38] |
+| 9 | 9.1 [9,13,16,18] · 9.2 [16,17,23,29] · 9.3 [3,7,13,22] · 9.4 [1,2,12,15] · 9.5 [2,5,6,17] · 9.6 [5,12,23,32,50,55] |
 
 ## Type-friendly characters
 
