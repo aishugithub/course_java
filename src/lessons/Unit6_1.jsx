@@ -182,7 +182,7 @@ export const EXERCISES = {
   sign: {
     id: "sign", kind: "type", title: "Positive, negative or zero?",
     task: <>Type it and press ▶ Run. Then change <code>n</code> to <code>0</code> and to <code>12</code> and run again: a different road each time.</>,
-    show: SIGN, starter: "", solution: SIGN,
+    show: SIGN, typeLines: [1, 4, 6, 8], solution: SIGN,
     hints: ["Each block opens with { and closes with }.", "} else if (n < 0) { sits on one line."],
     tests: [{ expect: "-7 is negative" }],
     requires: [{ re: /else\s+if/, msg: "Use an else if for the second question." }],

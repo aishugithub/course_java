@@ -145,7 +145,7 @@ export const EXERCISES = {
   bits: {
     id: "bits", kind: "type", title: "12 and 10, bit by bit",
     task: <>Type it and press ▶ Run. 12 is <code>1100</code> and 10 is <code>1010</code>: check each answer against the switches above. The last line tests the lowest bit to see if a number is even.</>,
-    show: BITS, starter: "", solution: BITS,
+    show: BITS, typeLines: [5, 7, 8, 11], solution: BITS,
     hints: ["The last line needs two sets of brackets: ((a & 1) == 0)", "& | ^ work bit by bit; << and >> slide the bits."],
     tests: [{ expect: "8\n14\n6\n48\n6\nEven? true" }],
     requires: [{ re: /a\s*\^\s*b/, msg: "Print a ^ b too." }],

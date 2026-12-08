@@ -151,7 +151,7 @@ export const EXERCISES = {
   fact: {
     id: "fact", kind: "type", title: "Factorial",
     task: <>Type it and run. Then set <code>n = 20</code>, and try changing <code>long</code> to <code>int</code> to watch it go wrong.</>,
-    show: FACT, starter: "", solution: FACT,
+    show: FACT, typeLines: [1, 5, 6], solution: FACT,
     hints: ["long fact = 1; (start at 1, not 0: anything × 0 is 0)", "fact = fact * i; inside the loop."],
     tests: [{ expect: "5! = 120" }],
     requires: [{ re: /long\s+fact/, msg: "Store the factorial in a long." }],

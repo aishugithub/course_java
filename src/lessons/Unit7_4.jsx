@@ -149,7 +149,7 @@ export const EXERCISES = {
   grid: {
     id: "grid", kind: "type", title: "Print a matrix",
     task: <>Type it and run. Then add a row <code>{"{"}10, 11, 12{"}"}</code>: the loops adjust by themselves because they use <code>m.length</code>.</>,
-    show: GRID, starter: "", solution: GRID,
+    show: GRID, typeLines: [3, 8, 9, 10, 12], solution: GRID,
     hints: ["Each row is {…} inside the outer {…}, separated by commas.", "print (no ln) inside the inner loop; println after it."],
     tests: [{ expect: "1 2 3\n4 5 6\n7 8 9" }],
     requires: [{ re: /int\s*\[\]\s*\[\]\s*m/, msg: "Declare m as int[][]." }, { re: /m\.length/, msg: "Loop rows up to m.length." }],

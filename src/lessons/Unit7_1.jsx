@@ -182,7 +182,7 @@ export const EXERCISES = {
   first: {
     id: "first", kind: "type", title: "Your first array",
     task: <>Type it and run. Then change <code>marks[4]</code> to <code>marks[5]</code> and run again to meet the exception.</>,
-    show: FIRST, starter: "", solution: FIRST,
+    show: FIRST, typeLines: [1, 3, 4, 6], solution: FIRST,
     hints: ["int[] marks = {72, 85, 90, 64, 99};  (curly braces, commas)", "The first box is marks[0]; .length has no brackets."],
     tests: [{ expect: "First: 72\nLast: 99\nLength: 5" }],
     requires: [{ re: /int\s*\[\]\s*marks/, msg: "Declare marks as int[]." }, { re: /marks\.length/, msg: "Print marks.length." }],

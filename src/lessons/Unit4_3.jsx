@@ -169,7 +169,7 @@ export const EXERCISES = {
   score: {
     id: "score", kind: "type", title: "A changing score",
     task: <>Type it and press ▶ Run. <code>runs</code> is declared once, then changed twice. The strike rate uses the cast from Lesson 4.2.</>,
-    show: SCORE, starter: "", solution: SCORE,
+    show: SCORE, typeLines: [4, 6, 9], solution: SCORE,
     hints: ["Declare with the type once: int runs = 0;", "Change it without the type: runs = runs + 4;", "(double) runs / balls * 100 keeps the decimals."],
     tests: [{ expect: "Runs: 10\nStrike rate: 500.0" }],
   },

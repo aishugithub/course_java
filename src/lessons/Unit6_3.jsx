@@ -209,7 +209,7 @@ export const EXERCISES = {
   table: {
     id: "table", kind: "type", title: "Multiplication table",
     task: <>The QB classic. Type it, run it, then change <code>n</code> to <code>12</code>.</>,
-    show: TABLE, starter: "", solution: TABLE,
+    show: TABLE, typeLines: [4, 5, 6], solution: TABLE,
     hints: ["for (int i = 1; i <= 10; i++) {", "(n * i) in brackets, so it multiplies instead of joining text."],
     tests: [{ expect: Array.from({ length: 10 }, (_, k) => `7 x ${k + 1} = ${7 * (k + 1)}`).join("\n") }],
     requires: [{ re: /for\s*\(/, msg: "Use a for loop." }],

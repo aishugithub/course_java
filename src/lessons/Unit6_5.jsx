@@ -136,7 +136,7 @@ export const EXERCISES = {
   find: {
     id: "find", kind: "type", title: "Search and stop",
     task: <>Type it and run. Then delete the <code>break;</code> and run again: how many checks now, and how many "Found" lines?</>,
-    show: FIND, starter: "", solution: FIND,
+    show: FIND, typeLines: [2, 5, 6, 8], solution: FIND,
     hints: ["checks++ goes first inside the loop, so every round is counted.", "break; sits inside the if, after the println."],
     tests: [{ expect: "Found: 35\nChecks made: 35" }],
     requires: [{ re: /\bbreak\s*;/, msg: "Stop the loop with break; once found." }],

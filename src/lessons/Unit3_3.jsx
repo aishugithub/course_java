@@ -214,7 +214,7 @@ export const EXERCISES = {
   college: {
     id: "college", kind: "type", title: "The college model, in Java",
     task: <>Your Person → Student / Faculty model as real code. Type it and run it.</>,
-    show: MODEL, starter: "", solution: MODEL,
+    show: MODEL, typeLines: [9, 17, 26, 35], solution: MODEL,
     hints: ["Start with Person: one field and introduce().", "Student and Faculty each start with class X extends Person and add one field and one method.", "In main: build each object with new, set its fields, then call the methods."],
     tests: [{ expect: "I am Asha\nAsha is studying CSE\nI am Dr. Kumar\nDr. Kumar teaches Java" }],
     requires: [

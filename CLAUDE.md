@@ -1,0 +1,65 @@
+# Foothold Java course: rules for building lessons
+
+These rules apply to every lesson in Modules 1–7 and to every new one.
+
+## TYPE IT exercises: half-filled, never a blank editor
+
+Students type slowly, and an empty editor is daunting. A TYPE IT exercise
+(`kind: "type"`) therefore starts with most of the program already in the
+editor. The spec lists the lines the student must type:
+
+```js
+show: POUR, typeLines: [2, 4, 8, 12], solution: POUR,
+```
+
+- `typeLines` are 1-based line numbers of `show`. Those lines become
+  `// ✎ type line N here` placeholders in the editor (the first key typed on one
+  replaces it) and are highlighted in the reference code. Do not also set
+  `starter`; `starterOf()` in `src/kit/typeLines.js` builds it.
+- **Always blank the key line(s):** the line(s) that show the new idea of
+  the lesson (the cast, the `if`, the loop header, the array declaration).
+  Never pre-fill the line the lesson is about.
+- **Plus one rotating standard line**, taking turns lesson by lesson
+  through a module: `public class Main {` → `public static void main(String[] args) {`
+  → a `System.out.println(...)` line → a closing `}`. By the end of each
+  module the student has typed every one of these at least once.
+- Aim for about a third to a half of the non-blank lines in a short program.
+  In a long program, blank only the key lines and the rotating line.
+- The pre-filled starter must still FAIL and the solution PASS (selfTest).
+- WRITE IT and MAKE IT exercises stay as full typing: they test writing
+  from scratch.
+
+Lines chosen so far (keep the rotation going in Module 8 and later):
+
+| Module | Lesson → typeLines |
+|---|---|
+| 1 | 1.6 [1,3] |
+| 2 | 2.1 [2,4,5] · 2.2 [3,6] · 2.3 [1,4] · 2.6 [2,5,6] |
+| 3 | 3.1 [1,5,12,13,20] · 3.3 [9,17,26,35] |
+| 4 | 4.1 [1,4,5,6] · 4.2 [2,4,8,12] · 4.3 [4,6,9] · 4.4 [2,4,7,12] · 4.5 [1,3,4,7] · 4.6 [10,19,20,27] |
+| 5 | 5.1 [1,4,5] · 5.2 [2,4,6,8,10] · 5.3 [5,6,7,8] · 5.4 [5,7,8,11] · 5.5 [1,4,7,10] · 5.6 [2,5,6,7] |
+| 6 | 6.1 [1,4,6,8] · 6.2 [2,5,12,14,18] · 6.3 [4,5,6] · 6.4 [1,5,6] · 6.5 [2,5,6,8] · 6.6 [6,7,12,14,20,25] |
+| 7 | 7.1 [1,3,4,6] · 7.2 [2,5,6,8] · 7.3 [6,7,8,12,13] · 7.4 [3,8,9,10,12] · 7.5 [1,5,8] |
+
+## Type-friendly characters
+
+Checking is character by character, so every line a student types must use
+only keys a beginner can find and see clearly.
+
+- No decorative runs of symbols in typed code or expected output:
+  `=== TITLE ===`, `*****`, `-----`, `~~~`, box-drawing characters, long
+  padded spaces. Write a plain title instead (`"STUDENT ID CARD"`).
+- Plain ASCII only in code the student types: no ₹, emoji, curly quotes,
+  en/em dashes or other Unicode.
+- Code fonts must never show ligatures (`===` as ≡, `!=` as ≠, `<=` as ≤).
+  `src/index.css` and the code panes turn them off. Keep it that way for any
+  new code display.
+- Operators the lesson needs (`==`, `!=`, `<=`, `&&`, `<<`) are fine. If a
+  line is long or symbol-heavy and is not the point of the lesson, leave it
+  pre-filled instead of in `typeLines`.
+
+## Before every push
+
+Run `selfTest(unitId)` for each changed lesson and `renderCheck([...])` in the
+preview pane (see HANDOFF.md §6): every solution passes, every starter fails,
+no render errors.

@@ -128,7 +128,7 @@ export const EXERCISES = {
   report: {
     id: "report", kind: "type", title: "Marks with named limits",
     task: <>Type it and press ▶ Run. Two constants, used by name. <code>marks &gt;= PASS_MARK</code> gives <code>true</code> or <code>false</code> (Module 5 has all the operators).</>,
-    show: REPORT, starter: "", solution: REPORT,
+    show: REPORT, typeLines: [1, 3, 4, 7], solution: REPORT,
     hints: ["final int MAX_MARKS = 50;", "100.0 (with .0) keeps the division a double.", "The brackets around (marks >= PASS_MARK) matter: they make Java compare first, then join the text."],
     tests: [{ expect: "Marks: 38/50\nPercent: 76.0\nPassed: true" }],
     requires: [{ re: /final\s+int\s+MAX_MARKS/, msg: "MAX_MARKS must be a final int." }, { re: /final\s+int\s+PASS_MARK/, msg: "PASS_MARK must be a final int." }],

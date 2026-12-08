@@ -294,7 +294,7 @@ export const EXERCISES = {
   two: {
     id: "two", kind: "type", title: "One class, two students",
     task: <>Type this program, then press ▶ Run. One blueprint (<code>Student</code>), two objects (<code>a</code> and <code>b</code>).</>,
-    show: TWO, starter: "", solution: TWO,
+    show: TWO, typeLines: [1, 5, 12, 13, 20], solution: TWO,
     hints: ["Write class Student first: two fields, then the introduce() method.", "Then public class Main with main. Each object needs: Student x = new Student(); and two lines setting its fields.", "The + sign joins pieces of text together."],
     tests: [{ expect: "Hi, I am Asha from CSE\nHi, I am Ravi from ECE" }],
     requires: [{ re: /new\s+Student\s*\(\s*\)[\s\S]*new\s+Student\s*\(\s*\)/, msg: "Make two objects, each with new Student()." }],

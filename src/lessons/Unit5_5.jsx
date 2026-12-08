@@ -164,7 +164,7 @@ export const EXERCISES = {
   chain: {
     id: "chain", kind: "type", title: "Right to left, top to bottom",
     task: <>Type it and press ▶ Run. Before you run, guess each line: the assignment chain, <code>+=</code> with a <code>*</code> inside, unary minus, and a mix of <code>&gt;</code>, <code>%</code>, <code>==</code> and <code>&&</code>.</>,
-    show: CHAIN, starter: "", solution: CHAIN,
+    show: CHAIN, typeLines: [1, 4, 7, 10], solution: CHAIN,
     hints: ["a = b = c = 7 runs right to left: all three become 7.", "x += 3 * 2 works out 3 * 2 first, then adds: 16.", "-x * 2 + 1: unary minus first, so -16 * 2 + 1."],
     tests: [{ expect: "21\n16\n-31\ntrue" }],
     requires: [{ re: /a\s*=\s*b\s*=\s*c\s*=\s*7/, msg: "Keep the chain: a = b = c = 7;" }],

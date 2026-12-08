@@ -240,7 +240,7 @@ export const EXERCISES = {
   student: {
     id: "student", kind: "type", title: "All three kinds in one class",
     task: <>This is the classic syllabus example. Type it and press ▶ Run. Spot the instance variables, the static one and the local one as you type.</>,
-    show: STUDENT, starter: "", solution: STUDENT,
+    show: STUDENT, typeLines: [2, 4, 7, 12], solution: STUDENT,
     hints: ["Instance: String name; int age; (no static).", "Static: static String college = \"ABC\";", "Local: int marks = 90; inside showDetails()."],
     tests: [{ expect: "Name: Arun\nAge: 20\nCollege: ABC\nMarks: 90\nName: Priya\nAge: 21\nCollege: ABC\nMarks: 90" }],
     requires: [{ re: /static\s+String\s+college/, msg: "college must be static." }, { re: /void\s+showDetails\s*\(\s*\)\s*\{[^}]*int\s+marks\s*=/, msg: "marks is a local variable inside showDetails()." }],

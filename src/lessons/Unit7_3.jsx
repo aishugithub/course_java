@@ -224,7 +224,7 @@ export const EXERCISES = {
   rev: {
     id: "rev", kind: "type", title: "Reverse in place",
     task: <>The question-bank program, done properly: the array itself is reversed, not just printed backwards. Type it and run.</>,
-    show: REV, starter: "", solution: REV,
+    show: REV, typeLines: [6, 7, 8, 12, 13], solution: REV,
     hints: ["i starts at 0, j at a.length - 1; loop while (i < j).", "Three-line swap with temp, then i++ and j--."],
     tests: [{ expect: "50 40 30 20 10" }],
     requires: [{ re: /temp/, msg: "Swap with a temp variable." }],

@@ -177,7 +177,7 @@ export const EXERCISES = {
   full: {
     id: "full", kind: "type", title: "The Number Detective",
     task: <>Type the whole detective and run it. Then try <code>n = 1221</code>, <code>n = 97</code> and <code>n = 370</code>.</>,
-    show: FULL, starter: "", solution: FULL,
+    show: FULL, typeLines: [6, 7, 12, 14, 20, 25], solution: FULL,
     hints: ["One while loop does the digit work; one for loop does the prime test.", "Each case in the switch ends with break;", "(rev == n) needs brackets inside the println, or + would run first."],
     tests: [{ expect: "153 is a three-digit number\nDigit sum: 9\nReversed: 351\nPalindrome: false\nArmstrong: true\nPrime: false" }],
     requires: [{ re: /while\s*\(/, msg: "Peel the digits with a while loop." }, { re: /switch\s*\(\s*digits\s*\)/, msg: "Use switch (digits) for the size line." }, { re: /\bbreak\s*;[\s\S]*\bbreak\s*;[\s\S]*\bbreak\s*;[\s\S]*\bbreak\s*;/, msg: "The prime loop also needs a break." }],

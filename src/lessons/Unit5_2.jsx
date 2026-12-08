@@ -139,7 +139,7 @@ export const EXERCISES = {
   wallet: {
     id: "wallet", kind: "type", title: "Your wallet",
     task: <>Type it and press ▶ Run. Each line changes <code>wallet</code> in place.</>,
-    show: WALLET, starter: "", solution: WALLET,
+    show: WALLET, typeLines: [2, 4, 6, 8, 10], solution: WALLET,
     hints: ["wallet -= 120; means wallet = wallet - 120;", "wallet++; adds exactly 1."],
     tests: [{ expect: "After snacks: 380\nAfter pocket money: 430\nDoubled: 860\nFound a coin: 861" }],
     requires: [{ re: /wallet\s*\*=\s*2/, msg: "Double it with wallet *= 2;" }, { re: /wallet\s*\+\+/, msg: "Add one with wallet++;" }],
