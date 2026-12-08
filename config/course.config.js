@@ -190,6 +190,28 @@ const COURSE_CONFIG = {
           blurb: "\"Explain control statements\", entry vs exit controlled, break vs continue: exam answers, part by part." },
       ],
     },
+    {
+      moduleId:    "M7",
+      moduleTitle: "Arrays: One Name, a Hundred Values",
+      icon:        "",
+      blurb: "Sixty students' marks in sixty variables? Never. Line them up in one array, walk the row, then step up to rows and columns and crack every matrix program.",
+      units: [
+        { unitId: "Unit7_1", title: "One Name, Many Boxes: Arrays",
+          blurb: "Declare, create, fill. Watch the boxes appear on the heap, then ask for box 5 of 5 and meet Java's loudest exception." },
+        { unitId: "Unit7_2", title: "Walking the Row: Sum, Average, Largest",
+          blurb: "One loop, every box: total the marks, dodge the 409 / 5 trap, and find the topper without starting max at 0." },
+        { unitId: "Unit7_3", title: "Search, Reverse, Sort",
+          blurb: "Find a roll number and break, flip the row with two-ended swaps, and watch big numbers bubble to the top." },
+        { unitId: "Unit7_4", title: "Rows and Columns: 2-D Arrays",
+          blurb: "A seating chart in one variable: m[row][col], an array of arrays, and the nested loop that walks it like a clock." },
+        { unitId: "Unit7_5", title: "Matrix Programs: Add, Subtract, Diagonals",
+          blurb: "Partners in the same seat add up. Then r == c and r + c == n − 1: both diagonals in one loop." },
+        { unitId: "Unit7_6", title: "Capstone: The Marks Register",
+          blurb: "Four students, three subjects: totals, averages, the topper and each subject's best, all from one 2-D array." },
+        { unitId: "Unit7_T", title: "Theory Corner",
+          blurb: "\"Describe arrays and their types\", 1-D vs 2-D, C arrays vs Java arrays: exam answers, part by part." },
+      ],
+    },
   ],
 };
 

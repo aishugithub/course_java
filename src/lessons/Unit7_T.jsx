@@ -1,0 +1,244 @@
+import { useState } from "react";
+import LessonShell, { P, KeyIdea, Note, CodeBlock } from "../kit/Lesson.jsx";
+import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
+
+const pill = (on, col = T.navy) => ({
+  padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 13,
+  border: `1.5px solid ${on ? col : T.border}`, background: on ? col : T.card, color: on ? "#fff" : T.slate,
+});
+
+// ── Flashcards ──
+const CARDS = [
+  ["Array", T.blue, "A fixed-size collection of values of the same type, stored under one name and reached by an index.", "A row of numbered lockers", "int[] marks = new int[5];"],
+  ["Index", T.teal, "The position number of an element. Starts at 0; the last is length − 1.", "Locker number", "marks[0] is the first element"],
+  ["length", T.teal, "A field holding the number of elements. Fixed once the array is created.", "How many lockers in the row", "marks.length"],
+  ["Two-dimensional array", T.purple, "An array of arrays: elements arranged in rows and columns, reached by two indexes.", "A classroom seating chart", "int[][] m = new int[3][4];"],
+  ["Jagged array", T.purple, "A 2-D array whose rows have different lengths.", "A theatre with shorter front rows", "int[][] j = new int[3][];"],
+  ["ArrayIndexOutOfBoundsException", T.red, "Run-time error thrown when an index is below 0 or ≥ length.", "Asking for locker 6 in a row of 5", "marks[5] when length is 5"],
+];
+
+function Flashcards() {
+  const [flip, setFlip] = useState({});
+  return (
+    <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", margin: "6px 0 10px" }}>
+      {CARDS.map(([term, col, def, ex, code], i) => (
+        <div key={term} onClick={() => setFlip({ ...flip, [i]: !flip[i] })} style={{ cursor: "pointer", minHeight: 150, border: `2px solid ${col}`, borderRadius: 14, padding: "12px 14px", background: flip[i] ? tint(col, "0C") : T.card }}>
+          {!flip[i] ? (
+            <div style={{ height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: 6 }}>
+              <div style={{ fontSize: 18, fontWeight: 700, color: col, textAlign: "center", wordBreak: "break-word" }}>{term}</div>
+              <div style={{ fontSize: 12, color: T.muted }}>Say the definition aloud, then tap</div>
+            </div>
+          ) : (
+            <div style={{ fontSize: 13.5, color: T.slate, lineHeight: 1.55 }}>
+              <div style={{ fontWeight: 700, color: col, marginBottom: 3, wordBreak: "break-word" }}>{term}</div>
+              {def}
+              <div style={{ marginTop: 6 }}>🌍 {ex}</div>
+              <div style={{ marginTop: 6, fontFamily: CODE_FONT, fontSize: 12.5, color: T.navy, background: T.codeBg, borderRadius: 6, padding: "3px 7px" }}>{code}</div>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Differences ──
+const DIFFS = {
+  dim: { a: "1-D array", b: "2-D array", rows: [
+    ["One index: a[i]", "a"], ["Two indexes: m[r][c]", "b"], ["Elements in a single row", "a"],
+    ["Elements in rows and columns", "b"], ["Walked with one loop", "a"], ["Walked with nested loops", "b"],
+    ["int[] a = {1, 2, 3};", "a"], ["int[][] m = {{1, 2}, {3, 4}};", "b"],
+  ] },
+  lang: { a: "C array", b: "Java array", rows: [
+    ["No bounds check: a wrong index reads garbage", "a"], ["Every index checked: ArrayIndexOutOfBoundsException", "b"],
+    ["Doesn't know its own length; pass n separately", "a"], ["Carries .length with it", "b"],
+    ["Local array boxes start with garbage", "a"], ["Boxes start with default values (0, false, null)", "b"],
+    ["int a[5];", "a"], ["int[] a = new int[5];", "b"],
+  ] },
+  vv: { a: "Ordinary variable", b: "Array", rows: [
+    ["Holds one value", "a"], ["Holds many values of one type", "b"], ["A primitive variable stores the value itself", "a"],
+    ["The variable stores a reference to boxes on the heap", "b"], ["Can't be walked with a loop", "a"], ["Index can be a loop variable", "b"],
+  ] },
+  loop: { a: "for loop", b: "for-each loop", rows: [
+    ["Has an index i", "a"], ["No index", "b"], ["Can change elements: a[i] = 0", "a"],
+    ["Loop variable is a copy: can't change elements", "b"], ["Can visit part of the array or go backwards", "a"], ["Always visits every element, first to last", "b"],
+  ] },
+};
+
+function DiffTable() {
+  const [k, setK] = useState("dim");
+  const [pick, setPick] = useState({});
+  const d = DIFFS[k];
+  const placed = (side) => d.rows.filter(([t, a]) => pick[k + t] === side && a === side).map(([t]) => t);
+  return (
+    <div style={{ margin: "6px 0 10px" }}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+        {Object.entries(DIFFS).map(([key, v]) => <button key={key} onClick={() => setK(key)} style={pill(k === key)}>{v.a} vs {v.b}</button>)}
+      </div>
+      <div style={{ display: "grid", gap: 6 }}>
+        {d.rows.map(([t, a]) => {
+          const p = pick[k + t];
+          if (p === a) return null;
+          return (
+            <div key={t} style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", border: `1.5px solid ${p ? T.red : T.border}`, borderRadius: 10, padding: "6px 10px", background: T.card }}>
+              <span style={{ flex: "1 1 240px", fontSize: 14 }}>{t}</span>
+              <button onClick={() => setPick({ ...pick, [k + t]: "a" })} style={pill(false, T.purple)}>← {d.a}</button>
+              <button onClick={() => setPick({ ...pick, [k + t]: "b" })} style={pill(false, T.teal)}>{d.b} →</button>
+              {p && <span style={{ fontSize: 12.5, color: T.red }}>Not that one</span>}
+            </div>
+          );
+        })}
+      </div>
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12, fontSize: 14 }}>
+        <thead><tr>{[d.a, d.b].map((h, i) => <th key={h} style={{ textAlign: "left", padding: "8px 10px", background: tint(i ? T.teal : T.purple, "14"), color: i ? T.teal : T.purple, border: `1px solid ${T.border}` }}>{h}</th>)}</tr></thead>
+        <tbody>
+          {Array.from({ length: d.rows.length / 2 }).map((_, r) => (
+            <tr key={r}>{["a", "b"].map((s) => <td key={s} style={{ padding: "7px 10px", border: `1px solid ${T.border}`, color: T.slate, background: T.card, height: 22 }}>{placed(s)[r] || ""}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+      <div style={{ fontSize: 13, color: T.muted, marginTop: 6 }}>Sort every statement; the exam-ready table fills itself in.</div>
+    </div>
+  );
+}
+
+// ── Long answer ──
+const PARTS = [
+  ["Definition", "An array is a fixed-size collection of elements of the same data type, stored under one name. Each element is reached by an index from 0 to length − 1. In Java an array is an object: the variable holds a reference, and the elements live on the heap."],
+  ["Declaration, creation, initialisation", "Declare: int[] a;  Create: a = new int[5]; (elements get default values: 0, 0.0, false, null).  Initialise directly: int[] a = {10, 20, 30};  Access: a[0] = 15;  Size: a.length."],
+  ["Type 1: one-dimensional array", "Elements in a single row, one index. Example: int[] marks = {72, 85, 90}; walked with for (int i = 0; i < marks.length; i++). Used for lists: marks, prices, roll numbers."],
+  ["Type 2: two-dimensional array", "An array of arrays: rows and columns, two indexes m[r][c]. Example: int[][] m = new int[2][3]; m.length is the number of rows, m[0].length the number of columns. Walked with nested loops. Used for matrices and tables."],
+  ["Type 3: multidimensional and jagged arrays", "Arrays with more dimensions, e.g. int[][][] cube = new int[2][3][4]. A jagged array is a 2-D array whose rows have different lengths: int[][] j = new int[3][]; j[0] = new int[2]; j[1] = new int[4];"],
+  ["Features / advantages", "Fast access by index; one loop handles any size; bounds checked at run time (ArrayIndexOutOfBoundsException); default values; length built in. Limitation: size is fixed once created, and all elements must be the same type."],
+  ["Example program with output", "A program that stores marks in a 1-D array and prints the sum and average, or adds two 2-D matrices, with its output written below the code."],
+];
+
+function LongAnswer() {
+  const [open, setOpen] = useState({});
+  const [tick, setTick] = useState({});
+  const n = PARTS.filter((_, i) => tick[i]).length;
+  return (
+    <div style={{ margin: "6px 0 10px" }}>
+      <div style={{ border: `1.5px solid ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 12, padding: "10px 14px", fontSize: 15, marginBottom: 10 }}>
+        <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.2 }}>QUESTION BANK</span><br />
+        <strong>Describe arrays and their types.</strong>
+      </div>
+      <div style={{ fontSize: 13.5, color: T.slate, marginBottom: 8 }}>Write your answer on paper first. Then open each part, compare, and tick it if yours had it.</div>
+      {PARTS.map(([h, txt], i) => (
+        <div key={h} style={{ border: `1px solid ${tick[i] ? T.green : T.border}`, borderRadius: 10, background: T.card, marginBottom: 6 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px" }}>
+            <input type="checkbox" checked={!!tick[i]} onChange={() => setTick({ ...tick, [i]: !tick[i] })} style={{ accentColor: T.green, width: 17, height: 17 }} />
+            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ flex: 1, cursor: "pointer", fontWeight: 700, fontSize: 14.5 }}>{h}</span>
+            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ cursor: "pointer", color: T.muted }}>{open[i] ? "▲" : "▼ model"}</span>
+          </div>
+          {open[i] && <div style={{ padding: "0 12px 10px 37px", fontSize: 14, color: T.slate, lineHeight: 1.65 }}>{txt}</div>}
+        </div>
+      ))}
+      <div style={{ fontSize: 14, marginTop: 8, color: n === PARTS.length ? T.green : T.slate }}>Your answer covered <strong>{n} / {PARTS.length}</strong> parts.{n === PARTS.length && " Full marks shape ✓"}</div>
+    </div>
+  );
+}
+
+// ── QB program finder ──
+const QB = [
+  ["Largest and smallest element", "max = a[0], min = a[0]; loop from 1", "Lesson 7.2"],
+  ["Sum and average", "sum loop; (double) sum / a.length", "Lesson 7.2"],
+  ["Reverse an array", "swap a[i] and a[j] with temp while i < j", "Lesson 7.3"],
+  ["Linear search", "pos = -1; break on match; check pos after", "Lesson 7.3"],
+  ["Bubble sort", "n − 1 passes; swap if a[j] > a[j + 1]", "Lesson 7.3"],
+  ["Matrix addition", "c[r][c] = a[r][c] + b[r][c] in nested loops", "Lesson 7.5"],
+  ["Matrix subtraction", "same loops, − instead of +", "Lesson 7.5"],
+  ["Diagonal sum", "m[i][i]; secondary m[i][n − 1 − i]", "Lesson 7.5"],
+];
+function Finder() {
+  const [open, setOpen] = useState(null);
+  return (
+    <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", margin: "6px 0 10px" }}>
+      {QB.map(([q, how, where], i) => (
+        <div key={q} onClick={() => setOpen(open === i ? null : i)} style={{ cursor: "pointer", border: `1.5px solid ${open === i ? T.green : T.border}`, borderRadius: 10, padding: "8px 12px", background: open === i ? tint(T.green, "08") : T.card }}>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>{q}</div>
+          {open === i ? <div style={{ fontSize: 13, marginTop: 4 }}><span style={{ fontFamily: CODE_FONT, color: T.green }}>{how}</span><br /><span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze }}>{where}</span></div>
+            : <div style={{ fontSize: 12, color: T.muted }}>Name the key idea, then tap</div>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const PROGRAM = `public class Main {
+    public static void main(String[] args) {
+        int[] marks = {72, 85, 90, 64, 98};          // 1-D array
+        int sum = 0;
+        for (int i = 0; i < marks.length; i++) {
+            sum += marks[i];
+        }
+        System.out.println("Sum: " + sum);
+        System.out.println("Average: " + (double) sum / marks.length);
+
+        int[][] a = {{1, 2}, {3, 4}};                // 2-D arrays
+        int[][] b = {{5, 6}, {7, 8}};
+        for (int r = 0; r < a.length; r++) {
+            for (int c = 0; c < a[r].length; c++) {
+                System.out.print((a[r][c] + b[r][c]) + " ");
+            }
+            System.out.println();
+        }
+    }
+}
+// Output:
+// Sum: 409
+// Average: 81.8
+// 6 8
+// 10 12`;
+
+const sections = [
+  {
+    label: "Flashcards", kicker: "DEFINITIONS", title: "Six terms, one line each",
+    blocks: [
+      <P>Every array answer is built from these words. Say each definition aloud before you flip the card.</P>,
+      <Flashcards />,
+      <KeyIdea>Same type, one name, index from 0, fixed length.</KeyIdea>,
+    ],
+  },
+  {
+    label: "Differences", kicker: "DIFFERENTIATE", title: "Four pairs examiners love",
+    blocks: [
+      <P>Sort the statements; the answer table builds itself.</P>,
+      <DiffTable />,
+      <KeyIdea>Write differences as a two-column table, each row comparing the <em>same</em> aspect, with an example row at the end.</KeyIdea>,
+    ],
+  },
+  {
+    label: "Long Answer", kicker: "LONG ANSWER", title: "Arrays and their types",
+    blocks: [
+      <P>The question bank's array question (syllabus Unit I). A full answer has a definition, how to declare and create, each type with an example, and a program with output:</P>,
+      <LongAnswer />,
+      <CodeBlock title="The example program to write (1-D and 2-D, with output)" code={PROGRAM} />,
+      <Note color={T.purple} icon="💡">Memory trick: <strong>"Same, Single, Zero, Fixed"</strong>: same type, single name, index from zero, fixed size. Then the types: one row (1-D), rows and columns (2-D), uneven rows (jagged).</Note>,
+      <KeyIdea>Definition + declare/create + 1-D, 2-D, jagged with examples + a program with output = a complete answer.</KeyIdea>,
+    ],
+  },
+  {
+    label: "QB Programs", kicker: "PROGRAM QUESTIONS", title: "Eight programs, one key idea each",
+    blocks: [
+      <P>Every array program in the question bank and course plan. Before tapping, say the one idea that cracks it:</P>,
+      <Finder />,
+      <KeyIdea>In the exam, write the key idea as a comment above your code. If the program has a small slip, the examiner can still see you knew the method.</KeyIdea>,
+    ],
+  },
+];
+
+const quiz = [
+  { q: "Which statement about Java arrays is FALSE?", options: ["All elements have the same type", "The first index is 0", "The size can grow after creation", "length gives the number of elements"], answer: 2, explain: "An array's size is fixed once it's created. (Java's ArrayList can grow, but it is a class, not an array.)" },
+  { q: "int[][] m = new int[3][]; is an example of…", options: ["A compile error", "The start of a jagged array", "A 1-D array", "A 3×3 matrix"], answer: 1, explain: "The rows are created later, each with its own length." },
+  { q: "What does a Java array variable actually hold?", options: ["All the elements", "A reference to the elements on the heap", "Only the first element", "The length"], answer: 1, explain: "Arrays are objects. The variable holds a reference, which is why b = a makes two names for one array." },
+  { q: "Accessing a[a.length] throws…", options: ["NullPointerException", "ArithmeticException", "ArrayIndexOutOfBoundsException", "Nothing, it returns 0"], answer: 2, explain: "The last valid index is a.length − 1." },
+];
+
+export default function Unit7_T(props) {
+  return (
+    <LessonShell {...props} unitId="Unit7_T" crumb="MODULE 7 › THEORY CORNER" title="Theory Corner: Arrays"
+      sections={sections} quiz={quiz}
+      next={{ title: "Module 7 complete! That covers syllabus Unit I", text: "History, objects, data, operators, decisions, loops and arrays: every topic of syllabus Unit I is done. Revise with the Theory Corners before your test." }} />
+  );
+}
