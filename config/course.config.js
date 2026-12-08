@@ -212,6 +212,28 @@ const COURSE_CONFIG = {
           blurb: "\"Describe arrays and their types\", 1-D vs 2-D, C arrays vs Java arrays: exam answers, part by part." },
       ],
     },
+    {
+      moduleId:    "M8",
+      moduleTitle: "Building Classes: Methods, Constructors and Access",
+      icon:        "",
+      blurb: "Your objects only held data so far. Teach them to act, to be born ready, to guard their own fields, and to share what the whole class needs.",
+      units: [
+        { unitId: "Unit8_1", title: "Teach It to Do Things: Methods",
+          blurb: "Change the pass mark in one place, not sixty. Parameters in, a value out, and a stack frame that vanishes on return." },
+        { unitId: "Unit8_2", title: "Where Variables Live: Scope and Lifetime",
+          blurb: "Why main can't see a method's local, why name = name does nothing, and how long every variable really lives." },
+        { unitId: "Unit8_3", title: "Born Ready: Constructors",
+          blurb: "new Student(\"Asha\", 19) and the object arrives filled in. Default, parameterised, copy, and the void that breaks them all." },
+        { unitId: "Unit8_4", title: "Lock the Fields: Access Specifiers",
+          blurb: "Anyone can type a.balance = -5000. Until private. Four levels of access, and setters that say no." },
+        { unitId: "Unit8_5", title: "No Object Needed: Static and Factory Methods",
+          blurb: "Math.sqrt without a Math object, one counter every student shares, and Pizza.margherita() instead of four mystery arguments." },
+        { unitId: "Unit8_6", title: "Capstone: The Bank",
+          blurb: "Private balances, numbered accounts, a factory front door, and withdrawals that refuse to overdraw. Try to cheat it." },
+        { unitId: "Unit8_T", title: "Theory Corner",
+          blurb: "Constructors and their types, access specifiers, static vs instance, local vs instance: exam answers, part by part." },
+      ],
+    },
   ],
 };
 

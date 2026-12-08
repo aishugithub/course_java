@@ -239,6 +239,6 @@ export default function Unit7_T(props) {
   return (
     <LessonShell {...props} unitId="Unit7_T" crumb="MODULE 7 › THEORY CORNER" title="Theory Corner: Arrays"
       sections={sections} quiz={quiz}
-      next={{ title: "Module 7 complete! That covers syllabus Unit I", text: "History, objects, data, operators, decisions, loops and arrays: every topic of syllabus Unit I is done. Revise with the Theory Corners before your test." }} />
+      next={{ title: "Module 7 complete! That covers syllabus Unit I", text: "History, objects, data, operators, decisions, loops and arrays: every topic of syllabus Unit I is done. Next, Module 8: methods, constructors and access, the start of syllabus Unit II." }} />
   );
 }
