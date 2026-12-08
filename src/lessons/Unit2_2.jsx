@@ -253,7 +253,7 @@ export const EXERCISES = {
         System.out.println(7 * 24);
     }
 }`,
-    starter: "",
+    typeLines: [3, 6],
     solution: `public class Main {
     public static void main(String[] args) {
         System.out.println("Compiled by javac");

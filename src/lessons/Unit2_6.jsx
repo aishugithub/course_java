@@ -70,7 +70,7 @@ function Travel() {
 // ── Exercises ──
 const ID = `public class Main {
     public static void main(String[] args) {
-        System.out.println("=== STUDENT ID CARD ===");
+        System.out.println("STUDENT ID CARD");
         System.out.println("JAVA COMMUNITY");
         System.out.println("Name: Priya Raman");
         System.out.println("Roll No: 24CSE107");
@@ -78,19 +78,19 @@ const ID = `public class Main {
         System.out.println("Valid: 2024 - 2028");
     }
 }`;
-const ID_OUT = "=== STUDENT ID CARD ===\nJAVA COMMUNITY\nName: Priya Raman\nRoll No: 24CSE107\nBranch: B.Tech CSE\nValid: 2024 - 2028";
+const ID_OUT = "STUDENT ID CARD\nJAVA COMMUNITY\nName: Priya Raman\nRoll No: 24CSE107\nBranch: B.Tech CSE\nValid: 2024 - 2028";
 
 export const EXERCISES = {
   idCard: {
     id: "idCard", kind: "type", title: "Step 1 · Type the ID card",
     task: <>Type this student ID card and run it. Watch the capitals and the colons.</>,
-    show: ID, starter: "", solution: ID,
+    show: ID, typeLines: [2, 5, 6], solution: ID,
     hints: ["6 println lines inside main.", "Each label is followed by a colon and one space: \"Name: \"."],
     tests: [{ expect: ID_OUT }],
   },
   myId: {
     id: "myId", kind: "modify", title: "Step 2 · Make it yours",
-    task: <>Change the card to <strong>your</strong> name, roll number and branch. Keep the layout: 6 lines, the <code>=== STUDENT ID CARD ===</code> title, the <code>JAVA COMMUNITY</code> line, and the four labels <code>Name</code>, <code>Roll No</code>, <code>Branch</code>, <code>Valid</code>.</>,
+    task: <>Change the card to <strong>your</strong> name, roll number and branch. Keep the layout: 6 lines, the <code>STUDENT ID CARD</code> title, the <code>JAVA COMMUNITY</code> line, and the four labels <code>Name</code>, <code>Roll No</code>, <code>Branch</code>, <code>Valid</code>.</>,
     starter: ID,
     solution: ID.replace("Priya Raman", "Arjun K").replace("24CSE107", "24ECE042").replace("B.Tech CSE", "B.Tech ECE"),
     hints: ["Only change the text inside the quotes.", "Keep the label part (\"Name: \") and change what comes after it."],
@@ -98,7 +98,7 @@ export const EXERCISES = {
       check: (out) => {
         const l = out.replace(/\r/g, "").split("\n").filter((s) => s.trim() !== "");
         if (l.length !== 6) return `Keep 6 lines (you have ${l.length}).`;
-        if (!/ID CARD/i.test(l[0])) return "Line 1 should be the title: === STUDENT ID CARD ===";
+        if (!/ID CARD/i.test(l[0])) return "Line 1 should be the title: STUDENT ID CARD";
         for (const [i, lab] of [[2, "Name"], [3, "Roll No"], [4, "Branch"], [5, "Valid"]]) if (!l[i].startsWith(lab)) return `Line ${i + 1} should start with "${lab}".`;
         if (l[2].includes("Priya Raman") && l[3].includes("24CSE107")) return "Now put YOUR name and roll number in.";
         return null;
@@ -169,7 +169,7 @@ export const EXERCISES = {
 }`,
     solution: `public class Main {
     public static void main(String[] args) {
-        System.out.println("=== MONDAY ===");
+        System.out.println("MONDAY");
         System.out.println("9:00 - Java (OOP)");
         System.out.println("10:00 - Maths II");
         System.out.println("11:15 - Physics Lab");

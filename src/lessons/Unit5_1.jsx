@@ -197,7 +197,7 @@ export const EXERCISES = {
   time: {
     id: "time", kind: "type", title: "A movie in hours and minutes",
     task: <>Type it and press ▶ Run. <code>/</code> gives the whole hours, <code>%</code> the minutes left over. (The last line prints 1, which means odd.)</>,
-    show: TIME, starter: "", solution: TIME,
+    show: TIME, typeLines: [1, 4, 5], solution: TIME,
     hints: ["int hours = movie / 60;  int mins = movie % 60;", "Put the % in brackets inside the String: (movie % 2)"],
     tests: [{ expect: "2 h 15 min\nIs it even? 1" }],
     requires: [{ re: /movie\s*%\s*60/, msg: "Work out the minutes with movie % 60." }],

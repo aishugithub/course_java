@@ -184,7 +184,7 @@ export const EXERCISES = {
   v1: {
     id: "v1", kind: "type", title: "Version 1: fields and a total",
     task: <>Type it and press ▶ Run. The fields hold the data; the method works out the total in a local variable.</>,
-    show: V1, starter: "", solution: V1,
+    show: V1, typeLines: [10, 19, 20, 27], solution: V1,
     hints: ["Six fields: String name; int rollNo; char section; int m1; int m2; int m3;", "Inside printReport(): int total = m1 + m2 + m3;", "In main, the section is a char: s.section = 'B';"],
     tests: [{ expect: "Name: Asha\nRoll: 21\nSection: B\nTotal: 255" }],
     requires: [{ re: /char\s+section/, msg: "section is a char." }, { re: /void\s+printReport\s*\(\s*\)\s*\{[^}]*int\s+total\s*=/, msg: "Work out total in a local variable inside printReport()." }],

@@ -156,7 +156,7 @@ export const EXERCISES = {
   card: {
     id: "card", kind: "type", title: "A greeting card",
     task: <>Type this program — every word you just hovered over — then press ▶ Run.</>,
-    show: CARD, starter: "", solution: CARD,
+    show: CARD, typeLines: [2, 4, 5], solution: CARD,
     hints: ["Start with the two skeleton lines: public class Main { and public static void main(String[] args) {", "Four println lines, each ending with ;", "Close with two } — one for main, one for the class."],
     tests: [{ expect: CARD_OUT }],
   },

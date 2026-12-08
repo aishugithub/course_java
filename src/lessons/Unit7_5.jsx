@@ -150,7 +150,7 @@ export const EXERCISES = {
   add: {
     id: "add", kind: "type", title: "Matrix addition",
     task: <>The question-bank program. Type it and run. Then change <code>+</code> to <code>-</code>: subtraction is the same program.</>,
-    show: ADD, starter: "", solution: ADD,
+    show: ADD, typeLines: [1, 5, 8], solution: ADD,
     hints: ["int[][] sum = new int[2][2]; makes the result grid.", "sum[r][c] = a[r][c] + b[r][c]; inside both loops."],
     tests: [{ expect: "6 8\n10 12" }],
     requires: [{ re: /a\s*\[\s*r\s*\]\s*\[\s*c\s*\]\s*\+\s*b\s*\[\s*r\s*\]\s*\[\s*c\s*\]/, msg: "Add matching cells: a[r][c] + b[r][c]." }],

@@ -173,7 +173,7 @@ export const EXERCISES = {
   pour: {
     id: "pour", kind: "type", title: "Three pours",
     task: <>Type it and press ▶ Run. One automatic pour (int → double), one forced cast (double → int), and a char turned into its number.</>,
-    show: POUR, starter: "", solution: POUR,
+    show: POUR, typeLines: [2, 4, 8, 12], solution: POUR,
     hints: ["Widening needs nothing: double d = marks;", "Narrowing needs the cast in brackets: int rupees = (int) price;", "char → int is automatic too: int code = grade;"],
     tests: [{ expect: "87.0\n99\n65" }],
     requires: [{ re: /\(\s*int\s*\)\s*price/, msg: "Cast the price: (int) price" }],

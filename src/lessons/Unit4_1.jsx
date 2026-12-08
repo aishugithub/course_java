@@ -172,7 +172,7 @@ export const EXERCISES = {
   profile: {
     id: "profile", kind: "type", title: "A student profile in five types",
     task: <>Type this program and press ▶ Run. Five different boxes, five different types. Watch the <code>L</code> on the mobile number.</>,
-    show: PROFILE, starter: "", solution: PROFILE,
+    show: PROFILE, typeLines: [1, 4, 5, 6], solution: PROFILE,
     hints: ["Each line: type, name, =, value, ;", "The mobile number needs an L at the end: 9876543210L", "char uses single quotes: 'B'. boolean is just true, no quotes."],
     tests: [{ expect: "Age: 18\nMobile: 9876543210\nCGPA: 8.75\nSection: B\nHosteller: true" }],
     requires: [{ re: /long\s+mobile/, msg: "Keep mobile as a long." }, { re: /char\s+section\s*=\s*'B'/, msg: "section is a char: char section = 'B';" }],

@@ -158,7 +158,7 @@ export const EXERCISES = {
   tickets: {
     id: "tickets", kind: "type", title: "Make objects, let them go",
     task: <>Type the program you just traced. You'll learn loops properly in Module 6 — for now, just watch three objects get made and printed.</>,
-    show: LOOP, starter: "", solution: LOOP,
+    show: LOOP, typeLines: [1, 4], solution: LOOP,
     hints: ["for (int i = 1; i <= 3; i++) {  — note the two semicolons inside the brackets.", "new String(\"Ticket \" + i) — space after Ticket, inside the quotes.", "Three } at the end: loop, main, class."],
     tests: [{ expect: LOOP_OUT }],
     requires: [{ re: /new\s+String/, msg: "Keep the new String(…) — that's the object being created." }],

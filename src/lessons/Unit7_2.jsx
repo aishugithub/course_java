@@ -147,7 +147,7 @@ export const EXERCISES = {
   sumAvg: {
     id: "sumAvg", kind: "type", title: "Sum and average",
     task: <>The question-bank program. Type and run it, then delete <code>(double)</code> and see what happens to the average.</>,
-    show: SUMAVG, starter: "", solution: SUMAVG,
+    show: SUMAVG, typeLines: [2, 5, 6, 8], solution: SUMAVG,
     hints: ["Loop condition: i < marks.length (not <=).", "double avg = (double) sum / marks.length;"],
     tests: [{ expect: "Sum: 409\nAverage: 81.8" }],
     requires: [{ re: /marks\.length/, msg: "Use marks.length, not 5." }, { re: /\(\s*double\s*\)/, msg: "Cast sum to double before dividing." }],

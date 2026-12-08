@@ -77,7 +77,7 @@ export const EXERCISES = {
     id: "hello", kind: "type", title: "Hello from 1995",
     task: <>Type the program in the dashed box into the editor — every brace and semicolon — then press ▶ Run. The first run downloads Java into your browser (about 30 s, once).</>,
     show: HELLO,
-    starter: "",
+    typeLines: [1, 3],
     solution: HELLO,
     hints: ["Start with  public class Main {  and end with  }", "Each println line ends with a semicolon ;", "Capital S in System and String; lowercase out and println."],
     tests: [{ expect: HELLO_OUT }],

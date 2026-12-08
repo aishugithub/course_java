@@ -180,7 +180,7 @@ export const EXERCISES = {
   elig: {
     id: "elig", kind: "type", title: "Who gets what?",
     task: <>Type it and press ▶ Run. Every comparison stores a <code>boolean</code>.</>,
-    show: ELIG, starter: "", solution: ELIG,
+    show: ELIG, typeLines: [5, 6, 7, 8], solution: ELIG,
     hints: ["boolean scholarship = marks >= 90 && age < 21;", "The last line needs brackets: !(age > 60)"],
     tests: [{ expect: "Can vote: true\nScholarship: false\nDiscount: false\nNot senior: true" }],
     requires: [{ re: /&&/, msg: "The scholarship rule needs &&." }, { re: /\|\|/, msg: "The discount rule needs ||." }],

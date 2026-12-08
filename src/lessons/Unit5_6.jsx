@@ -142,7 +142,7 @@ export const EXERCISES = {
   v2: {
     id: "v2", kind: "type", title: "Version 2: subtotal and GST",
     task: <>Type it and press ▶ Run. 2 dosas and 3 coffees come to 195; 5% of that, in whole rupees, is 9.</>,
-    show: V2, starter: "", solution: V2,
+    show: V2, typeLines: [2, 5, 6, 7], solution: V2,
     hints: ["subtotal = dosa * 2 + coffee * 3: the * are done before the +.", "gst = subtotal * 5 / 100: multiply first (975), then divide (9)."],
     tests: [{ expect: "Subtotal: 195\nGST: 9\nTotal: 204" }],
     requires: [{ re: /subtotal\s*\*\s*5\s*\/\s*100/, msg: "Work out GST as subtotal * 5 / 100." }],
