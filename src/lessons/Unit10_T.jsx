@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LessonShell, { P, KeyIdea, Note, CodeBlock } from "../kit/Lesson.jsx";
+import ExamAnswers from "../kit/ExamAnswer.jsx";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 
 const pill = (on, col = T.navy) => ({
@@ -110,78 +111,136 @@ function DiffTable() {
 }
 
 // ── Long answers ──
-const LONG = {
-  poly: {
-    q: "What is polymorphism? Explain compile-time and runtime polymorphism with examples.",
-    parts: [
-      ["Definition", "Polymorphism (Greek: many forms) is the ability of a single method name or call to behave differently in different situations. It is one of the four pillars of OOP."],
-      ["Types", "Compile-time (static) polymorphism, achieved by method overloading; runtime (dynamic) polymorphism, achieved by method overriding."],
-      ["Compile-time: overloading", "Several methods in a class share a name but differ in the number, type or order of parameters. The compiler chooses the version from the arguments. Example: int add(int a, int b) and double add(double a, double b). Return type alone cannot distinguish them."],
-      ["Runtime: overriding", "A subclass redefines an inherited method with the same signature. Example: class Animal { void sound() } and class Dog extends Animal { void sound() { System.out.println(\"Woof\"); } }."],
-      ["Dynamic method dispatch", "A superclass reference can refer to a subclass object: Animal a = new Dog(); a.sound(); The JVM decides at run time, from the object's type, which version to run, so Woof is printed."],
-      ["Rules of overriding", "Same name, parameters and return type; access cannot be reduced; final, static and private methods are not overridden; @Override lets the compiler check."],
-      ["Advantages", "One interface for many forms, code that works for future subclasses without change, easier extension and maintenance."],
-      ["Example program with output", "Animal with sound(); Dog and Cat override it; Animal[] holding a Dog and a Cat; a for-each loop calls a.sound(); output Woof and Meow written below."],
-    ],
-  },
-  exc: {
-    q: "What is exception handling? Explain try, catch, finally, throw and throws with an example.",
-    parts: [
-      ["Definition", "An exception is an abnormal event during execution that disrupts the normal flow. Exception handling lets the program detect it, respond, and continue instead of terminating."],
-      ["Hierarchy", "Throwable at the top; Error (serious JVM problems, not handled) and Exception; RuntimeException under Exception. Draw the tree."],
-      ["try and catch", "try encloses code that may throw. When an exception occurs, the rest of the try is skipped and control passes to the first matching catch block. Multiple catches are allowed, specific before general."],
-      ["finally", "A block that always executes after try/catch, whether or not an exception occurred. Used to close files and release resources."],
-      ["throw", "Used inside a method to throw an exception object explicitly: throw new ArithmeticException(\"Invalid\");"],
-      ["throws", "Used in a method header to declare checked exceptions the method may pass to its caller: void read() throws IOException."],
-      ["Checked vs unchecked", "Checked exceptions must be caught or declared (compile-time check); unchecked (RuntimeException) need not be."],
-      ["Example program with output", "Divide by zero inside try, catch ArithmeticException and print a message, finally prints a line, then a statement after the try shows the program continues. Output written below."],
-    ],
-  },
-  user: {
-    q: "How do you create a user-defined exception in Java? Explain with a program.",
-    parts: [
-      ["Need", "Built-in exceptions can't describe rules of your own problem (low balance, invalid age). A user-defined exception names that situation."],
-      ["Steps", "1. Create a class that extends Exception (checked) or RuntimeException (unchecked). 2. Add a constructor that passes the message to super(msg). 3. throw it where the rule is broken. 4. Declare it with throws. 5. Catch it in the caller."],
-      ["The exception class", "class LowBalanceException extends Exception { LowBalanceException(String msg) { super(msg); } }"],
-      ["Throwing it", "void withdraw(int amt) throws LowBalanceException { if (amt > balance) throw new LowBalanceException(\"Only \" + balance + \" left\"); balance -= amt; }"],
-      ["Catching it", "try { a.withdraw(900); } catch (LowBalanceException e) { System.out.println(\"Refused: \" + e.getMessage()); }"],
-      ["Output and flow", "Write the output, and note that the exception travels up the call stack until a matching catch is found."],
-    ],
-  },
-};
+const SRC = "LIKELY EXAM QUESTION · SYLLABUS UNIT III";
 
-function LongAnswer() {
-  const [k, setK] = useState("poly");
-  const [open, setOpen] = useState({});
-  const [tick, setTick] = useState({});
-  const L = LONG[k];
-  const n = L.parts.filter((_, i) => tick[k + i]).length;
-  return (
-    <div style={{ margin: "6px 0 10px" }}>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-        <button onClick={() => setK("poly")} style={pill(k === "poly", T.bronze)}>Polymorphism and its types</button>
-        <button onClick={() => setK("exc")} style={pill(k === "exc", T.bronze)}>Exception handling</button>
-        <button onClick={() => setK("user")} style={pill(k === "user", T.bronze)}>User-defined exceptions</button>
-      </div>
-      <div style={{ border: `1.5px solid ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 12, padding: "10px 14px", fontSize: 15, marginBottom: 10 }}>
-        <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.2 }}>LIKELY EXAM QUESTION</span><br />
-        <strong>{L.q}</strong>
-      </div>
-      <div style={{ fontSize: 13.5, color: T.slate, marginBottom: 8 }}>Write your answer on paper first. Then open each part, compare, and tick it if yours had it.</div>
-      {L.parts.map(([h, txt], i) => (
-        <div key={k + h} style={{ border: `1px solid ${tick[k + i] ? T.green : T.border}`, borderRadius: 10, background: T.card, marginBottom: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px" }}>
-            <input type="checkbox" checked={!!tick[k + i]} onChange={() => setTick({ ...tick, [k + i]: !tick[k + i] })} style={{ accentColor: T.green, width: 17, height: 17 }} />
-            <span onClick={() => setOpen({ ...open, [k + i]: !open[k + i] })} style={{ flex: 1, cursor: "pointer", fontWeight: 700, fontSize: 14.5 }}>{h}</span>
-            <span onClick={() => setOpen({ ...open, [k + i]: !open[k + i] })} style={{ cursor: "pointer", color: T.muted }}>{open[k + i] ? "▲" : "▼ model"}</span>
-          </div>
-          {open[k + i] && <div style={{ padding: "0 12px 10px 37px", fontSize: 14, color: T.slate, lineHeight: 1.65 }}>{txt}</div>}
-        </div>
-      ))}
-      <div style={{ fontSize: 14, marginTop: 8, color: n === L.parts.length ? T.green : T.slate }}>Your answer covered <strong>{n} / {L.parts.length}</strong> parts.{n === L.parts.length && " Full marks shape ✓"}</div>
-    </div>
-  );
+const BANK_PROGRAM = `class LowBalanceException extends Exception {
+    LowBalanceException(String msg) {
+        super(msg);
+    }
 }
+
+class Account {
+    int balance = 500;
+    void withdraw(int amount) throws LowBalanceException {
+        if (amount > balance) {
+            throw new LowBalanceException("Only " + balance + " left");
+        }
+        balance -= amount;
+        System.out.println("Withdrawn " + amount);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Account a = new Account();
+        try {
+            a.withdraw(200);
+            a.withdraw(900);
+        } catch (LowBalanceException e) {
+            System.out.println("Refused: " + e.getMessage());
+        }
+        System.out.println("Balance = " + a.balance);
+    }
+}`;
+
+export const ANSWERS = [
+  {
+    id: "poly", tab: "Polymorphism", source: SRC, marks: "5 or 12 marks",
+    q: "What is polymorphism? Explain compile-time and runtime polymorphism with examples.",
+    three: "Polymorphism means one name, many forms. Compile-time polymorphism is method overloading, decided by the compiler from the arguments; runtime polymorphism is method overriding, decided by the JVM from the actual object (dynamic method dispatch).",
+    parts: [
+      { h: "Definition",
+        core: ["**Polymorphism** (Greek: \"many forms\") is the ability of **one method name or call to behave differently** in different situations. It is one of the four pillars of OOP."],
+        more: ["Real-life example: one person is a student in class, a customer in a shop and a son or daughter at home: the same person, different behaviour in each place.",
+          { pre: "             Polymorphism\n            /            \\\n   Compile-time          Runtime\n   (static)              (dynamic)\n   method overloading    method overriding", title: "Draw the two types" }] },
+      { h: "Compile-time polymorphism: method overloading",
+        core: ["**Several methods in one class share a name but differ in the number, type or order of parameters.** The **compiler** chooses which one to call from the arguments, so it is decided at compile time.",
+          { code: "class Calc {\n    int add(int a, int b) {\n        return a + b;\n    }\n    int add(int a, int b, int c) {\n        return a + b + c;\n    }\n    double add(double a, double b) {\n        return a + b;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Calc c = new Calc();\n        System.out.println(c.add(2, 3));\n        System.out.println(c.add(2, 3, 4));\n        System.out.println(c.add(2.5, 1.5));\n    }\n}", out: "5\n9\n4.0" }],
+        more: ["Rule: the **return type alone cannot** distinguish overloaded methods; `int add(int a, int b)` and `double add(int a, int b)` together are a compile error.",
+          "If no exact match exists, Java widens the argument: `add(2, 3L)` would use a `long` or `double` version if there is one.",
+          "Real-life example: \"draw\" a line, a circle or a picture: the same verb, different inputs."] },
+      { h: "Runtime polymorphism: method overriding",
+        core: ["**A subclass redefines an inherited method with the same name, parameters and return type.** Which version runs is decided **at run time** from the actual object.",
+          { code: "class Animal {\n    void sound() { System.out.println(\"Some sound\"); }\n}\nclass Dog extends Animal {\n    @Override\n    void sound() { System.out.println(\"Woof\"); }\n}" }] },
+      { h: "Dynamic method dispatch",
+        core: ["A **superclass reference can refer to a subclass object**: `Animal a = new Dog();`. When `a.sound()` is called, the **JVM looks at the object, not the reference type**, and runs `Dog`'s version."],
+        more: [{ code: "class Animal {\n    void sound() {\n        System.out.println(\"Some sound\");\n    }\n}\n\nclass Dog extends Animal {\n    @Override\n    void sound() {\n        System.out.println(\"Woof\");\n    }\n}\n\nclass Cat extends Animal {\n    @Override\n    void sound() {\n        System.out.println(\"Meow\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Animal[] zoo = { new Animal(), new Dog(), new Cat() };\n        for (Animal a : zoo) {\n            a.sound();\n        }\n    }\n}", out: "Some sound\nWoof\nMeow" },
+          "The same line `a.sound()` prints three different things: that is runtime polymorphism. A new subclass (Cow) would work in this loop without changing it."] },
+      { h: "Rules of overriding",
+        core: ["Same name, parameters and return type; the access **cannot be reduced** (a public method stays public); `final`, `static` and `private` methods are **not** overridden; constructors are not overridden; `@Override` asks the compiler to check."] },
+      { h: "Overloading vs overriding",
+        core: [{ table: [["Point", "Overloading", "Overriding"], ["Polymorphism", "Compile-time (static)", "Runtime (dynamic)"], ["Where", "Same class", "Parent and child classes"], ["Parameters", "Must differ", "Must be the same"], ["Return type", "Can differ", "Same (or a subtype)"], ["Decided by", "Compiler, from the arguments", "JVM, from the object"], ["Inheritance needed", "No", "Yes"], ["static / final methods", "Can be overloaded", "Cannot be overridden"]] }] },
+      { h: "Advantages",
+        core: ["One interface for many forms, code that works for future subclasses without change, cleaner names (one `add` instead of `addInt`, `addDouble`), easier extension and maintenance."] },
+      { h: "Conclusion",
+        core: ["Polymorphism lets one name do many jobs: overloading chooses at compile time by parameters, overriding chooses at run time by the object."] },
+    ],
+    check: { short: "definition, the two types, overloading with a program, overriding with dynamic method dispatch, the comparison table.", full: "real-life examples, the types diagram, overloading rules, the Animal array program, rules of overriding, advantages." },
+  },
+  {
+    id: "exc", tab: "Exception handling", source: SRC, marks: "5 or 12 marks",
+    q: "What is exception handling? Explain try, catch, finally, throw and throws with an example.",
+    three: "An exception is an abnormal event at run time that disrupts the normal flow. Exception handling uses `try` (risky code), `catch` (handle it), `finally` (always runs), `throw` (raise one) and `throws` (declare one), so the program continues instead of crashing.",
+    parts: [
+      { h: "Definition",
+        core: ["An **exception** is an **abnormal event during execution** that disrupts the normal flow of the program (dividing by zero, a wrong array index, a missing file). **Exception handling** lets the program detect it, respond, and **continue instead of terminating**."],
+        more: ["Without handling, the JVM prints the error and stops; the lines after it never run:",
+          { code: "int a = 10, b = 0;\nSystem.out.println(a / b);\nSystem.out.println(\"End\");", out: "Exception in thread \"main\" java.lang.ArithmeticException: / by zero", noRun: true },
+          "Real-life example: a car has a spare tyre. A puncture (exception) does not end the journey; you handle it and drive on."] },
+      { h: "Exception hierarchy",
+        core: [{ pre: "                 Throwable\n               /           \\\n           Error           Exception\n   (StackOverflowError,    /          \\\n    OutOfMemoryError)  IOException   RuntimeException\n                       (checked)     (unchecked)\n                                     ArithmeticException\n                                     ArrayIndexOutOfBoundsException\n                                     NullPointerException", title: "Draw this tree" },
+          "**Error**: serious JVM problems, not handled by programs. **Exception**: problems a program can handle."] },
+      { h: "try and catch",
+        core: ["`try` encloses code that may throw an exception. When one occurs, the rest of the `try` is skipped and control jumps to the matching `catch` block.",
+          { code: "int a = 10, b = 0;\ntry {\n    int c = a / b;\n    System.out.println(\"Result = \" + c);\n} catch (ArithmeticException e) {\n    System.out.println(\"Cannot divide by zero\");\n}\nSystem.out.println(\"Program continues\");", out: "Cannot divide by zero\nProgram continues" }],
+        more: ["**Multiple catch blocks** handle different exceptions; Java uses the first that matches, so put specific ones before the general `Exception`.",
+          { code: "int[] a = {1, 2, 3};\ntry {\n    System.out.println(a[5]);\n} catch (ArithmeticException e) {\n    System.out.println(\"Maths error\");\n} catch (ArrayIndexOutOfBoundsException e) {\n    System.out.println(\"Bad index: the array has only \" + a.length + \" elements\");\n} catch (Exception e) {\n    System.out.println(\"Some other error\");\n}", out: "Bad index: the array has only 3 elements" }] },
+      { h: "finally",
+        core: ["A block that **always executes** after `try`/`catch`, whether or not an exception occurred. Used to close files and release resources.",
+          { code: "int x = 5, y = 0;\ntry {\n    System.out.println(\"Opening file\");\n    System.out.println(x / y);\n} catch (ArithmeticException e) {\n    System.out.println(\"Error: \" + e.getMessage());\n} finally {\n    System.out.println(\"Closing file\");\n}", out: "Opening file\nError: / by zero\nClosing file" }] },
+      { h: "throw",
+        core: ["Used **inside a method** to **throw an exception object explicitly**, usually when a rule of our own is broken.",
+          { code: "int age = 15;\ntry {\n    if (age < 18) {\n        throw new IllegalArgumentException(\"Not eligible to vote\");\n    }\n    System.out.println(\"Eligible\");\n} catch (IllegalArgumentException e) {\n    System.out.println(\"Caught: \" + e.getMessage());\n}", out: "Caught: Not eligible to vote" }] },
+      { h: "throws",
+        core: ["Used in a **method header** to **declare** the checked exceptions the method may pass on to its caller, who must handle them.",
+          { code: "public class Main {\n    static void checkAge(int age) throws Exception {\n        if (age < 18) {\n            throw new Exception(\"Not eligible to vote\");\n        }\n        System.out.println(\"Eligible\");\n    }\n\n    public static void main(String[] args) {\n        try {\n            checkAge(20);\n            checkAge(15);\n        } catch (Exception e) {\n            System.out.println(\"Caught: \" + e.getMessage());\n        }\n    }\n}", out: "Eligible\nCaught: Not eligible to vote" }],
+        more: [{ table: [["throw", "throws"], ["Throws an exception", "Declares an exception"], ["Inside a method body", "In the method header"], ["Followed by an object: `throw new X(...)`", "Followed by class names: `throws IOException`"], ["One exception at a time", "Can list several, separated by commas"]] }] },
+      { h: "Checked vs unchecked exceptions",
+        core: [{ table: [["Checked", "Unchecked"], ["Checked by the compiler", "Not checked by the compiler"], ["Must be caught or declared with `throws`", "Handling is optional"], ["Subclasses of `Exception` (not Runtime)", "Subclasses of `RuntimeException`"], ["`IOException`, `FileNotFoundException`", "`ArithmeticException`, `NullPointerException`"]] }] },
+      { h: "Conclusion",
+        core: ["Exception handling keeps a program running when something goes wrong: `try` and `catch` handle the problem, `finally` cleans up, `throw` raises an exception and `throws` passes it to the caller."] },
+    ],
+    check: { short: "definition, hierarchy, each of the five keywords with a short example and output, checked vs unchecked.", full: "the crash without handling, multiple catch blocks, the throw vs throws table, real-life example." },
+  },
+  {
+    id: "user", tab: "User-defined exception", source: SRC, marks: "5 or 12 marks",
+    q: "How do you create a user-defined exception in Java? Explain with a program.",
+    three: "A user-defined exception is our own exception class made by extending `Exception` (checked) or `RuntimeException` (unchecked). It is raised with `throw`, declared with `throws` and handled with `try`-`catch`.",
+    parts: [
+      { h: "Need",
+        core: ["Built-in exceptions cannot describe the rules of our own problem, such as a low bank balance or an invalid age. A **user-defined (custom) exception** gives that situation its own name and message."] },
+      { h: "Steps",
+        core: ["1. Create a class that **extends `Exception`** (checked) or **`RuntimeException`** (unchecked). 2. Add a **constructor** that passes the message to `super(msg)`. 3. **`throw`** it where the rule is broken. 4. Declare it with **`throws`** (for a checked exception). 5. **Catch** it in the caller."] },
+      { h: "The exception class",
+        core: [{ code: "class LowBalanceException extends Exception {\n    LowBalanceException(String msg) {\n        super(msg);\n    }\n}" }],
+        more: ["`super(msg)` stores the message in the parent `Exception`, so `e.getMessage()` can return it later. By convention the class name ends in `Exception`."] },
+      { h: "Throwing and catching it",
+        core: [{ code: "void withdraw(int amount) throws LowBalanceException {\n    if (amount > balance) {\n        throw new LowBalanceException(\"Only \" + balance + \" left\");\n    }\n    balance -= amount;\n}" },
+          { code: "try {\n    a.withdraw(900);\n} catch (LowBalanceException e) {\n    System.out.println(\"Refused: \" + e.getMessage());\n}" }] },
+      { h: "Complete program with output",
+        core: [{ code: BANK_PROGRAM, out: "Withdrawn 200\nRefused: Only 300 left\nBalance = 300" }],
+        more: ["How it runs: the first withdrawal succeeds. The second asks for 900 when only 300 is left, so `withdraw` throws; the rest of `withdraw` is skipped, the exception travels up to `main`, and the `catch` prints the message. The program then continues normally."] },
+      { h: "How the exception travels", full: true,
+        core: [{ pre: "main()  calls  withdraw(900)\n                  |\n                  |  throw new LowBalanceException(...)\n                  v\nwithdraw() ends at once (no catch here)\n                  |\n                  v\nmain(): matching catch (LowBalanceException e) runs\n                  |\n                  v\nnext statement after try-catch", title: "Stack unwinding" }] },
+      { h: "An unchecked custom exception", full: true,
+        core: ["Extending `RuntimeException` makes it unchecked: no `throws` is needed in the header.",
+          { code: "class InvalidAgeException extends RuntimeException {\n    InvalidAgeException(String msg) {\n        super(msg);\n    }\n}\n\npublic class Main {\n    static void register(int age) {\n        if (age < 17) {\n            throw new InvalidAgeException(\"Age \" + age + \" is below 17\");\n        }\n        System.out.println(\"Registered, age \" + age);\n    }\n\n    public static void main(String[] args) {\n        try {\n            register(19);\n            register(15);\n        } catch (InvalidAgeException e) {\n            System.out.println(\"Error: \" + e.getMessage());\n        }\n    }\n}", out: "Registered, age 19\nError: Age 15 is below 17" }] },
+      { h: "Conclusion",
+        core: ["Custom exceptions make error messages meaningful for the problem being solved. Extend `Exception` when the caller must handle it, `RuntimeException` when handling is optional."] },
+    ],
+    check: { short: "need, the five steps, the exception class, throw and catch, a complete program with output.", full: "how it runs, the stack-unwinding diagram, an unchecked custom exception." },
+  },
+];
 
 // ── Program finder ──
 const QB = [
@@ -209,50 +268,6 @@ function Finder() {
   );
 }
 
-const PROGRAM = `class Animal {
-    void sound() {
-        System.out.println("Some sound");
-    }
-}
-
-class Dog extends Animal {
-    @Override
-    void sound() {                       // overriding
-        System.out.println("Woof");
-    }
-}
-
-public class Main {
-    static int add(int a, int b) {       // overloading
-        return a + b;
-    }
-
-    static double add(double a, double b) {
-        return a + b;
-    }
-
-    public static void main(String[] args) {
-        System.out.println(add(2, 3));       // compile time picks int version
-        System.out.println(add(2.5, 1.5));   // compile time picks double version
-        Animal a = new Dog();
-        a.sound();                           // run time picks Dog's version
-        int zero = 0;
-        try {
-            System.out.println(10 / zero);
-        } catch (ArithmeticException e) {
-            System.out.println("Error: " + e.getMessage());
-        } finally {
-            System.out.println("Done");
-        }
-    }
-}
-// Output:
-// 5
-// 4.0
-// Woof
-// Error: / by zero
-// Done`;
-
 const sections = [
   {
     label: "Flashcards", kicker: "DEFINITIONS", title: "Eight terms, one line each",
@@ -273,9 +288,8 @@ const sections = [
   {
     label: "Long Answer", kicker: "LONG ANSWER", title: "Polymorphism · Exceptions · Your own exception",
     blocks: [
-      <P>Three likely long-answer questions from syllabus Unit III. For exception handling, <strong>draw the Throwable family tree</strong>: examiners give marks for the diagram.</P>,
-      <LongAnswer />,
-      <CodeBlock title="Overloading, overriding and an exception in one program (with output)" code={PROGRAM} />,
+      <P>The three long-answer questions on polymorphism and exceptions (syllabus Unit III). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds the extra programs, diagrams and tables.</P>,
+      <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">Memory trick: <strong>"LOad at compile, RIde at run"</strong>: overLOading is decided at compile time, overRIding at run time.</Note>,
       <KeyIdea>Definition + types + a short code line for each + a program with output = a complete answer.</KeyIdea>,
     ],

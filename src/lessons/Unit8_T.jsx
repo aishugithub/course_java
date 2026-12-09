@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LessonShell, { P, KeyIdea, Note, CodeBlock } from "../kit/Lesson.jsx";
+import ExamAnswers from "../kit/ExamAnswer.jsx";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 
 const pill = (on, col = T.navy) => ({
@@ -105,96 +106,13 @@ function DiffTable() {
 }
 
 // ── Long answers ──
-const LONG = {
-  ctor: {
-    q: "Explain constructors and their types with an example.",
-    parts: [
-      ["Definition", "A constructor is a special member of a class that is called automatically when an object is created with new. It initialises the object's fields."],
-      ["Rules", "Same name as the class; no return type (not even void); can have parameters; runs once per object; if no constructor is written, the compiler supplies a default (no-argument) one."],
-      ["Type 1: default (no-argument) constructor", "Takes no parameters and gives every object the same starting values. Student() { name = \"New\"; age = 18; }"],
-      ["Type 2: parameterised constructor", "Takes parameters so each object can start with different values. Student(String name, int age) { this.name = name; this.age = age; }"],
-      ["Type 3: copy constructor", "Takes an object of the same class and copies its fields into a new, separate object. Student(Student s) { name = s.name; age = s.age; }"],
-      ["Constructor vs method (short table)", "Name = class name vs any name; no return type vs return type/void; called automatically by new vs called explicitly; initialises vs performs a task."],
-      ["Example program with output", "A Student class with all three constructors, three objects created in main and printed, with the output written below the code."],
-    ],
-  },
-  access: {
-    q: "Explain access specifiers in Java.",
-    parts: [
-      ["Definition", "Access specifiers are keywords that set the visibility of classes, fields, methods and constructors, i.e. which other code may use them."],
-      ["private", "Accessible only within the same class. Used to hide data (encapsulation): private int balance;"],
-      ["default (no keyword)", "Accessible within the same package only. Also called package-private."],
-      ["protected", "Accessible within the same package and in subclasses, even in other packages."],
-      ["public", "Accessible from every class in every package: public int getBalance()"],
-      ["Table", "Rows private / default / protected / public; columns same class, same package, subclass in other package, other package. ✓ count grows 1, 2, 3, 4."],
-      ["Example and use", "A class with a private field and public getter/setter that validates input; trying obj.balance from another class gives a compile error."],
-    ],
-  },
-};
+const SRC = "LIKELY EXAM QUESTION · SYLLABUS UNIT II";
 
-function LongAnswer() {
-  const [k, setK] = useState("ctor");
-  const [open, setOpen] = useState({});
-  const [tick, setTick] = useState({});
-  const L = LONG[k];
-  const n = L.parts.filter((_, i) => tick[k + i]).length;
-  return (
-    <div style={{ margin: "6px 0 10px" }}>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-        <button onClick={() => setK("ctor")} style={pill(k === "ctor", T.bronze)}>Constructors</button>
-        <button onClick={() => setK("access")} style={pill(k === "access", T.bronze)}>Access specifiers</button>
-      </div>
-      <div style={{ border: `1.5px solid ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 12, padding: "10px 14px", fontSize: 15, marginBottom: 10 }}>
-        <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.2 }}>LIKELY EXAM QUESTION</span><br />
-        <strong>{L.q}</strong>
-      </div>
-      <div style={{ fontSize: 13.5, color: T.slate, marginBottom: 8 }}>Write your answer on paper first. Then open each part, compare, and tick it if yours had it.</div>
-      {L.parts.map(([h, txt], i) => (
-        <div key={k + h} style={{ border: `1px solid ${tick[k + i] ? T.green : T.border}`, borderRadius: 10, background: T.card, marginBottom: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px" }}>
-            <input type="checkbox" checked={!!tick[k + i]} onChange={() => setTick({ ...tick, [k + i]: !tick[k + i] })} style={{ accentColor: T.green, width: 17, height: 17 }} />
-            <span onClick={() => setOpen({ ...open, [k + i]: !open[k + i] })} style={{ flex: 1, cursor: "pointer", fontWeight: 700, fontSize: 14.5 }}>{h}</span>
-            <span onClick={() => setOpen({ ...open, [k + i]: !open[k + i] })} style={{ cursor: "pointer", color: T.muted }}>{open[k + i] ? "▲" : "▼ model"}</span>
-          </div>
-          {open[k + i] && <div style={{ padding: "0 12px 10px 37px", fontSize: 14, color: T.slate, lineHeight: 1.65 }}>{txt}</div>}
-        </div>
-      ))}
-      <div style={{ fontSize: 14, marginTop: 8, color: n === L.parts.length ? T.green : T.slate }}>Your answer covered <strong>{n} / {L.parts.length}</strong> parts.{n === L.parts.length && " Full marks shape ✓"}</div>
-    </div>
-  );
-}
-
-// ── Program finder ──
-const QB = [
-  ["Student class with methods", "fields + void display() + a method that returns", "Lesson 8.1"],
-  ["Area and perimeter of a rectangle", "int area() { return length * width; }", "Lesson 8.1"],
-  ["Local vs instance variable demo", "local resets each call, field keeps counting", "Lesson 8.2"],
-  ["Default, parameterised, copy constructors", "three constructors, this.x = x, Point(Point p)", "Lesson 8.3"],
-  ["Getters and setters with validation", "private field; setter checks range first", "Lesson 8.4"],
-  ["Count objects created", "static int count; count++ in the constructor", "Lesson 8.5"],
-  ["Utility class (static methods)", "MathUtil.cube(3), no object", "Lesson 8.5"],
-  ["Bank account", "private balance, withdraw returns boolean, factory open()", "Lesson 8.6"],
-];
-function Finder() {
-  const [open, setOpen] = useState(null);
-  return (
-    <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", margin: "6px 0 10px" }}>
-      {QB.map(([q, how, where], i) => (
-        <div key={q} onClick={() => setOpen(open === i ? null : i)} style={{ cursor: "pointer", border: `1.5px solid ${open === i ? T.green : T.border}`, borderRadius: 10, padding: "8px 12px", background: open === i ? tint(T.green, "08") : T.card }}>
-          <div style={{ fontWeight: 700, fontSize: 14 }}>{q}</div>
-          {open === i ? <div style={{ fontSize: 13, marginTop: 4 }}><span style={{ fontFamily: CODE_FONT, color: T.green }}>{how}</span><br /><span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze }}>{where}</span></div>
-            : <div style={{ fontSize: 12, color: T.muted }}>Name the key idea, then tap</div>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-const PROGRAM = `class Student {
+const CTOR_PROGRAM = `class Student {
     String name;
     int age;
 
-    Student() {                          // default
+    Student() {                          // default (no-argument)
         name = "New student";
         age = 18;
     }
@@ -223,11 +141,112 @@ public class Main {
         b.display();
         c.display();
     }
+}`;
+
+export const ANSWERS = [
+  {
+    id: "ctor", tab: "Constructors", source: SRC, marks: "5 or 12 marks",
+    q: "Explain constructors and their types with an example.",
+    three: "A constructor is a special member with the same name as the class and no return type. It runs automatically when an object is created with `new` and initialises the object. Types: default (no-argument), parameterised and copy constructors.",
+    parts: [
+      { h: "Definition",
+        core: ["A **constructor** is a special member of a class that is **called automatically when an object is created** with `new`. Its job is to **initialise** the object's fields."],
+        more: ["Real-life example: a new phone is switched on with factory settings already in place; a student filling the admission form gives their own details at the start. Constructors do the same for objects.",
+          "Without a constructor, every new object starts with default values (0, null) and the fields must be set one by one afterwards."] },
+      { h: "Rules of a constructor",
+        core: ["It has the **same name as the class**; it has **no return type**, not even `void`; it can take parameters; it runs **once per object**; it can be overloaded; if no constructor is written, the compiler supplies a default one."],
+        more: ["Common mistake: writing `void Student() { }` makes it an ordinary method, not a constructor, so it does not run on `new`."] },
+      { h: "Type 1: default (no-argument) constructor",
+        core: ["Takes **no parameters** and gives every object the same starting values.",
+          { code: "Student() {\n    name = \"New student\";\n    age = 18;\n}" }],
+        more: ["If the class has no constructor at all, the compiler adds an invisible default constructor that leaves the fields at their default values:",
+          { code: "class Student {\n    String name;\n    int age;\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Student s = new Student();\n        System.out.println(s.name + \" \" + s.age);\n    }\n}", out: "null 0" },
+          "Once you write any constructor yourself, the compiler no longer adds the default one, so `new Student()` becomes a compile error unless you write it too."] },
+      { h: "Type 2: parameterised constructor",
+        core: ["Takes **parameters**, so each object can start with **different values**.",
+          { code: "Student(String name, int age) {\n    this.name = name;\n    this.age = age;\n}" }],
+        more: ["`this.name` is the object's field; `name` alone is the parameter. `this` removes the confusion when both have the same name.",
+          "Called as `new Student(\"Asha\", 19)`: the arguments must match the parameters in number, type and order."] },
+      { h: "Type 3: copy constructor",
+        core: ["Takes **an object of the same class** and copies its fields into a **new, separate** object.",
+          { code: "Student(Student s) {\n    this.name = s.name;\n    this.age = s.age;\n}" }],
+        more: ["The copy is independent: changing it does not change the original.",
+          { code: "class Point {\n    int x, y;\n    Point(int x, int y) {\n        this.x = x;\n        this.y = y;\n    }\n    Point(Point p) {\n        this.x = p.x;\n        this.y = p.y;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Point a = new Point(2, 3);\n        Point b = new Point(a);\n        b.x = 10;\n        System.out.println(\"a = \" + a.x + \", \" + a.y);\n        System.out.println(\"b = \" + b.x + \", \" + b.y);\n    }\n}", out: "a = 2, 3\nb = 10, 3" },
+          "Java has no built-in copy constructor as C++ does; we write it ourselves."] },
+      { h: "Example program with output",
+        core: [{ code: CTOR_PROGRAM, out: "New student 18\nAsha 19\nAsha 19" }],
+        more: ["Having several constructors with different parameters in one class is **constructor overloading**; `new` picks the one whose parameters match the arguments."] },
+      { h: "Constructor vs method",
+        core: [{ table: [["Point", "Constructor", "Method"], ["Name", "Same as the class", "Any name"], ["Return type", "None, not even `void`", "Must have one (or `void`)"], ["Called", "Automatically by `new`", "Explicitly: `obj.display()`"], ["How many times", "Once per object", "Any number of times"], ["Purpose", "Initialise the object", "Perform a task"], ["Inherited", "No", "Yes"]] }] },
+      { h: "Conclusion",
+        core: ["Constructors make sure every object starts in a valid state. Use a default constructor for common starting values, a parameterised one for individual values, and a copy constructor to duplicate an object."] },
+    ],
+    check: { short: "definition, rules, the three types each with code, one program with output, constructor vs method table.", full: "real-life examples, the compiler's default constructor, the role of `this`, the independent-copy program, constructor overloading." },
+  },
+  {
+    id: "access", tab: "Access specifiers", source: SRC, marks: "5 or 12 marks",
+    q: "Explain access specifiers in Java.",
+    three: "Access specifiers set which code can use a class member: `private` (same class only), default (same package), `protected` (same package and subclasses) and `public` (everywhere).",
+    parts: [
+      { h: "Definition",
+        core: ["**Access specifiers** (access modifiers) are keywords that set the **visibility** of classes, fields, methods and constructors, that is, which other code may use them. Java has four levels: `private`, default, `protected`, `public`."],
+        more: ["Real-life example: in a house, your diary is private, the family photo album is for the household (default), the family recipe is passed on to the children even when they move away (protected), and the name plate on the gate is public."] },
+      { h: "private",
+        core: ["Accessible **only within the same class**. Used to hide data (encapsulation).",
+          { code: "private int balance;" }],
+        more: ["Other classes can reach a private field only through public methods (getters and setters), which can check every change."] },
+      { h: "default (no keyword)",
+        core: ["When no specifier is written, the member is accessible **within the same package only**. Also called package-private.",
+          { code: "int count;   // default access" }] },
+      { h: "protected",
+        core: ["Accessible **within the same package and in subclasses**, even subclasses in other packages.",
+          { code: "protected String name;" }],
+        more: ["Used for members a parent class wants to share with its children but not with unrelated classes."] },
+      { h: "public",
+        core: ["Accessible **from every class in every package**.",
+          { code: "public int getBalance() {\n    return balance;\n}" }] },
+      { h: "Access table",
+        core: [{ table: [["Specifier", "Same class", "Same package", "Subclass (other package)", "Other package"], ["private", "Yes", "No", "No", "No"], ["default", "Yes", "Yes", "No", "No"], ["protected", "Yes", "Yes", "Yes", "No"], ["public", "Yes", "Yes", "Yes", "Yes"]] },
+          "Memory trick: the number of \"Yes\" grows 1, 2, 3, 4 from private to public."] },
+      { h: "Example program with output",
+        core: [{ code: "class Account {\n    private int balance;\n    public void deposit(int amount) {\n        if (amount > 0) {\n            balance += amount;\n        } else {\n            System.out.println(\"Invalid amount\");\n        }\n    }\n    public int getBalance() {\n        return balance;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Account a = new Account();\n        a.deposit(500);\n        a.deposit(-100);\n        System.out.println(\"Balance = \" + a.getBalance());\n    }\n}", out: "Invalid amount\nBalance = 500" }],
+        more: ["Trying `a.balance = 1000000;` in `Main` is stopped by the compiler:",
+          { code: "a.balance = 1000000;", out: "error: balance has private access in Account", noRun: true },
+          "The private field plus public methods is how Java achieves **encapsulation**: data is safe, and the setter rejects bad values."] },
+      { h: "Rules for classes", full: true,
+        core: ["A top-level class can only be `public` or default (not private or protected). A file can have only one public class, and the file name must match it (`Main.java` for `public class Main`). Constructors can be private too, to stop other classes creating objects."] },
+      { h: "Conclusion",
+        core: ["Access specifiers control visibility: keep data `private`, share with children through `protected`, and expose only the methods others need as `public`."] },
+    ],
+    check: { short: "definition, the four specifiers each with its scope and a code line, the access table, one program with output.", full: "the house analogy, the private-access compile error, encapsulation link, the rules for classes and files." },
+  },
+];
+
+// ── Program finder ──
+const QB = [
+  ["Student class with methods", "fields + void display() + a method that returns", "Lesson 8.1"],
+  ["Area and perimeter of a rectangle", "int area() { return length * width; }", "Lesson 8.1"],
+  ["Local vs instance variable demo", "local resets each call, field keeps counting", "Lesson 8.2"],
+  ["Default, parameterised, copy constructors", "three constructors, this.x = x, Point(Point p)", "Lesson 8.3"],
+  ["Getters and setters with validation", "private field; setter checks range first", "Lesson 8.4"],
+  ["Count objects created", "static int count; count++ in the constructor", "Lesson 8.5"],
+  ["Utility class (static methods)", "MathUtil.cube(3), no object", "Lesson 8.5"],
+  ["Bank account", "private balance, withdraw returns boolean, factory open()", "Lesson 8.6"],
+];
+function Finder() {
+  const [open, setOpen] = useState(null);
+  return (
+    <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", margin: "6px 0 10px" }}>
+      {QB.map(([q, how, where], i) => (
+        <div key={q} onClick={() => setOpen(open === i ? null : i)} style={{ cursor: "pointer", border: `1.5px solid ${open === i ? T.green : T.border}`, borderRadius: 10, padding: "8px 12px", background: open === i ? tint(T.green, "08") : T.card }}>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>{q}</div>
+          {open === i ? <div style={{ fontSize: 13, marginTop: 4 }}><span style={{ fontFamily: CODE_FONT, color: T.green }}>{how}</span><br /><span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze }}>{where}</span></div>
+            : <div style={{ fontSize: 12, color: T.muted }}>Name the key idea, then tap</div>}
+        </div>
+      ))}
+    </div>
+  );
 }
-// Output:
-// New student 18
-// Asha 19
-// Asha 19`;
 
 const sections = [
   {
@@ -249,9 +268,8 @@ const sections = [
   {
     label: "Long Answer", kicker: "LONG ANSWER", title: "Constructors · Access specifiers",
     blocks: [
-      <P>Two likely long-answer questions from syllabus Unit II. A full answer has a definition, the rules, each type with a line of code, and a program with output:</P>,
-      <LongAnswer />,
-      <CodeBlock title="The example program for constructors (with output)" code={PROGRAM} />,
+      <P>The two long-answer questions on building classes (syllabus Unit II). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds the extra programs and rules.</P>,
+      <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">Memory trick for constructors: <strong>"Same name, No type, Runs on new"</strong>. For access specifiers, the count of ✓ grows <strong>1, 2, 3, 4</strong> from private to public.</Note>,
       <KeyIdea>Definition + rules + types with examples + a program with output = a complete answer.</KeyIdea>,
     ],

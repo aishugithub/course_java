@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LessonShell, { P, KeyIdea, Note, CodeBlock } from "../kit/Lesson.jsx";
+import ExamAnswers from "../kit/ExamAnswer.jsx";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 
 const pill = (on, col = T.navy) => ({
@@ -100,69 +101,133 @@ function DiffTable() {
   );
 }
 
-// ── Long answers, part by part ──
-const QUESTIONS = {
-  types: {
-    q: "List and explain the data types with an example.",
-    parts: [
-      ["Definition", "A data type specifies the kind of value a variable can hold and the amount of memory it needs. Java is statically typed: every variable's type is declared before use."],
-      ["Classification", "Java data types are of two kinds: primitive (8 built-in types) and non-primitive (String, arrays, classes, interfaces). Draw the tree: Data types → Primitive (numeric: integer, floating-point; char; boolean) and Non-primitive."],
-      ["Integer types", "byte (1 byte, -128 to 127), short (2 bytes, -32,768 to 32,767), int (4 bytes, about ±2.1 billion), long (8 bytes, about ±9.2 × 10¹⁸, literal needs L). Example: int marks = 87; long mobile = 9876543210L;"],
-      ["Floating-point types", "float (4 bytes, about 7 significant digits, literal needs f) and double (8 bytes, about 15 digits, the default for decimals). Example: float temp = 36.6f; double price = 99.99;"],
-      ["char and boolean", "char (2 bytes) holds one Unicode character in single quotes: char grade = 'A'; boolean holds only true or false: boolean passed = true; (its size is not fixed by the Java specification)."],
-      ["Non-primitive types", "They refer to objects. Example: String name = \"Asha\"; int[] marks = {80, 75, 92}; They can be null, and their names start with a capital letter."],
-      ["Table + conclusion", "Give the size/range table for all eight. Conclude: Java fixes every size on every platform, which supports platform independence."],
-    ],
-  },
-  vars: {
-    q: "Explain the types of variables in Java.",
-    parts: [
-      ["Definition", "A variable is a named memory location that stores a value which can change during execution. Syntax: dataType name = value;"],
-      ["Local variable", "Declared inside a method or block. Exists only while that method runs (on the stack). Has no default value: it must be initialised before use. Example: int marks = 90; inside showDetails()."],
-      ["Instance variable", "Declared inside a class but outside any method, without static. Each object gets its own copy, created with new and stored in the heap. Gets a default value (0, 0.0, false, null). Example: String name; in class Student."],
-      ["Static variable", "Declared in a class with the static keyword. Only one copy exists, shared by all objects; created when the class is loaded. Example: static String college = \"ABC\"; Accessed as Student.college."],
-      ["Example program", "Write the Student class with name and age (instance), college (static) and marks inside showDetails() (local). Two objects s1 and s2 share college but have their own name and age."],
-      ["Comparison table", "Columns: Local / Instance / Static. Rows: where declared, memory, lifetime, default value, how many copies."],
-    ],
-  },
-};
+// ── Long answers ──
+const SRC = "QUESTION BANK · SYLLABUS UNIT I";
 
-function LongAnswer({ k }) {
-  const Q = QUESTIONS[k];
-  const [open, setOpen] = useState({});
-  const [tick, setTick] = useState({});
-  const n = Q.parts.filter((_, i) => tick[i]).length;
-  return (
-    <div style={{ margin: "6px 0 10px" }}>
-      <div style={{ border: `1.5px solid ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 12, padding: "10px 14px", fontSize: 15, marginBottom: 10 }}>
-        <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.2 }}>QUESTION BANK</span><br />
-        <strong>{Q.q}</strong>
-      </div>
-      <div style={{ fontSize: 13.5, color: T.slate, marginBottom: 8 }}>Write your answer on paper first. Then open each part, compare, and tick it if yours had it.</div>
-      {Q.parts.map(([h, txt], i) => (
-        <div key={h} style={{ border: `1px solid ${tick[i] ? T.green : T.border}`, borderRadius: 10, background: T.card, marginBottom: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px" }}>
-            <input type="checkbox" checked={!!tick[i]} onChange={() => setTick({ ...tick, [i]: !tick[i] })} style={{ accentColor: T.green, width: 17, height: 17 }} />
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ flex: 1, cursor: "pointer", fontWeight: 700, fontSize: 14.5 }}>{i + 1}. {h}</span>
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ cursor: "pointer", color: T.muted }}>{open[i] ? "▲" : "▼ model"}</span>
-          </div>
-          {open[i] && <div style={{ padding: "0 12px 10px 37px", fontSize: 14, color: T.slate, lineHeight: 1.65 }}>{txt}</div>}
-        </div>
-      ))}
-      <div style={{ fontSize: 14, marginTop: 8, color: n === Q.parts.length ? T.green : T.slate }}>Your answer covered <strong>{n} / {Q.parts.length}</strong> parts.{n === Q.parts.length && " Full marks shape ✓"}</div>
-    </div>
-  );
+const TYPES_PROGRAM = `public class Main {
+    public static void main(String[] args) {
+        byte age = 19;
+        short roll = 1042;
+        int marks = 87;
+        long mobile = 9876543210L;
+        float temp = 36.6f;
+        double price = 99.99;
+        char grade = 'A';
+        boolean passed = true;
+        String name = "Asha";
+        System.out.println(name + " " + age + " " + roll);
+        System.out.println(marks + " " + mobile);
+        System.out.println(temp + " " + price);
+        System.out.println(grade + " " + passed);
+    }
+}`;
+
+const VARS_PROGRAM = `class Student {
+    String name;                       // instance
+    int age;                           // instance
+    static String college = "ABC";     // static
+
+    void showDetails() {
+        int marks = 90;                // local
+        System.out.println(name + " " + age + " " + college + " " + marks);
+    }
 }
 
-const TABLE = `Type     Size     Range / values           Example
-byte     1 byte   -128 to 127              byte day = 25;
-short    2 bytes  -32,768 to 32,767        short roll = 1042;
-int      4 bytes  about ±2.1 billion       int marks = 87;
-long     8 bytes  about ±9.2 × 10^18       long mobile = 9876543210L;
-float    4 bytes  ~7 significant digits    float temp = 36.6f;
-double   8 bytes  ~15 significant digits   double price = 99.99;
-char     2 bytes  one Unicode character    char grade = 'A';
-boolean  not fixed  true / false           boolean pass = true;`;
+public class Main {
+    public static void main(String[] args) {
+        Student s1 = new Student();
+        s1.name = "Asha";
+        s1.age = 19;
+        Student s2 = new Student();
+        s2.name = "Ravi";
+        s2.age = 20;
+        s1.showDetails();
+        s2.showDetails();
+        Student.college = "XYZ";       // one change, seen by every object
+        s1.showDetails();
+    }
+}`;
+
+export const ANSWERS = [
+  {
+    id: "types", tab: "Data types", source: SRC, marks: "5 or 12 marks",
+    q: "List and explain the data types with an example.",
+    three: "A data type tells what kind of value a variable holds and how much memory it uses. Java has 8 primitive types (`byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`) and non-primitive types (`String`, arrays, classes, interfaces).",
+    parts: [
+      { h: "Definition",
+        core: ["A **data type** specifies the kind of value a variable can hold and the amount of memory it needs. Java is **statically typed**: every variable's type is declared before it is used, and the compiler checks it."],
+        more: ["Real-life example: a water bottle, a lunch box and a pencil box each hold one kind of thing, in a fixed size. A data type is the box a value goes into.",
+          "Java fixes the size of every type on every machine (an `int` is always 4 bytes), which supports platform independence."] },
+      { h: "Classification",
+        core: [{ pre: "                     Data types\n                   /            \\\n            Primitive          Non-primitive\n           /    |    \\         (String, arrays,\n     Numeric   char   boolean   classes, interfaces)\n     /      \\\n Integer   Floating-point\n byte       float\n short      double\n int\n long", title: "Draw this tree" }] },
+      { h: "Integer types",
+        core: ["Whole numbers without a decimal point: **byte** (1 byte), **short** (2 bytes), **int** (4 bytes, the default), **long** (8 bytes; the literal needs an `L`).",
+          { code: "int marks = 87;\nlong mobile = 9876543210L;" }],
+        more: ["Choose the smallest type that is safe: `byte` for age, `int` for marks or salary, `long` for mobile numbers and populations.",
+          "Common mistake: `long mobile = 9876543210;` without `L` is a compile error (\"integer number too large\"), because a plain number is treated as an `int`."] },
+      { h: "Floating-point types",
+        core: ["Numbers with a decimal point: **float** (4 bytes, about 7 digits, the literal needs `f`) and **double** (8 bytes, about 15 digits, the default for decimals).",
+          { code: "float temp = 36.6f;\ndouble price = 99.99;" }],
+        more: ["Common mistake: `float f = 3.5;` is a compile error (\"possible lossy conversion from double to float\"), because `3.5` is a `double` literal.",
+          "Use `double` for most calculations (averages, percentages); `float` only when memory matters."] },
+      { h: "char and boolean",
+        core: ["**char** (2 bytes) holds one Unicode character in single quotes. **boolean** holds only `true` or `false`.",
+          { code: "char grade = 'A';\nboolean passed = true;" }],
+        more: ["`char` is 2 bytes (not 1 as in C) because Java uses **Unicode**, so it can store letters of every language. `'A'` (char, single quotes) is different from `\"A\"` (String, double quotes).",
+          "`boolean` is used for conditions: `if (passed)`. It cannot be converted to or from a number, unlike C where 0 means false."] },
+      { h: "Non-primitive (reference) types",
+        core: ["They refer to **objects** and are created by the programmer or the library: `String`, arrays, classes, interfaces. Their names start with a capital letter and they can be `null`.",
+          { code: "String name = \"Asha\";\nint[] marks = {80, 75, 92};" }],
+        more: [{ table: [["Primitive", "Non-primitive"], ["Predefined by Java (8 types)", "Created by the programmer (except String)"], ["Holds the value itself", "Holds a reference to an object"], ["Always has a value", "Can be `null`"], ["Starts with a lowercase letter (`int`)", "Starts with a capital letter (`String`)"], ["Fixed size", "Size depends on the object"]] }] },
+      { h: "Size and range table",
+        core: [{ table: [["Type", "Size", "Range / values", "Default", "Example"], ["byte", "1 byte", "-128 to 127", "0", "`byte age = 19;`"], ["short", "2 bytes", "-32,768 to 32,767", "0", "`short roll = 1042;`"], ["int", "4 bytes", "about -2.1 to 2.1 billion", "0", "`int marks = 87;`"], ["long", "8 bytes", "about -9.2 to 9.2 x 10^18", "0L", "`long mobile = 9876543210L;`"], ["float", "4 bytes", "about 7 decimal digits", "0.0f", "`float temp = 36.6f;`"], ["double", "8 bytes", "about 15 decimal digits", "0.0", "`double price = 99.99;`"], ["char", "2 bytes", "one Unicode character", "'\\u0000'", "`char grade = 'A';`"], ["boolean", "not fixed", "true or false", "false", "`boolean passed = true;`"]] }] },
+      { h: "Example program with output", full: true,
+        core: [{ code: TYPES_PROGRAM, out: "Asha 19 1042\n87 9876543210\n36.6 99.99\nA true" }] },
+      { h: "Type conversion (a bonus point)", full: true,
+        core: ["**Widening** (small to large type) happens automatically; **narrowing** (large to small) needs a cast and may lose data.",
+          { code: "int i = 100;\ndouble d = i;           // widening: automatic\ndouble x = 9.78;\nint y = (int) x;        // narrowing: cast, decimal part dropped\nSystem.out.println(d);\nSystem.out.println(y);", out: "100.0\n9" }] },
+      { h: "Conclusion",
+        core: ["Java has 8 primitive types for simple values and non-primitive types for objects. Because every size is fixed, the same program gives the same results on every platform."] },
+    ],
+    check: { short: "definition, classification tree, each primitive with size and an example, non-primitive types, the size table.", full: "real-life box idea, common literal mistakes (L, f), primitive vs non-primitive table, a program with output, type conversion." },
+  },
+  {
+    id: "vars", tab: "Types of variables", source: SRC, marks: "5 or 12 marks",
+    q: "Explain the types of variables in Java.",
+    three: "A variable is a named memory location whose value can change. Java has three types: local (inside a method), instance (inside a class, one copy per object) and static (with `static`, one copy shared by all objects).",
+    parts: [
+      { h: "Definition",
+        core: ["A **variable** is a named memory location that stores a value which can change while the program runs.",
+          { code: "dataType variableName = value;\nint marks = 90;" }],
+        more: ["Real-life example: a labelled jar in the kitchen. The label is the name, the jar's size is the data type, and the contents can change.",
+          "Naming rules: start with a letter, `_` or `$`; no spaces; not a keyword (`int class = 5;` is an error); case-sensitive (`marks` and `Marks` are different). Convention: camelCase, such as `totalMarks`."] },
+      { h: "Local variable",
+        core: ["Declared **inside a method, constructor or block**. Exists only while that method runs and is stored on the **stack**. It has **no default value**: it must be given a value before use.",
+          { code: "void showDetails() {\n    int marks = 90;   // local\n}" }],
+        more: ["Common mistake: `int x; System.out.println(x);` gives the compile error \"variable x might not have been initialized\".",
+          "A local variable cannot be used outside its method, and it is created again (fresh) on every call."] },
+      { h: "Instance variable",
+        core: ["Declared **inside a class but outside every method**, without `static`. **Each object gets its own copy**, created with `new` and stored in the **heap**. It gets a **default value** (0, 0.0, false, null).",
+          { code: "class Student {\n    String name;   // instance\n    int age;       // instance\n}" }],
+        more: ["Real-life example: every student has their own name and age; changing Asha's age does not change Ravi's.",
+          { code: "class Box {\n    int count;\n    double price;\n    boolean open;\n    String label;\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Box b = new Box();\n        System.out.println(b.count + \" \" + b.price + \" \" + b.open + \" \" + b.label);\n    }\n}", out: "0 0.0 false null" }] },
+      { h: "Static (class) variable",
+        core: ["Declared in a class with the **`static`** keyword. **Only one copy exists**, shared by all objects; it is created when the class is loaded. It is accessed with the class name.",
+          { code: "static String college = \"ABC\";\nStudent.college = \"XYZ\";" }],
+        more: ["Real-life example: every student of a college shares the same college name; if it changes, it changes for everyone.",
+          "Static variables are used for values common to all objects (college name, interest rate) and for counters (`static int count;` increased in the constructor counts the objects created)."] },
+      { h: "Example program with output",
+        core: ["Label every variable in your example with a comment."],
+        more: [{ code: VARS_PROGRAM, out: "Asha 19 ABC 90\nRavi 20 ABC 90\nAsha 19 XYZ 90" },
+          "`name` and `age` differ for each object (instance), `college` changed once and every object sees the new value (static), and `marks` exists only inside `showDetails()` (local)."] },
+      { h: "Comparison table",
+        core: [{ table: [["Point", "Local", "Instance", "Static"], ["Where declared", "Inside a method or block", "In the class, outside methods", "In the class, with `static`"], ["Memory", "Stack", "Heap (inside the object)", "Method area (class memory)"], ["Created", "When the method is called", "When an object is created", "When the class is loaded"], ["Lifetime", "Until the method ends", "As long as the object lives", "Until the program ends"], ["Default value", "None (must initialise)", "Yes (0, 0.0, false, null)", "Yes (0, 0.0, false, null)"], ["Copies", "One per method call", "One per object", "One for the whole class"], ["Accessed by", "Its name, inside the method", "`objectName.variable`", "`ClassName.variable`"]] }] },
+      { h: "Conclusion",
+        core: ["Local variables hold temporary values inside a method, instance variables hold each object's own data, and static variables hold data shared by every object of the class."] },
+    ],
+    check: { short: "definition and syntax, the three types each with where declared, memory, default value and an example, the comparison table.", full: "naming rules, the uninitialised-local error, the default-values program, real-life examples, the Student program with output." },
+  },
+];
 
 const sections = [
   {
@@ -184,10 +249,8 @@ const sections = [
   {
     label: "Data Types", kicker: "LONG ANSWER", title: "List and explain the data types",
     blocks: [
-      <P>The question bank's data-types question (syllabus Unit I). Seven parts make a full answer:</P>,
-      <LongAnswer k="types" />,
-      <P>Every data-types answer should include this table. Practise writing it from memory:</P>,
-      <CodeBlock title="The eight primitives" code={TABLE} />,
+      <P>The question bank's data-types question (syllabus Unit I). Write your answer on paper first, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds tables, a program with output and type conversion.</P>,
+      <ExamAnswers answers={[ANSWERS[0]]} />,
       <Note color={T.purple} icon="💡">Memory trick for sizes: <strong>1-2-4-8</strong> for byte, short, int, long; float and double copy int and long (4 and 8); char is 2 because of Unicode.</Note>,
       <KeyIdea>Classification tree + one example per type + the table = a complete answer.</KeyIdea>,
     ],
@@ -195,9 +258,8 @@ const sections = [
   {
     label: "Variables", kicker: "LONG ANSWER", title: "Types of variables",
     blocks: [
-      <P>The question bank's "Types of variables". Use the Student example from Lesson 4.4:</P>,
-      <LongAnswer k="vars" />,
-      <CodeBlock title="The example to write" code={`class Student {\n    String name;                   // instance\n    int age;                       // instance\n    static String college = "ABC"; // static\n\n    void showDetails() {\n        int marks = 90;            // local\n        System.out.println(name + " " + age + " " + college + " " + marks);\n    }\n}`} />,
+      <P>The question bank's "Types of variables" (syllabus Unit I), with the Student example from Lesson 4.4. Choose <strong>Key points only</strong> or <strong>Full answer</strong>:</P>,
+      <ExamAnswers answers={[ANSWERS[1]]} />,
       <KeyIdea>Three kinds, each with: where declared, memory area, lifetime, default value, number of copies. Label every variable in your example with a comment.</KeyIdea>,
     ],
   },

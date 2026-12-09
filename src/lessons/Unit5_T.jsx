@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LessonShell, { P, KeyIdea, Note, CodeBlock } from "../kit/Lesson.jsx";
+import ExamAnswers from "../kit/ExamAnswer.jsx";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 
 const pill = (on, col = T.navy) => ({
@@ -103,59 +104,79 @@ function DiffTable() {
 }
 
 // ── Long answer ──
-const PARTS = [
-  ["Definition", "An operator is a symbol that performs an operation on operands (values or variables) and produces a result. Example: in a + b, + is the operator; a and b are operands. By the number of operands, operators are unary (-x), binary (a + b) or ternary (c ? a : b)."],
-  ["1. Arithmetic", "+ - * / % for calculations. / on two ints gives the quotient; % gives the remainder. Example: 17 / 5 = 3, 17 % 5 = 2. + also joins Strings: \"Total: \" + 5."],
-  ["2. Unary", "Work on one operand: +x, -x, ++x / x++ (increment), --x / x-- (decrement), ! (logical NOT). Pre (++a) changes first then uses; post (a++) uses first then changes. Example: a = 5; b = a++; gives b = 5, a = 6."],
-  ["3. Assignment", "= stores a value; compound forms += -= *= /= %= (and &= |= ^= <<= >>= >>>=) combine an operation with assignment. Example: x += 3 means x = x + 3."],
-  ["4. Relational", "== != < > <= >= compare two values and give a boolean. Example: age >= 18 gives true for 19. (instanceof checks an object's type.)"],
-  ["5. Logical", "&& (AND), || (OR), ! (NOT) combine booleans. && and || short-circuit. Example: marks >= 90 && attendance >= 75."],
-  ["6. Bitwise", "& | ^ ~ work on each bit. Example: 12 & 10 = 8, 12 | 10 = 14, 12 ^ 10 = 6, ~7 = -8."],
-  ["7. Shift", "<< (left: × 2ⁿ), >> (signed right: ÷ 2ⁿ), >>> (unsigned right, fills zeros). Example: 5 << 2 = 20, -16 >> 2 = -4."],
-  ["8. Ternary", "condition ? value1 : value2. Example: String r = marks >= 40 ? \"Pass\" : \"Fail\";"],
-  ["Program + precedence", "Write one short program using several types with their outputs, and end with the precedence order: unary → * / % → + - → shift → relational → equality → bitwise → logical → ternary → assignment."],
-];
-
-function LongAnswer() {
-  const [open, setOpen] = useState({});
-  const [tick, setTick] = useState({});
-  const n = PARTS.filter((_, i) => tick[i]).length;
-  return (
-    <div style={{ margin: "6px 0 10px" }}>
-      <div style={{ border: `1.5px solid ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 12, padding: "10px 14px", fontSize: 15, marginBottom: 10 }}>
-        <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.2 }}>QUESTION BANK</span><br />
-        <strong>List and explain the various types of operators with an example.</strong>
-      </div>
-      <div style={{ fontSize: 13.5, color: T.slate, marginBottom: 8 }}>Write your answer on paper first. Then open each part, compare, and tick it if yours had it.</div>
-      {PARTS.map(([h, txt], i) => (
-        <div key={h} style={{ border: `1px solid ${tick[i] ? T.green : T.border}`, borderRadius: 10, background: T.card, marginBottom: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px" }}>
-            <input type="checkbox" checked={!!tick[i]} onChange={() => setTick({ ...tick, [i]: !tick[i] })} style={{ accentColor: T.green, width: 17, height: 17 }} />
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ flex: 1, cursor: "pointer", fontWeight: 700, fontSize: 14.5 }}>{h}</span>
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ cursor: "pointer", color: T.muted }}>{open[i] ? "▲" : "▼ model"}</span>
-          </div>
-          {open[i] && <div style={{ padding: "0 12px 10px 37px", fontSize: 14, color: T.slate, lineHeight: 1.65 }}>{txt}</div>}
-        </div>
-      ))}
-      <div style={{ fontSize: 14, marginTop: 8, color: n === PARTS.length ? T.green : T.slate }}>Your answer covered <strong>{n} / {PARTS.length}</strong> parts.{n === PARTS.length && " Full marks shape ✓"}</div>
-    </div>
-  );
-}
-
-const PROGRAM = `public class Operators {
+const OPS_PROGRAM = `public class Operators {
     public static void main(String[] args) {
         int a = 12, b = 5;
-        System.out.println(a + b);           // 17  arithmetic
-        System.out.println(a % b);           // 2
-        a += 3;                              // assignment: a = 15
-        System.out.println(a++);             // 15  unary (post)
-        System.out.println(a > b);           // true  relational
-        System.out.println(a > 10 && b > 10); // false logical
-        System.out.println(a & b);           // 0   bitwise (16 & 5)
-        System.out.println(b << 2);          // 20  shift
-        System.out.println(a > b ? a : b);   // 16  ternary
+        System.out.println(a + b);            // arithmetic
+        System.out.println(a % b);
+        a += 3;                               // assignment: a = 15
+        System.out.println(a++);              // unary (post): prints 15, a = 16
+        System.out.println(a > b);            // relational
+        System.out.println(a > 10 && b > 10); // logical
+        System.out.println(a & b);            // bitwise: 16 & 5
+        System.out.println(b << 2);           // shift
+        System.out.println(a > b ? a : b);    // ternary
     }
 }`;
+
+export const ANSWERS = [
+  {
+    id: "operators", tab: "Types of operators", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 12 marks",
+    q: "List and explain the various types of operators with an example.",
+    three: "An operator is a symbol that performs an operation on operands. Java's operators are arithmetic, unary, assignment, relational, logical, bitwise, shift and ternary (`?:`).",
+    parts: [
+      { h: "Definition",
+        core: ["An **operator** is a symbol that performs an operation on one or more **operands** (values or variables) and produces a result. In `a + b`, `+` is the operator and `a`, `b` are operands."],
+        more: ["By the number of operands, operators are **unary** (one operand: `-x`, `i++`), **binary** (two: `a + b`) or **ternary** (three: `c ? a : b`).",
+          { table: [["Type", "Operators"], ["Arithmetic", "`+  -  *  /  %`"], ["Unary", "`+  -  ++  --  !`"], ["Assignment", "`=  +=  -=  *=  /=  %=`"], ["Relational", "`==  !=  <  >  <=  >=`"], ["Logical", "`&&  ||  !`"], ["Bitwise", "`&  |  ^  ~`"], ["Shift", "`<<  >>  >>>`"], ["Ternary", "`? :`"]] }] },
+      { h: "Arithmetic operators",
+        core: ["`+` `-` `*` `/` `%` perform calculations. `/` on two integers gives the **quotient** (decimal part dropped); `%` gives the **remainder**.",
+          { code: "int a = 17, b = 5;\nSystem.out.println(a + b);\nSystem.out.println(a - b);\nSystem.out.println(a * b);\nSystem.out.println(a / b);\nSystem.out.println(a % b);\nSystem.out.println(17.0 / 5);", out: "22\n12\n85\n3\n2\n3.4" }],
+        more: ["If either operand is a `double`, the result is a `double` (17.0 / 5 = 3.4). `+` also joins Strings: `\"Total: \" + 5` gives `Total: 5`.",
+          "Uses: `n % 2 == 0` tests for even numbers; `n % 10` gives the last digit; `n / 10` removes it."] },
+      { h: "Unary operators",
+        core: ["Work on **one operand**: `+x`, `-x`, `++` (increment), `--` (decrement), `!` (logical NOT). **Pre-increment** `++a` changes first, then uses the value; **post-increment** `a++` uses the value first, then changes it.",
+          { code: "int a = 5;\nint b = a++;\nSystem.out.println(a + \" \" + b);\nint c = ++a;\nSystem.out.println(a + \" \" + c);\nboolean ok = true;\nSystem.out.println(!ok);", out: "6 5\n7 7\nfalse" }],
+        more: ["How it runs: `b = a++` copies 5 into `b`, then `a` becomes 6. `c = ++a` first makes `a` 7, then copies 7 into `c`."] },
+      { h: "Assignment operators",
+        core: ["`=` stores a value in a variable. **Compound** forms `+=` `-=` `*=` `/=` `%=` combine an operation with assignment: `x += 5` means `x = x + 5`.",
+          { code: "int x = 10;\nx += 5;\nSystem.out.println(x);\nx *= 2;\nSystem.out.println(x);\nx %= 7;\nSystem.out.println(x);", out: "15\n30\n2" }],
+        more: ["Compound operators also cast automatically: `byte b = 10; b += 5;` compiles, but `b = b + 5;` does not, because `b + 5` is an `int`."] },
+      { h: "Relational operators",
+        core: ["`==` `!=` `<` `>` `<=` `>=` **compare** two values and give a `boolean` (`true` or `false`). Used in conditions of `if` and loops.",
+          { code: "int age = 19;\nSystem.out.println(age >= 18);\nSystem.out.println(age == 20);\nSystem.out.println(age != 20);", out: "true\nfalse\ntrue" }],
+        more: ["Common mistake: `=` assigns, `==` compares. `if (age = 18)` is a compile error in Java.",
+          "`instanceof` is also relational: `s instanceof Student` checks an object's type."] },
+      { h: "Logical operators",
+        core: ["`&&` (AND: true only if both are true), `||` (OR: true if at least one is true), `!` (NOT: reverses) **combine conditions**.",
+          { code: "int marks = 92, attendance = 70;\nSystem.out.println(marks >= 90 && attendance >= 75);\nSystem.out.println(marks >= 90 || attendance >= 75);\nSystem.out.println(!(marks >= 90));", out: "false\ntrue\nfalse" }],
+        more: [{ table: [["A", "B", "A && B", "A || B", "!A"], ["true", "true", "true", "true", "false"], ["true", "false", "false", "true", "false"], ["false", "true", "false", "true", "true"], ["false", "false", "false", "false", "true"]] },
+          "**Short-circuit:** `&&` does not check the right side if the left is false, and `||` does not if the left is true. This prevents errors:",
+          { code: "int n = 0;\nif (n != 0 && 10 / n > 1) {\n    System.out.println(\"big\");\n}\nSystem.out.println(\"safe\");", out: "safe" }] },
+      { h: "Bitwise operators",
+        core: ["`&` (AND), `|` (OR), `^` (XOR), `~` (NOT) work on the **individual bits** of integers.",
+          { code: "int a = 12, b = 10;\nSystem.out.println(a & b);\nSystem.out.println(a | b);\nSystem.out.println(a ^ b);\nSystem.out.println(~a);", out: "8\n14\n6\n-13" }],
+        more: [{ pre: "  12 = 1100          12 = 1100          12 = 1100\n& 10 = 1010        | 10 = 1010        ^ 10 = 1010\n       1000 = 8           1110 = 14          0110 = 6", title: "Show the working in binary" },
+          "`~x` is always `-(x + 1)`, so `~12` is `-13`. XOR gives 1 where the bits differ."] },
+      { h: "Shift operators",
+        core: ["`<<` (left shift: multiplies by 2 for each place), `>>` (signed right shift: divides by 2, keeps the sign), `>>>` (unsigned right shift: fills with zeros).",
+          { code: "System.out.println(5 << 2);\nSystem.out.println(20 >> 2);\nSystem.out.println(-16 >> 2);\nSystem.out.println(-16 >>> 28);", out: "20\n5\n-4\n15" }],
+        more: ["Working: `5 << 2` = 5 x 2 x 2 = 20 (0101 becomes 10100). `-16 >> 2` keeps the sign: -4. `>>>` puts zeros at the left, so a negative number becomes a large positive one."] },
+      { h: "Ternary (conditional) operator",
+        core: ["The only operator with three operands: `condition ? value1 : value2`. If the condition is true the result is `value1`, else `value2`. A one-line `if-else`.",
+          { code: "int marks = 35;\nString result = (marks >= 40) ? \"Pass\" : \"Fail\";\nSystem.out.println(result);\nint a = 8, b = 13;\nSystem.out.println(\"Max = \" + (a > b ? a : b));", out: "Fail\nMax = 13" }] },
+      { h: "Precedence", full: true,
+        core: ["When an expression has several operators, **precedence** decides which runs first and **associativity** decides the order for equal precedence (see the Precedence tab).",
+          "Order (highest first): unary, then `* / %`, then `+ -`, then shift, relational, equality, bitwise, logical, ternary, and assignment last.",
+          { code: "System.out.println(10 + 20 * 3 / 4 - 5);", out: "20" }] },
+      { h: "Example program with output", full: true,
+        core: [{ code: OPS_PROGRAM, out: "17\n2\n15\ntrue\nfalse\n0\n20\n16" }] },
+      { h: "Conclusion",
+        core: ["Operators are the building blocks of every expression. Java groups them into eight types; knowing precedence lets us predict the value of any expression."] },
+    ],
+    check: { short: "definition, all eight types each with its symbols and one example with output, the summary table.", full: "unary/binary/ternary, pre vs post working, the truth table, short-circuit, binary working for bitwise and shift, precedence, one program using every type." },
+  },
+];
 
 const sections = [
   {
@@ -177,9 +198,8 @@ const sections = [
   {
     label: "Long Answer", kicker: "LONG ANSWER", title: "Types of operators",
     blocks: [
-      <P>The question bank's operators question (syllabus Unit I). A full answer has a definition, eight types with one example each, and a program:</P>,
-      <LongAnswer />,
-      <CodeBlock title="The example program to write (every type, with outputs)" code={PROGRAM} />,
+      <P>The question bank's operators question (syllabus Unit I). Write your answer on paper first, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds truth tables, binary working, precedence and a program using every type.</P>,
+      <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">Memory trick for the eight types: <strong>"All Unhappy Ants Rarely Leave Big Shiny Towers"</strong>: Arithmetic, Unary, Assignment, Relational, Logical, Bitwise, Shift, Ternary.</Note>,
       <KeyIdea>Definition + eight types (one example each) + a program with outputs + the precedence order = a complete answer.</KeyIdea>,
     ],

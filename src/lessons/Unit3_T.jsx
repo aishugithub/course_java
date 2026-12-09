@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LessonShell, { P, KeyIdea, Note, CodeBlock } from "../kit/Lesson.jsx";
+import ExamAnswers from "../kit/ExamAnswer.jsx";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 
 const pill = (on, col = T.navy) => ({
@@ -94,52 +95,90 @@ function DiffTable() {
   );
 }
 
-// ── The long answer, part by part ──
-const PARTS = [
-  ["Introduction", "Object-oriented programming (OOP) organises a program around objects, which combine data (fields) and behaviour (methods), instead of around functions alone as in C. Java is an object-oriented language: every program is built from classes."],
-  ["Class & Object", "A class is a blueprint that defines fields and methods; an object is an instance of a class created with new. Example: class Student with name and dept; Student a = new Student(); creates one student object."],
-  ["Encapsulation", "Encapsulation wraps data and methods into one unit and hides the data using private, allowing access only through methods. Example: a bank account's balance is private; it can change only through withdraw() and deposit(), which check the PIN and the balance. Advantage: data security."],
-  ["Abstraction", "Abstraction shows only essential features and hides implementation details. Example: a driver uses the steering wheel and pedals without knowing how the engine works. In Java it is achieved with abstract classes and interfaces. Advantage: reduces complexity."],
-  ["Inheritance", "Inheritance lets a child class acquire the fields and methods of a parent class using extends (IS-A relationship). Example: class Dog extends Animal; Dog gets eat() and sleep() and adds bark(). Advantage: code reusability."],
-  ["Polymorphism", "Polymorphism means one name, many forms. With method overriding, the same call makeSound() prints Woof for a Dog and Meow for a Cat; with overloading, methods share a name but take different parameters. Advantage: flexibility and extensibility."],
-  ["Conclusion", "Together, the four pillars make Java programs modular, secure, reusable and easy to maintain, which is why Java is used for large real-world systems."],
+// ── Long answer ──
+const FULL_OOP = `abstract class Animal {                    // abstraction
+    private String name;                   // encapsulation
+    Animal(String name) {
+        this.name = name;
+    }
+    String getName() {
+        return name;
+    }
+    abstract void makeSound();
+}
+
+class Dog extends Animal {                 // inheritance
+    Dog(String name) {
+        super(name);
+    }
+    void makeSound() {                     // polymorphism (overriding)
+        System.out.println(getName() + " says Woof");
+    }
+}
+
+class Cat extends Animal {
+    Cat(String name) {
+        super(name);
+    }
+    void makeSound() {
+        System.out.println(getName() + " says Meow");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Animal[] pets = { new Dog("Tommy"), new Cat("Kitty") };   // objects
+        for (Animal a : pets) {
+            a.makeSound();
+        }
+    }
+}`;
+
+export const ANSWERS = [
+  {
+    id: "oop", tab: "OOP concepts", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 12 marks",
+    q: "Explain in detail about the various object-oriented programming concepts with an example.",
+    three: "OOP builds programs from objects that hold data and methods together. Its concepts are class, object, encapsulation (hiding data), abstraction (hiding complexity), inheritance (reusing a parent class) and polymorphism (one name, many forms).",
+    parts: [
+      { h: "Introduction",
+        core: ["**Object-oriented programming (OOP)** organises a program around **objects**, which combine data (fields) and behaviour (methods), instead of around functions alone as in C. Java is an object-oriented language: every program is built from classes."],
+        more: ["Real-life view: a college has students, teachers and courses. In OOP each of these becomes a class, and each real student becomes an object with its own name and marks.",
+          { table: [["Procedural (C)", "Object-oriented (Java)"], ["Program = functions", "Program = objects"], ["Data and functions are separate", "Data and methods are bundled in a class"], ["Data is open to every function", "Data can be hidden with `private`"], ["Hard to reuse and extend", "Reuse through inheritance"]] }] },
+      { h: "Class and object",
+        core: ["A **class** is a blueprint (template) that defines fields and methods. An **object** is an instance of a class, created with `new`; it has its own copy of the fields.",
+          { code: "class Student {\n    String name;\n    int marks;\n}\nStudent s1 = new Student();   // s1 is an object" }],
+        more: ["Real-life example: a house plan is the class; each house built from it is an object. One class can make any number of objects.",
+          { code: "class Student {\n    String name;\n    int marks;\n    void show() {\n        System.out.println(name + \" scored \" + marks);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Student s1 = new Student();\n        s1.name = \"Asha\";\n        s1.marks = 92;\n        Student s2 = new Student();\n        s2.name = \"Ravi\";\n        s2.marks = 85;\n        s1.show();\n        s2.show();\n    }\n}", out: "Asha scored 92\nRavi scored 85" }] },
+      { h: "Encapsulation",
+        core: ["Encapsulation **wraps data and methods into one unit** (a class) and **hides the data** with `private`, so it can be reached only through methods. Advantage: data security and control.",
+          "Real-life example: a capsule hides the medicine inside; a bank hides your balance, which changes only through deposit and withdraw."],
+        more: [{ code: "class Account {\n    private int balance = 1000;\n    public void withdraw(int amount) {\n        if (amount <= balance) {\n            balance = balance - amount;\n            System.out.println(\"Withdrawn \" + amount);\n        } else {\n            System.out.println(\"Insufficient balance\");\n        }\n    }\n    public int getBalance() {\n        return balance;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Account acc = new Account();\n        acc.withdraw(300);\n        acc.withdraw(5000);\n        System.out.println(\"Balance = \" + acc.getBalance());\n    }\n}", out: "Withdrawn 300\nInsufficient balance\nBalance = 700" },
+          "Writing `acc.balance = 99999;` in `Main` gives a compile error, because `balance` is private. The method checks every change."] },
+      { h: "Abstraction",
+        core: ["Abstraction **shows only the essential features and hides the implementation details**. In Java it is achieved with **abstract classes** and **interfaces**. Advantage: reduces complexity.",
+          "Real-life example: a driver uses the steering wheel and pedals without knowing how the engine works."],
+        more: [{ code: "abstract class Shape {\n    abstract double area();\n}\n\nclass Circle extends Shape {\n    double r = 2;\n    double area() {\n        return 3.14 * r * r;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Shape s = new Circle();\n        System.out.println(\"Area = \" + s.area());\n    }\n}", out: "Area = 12.56" },
+          "The user of `Shape` only knows that every shape has an `area()`; how it is calculated is hidden inside each subclass.",
+          "Encapsulation vs abstraction: encapsulation hides the **data**; abstraction hides the **complexity**."] },
+      { h: "Inheritance",
+        core: ["Inheritance lets a **child class acquire the fields and methods of a parent class** using `extends`. It models an **IS-A** relationship (a Dog is an Animal). Advantage: code reusability.",
+          { code: "class Dog extends Animal { ... }" }],
+        more: [{ code: "class Animal {\n    void eat() {\n        System.out.println(\"Animal eats\");\n    }\n}\n\nclass Dog extends Animal {\n    void bark() {\n        System.out.println(\"Dog barks\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Dog d = new Dog();\n        d.eat();\n        d.bark();\n    }\n}", out: "Animal eats\nDog barks" },
+          { pre: "        Animal\n       /      \\\n     Dog      Cat", title: "Draw the family tree" },
+          "Real-life example: a child inherits features from the parents and also has features of its own. Types: single, multilevel, hierarchical (and multiple through interfaces)."] },
+      { h: "Polymorphism",
+        core: ["Polymorphism means **one name, many forms**. **Compile-time** polymorphism is method **overloading** (same name, different parameters); **runtime** polymorphism is method **overriding** (a child redefines a parent's method). Advantage: flexibility.",
+          "Real-life example: one person is a student in class, a customer in a shop and a son or daughter at home."],
+        more: [{ code: "class Calc {\n    int add(int a, int b) {\n        return a + b;\n    }\n    int add(int a, int b, int c) {\n        return a + b + c;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Calc c = new Calc();\n        System.out.println(c.add(2, 3));\n        System.out.println(c.add(2, 3, 4));\n    }\n}", out: "5\n9" },
+          "Overriding is shown in the full program below: the same call `a.makeSound()` prints Woof for a Dog and Meow for a Cat."] },
+      { h: "One program, all the concepts", full: true,
+        core: [{ code: FULL_OOP, out: "Tommy says Woof\nKitty says Meow" }] },
+      { h: "Conclusion",
+        core: ["Together, class, object and the four pillars make Java programs **modular, secure, reusable and easy to maintain**, which is why Java is used for large real-world systems."] },
+    ],
+    check: { short: "introduction, class and object, each pillar with a definition, a real-life example and its advantage, a small code line each, conclusion.", full: "procedural vs OOP table, a program with output for every concept, the family-tree diagram, one program using all four." },
+  },
 ];
-
-const SNIPPET = `class Animal {                 // class
-    void makeSound() { System.out.println("..."); }
-}
-class Dog extends Animal {      // inheritance
-    void makeSound() { System.out.println("Woof"); }  // polymorphism
-}
-// in main:
-Animal a = new Dog();           // object
-a.makeSound();                  // prints Woof`;
-
-function LongAnswer() {
-  const [open, setOpen] = useState({});
-  const [tick, setTick] = useState({});
-  const n = PARTS.filter((_, i) => tick[i]).length;
-  return (
-    <div style={{ margin: "6px 0 10px" }}>
-      <div style={{ border: `1.5px solid ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 12, padding: "10px 14px", fontSize: 15, marginBottom: 10 }}>
-        <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.2 }}>QUESTION BANK</span><br />
-        <strong>Explain in detail about the various object-oriented programming concepts with an example.</strong>
-      </div>
-      <div style={{ fontSize: 13.5, color: T.slate, marginBottom: 8 }}>Write your answer on paper first. Then open each part, compare, and tick it if yours had it.</div>
-      {PARTS.map(([h, txt], i) => (
-        <div key={h} style={{ border: `1px solid ${tick[i] ? T.green : T.border}`, borderRadius: 10, background: T.card, marginBottom: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px" }}>
-            <input type="checkbox" checked={!!tick[i]} onChange={() => setTick({ ...tick, [i]: !tick[i] })} style={{ accentColor: T.green, width: 17, height: 17 }} />
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ flex: 1, cursor: "pointer", fontWeight: 700, fontSize: 14.5 }}>{i + 1}. {h}</span>
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ cursor: "pointer", color: T.muted }}>{open[i] ? "▲" : "▼ model"}</span>
-          </div>
-          {open[i] && <div style={{ padding: "0 12px 10px 37px", fontSize: 14, color: T.slate, lineHeight: 1.65 }}>{txt}</div>}
-        </div>
-      ))}
-      <div style={{ fontSize: 14, marginTop: 8, color: n === PARTS.length ? T.green : T.slate }}>Your answer covered <strong>{n} / {PARTS.length}</strong> parts.{n === PARTS.length && " Full marks shape ✓"}</div>
-    </div>
-  );
-}
 
 const sections = [
   {
@@ -162,10 +201,8 @@ const sections = [
   {
     label: "Long Answer", kicker: "THE BIG QUESTION", title: "Explain the OOP concepts with an example",
     blocks: [
-      <P>The question bank's big theory question on OOP (syllabus Unit I). A full answer has seven parts:</P>,
-      <LongAnswer />,
-      <P>Close with one small program that shows several pillars at once:</P>,
-      <CodeBlock title="One example, four ideas" code={SNIPPET} />,
+      <P>The question bank's big theory question on OOP (syllabus Unit I). Write your answer on paper first, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds a program with output for every concept.</P>,
+      <ExamAnswers answers={ANSWERS} />,
       <KeyIdea>Structure wins marks: a heading per concept, definition → example → advantage, and one small code snippet. Add a diagram (the Animal family tree) if you have time.</KeyIdea>,
     ],
   },

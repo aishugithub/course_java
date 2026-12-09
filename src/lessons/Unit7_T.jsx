@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LessonShell, { P, KeyIdea, Note, CodeBlock } from "../kit/Lesson.jsx";
+import ExamAnswers from "../kit/ExamAnswer.jsx";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 
 const pill = (on, col = T.navy) => ({
@@ -103,41 +104,48 @@ function DiffTable() {
 }
 
 // ── Long answer ──
-const PARTS = [
-  ["Definition", "An array is a fixed-size collection of elements of the same data type, stored under one name. Each element is reached by an index from 0 to length − 1. In Java an array is an object: the variable holds a reference, and the elements live on the heap."],
-  ["Declaration, creation, initialisation", "Declare: int[] a;  Create: a = new int[5]; (elements get default values: 0, 0.0, false, null).  Initialise directly: int[] a = {10, 20, 30};  Access: a[0] = 15;  Size: a.length."],
-  ["Type 1: one-dimensional array", "Elements in a single row, one index. Example: int[] marks = {72, 85, 90}; walked with for (int i = 0; i < marks.length; i++). Used for lists: marks, prices, roll numbers."],
-  ["Type 2: two-dimensional array", "An array of arrays: rows and columns, two indexes m[r][c]. Example: int[][] m = new int[2][3]; m.length is the number of rows, m[0].length the number of columns. Walked with nested loops. Used for matrices and tables."],
-  ["Type 3: multidimensional and jagged arrays", "Arrays with more dimensions, e.g. int[][][] cube = new int[2][3][4]. A jagged array is a 2-D array whose rows have different lengths: int[][] j = new int[3][]; j[0] = new int[2]; j[1] = new int[4];"],
-  ["Features / advantages", "Fast access by index; one loop handles any size; bounds checked at run time (ArrayIndexOutOfBoundsException); default values; length built in. Limitation: size is fixed once created, and all elements must be the same type."],
-  ["Example program with output", "A program that stores marks in a 1-D array and prints the sum and average, or adds two 2-D matrices, with its output written below the code."],
+export const ANSWERS = [
+  {
+    id: "arrays", tab: "Arrays and their types", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 12 marks",
+    q: "Describe arrays and their types.",
+    three: "An array is a fixed-size collection of elements of the same data type, stored under one name and reached by an index that starts at 0. Types: one-dimensional, two-dimensional and multidimensional (including jagged) arrays.",
+    parts: [
+      { h: "Definition",
+        core: ["An **array** is a **fixed-size** collection of elements of the **same data type**, stored under **one name**. Each element is reached by an **index** from `0` to `length - 1`. In Java an array is an object."],
+        more: ["Why we need arrays: to store the marks of 60 students we would need 60 variables (`m1`, `m2`, ...). With an array, one name holds them all and one loop processes them.",
+          "Real-life example: a row of numbered lockers. All lockers are the same size, they share one row name, and you reach each by its number.",
+          { pre: "int[] marks = {72, 85, 90, 64, 98};\n\nindex:    0    1    2    3    4\n       +----+----+----+----+----+\nmarks: | 72 | 85 | 90 | 64 | 98 |\n       +----+----+----+----+----+\n                          marks.length = 5", title: "Draw the memory picture" }] },
+      { h: "Declaration, creation and initialisation",
+        core: [{ code: "int[] a;                 // declare\na = new int[5];          // create: 5 elements, all 0\nint[] b = {10, 20, 30};  // declare + initialise\nb[0] = 15;               // change an element\nint n = b.length;        // number of elements" }],
+        more: ["When created with `new`, elements get **default values**: `0` for numbers, `false` for boolean, `null` for objects.",
+          { code: "int[] a = new int[3];\nString[] s = new String[2];\nSystem.out.println(a[0] + \" \" + s[0] + \" \" + a.length);", out: "0 null 3" },
+          "`length` is a field, not a method: `a.length`, not `a.length()`."] },
+      { h: "Type 1: one-dimensional array",
+        core: ["Elements in a **single row**, reached with **one index**. Used for lists: marks, prices, roll numbers.",
+          { code: "int[] marks = {72, 85, 90, 64, 98};\nint sum = 0;\nfor (int i = 0; i < marks.length; i++) {\n    sum += marks[i];\n}\nSystem.out.println(\"Sum = \" + sum);\nSystem.out.println(\"Average = \" + (double) sum / marks.length);", out: "Sum = 409\nAverage = 81.8" }],
+        more: ["Question bank use: largest and smallest element.",
+          { code: "int[] a = {45, 12, 78, 34, 9};\nint max = a[0], min = a[0];\nfor (int x : a) {\n    if (x > max) max = x;\n    if (x < min) min = x;\n}\nSystem.out.println(\"Largest = \" + max + \", Smallest = \" + min);", out: "Largest = 78, Smallest = 9" },
+          "Start `max` and `min` at `a[0]`, not at 0: with all-negative numbers 0 would give a wrong answer."] },
+      { h: "Type 2: two-dimensional array",
+        core: ["An **array of arrays**, arranged in **rows and columns**, reached with **two indexes** `m[row][col]`. `m.length` is the number of rows, `m[0].length` the number of columns. Used for matrices and tables.",
+          { code: "int[][] a = {{1, 2}, {3, 4}};\nint[][] b = {{5, 6}, {7, 8}};\nfor (int r = 0; r < a.length; r++) {\n    for (int c = 0; c < a[r].length; c++) {\n        System.out.print((a[r][c] + b[r][c]) + \" \");\n    }\n    System.out.println();\n}", out: "6 8\n10 12" }],
+        more: [{ pre: "int[][] m = new int[2][3];\n\n          col 0   col 1   col 2\n row 0  [ m[0][0] m[0][1] m[0][2] ]\n row 1  [ m[1][0] m[1][1] m[1][2] ]", title: "Rows and columns" },
+          "Question bank use: sum of the diagonal elements, where the row and column index are equal.",
+          { code: "int[][] m = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};\nint sum = 0;\nfor (int i = 0; i < m.length; i++) {\n    sum += m[i][i];\n}\nSystem.out.println(\"Diagonal sum = \" + sum);", out: "Diagonal sum = 15" }] },
+      { h: "Type 3: multidimensional and jagged arrays",
+        core: ["A **multidimensional** array has more than two dimensions: `int[][][] cube = new int[2][3][4];`. A **jagged** array is a 2-D array whose rows have **different lengths**."],
+        more: [{ code: "int[][] j = new int[3][];\nj[0] = new int[2];\nj[1] = new int[4];\nj[2] = new int[3];\nfor (int r = 0; r < j.length; r++) {\n    System.out.println(\"Row \" + r + \" has \" + j[r].length + \" elements\");\n}", out: "Row 0 has 2 elements\nRow 1 has 4 elements\nRow 2 has 3 elements" },
+          "Real-life example of a jagged array: the number of students in each section of a class differs, so each row has its own length."] },
+      { h: "Advantages and limitations",
+        core: ["Advantages: fast access by index, one loop handles any size, bounds checked at run time, `length` built in. Limitations: the **size is fixed** once created, and all elements must be the **same type**."],
+        more: ["Using an index outside `0` to `length - 1` stops the program with `ArrayIndexOutOfBoundsException` instead of reading wrong memory as in C.",
+          { table: [["Point", "1-D array", "2-D array"], ["Shape", "One row", "Rows and columns"], ["Indexes", "One: `a[i]`", "Two: `m[r][c]`"], ["Declaration", "`int[] a = new int[5];`", "`int[][] m = new int[2][3];`"], ["Loop", "One `for` loop", "Nested `for` loops"], ["Example use", "Marks of a class", "Matrix, timetable"]] }] },
+      { h: "Conclusion",
+        core: ["Arrays store many values of one type under a single name. Use a 1-D array for a list, a 2-D array for a table or matrix, and a jagged array when rows differ in length."] },
+    ],
+    check: { short: "definition, declaration and creation, the three types each with syntax and a program with output, advantages and limitations.", full: "why arrays are needed, the memory and rows-columns diagrams, default values, largest/smallest and diagonal-sum programs, jagged program, the 1-D vs 2-D table." },
+  },
 ];
-
-function LongAnswer() {
-  const [open, setOpen] = useState({});
-  const [tick, setTick] = useState({});
-  const n = PARTS.filter((_, i) => tick[i]).length;
-  return (
-    <div style={{ margin: "6px 0 10px" }}>
-      <div style={{ border: `1.5px solid ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 12, padding: "10px 14px", fontSize: 15, marginBottom: 10 }}>
-        <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.2 }}>QUESTION BANK</span><br />
-        <strong>Describe arrays and their types.</strong>
-      </div>
-      <div style={{ fontSize: 13.5, color: T.slate, marginBottom: 8 }}>Write your answer on paper first. Then open each part, compare, and tick it if yours had it.</div>
-      {PARTS.map(([h, txt], i) => (
-        <div key={h} style={{ border: `1px solid ${tick[i] ? T.green : T.border}`, borderRadius: 10, background: T.card, marginBottom: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px" }}>
-            <input type="checkbox" checked={!!tick[i]} onChange={() => setTick({ ...tick, [i]: !tick[i] })} style={{ accentColor: T.green, width: 17, height: 17 }} />
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ flex: 1, cursor: "pointer", fontWeight: 700, fontSize: 14.5 }}>{h}</span>
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ cursor: "pointer", color: T.muted }}>{open[i] ? "▲" : "▼ model"}</span>
-          </div>
-          {open[i] && <div style={{ padding: "0 12px 10px 37px", fontSize: 14, color: T.slate, lineHeight: 1.65 }}>{txt}</div>}
-        </div>
-      ))}
-      <div style={{ fontSize: 14, marginTop: 8, color: n === PARTS.length ? T.green : T.slate }}>Your answer covered <strong>{n} / {PARTS.length}</strong> parts.{n === PARTS.length && " Full marks shape ✓"}</div>
-    </div>
-  );
-}
 
 // ── QB program finder ──
 const QB = [
@@ -165,32 +173,6 @@ function Finder() {
   );
 }
 
-const PROGRAM = `public class Main {
-    public static void main(String[] args) {
-        int[] marks = {72, 85, 90, 64, 98};          // 1-D array
-        int sum = 0;
-        for (int i = 0; i < marks.length; i++) {
-            sum += marks[i];
-        }
-        System.out.println("Sum: " + sum);
-        System.out.println("Average: " + (double) sum / marks.length);
-
-        int[][] a = {{1, 2}, {3, 4}};                // 2-D arrays
-        int[][] b = {{5, 6}, {7, 8}};
-        for (int r = 0; r < a.length; r++) {
-            for (int c = 0; c < a[r].length; c++) {
-                System.out.print((a[r][c] + b[r][c]) + " ");
-            }
-            System.out.println();
-        }
-    }
-}
-// Output:
-// Sum: 409
-// Average: 81.8
-// 6 8
-// 10 12`;
-
 const sections = [
   {
     label: "Flashcards", kicker: "DEFINITIONS", title: "Six terms, one line each",
@@ -211,9 +193,8 @@ const sections = [
   {
     label: "Long Answer", kicker: "LONG ANSWER", title: "Arrays and their types",
     blocks: [
-      <P>The question bank's array question (syllabus Unit I). A full answer has a definition, how to declare and create, each type with an example, and a program with output:</P>,
-      <LongAnswer />,
-      <CodeBlock title="The example program to write (1-D and 2-D, with output)" code={PROGRAM} />,
+      <P>The question bank's arrays question (syllabus Unit I). Write your answer on paper first, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds memory diagrams and the question bank array programs with output.</P>,
+      <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">Memory trick: <strong>"Same, Single, Zero, Fixed"</strong>: same type, single name, index from zero, fixed size. Then the types: one row (1-D), rows and columns (2-D), uneven rows (jagged).</Note>,
       <KeyIdea>Definition + declare/create + 1-D, 2-D, jagged with examples + a program with output = a complete answer.</KeyIdea>,
     ],
