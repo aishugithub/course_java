@@ -1,6 +1,7 @@
 import { useState } from "react";
 import LessonShell, { P, KeyIdea, Note } from "../kit/Lesson.jsx";
-import { T, MONO, tint } from "../kit/theme.js";
+import { T, tint } from "../kit/theme.js";
+import ExamAnswers from "../kit/ExamAnswer.jsx";
 
 // ── Flashcards: every feature of Java, one line each ──
 // [feature, colour, definition, where you saw it in Module 1]
@@ -47,55 +48,79 @@ function Flashcards() {
   );
 }
 
-// ── A model answer, part by part, with a self-check tick ──
-function ModelAnswer({ source, question, parts }) {
-  const [open, setOpen] = useState({});
-  const [tick, setTick] = useState({});
-  const n = parts.filter((_, i) => tick[i]).length;
-  return (
-    <div style={{ margin: "6px 0 10px", maxWidth: 900 }}>
-      <div style={{ border: `1.5px solid ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 12, padding: "10px 14px", fontSize: 15, marginBottom: 10 }}>
-        <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.2 }}>{source}</span><br />
-        <strong>{question}</strong>
-      </div>
-      <div style={{ fontSize: 13.5, color: T.slate, marginBottom: 8 }}>Write your answer on paper first. Then open each part, compare, and tick it if yours had it.</div>
-      {parts.map(([h, txt], i) => (
-        <div key={h} style={{ border: `1px solid ${tick[i] ? T.green : T.border}`, borderRadius: 10, background: T.card, marginBottom: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px" }}>
-            <input type="checkbox" checked={!!tick[i]} onChange={() => setTick({ ...tick, [i]: !tick[i] })} style={{ accentColor: T.green, width: 17, height: 17 }} />
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ flex: 1, cursor: "pointer", fontWeight: 700, fontSize: 14.5 }}>{i + 1}. {h}</span>
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ cursor: "pointer", color: T.muted }}>{open[i] ? "▲" : "▼ model"}</span>
-          </div>
-          {open[i] && <div style={{ padding: "0 12px 10px 37px", fontSize: 14, color: T.slate, lineHeight: 1.65 }}>{txt}</div>}
-        </div>
-      ))}
-      <div style={{ fontSize: 14, marginTop: 8, color: n === parts.length ? T.green : T.slate }}>Your answer covered <strong>{n} / {parts.length}</strong> parts.{n === parts.length && " Full marks shape ✓"}</div>
-    </div>
-  );
-}
-
-const FEATURES_ANSWER = [
-  ["Introduction", "Java is a high-level, object-oriented programming language developed by James Gosling and his team at Sun Microsystems and released in 1995. It was designed to run the same program on many different machines, safely. Its main features (the 'Java buzzwords') are listed below."],
-  ["Simple", "Java's syntax is close to C and C++, so it is easy to learn, but it removes their difficult and error-prone parts: explicit pointers, header files, #define macros, operator overloading and manual memory management."],
-  ["Object-oriented", "Everything in Java is written inside classes. A program is a collection of objects that combine data (fields) and behaviour (methods), and it supports encapsulation, abstraction, inheritance and polymorphism."],
-  ["Platform independent and portable", "javac compiles source code into bytecode (.class file), not into machine code. Bytecode runs on any machine that has a JVM, so the same program runs on Windows, Linux or macOS: 'Write Once, Run Anywhere'. The sizes of data types are fixed (for example, int is always 32 bits), so results do not change from machine to machine."],
-  ["Architecture-neutral", "Bytecode is not tied to any processor. Each platform has its own JVM, which translates the same bytecode for its own CPU."],
-  ["Compiled and interpreted", "Java uses both: the compiler (javac) turns source code into bytecode, and the JVM interprets that bytecode at run time."],
-  ["Robust", "Java checks types strictly at compile time, checks every array index at run time, has no pointers, and handles errors with exceptions. The garbage collector frees unused memory automatically, so memory leaks and crashes are rare."],
-  ["Secure", "Java programs run inside the JVM. The bytecode verifier checks code before it runs, and since there are no pointers, a program cannot read or change memory it does not own."],
-  ["High performance", "Although bytecode is interpreted, the Just-In-Time (JIT) compiler converts frequently used code into native machine code while the program runs, giving speed close to C."],
-  ["Multithreaded", "Java supports threads in the language itself, so one program can carry out several tasks at the same time, such as downloading a file while the user keeps typing."],
-  ["Distributed", "Java is designed for networked computing. Its libraries (for example java.net) let programs access files and objects across the network using URLs, almost as easily as local files."],
-  ["Dynamic", "Classes are loaded into the JVM only when they are needed, at run time. New classes and libraries can be added to a program without recompiling the whole application."],
-  ["Conclusion", "These features make Java simple to learn, safe, and able to run anywhere, which is why it is used for enterprise servers, Android apps, banking systems and big-data tools."],
-];
-
-const HISTORY_ANSWER = [
-  ["1991: the Green project", "A team at Sun Microsystems led by James Gosling, Mike Sheridan and Patrick Naughton started the Green project to write software for consumer devices such as TV set-top boxes."],
-  ["Oak", "Gosling created a new language for these devices, small, safe and independent of the chip. It was named Oak, after an oak tree outside his office."],
-  ["The Web and the new name", "The device market failed, but the World Wide Web was growing. Oak was renamed Java (the name Oak was already a trademark) and aimed at the Web, with the HotJava browser running Java applets."],
-  ["1995 and 1996", "Sun announced Java on 23 May 1995 with the slogan 'Write Once, Run Anywhere'. JDK 1.0, the first official version, was released in January 1996."],
-  ["After that", "Sun made Java open source as OpenJDK in 2006–2007. Oracle bought Sun in 2010 and now leads Java's development. Since 2018 a new version is released every six months, with a long-term-support (LTS) version every two years."],
+// ── Long answers ──
+export const ANSWERS = [
+  {
+    id: "features", tab: "Features of Java", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 12 marks",
+    q: "List and explain the features of Java.",
+    three: "Java is simple, object-oriented, platform independent, portable, robust, secure, multithreaded, high-performance, distributed and dynamic. Its best-known feature is \"Write Once, Run Anywhere\": bytecode runs on any machine that has a JVM.",
+    parts: [
+      { h: "Introduction",
+        core: ["Java is a high-level, object-oriented programming language developed by **James Gosling** and his team at **Sun Microsystems**, released in **1995**. Its main features are called the **Java buzzwords**."],
+        more: ["Java was designed to run the same program safely on many different kinds of machines, from set-top boxes to servers. Today it runs Android apps, banking systems and big-data tools. Each feature below says what it means and how Java achieves it."] },
+      { h: "Simple",
+        core: ["Java's syntax is close to C and C++, so it is easy to learn, but the difficult, error-prone parts are removed: **no explicit pointers**, no header files, no operator overloading, no `goto`, and no manual memory freeing."],
+        more: ["Memory is freed automatically by the **garbage collector**, so there is no `free()` or `delete` to forget.",
+          { table: [["C / C++", "Java"], ["Pointers (`*p`)", "No pointers; references only"], ["Header files (`#include`)", "`import` of packages"], ["`malloc` / `free`", "`new` + garbage collector"], ["Multiple inheritance of classes", "Interfaces instead"]] }] },
+      { h: "Object-oriented",
+        core: ["Everything in Java is written inside **classes**. A program is a collection of **objects** that combine data (fields) and behaviour (methods). Java supports all four OOP concepts: encapsulation, abstraction, inheritance and polymorphism."],
+        more: [{ code: "class Student {\n    String name = \"Asha\";\n    void greet() {\n        System.out.println(\"Hi, I am \" + name);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Student s = new Student();\n        s.greet();\n    }\n}", out: "Hi, I am Asha" },
+          "Even `main` lives inside a class. Object orientation makes large programs modular, reusable and easy to maintain."] },
+      { h: "Platform independent",
+        core: ["`javac` compiles source code into **bytecode** (a `.class` file), not into machine code. Bytecode runs on any machine that has a **JVM**, so the same program runs on Windows, Linux or macOS: **\"Write Once, Run Anywhere\"** (WORA)."],
+        more: [{ pre: "            Main.java\n                |  javac (compile once)\n                v\n       Main.class (bytecode)\n        /        |        \\\n JVM on        JVM on      JVM on\n Windows       Linux       macOS\n    |            |            |\n  same output on every machine", title: "Draw this diagram" },
+          "Contrast with C: a C program compiled on Windows gives a `.exe` that will not run on Linux; it must be recompiled for every platform."] },
+      { h: "Architecture-neutral and portable",
+        core: ["Bytecode is not tied to any processor, and the **sizes of data types are fixed** by the language (an `int` is always 32 bits), so results do not change from machine to machine."],
+        more: [{ code: "System.out.println(Integer.MAX_VALUE);", out: "2147483647" },
+          "This prints the same value on every computer. In C, the size of `int` can be 16 or 32 bits depending on the machine, so the same program can give different answers."] },
+      { h: "Compiled and interpreted",
+        core: ["Java uses both steps: the compiler (`javac`) turns source code into bytecode, and the JVM interprets that bytecode at run time."],
+        more: [{ pre: "Main.java  --javac-->  Main.class  --JVM (interpreter + JIT)-->  machine code  -->  output" }] },
+      { h: "Robust",
+        core: ["Robust means reliable. Java checks **types strictly** at compile time, checks **every array index** at run time, has **no pointers**, handles errors with **exceptions**, and frees memory with the **garbage collector**."],
+        more: [{ code: "int[] a = {1, 2, 3};\nSystem.out.println(a[5]);", out: "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 3", noRun: true },
+          "In C, `a[5]` silently reads some other memory and the program may crash later. Java stops at once with a clear message, which the program can catch and handle."] },
+      { h: "Secure",
+        core: ["Java programs run inside the JVM (a \"sandbox\"). The **bytecode verifier** checks code before it runs, and since there are no pointers, a program cannot read or change memory it does not own."],
+        more: ["The class loader keeps local classes separate from classes downloaded over a network, and the security manager limits what untrusted code may do (files, network). This is why Java is trusted for banking and payment systems."] },
+      { h: "High performance",
+        core: ["Bytecode is interpreted, but the **Just-In-Time (JIT) compiler** converts frequently used code into native machine code while the program runs, giving speed close to C."] },
+      { h: "Multithreaded",
+        core: ["Java supports **threads** in the language itself, so one program can carry out several tasks at the same time."],
+        more: ["Example: a music app plays a song in one thread while the user scrolls the playlist in another. Java provides the `Thread` class and the `Runnable` interface for this."] },
+      { h: "Distributed",
+        core: ["Java is designed for networked computing. Its libraries (for example `java.net`) let programs reach files and objects on other computers through URLs, almost as easily as local files."],
+        more: ["RMI (Remote Method Invocation) lets a program call a method on an object that lives on another machine."] },
+      { h: "Dynamic",
+        core: ["Classes are loaded into the JVM **only when they are needed**, at run time, so new classes and libraries can be added without recompiling the whole program."] },
+      { h: "Conclusion",
+        core: ["These features make Java simple to learn, safe, reliable and able to run anywhere, which is why it is used for enterprise servers, Android apps, banking systems and big-data tools."] },
+    ],
+    check: { short: "introduction, every feature as a heading with what it means and how Java achieves it (bytecode, JVM, no pointers, JIT, garbage collector), conclusion.", full: "the WORA diagram, the C vs Java table, small programs for object-oriented, portable and robust, real-life examples." },
+  },
+  {
+    id: "history", tab: "History of Java", source: "SYLLABUS UNIT I TOPIC", marks: "3 or 5 marks",
+    q: "Write a short note on the history of Java.",
+    three: "Java was created by James Gosling's team at Sun Microsystems in 1991 (Green project), first named Oak, renamed Java and released in 1995; Oracle has owned it since 2010.",
+    parts: [
+      { h: "1991: the Green project",
+        core: ["A team at **Sun Microsystems** led by **James Gosling**, with Mike Sheridan and Patrick Naughton, started the **Green project** to write software for consumer devices such as TV set-top boxes."],
+        more: ["The devices used many different chips, so the team needed a language whose programs would run on any chip without being rewritten."] },
+      { h: "Oak",
+        core: ["Gosling created a new language for these devices: small, safe and independent of the chip. It was named **Oak**, after an oak tree outside his office."],
+        more: ["Oak kept the familiar look of C and C++ but dropped their dangerous parts, such as pointers."] },
+      { h: "The Web and the new name",
+        core: ["The device market failed, but the **World Wide Web** was growing. Oak was renamed **Java** (the name Oak was already a trademark) and aimed at the Web."],
+        more: ["The name came from Java coffee, which the team drank a lot of; that is why the logo is a coffee cup. The HotJava browser showed Java **applets**: small programs running inside web pages."] },
+      { h: "1995 and 1996",
+        core: ["Sun announced Java on **23 May 1995** with the slogan **\"Write Once, Run Anywhere\"**. **JDK 1.0**, the first official version, came out in **January 1996**."] },
+      { h: "After that",
+        core: ["Sun made Java open source as **OpenJDK** in 2006 to 2007. **Oracle** bought Sun in **2010** and now leads Java's development."],
+        more: ["Since 2018 a new version is released every six months, with a long-term-support (LTS) version every two years (Java 11, 17, 21, 25). Java is not related to JavaScript; the similar name was a marketing choice."] },
+    ],
+    check: { short: "1991 Green project, Gosling, Sun, Oak, renamed Java, 1995 release, JDK 1.0 in 1996, Oracle 2010.", full: "why a chip-independent language was needed, the coffee name, applets, OpenJDK, the six-month release cycle." },
+  },
 ];
 
 const sections = [
@@ -111,8 +136,8 @@ const sections = [
   {
     label: "Long Answer", kicker: "QUESTION BANK", title: "List and explain the features of Java",
     blocks: [
-      <P>The question bank's theory question on Java's features (syllabus Unit I). A full answer has an introduction, one paragraph per feature, and a conclusion:</P>,
-      <ModelAnswer source="QUESTION BANK · SYLLABUS UNIT I" question="List and explain the features of Java." parts={FEATURES_ANSWER} />,
+      <P>The question bank's theory question on Java's features (syllabus Unit I). Write your answer on paper first, then compare. <strong>Key points only</strong> gives the short, to-the-point answer; <strong>Full answer</strong> adds diagrams, tables and small programs.</P>,
+      <ExamAnswers answers={[ANSWERS[0]]} />,
       <KeyIdea>Structure wins marks: one heading per feature, a definition, then the "how". Underline the key terms: bytecode, JVM, JIT, garbage collector, bytecode verifier.</KeyIdea>,
     ],
   },
@@ -120,7 +145,7 @@ const sections = [
     label: "History", kicker: "SYLLABUS UNIT I", title: "The history of Java in five points",
     blocks: [
       <P>"History of Java" is the first topic of syllabus Unit I. Lessons 1.1 to 1.4 told the full story; this is the short version to write in an exam.</P>,
-      <ModelAnswer source="SYLLABUS UNIT I TOPIC" question="Write a short note on the history of Java." parts={HISTORY_ANSWER} />,
+      <ExamAnswers answers={[ANSWERS[1]]} />,
       <KeyIdea>Dates and names carry the marks: 1991 Green project, Gosling, Oak, 23 May 1995, JDK 1.0 in 1996, Oracle in 2010.</KeyIdea>,
     ],
   },

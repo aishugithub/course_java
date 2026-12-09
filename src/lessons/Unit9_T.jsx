@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LessonShell, { P, KeyIdea, Note, CodeBlock } from "../kit/Lesson.jsx";
+import ExamAnswers from "../kit/ExamAnswer.jsx";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 
 const pill = (on, col = T.navy) => ({
@@ -108,104 +109,9 @@ function DiffTable() {
 }
 
 // ── Long answers ──
-const LONG = {
-  inh: {
-    q: "What is inheritance? Explain its types with examples.",
-    parts: [
-      ["Definition", "Inheritance is the process by which one class acquires the properties (fields) and behaviour (methods) of another class. It gives code reuse and an IS-A relationship."],
-      ["Terms and syntax", "Superclass (parent/base) and subclass (child/derived). Syntax: class Subclass extends Superclass { … }"],
-      ["Single", "One subclass inherits from one superclass. class Student extends Person { }  (diagram: Person → Student)"],
-      ["Multilevel", "A chain: a class inherits from a class that itself inherits from another. Vehicle → Car → ECar."],
-      ["Hierarchical", "Several subclasses inherit from one superclass. Person → Student, Person → Staff."],
-      ["Multiple and hybrid", "Multiple: one class with two parent classes. Not supported with classes in Java because of the diamond problem (ambiguity when both parents have the same method); achieved with interfaces: class Phone implements Camera, MusicPlayer. Hybrid: a mix of types; the multiple part again needs interfaces."],
-      ["Advantages", "Code reuse, less duplication, easier maintenance, method overriding (runtime polymorphism), a natural model of real-world hierarchies."],
-      ["Example program with output", "Person with name and greet(); Student extends Person adding roll; main creates a Student, calls the inherited greet() and prints roll, with output written below."],
-    ],
-  },
-  absint: {
-    q: "Differentiate between an abstract class and an interface with an example.",
-    parts: [
-      ["Abstract class: definition", "A class declared with abstract; cannot be instantiated; may contain abstract methods (no body) and concrete methods, fields and constructors."],
-      ["Interface: definition", "A contract declared with interface; methods are public abstract by default (default and static methods allowed since Java 8); fields are public static final."],
-      ["Difference table", "Keyword abstract class vs interface; extends (one) vs implements (many); constructors yes vs no; instance variables yes vs constants only; any access vs public; related classes sharing code vs unrelated classes sharing an ability."],
-      ["Example: abstract class", "abstract class Shape { abstract int area(); void show() { System.out.println(\"Area: \" + area()); } } and class Square extends Shape { int area() { return side * side; } }"],
-      ["Example: interface", "interface Payable { void pay(int amount); } and class Upi implements Payable { public void pay(int amount) { … } }"],
-      ["When to use which", "Abstract class: closely related classes that share code and state. Interface: unrelated classes that share a capability, or when a class needs several types (multiple inheritance)."],
-    ],
-  },
-  fin: {
-    q: "Explain the uses of the final keyword in Java.",
-    parts: [
-      ["Definition", "final is a non-access modifier meaning the item cannot be changed after it is defined."],
-      ["final variable", "Its value cannot be changed once assigned: a constant. final int MAX_SEATS = 60; Assigning again gives a compile error. Constants are written in UPPER_CASE."],
-      ["final method", "Cannot be overridden by a subclass (it can still be inherited and called). Used to protect behaviour that must not change."],
-      ["final class", "Cannot be extended. Example: java.lang.String is final. Used for security and to stop behaviour being changed by subclasses."],
-      ["final vs abstract", "abstract needs a subclass to complete it; final forbids subclassing, so abstract final together is a compile error."],
-      ["Example", "Short program showing each: a constant, a final method in a parent with a child that tries to override it (error noted), and a final class."],
-    ],
-  },
-};
+const SRC = "LIKELY EXAM QUESTION · SYLLABUS UNIT II";
 
-function LongAnswer() {
-  const [k, setK] = useState("inh");
-  const [open, setOpen] = useState({});
-  const [tick, setTick] = useState({});
-  const L = LONG[k];
-  const n = L.parts.filter((_, i) => tick[k + i]).length;
-  return (
-    <div style={{ margin: "6px 0 10px" }}>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-        <button onClick={() => setK("inh")} style={pill(k === "inh", T.bronze)}>Inheritance and its types</button>
-        <button onClick={() => setK("absint")} style={pill(k === "absint", T.bronze)}>Abstract class vs interface</button>
-        <button onClick={() => setK("fin")} style={pill(k === "fin", T.bronze)}>final keyword</button>
-      </div>
-      <div style={{ border: `1.5px solid ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 12, padding: "10px 14px", fontSize: 15, marginBottom: 10 }}>
-        <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.2 }}>LIKELY EXAM QUESTION</span><br />
-        <strong>{L.q}</strong>
-      </div>
-      <div style={{ fontSize: 13.5, color: T.slate, marginBottom: 8 }}>Write your answer on paper first. Then open each part, compare, and tick it if yours had it.</div>
-      {L.parts.map(([h, txt], i) => (
-        <div key={k + h} style={{ border: `1px solid ${tick[k + i] ? T.green : T.border}`, borderRadius: 10, background: T.card, marginBottom: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px" }}>
-            <input type="checkbox" checked={!!tick[k + i]} onChange={() => setTick({ ...tick, [k + i]: !tick[k + i] })} style={{ accentColor: T.green, width: 17, height: 17 }} />
-            <span onClick={() => setOpen({ ...open, [k + i]: !open[k + i] })} style={{ flex: 1, cursor: "pointer", fontWeight: 700, fontSize: 14.5 }}>{h}</span>
-            <span onClick={() => setOpen({ ...open, [k + i]: !open[k + i] })} style={{ cursor: "pointer", color: T.muted }}>{open[k + i] ? "▲" : "▼ model"}</span>
-          </div>
-          {open[k + i] && <div style={{ padding: "0 12px 10px 37px", fontSize: 14, color: T.slate, lineHeight: 1.65 }}>{txt}</div>}
-        </div>
-      ))}
-      <div style={{ fontSize: 14, marginTop: 8, color: n === L.parts.length ? T.green : T.slate }}>Your answer covered <strong>{n} / {L.parts.length}</strong> parts.{n === L.parts.length && " Full marks shape ✓"}</div>
-    </div>
-  );
-}
-
-// ── Program finder ──
-const QB = [
-  ["Single inheritance: Person and Student", "class Student extends Person; call inherited greet()", "Lesson 9.1"],
-  ["Constructor chaining with super", "super(name) first line; parent constructor runs first", "Lesson 9.2"],
-  ["Method overriding with super.method()", "@Override show() { super.show(); … }", "Lesson 9.2"],
-  ["Multilevel: Vehicle, Car, ECar", "ECar extends Car extends Vehicle; e.start() climbs two levels", "Lesson 9.3"],
-  ["Hierarchical: Person, Student, Staff", "two subclasses of one parent", "Lesson 9.3"],
-  ["Abstract Shape with area()", "abstract int area(); Square and Rect implement it", "Lesson 9.4"],
-  ["Payment interface", "interface Payable; Upi and Card implement pay()", "Lesson 9.5"],
-  ["Multiple inheritance using interfaces", "class Phone implements Camera, MusicPlayer", "Lesson 9.5"],
-];
-function Finder() {
-  const [open, setOpen] = useState(null);
-  return (
-    <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", margin: "6px 0 10px" }}>
-      {QB.map(([q, how, where], i) => (
-        <div key={q} onClick={() => setOpen(open === i ? null : i)} style={{ cursor: "pointer", border: `1.5px solid ${open === i ? T.green : T.border}`, borderRadius: 10, padding: "8px 12px", background: open === i ? tint(T.green, "08") : T.card }}>
-          <div style={{ fontWeight: 700, fontSize: 14 }}>{q}</div>
-          {open === i ? <div style={{ fontSize: 13, marginTop: 4 }}><span style={{ fontFamily: CODE_FONT, color: T.green }}>{how}</span><br /><span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze }}>{where}</span></div>
-            : <div style={{ fontSize: 12, color: T.muted }}>Name the key idea, then tap</div>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-const PROGRAM = `class Person {                          // superclass
+const INH_PROGRAM = `class Person {                          // superclass
     String name;
     Person(String name) {
         this.name = name;
@@ -246,12 +152,134 @@ public class Main {
         new Staff("Meena").greet();
         new HOD("Dr. Rao").greet();
     }
+}`;
+
+export const ANSWERS = [
+  {
+    id: "inh", tab: "Inheritance and its types", source: SRC, marks: "5 or 12 marks",
+    q: "What is inheritance? Explain its types with examples.",
+    three: "Inheritance is the mechanism by which a subclass acquires the fields and methods of a superclass using `extends` (an IS-A relationship). Types: single, multilevel and hierarchical; multiple and hybrid only through interfaces.",
+    parts: [
+      { h: "Definition",
+        core: ["**Inheritance** is the process by which one class **acquires the properties (fields) and behaviour (methods) of another class**. It gives **code reuse** and models an **IS-A** relationship: a Student IS-A Person."],
+        more: ["Real-life example: a child inherits features such as eye colour from the parents, and also has features of its own.",
+          "Without inheritance, Student, Staff and HOD classes would each repeat the same `name` field and `greet()` method."] },
+      { h: "Terms and syntax",
+        core: ["The class that is inherited from is the **superclass** (parent, base class); the class that inherits is the **subclass** (child, derived class).",
+          { code: "class Subclass extends Superclass {\n    // new fields and methods\n}" }],
+        more: ["The subclass gets every non-private member of the superclass, can **add** new members, and can **override** inherited methods. Constructors are not inherited; the subclass calls the parent's with `super(...)`."] },
+      { h: "Single inheritance",
+        core: ["**One subclass inherits from one superclass.**",
+          { pre: "  Person\n    |\n  Student" }],
+        more: [{ code: "class Person {\n    String name = \"Asha\";\n    void greet() {\n        System.out.println(\"Hi, I am \" + name);\n    }\n}\n\nclass Student extends Person {\n    int roll = 12;\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Student s = new Student();\n        s.greet();\n        System.out.println(\"Roll \" + s.roll);\n    }\n}", out: "Hi, I am Asha\nRoll 12" }] },
+      { h: "Multilevel inheritance",
+        core: ["**A chain**: a class inherits from a class that itself inherits from another.",
+          { pre: "  Vehicle\n     |\n    Car\n     |\n   ECar" }],
+        more: [{ code: "class Vehicle {\n    void move() {\n        System.out.println(\"Vehicle moves\");\n    }\n}\n\nclass Car extends Vehicle {\n    void honk() {\n        System.out.println(\"Car honks\");\n    }\n}\n\nclass ECar extends Car {\n    void charge() {\n        System.out.println(\"ECar charges\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        ECar e = new ECar();\n        e.move();\n        e.honk();\n        e.charge();\n    }\n}", out: "Vehicle moves\nCar honks\nECar charges" },
+          "Real-life example: grandparent, parent, child."] },
+      { h: "Hierarchical inheritance",
+        core: ["**Several subclasses inherit from one superclass.**",
+          { pre: "        Person\n       /      \\\n  Student    Staff" }],
+        more: ["Real-life example: one parent with several children. In the full program below, Student and Staff both extend Person."] },
+      { h: "Multiple and hybrid inheritance",
+        core: ["**Multiple**: one class with two parent classes. **Not supported with classes** in Java because of the **diamond problem**; it is achieved with **interfaces**. **Hybrid** is a mix of types; its multiple part again needs interfaces.",
+          { pre: "        A\n       / \\\n      B   C     both B and C override show()\n       \\ /\n        D       D.show(): B's or C's?  (ambiguous)", title: "The diamond problem" }],
+        more: [{ code: "interface Camera {\n    void click();\n}\n\ninterface MusicPlayer {\n    void play();\n}\n\nclass Phone implements Camera, MusicPlayer {\n    public void click() {\n        System.out.println(\"Photo taken\");\n    }\n    public void play() {\n        System.out.println(\"Song playing\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Phone p = new Phone();\n        p.click();\n        p.play();\n    }\n}", out: "Photo taken\nSong playing" },
+          "Interfaces avoid the diamond problem because they carry no method bodies to clash (the class writes its own)."] },
+      { h: "The super keyword", full: true,
+        core: ["`super(...)` calls the parent's constructor (it must be the first line); `super.method()` calls the parent's version of an overridden method. The parent part of an object is always built first.",
+          { code: "class Person {\n    String name;\n    Person(String name) {\n        this.name = name;\n        System.out.println(\"Person constructor\");\n    }\n}\n\nclass Student extends Person {\n    Student(String name) {\n        super(name);\n        System.out.println(\"Student constructor\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Student s = new Student(\"Asha\");\n        System.out.println(s.name);\n    }\n}", out: "Person constructor\nStudent constructor\nAsha" }] },
+      { h: "Advantages",
+        core: ["**Code reuse**, less duplication, easier maintenance (fix once in the parent), **method overriding** (runtime polymorphism), and a natural model of real-world hierarchies."] },
+      { h: "One program, three types", full: true,
+        core: [{ code: INH_PROGRAM, out: "Hi, I am Asha\nHi, I am Meena\nHi, I am Dr. Rao\nI head the department" }] },
+      { h: "Conclusion",
+        core: ["Inheritance lets new classes be built from existing ones. Java supports single, multilevel and hierarchical inheritance with classes, and multiple and hybrid inheritance through interfaces."] },
+    ],
+    check: { short: "definition, terms and syntax, each type with a diagram, why multiple inheritance needs interfaces (diamond problem), advantages.", full: "a program with output for each type, the super keyword and constructor order, real-life examples, one program showing three types." },
+  },
+  {
+    id: "absint", tab: "Abstract class vs interface", source: SRC, marks: "5 or 12 marks",
+    q: "Differentiate between an abstract class and an interface with an example.",
+    three: "An abstract class (declared `abstract`) can have abstract and normal methods, fields and constructors; a class extends only one. An interface is a contract of public abstract methods and constants; a class can implement many interfaces.",
+    parts: [
+      { h: "Abstract class",
+        core: ["A class declared with **`abstract`**. It **cannot be instantiated**; it may contain **abstract methods** (no body) as well as normal methods, fields and constructors. A subclass must override every abstract method.",
+          { code: "abstract class Shape {\n    abstract int area();\n    void show() {\n        System.out.println(\"Area: \" + area());\n    }\n}\n\nclass Square extends Shape {\n    int side = 4;\n    int area() {\n        return side * side;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Shape s = new Square();\n        s.show();\n    }\n}", out: "Area: 16" }],
+        more: ["`new Shape()` is a compile error: \"Shape is abstract; cannot be instantiated\".",
+          "Real-life example: \"Shape\" is an idea; you can draw a square or a circle, but not a plain \"shape\". Abstract classes give 0 to 100 percent abstraction."] },
+      { h: "Interface",
+        core: ["A **contract** declared with **`interface`**. Its methods are `public abstract` by default (Java 8 allows `default` and `static` methods with bodies), and its fields are `public static final` constants. A class **implements** it.",
+          { code: "interface Payable {\n    int FEE = 10;\n    void pay(int amount);\n}\n\nclass Upi implements Payable {\n    public void pay(int amount) {\n        System.out.println(\"Paid \" + (amount + FEE) + \" by UPI\");\n    }\n}\n\nclass Card implements Payable {\n    public void pay(int amount) {\n        System.out.println(\"Paid \" + (amount + FEE) + \" by card\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Payable[] ways = { new Upi(), new Card() };\n        for (Payable p : ways) {\n            p.pay(500);\n        }\n    }\n}", out: "Paid 510 by UPI\nPaid 510 by card" }],
+        more: ["The implementing method must be `public`; leaving it out is an error (\"attempting to assign weaker access privileges\").",
+          "Real-life example: a power socket is an interface. Any plug that follows the shape works, whatever the appliance."] },
+      { h: "Differences",
+        core: [{ table: [["Point", "Abstract class", "Interface"], ["Keyword", "`abstract class`", "`interface`"], ["Used with", "`extends` (only one)", "`implements` (many)"], ["Methods", "Abstract and normal", "Abstract (plus `default`, `static`)"], ["Variables", "Any kind (instance, static)", "Only `public static final` constants"], ["Constructors", "Yes", "No"], ["Access of members", "Any (private, protected...)", "Public"], ["Multiple inheritance", "Not possible", "Possible"], ["Abstraction", "0 to 100 percent", "100 percent (before Java 8)"], ["Best for", "Related classes sharing code", "Unrelated classes sharing an ability"]] }] },
+      { h: "Using both together", full: true,
+        core: ["A class can extend one abstract class and implement interfaces at the same time.",
+          { code: "interface Drawable {\n    void draw();\n}\n\nabstract class Shape implements Drawable {\n    String color = \"red\";\n    abstract double area();\n}\n\nclass Circle extends Shape {\n    double r = 1;\n    double area() {\n        return 3.14 * r * r;\n    }\n    public void draw() {\n        System.out.println(\"Drawing a \" + color + \" circle of area \" + area());\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        new Circle().draw();\n    }\n}", out: "Drawing a red circle of area 3.14" }] },
+      { h: "When to use which",
+        core: ["Use an **abstract class** for closely related classes that share code and state (Shape, Square, Circle). Use an **interface** when unrelated classes share a capability (Payable for UPI and Card), or when a class needs several types."] },
+      { h: "Conclusion",
+        core: ["Both provide abstraction and cannot be instantiated. An abstract class is a partly built parent; an interface is a pure contract that any class can sign, any number of times."] },
+    ],
+    check: { short: "a definition of each, one program each with output, the difference table.", full: "real-life examples, the instantiation and weaker-access errors, a class using both, when to use which." },
+  },
+  {
+    id: "fin", tab: "The final keyword", source: SRC, marks: "3 or 5 marks",
+    q: "Explain the uses of the final keyword in Java.",
+    three: "`final` means \"cannot be changed\": a final variable is a constant, a final method cannot be overridden, and a final class cannot be extended.",
+    parts: [
+      { h: "Definition",
+        core: ["`final` is a **non-access modifier** meaning the item **cannot be changed** after it is defined. It can be applied to **variables, methods and classes**."] },
+      { h: "final variable",
+        core: ["Its value **cannot be changed** once assigned: it is a **constant**. Constants are written in UPPER_CASE.",
+          { code: "final int MAX_SEATS = 60;\nfinal double PI = 3.14159;\nSystem.out.println(\"Seats: \" + MAX_SEATS);\nSystem.out.println(\"PI: \" + PI);", out: "Seats: 60\nPI: 3.14159" }],
+        more: [{ code: "MAX_SEATS = 70;", out: "error: cannot assign a value to final variable MAX_SEATS", noRun: true },
+          "A **blank final** instance variable is given its value once, in the constructor, so every object can have its own unchangeable value:",
+          { code: "class Student {\n    final int roll;\n    Student(int roll) {\n        this.roll = roll;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Student a = new Student(1);\n        Student b = new Student(2);\n        System.out.println(a.roll + \" \" + b.roll);\n    }\n}", out: "1 2" }] },
+      { h: "final method",
+        core: ["**Cannot be overridden** by a subclass. It is still inherited and can be called. Used to protect behaviour that must not change.",
+          { code: "class Bank {\n    final double interestRate() {\n        return 7.5;\n    }\n}\n\nclass MyBank extends Bank {\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        MyBank b = new MyBank();\n        System.out.println(\"Rate: \" + b.interestRate());\n    }\n}", out: "Rate: 7.5" }],
+        more: [{ code: "class MyBank extends Bank {\n    double interestRate() {\n        return 12.0;\n    }\n}", out: "error: interestRate() in MyBank cannot override interestRate() in Bank\n  overridden method is final", noRun: true }] },
+      { h: "final class",
+        core: ["**Cannot be extended** (no subclass). Example: `java.lang.String` is final. Used for security and to stop behaviour being changed.",
+          { code: "final class Config { }\nclass MyConfig extends Config { }", out: "error: cannot inherit from final Config", noRun: true }] },
+      { h: "Summary table",
+        core: [{ table: [["Applied to", "Meaning", "Example"], ["Variable", "Value cannot change (constant)", "`final int MAX = 60;`"], ["Method", "Cannot be overridden", "`final void show()`"], ["Class", "Cannot be extended", "`final class String`"]] }],
+        more: ["`final` and `abstract` together is a compile error: `abstract` needs a subclass to complete it, while `final` forbids one."] },
+      { h: "Conclusion",
+        core: ["`final` locks a value, a method or a whole class, which protects constants, important behaviour and security-sensitive classes from change."] },
+    ],
+    check: { short: "definition, final variable, method and class each with an example, the summary table.", full: "the compile errors for each, blank final variables, final vs abstract." },
+  },
+];
+
+// ── Program finder ──
+const QB = [
+  ["Single inheritance: Person and Student", "class Student extends Person; call inherited greet()", "Lesson 9.1"],
+  ["Constructor chaining with super", "super(name) first line; parent constructor runs first", "Lesson 9.2"],
+  ["Method overriding with super.method()", "@Override show() { super.show(); … }", "Lesson 9.2"],
+  ["Multilevel: Vehicle, Car, ECar", "ECar extends Car extends Vehicle; e.start() climbs two levels", "Lesson 9.3"],
+  ["Hierarchical: Person, Student, Staff", "two subclasses of one parent", "Lesson 9.3"],
+  ["Abstract Shape with area()", "abstract int area(); Square and Rect implement it", "Lesson 9.4"],
+  ["Payment interface", "interface Payable; Upi and Card implement pay()", "Lesson 9.5"],
+  ["Multiple inheritance using interfaces", "class Phone implements Camera, MusicPlayer", "Lesson 9.5"],
+];
+function Finder() {
+  const [open, setOpen] = useState(null);
+  return (
+    <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", margin: "6px 0 10px" }}>
+      {QB.map(([q, how, where], i) => (
+        <div key={q} onClick={() => setOpen(open === i ? null : i)} style={{ cursor: "pointer", border: `1.5px solid ${open === i ? T.green : T.border}`, borderRadius: 10, padding: "8px 12px", background: open === i ? tint(T.green, "08") : T.card }}>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>{q}</div>
+          {open === i ? <div style={{ fontSize: 13, marginTop: 4 }}><span style={{ fontFamily: CODE_FONT, color: T.green }}>{how}</span><br /><span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze }}>{where}</span></div>
+            : <div style={{ fontSize: 12, color: T.muted }}>Name the key idea, then tap</div>}
+        </div>
+      ))}
+    </div>
+  );
 }
-// Output:
-// Hi, I am Asha
-// Hi, I am Meena
-// Hi, I am Dr. Rao
-// I head the department`;
 
 const sections = [
   {
@@ -273,9 +301,8 @@ const sections = [
   {
     label: "Long Answer", kicker: "LONG ANSWER", title: "Inheritance · Abstract vs interface · final",
     blocks: [
-      <P>Three likely long-answer questions from syllabus Unit II. For the types of inheritance, <strong>draw a small box-and-arrow diagram for each type</strong>: examiners give marks for the diagrams.</P>,
-      <LongAnswer />,
-      <CodeBlock title="One program, three types of inheritance (with output)" code={PROGRAM} />,
+      <P>The three long-answer questions on inheritance (syllabus Unit II). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds a program for every type and the compile errors examiners ask about.</P>,
+      <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">Memory trick for the types: <strong>"S-M-H work, M-H need help"</strong>: Single, Multilevel, Hierarchical work with classes; Multiple and Hybrid need interfaces.</Note>,
       <KeyIdea>Definition + syntax + each type with a diagram and a line of code + a program with output = a complete answer.</KeyIdea>,
     ],

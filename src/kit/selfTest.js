@@ -55,3 +55,29 @@ export async function renderCheck(ids) {
   }
   return out;
 }
+
+// Answer check: every Theory Corner code example that states an output is
+// compiled and run, and its real output must match the output printed in the
+// answer. Usage (browser console on the dev server):
+//   const { answerCheck } = await import("/course_java/src/kit/selfTest.js");
+//   await answerCheck(["Unit6_T"]);
+export async function answerCheck(ids) {
+  const { runJava, plain } = await import("./javaRunner.js");
+  const { runnableItems } = await import("./ExamAnswer.jsx");
+  const norm = (s) => plain(s || "").replace(/\r/g, "").split("\n").map((l) => l.trimEnd()).join("\n").trim();
+  const out = {};
+  for (const id of ids) {
+    const mod = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL}src/lessons/${id}.jsx?t=${Date.now()}`);
+    const items = runnableItems(mod.ANSWERS || []);
+    const bad = [];
+    for (const it of items) {
+      const r = await runJava(it.src, { timeoutMs: 8000 });
+      const got = norm(r.stdout);
+      if (r.compileErrors?.length || got !== norm(it.out)) {
+        bad.push({ where: it.where, expected: norm(it.out), got, error: r.error, compile: (r.compileErrors || []).slice(0, 2) });
+      }
+    }
+    out[id] = { programs: items.length, bad };
+  }
+  return out;
+}

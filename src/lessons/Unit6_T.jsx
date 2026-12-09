@@ -1,5 +1,6 @@
 import { useState } from "react";
-import LessonShell, { P, KeyIdea, Note, CodeBlock } from "../kit/Lesson.jsx";
+import LessonShell, { P, KeyIdea, Note } from "../kit/Lesson.jsx";
+import ExamAnswers from "../kit/ExamAnswer.jsx";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 
 const pill = (on, col = T.navy) => ({
@@ -100,44 +101,213 @@ function DiffTable() {
   );
 }
 
-// ── Long answer ──
-const PARTS = [
-  ["Definition", "Control statements change the order in which statements run. Without them a program runs every line once, top to bottom. Java has three kinds: selection, iteration and jump."],
-  ["1. Selection: if, if-else", "if runs a block only when its boolean condition is true; if-else picks one of two blocks. Example: if (marks >= 40) System.out.println(\"Pass\"); else System.out.println(\"Fail\");"],
-  ["2. Selection: else-if ladder, nested if", "An else-if ladder tests conditions top to bottom and runs the first true one (grade calculator). A nested if is an if inside another if (largest of three)."],
-  ["3. Selection: switch", "Matches one expression (int, char, String, enum) against case constants; break ends each case, default handles no match. Example: menu calculator with case 1 to case 4."],
-  ["4. Iteration: while", "Entry-controlled: tests first, may run zero times. Example: while (n > 0) { sum += n % 10; n /= 10; }"],
-  ["5. Iteration: do-while", "Exit-controlled: runs the body, then tests, so it runs at least once. Ends with while (condition); Example: menus that ask \"again?\"."],
-  ["6. Iteration: for", "Start, test and step on one line; best when the count is known. Example: for (int i = 1; i <= 10; i++) System.out.println(7 * i);"],
-  ["7. Jump: break, continue, return", "break leaves the loop or switch at once; continue skips to the next round; return leaves the method. Example: break at the first divisor in a prime check."],
-  ["Flowchart or program", "Draw a small flowchart for if-else and for a loop (diamond = condition, arrow back = repeat), or write one short program that uses an if, a switch and a loop, with its output."],
-];
-
-function LongAnswer() {
-  const [open, setOpen] = useState({});
-  const [tick, setTick] = useState({});
-  const n = PARTS.filter((_, i) => tick[i]).length;
+// ── Flowcharts for the full answers ──
+function Flow({ kind }) {
+  const box = (x, y, w, h, label, col) => (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx="5" fill={tint(col, "18")} stroke={col} strokeWidth="1.5" />
+      <text x={x + w / 2} y={y + h / 2 + 5} textAnchor="middle" fontSize="14" fill={T.text}>{label}</text>
+    </g>
+  );
+  const dia = (cx, cy, label) => (
+    <g>
+      <polygon points={`${cx},${cy - 32} ${cx + 72},${cy} ${cx},${cy + 32} ${cx - 72},${cy}`} fill={tint(T.purple, "14")} stroke={T.purple} strokeWidth="1.5" />
+      <text x={cx} y={cy + 5} textAnchor="middle" fontSize="14" fill={T.text}>{label}</text>
+    </g>
+  );
+  const ln = (d) => <path d={d} fill="none" stroke={T.slate} strokeWidth="1.5" markerEnd="url(#fh-ar)" />;
+  const tx = (x, y, s) => <text x={x} y={y} fontSize="12.5" fill={T.muted}>{s}</text>;
+  const defs = (
+    <defs><marker id="fh-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill={T.slate} /></marker></defs>
+  );
+  const head = (x, s) => <text x={x} y="18" textAnchor="middle" fontSize="14" fontWeight="700" fill={T.navy}>{s}</text>;
+  if (kind === "ifelse") return (
+    <svg viewBox="0 0 420 250" style={{ width: "100%", maxWidth: 420, background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 }} role="img" aria-label="Flowchart of if-else">
+      {defs}{head(210, "if-else")}
+      {dia(210, 70, "condition?")}
+      {box(20, 130, 120, 38, "if block", T.green)}
+      {box(280, 130, 120, 38, "else block", T.red)}
+      {box(150, 200, 120, 36, "next statement", T.blue)}
+      {ln("M138 70 H80 V128")}{tx(92, 62, "true")}
+      {ln("M282 70 H340 V128")}{tx(298, 62, "false")}
+      {ln("M80 168 V218 H148")}{ln("M340 168 V218 H272")}
+    </svg>
+  );
   return (
-    <div style={{ margin: "6px 0 10px" }}>
-      <div style={{ border: `1.5px solid ${T.amber}`, background: tint(T.amber, "12"), borderRadius: 12, padding: "10px 14px", fontSize: 15, marginBottom: 10 }}>
-        <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.2 }}>QUESTION BANK</span><br />
-        <strong>Explain the control statements in Java with examples.</strong>
-      </div>
-      <div style={{ fontSize: 13.5, color: T.slate, marginBottom: 8 }}>Write your answer on paper first. Then open each part, compare, and tick it if yours had it.</div>
-      {PARTS.map(([h, txt], i) => (
-        <div key={h} style={{ border: `1px solid ${tick[i] ? T.green : T.border}`, borderRadius: 10, background: T.card, marginBottom: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px" }}>
-            <input type="checkbox" checked={!!tick[i]} onChange={() => setTick({ ...tick, [i]: !tick[i] })} style={{ accentColor: T.green, width: 17, height: 17 }} />
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ flex: 1, cursor: "pointer", fontWeight: 700, fontSize: 14.5 }}>{h}</span>
-            <span onClick={() => setOpen({ ...open, [i]: !open[i] })} style={{ cursor: "pointer", color: T.muted }}>{open[i] ? "▲" : "▼ model"}</span>
-          </div>
-          {open[i] && <div style={{ padding: "0 12px 10px 37px", fontSize: 14, color: T.slate, lineHeight: 1.65 }}>{txt}</div>}
-        </div>
-      ))}
-      <div style={{ fontSize: 14, marginTop: 8, color: n === PARTS.length ? T.green : T.slate }}>Your answer covered <strong>{n} / {PARTS.length}</strong> parts.{n === PARTS.length && " Full marks shape ✓"}</div>
-    </div>
+    <svg viewBox="0 0 640 250" style={{ width: "100%", maxWidth: 640, background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 }} role="img" aria-label="Flowcharts of while (entry-controlled) and do-while (exit-controlled)">
+      {defs}
+      {head(160, "while, for: entry-controlled")}
+      {dia(160, 70, "condition?")}
+      {box(100, 140, 120, 38, "body + update", T.teal)}
+      {ln("M160 102 V138")}{tx(168, 124, "true")}
+      {ln("M100 159 H50 V70 H86")}
+      {ln("M232 70 H282")}{tx(240, 62, "false")}{tx(286, 75, "exit")}
+      {head(480, "do-while: exit-controlled")}
+      {box(420, 40, 120, 38, "body + update", T.teal)}
+      {dia(480, 150, "condition?")}
+      {ln("M480 78 V116")}
+      {ln("M408 150 H370 V59 H418")}{tx(330, 140, "true")}
+      {ln("M480 182 V222")}{tx(488, 206, "false")}{tx(466, 242, "exit")}
+    </svg>
   );
 }
+
+// ── Long answers: the four question bank questions of this module ──
+const SRC = "QUESTION BANK · SYLLABUS UNIT I";
+
+export const ANSWERS = [
+  {
+    id: "decision", tab: "Decision-making statements", source: SRC, marks: "5 or 12 marks",
+    q: "Explain in detail decision-making statements with an example.",
+    three: "Decision-making (selection) statements test a condition and choose which block of code runs. Java has `if`, `if-else`, the `else-if` ladder, nested `if`, and `switch`.",
+    parts: [
+      { h: "Introduction",
+        core: ["**Decision-making statements** (also called selection or branching statements) test a condition and decide which block of statements is executed. The condition must give a `boolean` value: `true` or `false`."],
+        more: ["Without them a program runs every line once, top to bottom, and cannot react to its data. Real-life example: \"If it rains, take an umbrella; otherwise wear sunglasses.\"",
+          "Java's decision-making statements are: simple `if`, `if-else`, the `else-if` ladder, nested `if`, and `switch`. The ternary operator `condition ? a : b` is a one-line `if-else`."] },
+      { h: "Simple if",
+        core: ["Runs a block only when the condition is true; if it is false, the block is skipped.",
+          { code: "if (condition) {\n    // statements\n}" },
+          { code: "int marks = 75;\nif (marks >= 40) {\n    System.out.println(\"Pass\");\n}\nSystem.out.println(\"Result declared\");", out: "Pass\nResult declared" }],
+        more: ["How it runs: Java tests `marks >= 40`. It is true, so \"Pass\" is printed, then the next statement runs. If marks were 30, only \"Result declared\" would be printed.",
+          "Common mistake: a semicolon after the condition, `if (marks >= 40);`, ends the `if` at once, so the block below runs every time."] },
+      { h: "if-else",
+        core: ["A two-way choice: the `if` block runs when the condition is true, the `else` block when it is false. Exactly one of the two runs.",
+          { code: "if (condition) {\n    // runs when true\n} else {\n    // runs when false\n}" },
+          { code: "int n = 7;\nif (n % 2 == 0) {\n    System.out.println(n + \" is even\");\n} else {\n    System.out.println(n + \" is odd\");\n}", out: "7 is odd" }],
+        more: ["Real-life example: an ATM. If the balance is at least the amount asked for, it gives the cash; else it shows \"Insufficient balance\".",
+          "`else` has no condition of its own; it is simply \"every other case\"."] },
+      { h: "else-if ladder",
+        core: ["Tests several conditions from top to bottom. The block of the **first** true condition runs and the rest are skipped. The final `else` runs when none is true.",
+          { code: "int marks = 82;\nif (marks >= 90) {\n    System.out.println(\"Grade A\");\n} else if (marks >= 75) {\n    System.out.println(\"Grade B\");\n} else if (marks >= 50) {\n    System.out.println(\"Grade C\");\n} else {\n    System.out.println(\"Grade F\");\n}", out: "Grade B" }],
+        more: ["Order matters: test the strictest condition first. If `marks >= 50` came first, 82 would wrongly get Grade C, because the ladder stops at the first true test.",
+          "Other question bank uses: positive, negative or zero (`n > 0`, `n < 0`, else zero), and the grade calculator."] },
+      { h: "Nested if",
+        core: ["An `if` (or `if-else`) placed inside another. The inner condition is tested only when the outer one is true.",
+          { code: "int a = 12, b = 45, c = 30;\nif (a > b) {\n    if (a > c) System.out.println(\"Largest = \" + a);\n    else System.out.println(\"Largest = \" + c);\n} else {\n    if (b > c) System.out.println(\"Largest = \" + b);\n    else System.out.println(\"Largest = \" + c);\n}", out: "Largest = 45" }],
+        more: ["Real-life example: at a cinema, if you have a ticket, then if your seat is in the balcony go upstairs, else go downstairs.",
+          "Many nested ifs can be written more simply with `&&`: `if (a >= b && a >= c)`. Each `else` belongs to the nearest unmatched `if`, so use braces to avoid confusion."] },
+      { h: "switch",
+        core: ["Compares one expression with many `case` constants and runs the matching case. `break` ends the switch; `default` runs when no case matches. The expression can be `int`, `char`, `String` or an enum (not `boolean`, `double` or `long`).",
+          { code: "switch (expression) {\n    case value1: statements; break;\n    case value2: statements; break;\n    default: statements;\n}" },
+          { code: "int day = 3;\nswitch (day) {\n    case 1: System.out.println(\"Monday\"); break;\n    case 2: System.out.println(\"Tuesday\"); break;\n    case 3: System.out.println(\"Wednesday\"); break;\n    default: System.out.println(\"Invalid day\");\n}", out: "Wednesday" }],
+        more: ["**Fall-through:** without `break`, execution continues into the next cases.",
+          { code: "int n = 2;\nswitch (n) {\n    case 1: System.out.println(\"One\");\n    case 2: System.out.println(\"Two\");\n    case 3: System.out.println(\"Three\");\n}", out: "Two\nThree" },
+          "Rules: case values must be constants and must not repeat; `default` is optional. Since Java 14 the arrow form `case 1 -> System.out.println(\"Monday\");` needs no `break`.",
+          "Question bank use: the menu-driven calculator, with `case 1` add, `case 2` subtract and so on."] },
+      { h: "Flowchart of if-else", full: true,
+        core: [<Flow kind="ifelse" />, "Diamond = condition, rectangle = statements, arrows = the flow of control. Draw this for a 12-mark answer."] },
+      { h: "When to use which",
+        core: [{ table: [["Situation", "Use"], ["One condition, act only when true", "simple `if`"], ["Two possible actions", "`if-else`"], ["Ranges of values (marks to grade)", "`else-if` ladder"], ["A decision inside another decision", "nested `if`"], ["One variable matched against fixed values (menu)", "`switch`"]] }] },
+      { h: "Conclusion",
+        core: ["Decision-making statements let a program choose its path from its data. Use `if` forms for conditions and ranges, and `switch` when one value is matched against fixed constants."] },
+    ],
+    check: { short: "definition, all five statements with syntax, one example each with output, when to use which.", full: "how each one runs, real-life examples, fall-through, common mistakes, the if-else flowchart." },
+  },
+
+  {
+    id: "loops", tab: "Looping statements", source: SRC, marks: "5 or 12 marks",
+    q: "Explain in detail about looping statements with an example.",
+    three: "A looping statement repeats a block of code as long as a condition is true. Java has three loops: `while` and `for` (entry-controlled) and `do-while` (exit-controlled).",
+    parts: [
+      { h: "Introduction",
+        core: ["A **loop** (iteration statement) executes a block of statements repeatedly while a condition is true. When the condition becomes false, control moves to the statement after the loop."],
+        more: ["Why we need loops: to print the numbers 1 to 100 without a loop we would need 100 `println` statements. With a loop we write the statement once and let Java repeat it.",
+          "Every loop has four parts: **initialization** (`int i = 1`), **condition** (`i <= 5`), **body** (the work) and **update** (`i++`).",
+          "Loops are classified as **entry-controlled** (condition checked before the body: `while`, `for`) and **exit-controlled** (condition checked after the body: `do-while`)."] },
+      { h: "while loop",
+        core: ["Entry-controlled: the condition is tested first, so the body may run zero times. Used when the number of repetitions is not known in advance.",
+          { code: "while (condition) {\n    // body\n}" },
+          "Example: sum of the digits of a number.",
+          { code: "int n = 1234, sum = 0;\nwhile (n > 0) {\n    sum = sum + n % 10;\n    n = n / 10;\n}\nSystem.out.println(\"Sum of digits = \" + sum);", out: "Sum of digits = 10" }],
+        more: ["How it works: Java checks `n > 0`. If true, it runs the body, then goes back and checks again. The rounds see n = 1234, 123, 12, 1; when n becomes 0 the condition is false and the loop ends.",
+          "Real-life example: \"while there is water in the bottle, keep drinking\". You check before every sip.",
+          "Common mistake: forgetting the update (`n = n / 10`). The condition never becomes false and the loop runs forever (an infinite loop)."] },
+      { h: "do-while loop",
+        core: ["Exit-controlled: the body runs first and the condition is tested after it, so the body runs **at least once**. A semicolon is needed after `while (condition);`",
+          { code: "do {\n    // body\n} while (condition);" },
+          { code: "int i = 1;\ndo {\n    System.out.println(\"Hello \" + i);\n    i++;\n} while (i <= 3);", out: "Hello 1\nHello 2\nHello 3" }],
+        more: ["Proof that it runs at least once: start with `int i = 10;`. The condition `i <= 3` is false, yet \"Hello 10\" is printed once before the test.",
+          "Real-life example: an ATM menu. It is shown once, and then you are asked \"Do you want another transaction?\"",
+          "Best use: menu-driven programs, and input checking (\"enter the marks again until they are between 0 and 100\")."] },
+      { h: "Flowcharts", full: true,
+        core: [<Flow kind="loops" />, "Draw both for a 12-mark answer: in `while` the diamond comes first; in `do-while` the body comes first."] },
+      { h: "for loop",
+        core: ["Entry-controlled: initialization, condition and update are written in one line. Used when the number of repetitions is known.",
+          { code: "for (initialization; condition; update) {\n    // body\n}" },
+          "Example: multiplication table of 5.",
+          { code: "for (int i = 1; i <= 5; i++) {\n    System.out.println(\"5 x \" + i + \" = \" + (5 * i));\n}", out: "5 x 1 = 5\n5 x 2 = 10\n5 x 3 = 15\n5 x 4 = 20\n5 x 5 = 25" }],
+        more: ["Order of execution: initialization runs once; then condition, body, update, condition, body, update... until the condition is false.",
+          "The variable `i` declared inside the `for` exists only inside the loop; using it after the loop is a compile error.",
+          "**Nested for:** a loop inside a loop. The inner loop finishes all its rounds for each round of the outer loop. Used for patterns and 2-D arrays.",
+          { code: "for (int i = 1; i <= 3; i++) {\n    for (int j = 1; j <= i; j++) {\n        System.out.print(j + \" \");\n    }\n    System.out.println();\n}", out: "1\n1 2\n1 2 3" }] },
+      { h: "Enhanced for loop (for-each): a bonus point", full: true,
+        core: ["Visits every element of an array without an index variable. It only reads forward and cannot tell you the position.",
+          { code: "int[] marks = {70, 85, 90};\nfor (int m : marks) {\n    System.out.println(m);\n}", out: "70\n85\n90" }] },
+      { h: "Comparison",
+        core: [{ table: [["Point", "while", "do-while", "for"], ["Type", "Entry-controlled", "Exit-controlled", "Entry-controlled"], ["Condition tested", "Before the body", "After the body", "Before the body"], ["Minimum runs", "0", "1", "0"], ["Best when", "Count unknown", "Must run once", "Count known"], ["Semicolon at the end", "No", "Yes", "No"]] }] },
+      { h: "Conclusion",
+        core: ["Loops avoid repeating code. Use `for` when the count is known, `while` when it is not, and `do-while` when the body must run at least once."] },
+    ],
+    check: { short: "definition, the three loops with syntax, one example each with output, comparison table.", full: "the four parts of a loop, how each runs step by step, real-life examples, flowcharts, nested loops, common mistakes, for-each." },
+  },
+
+  {
+    id: "breakcont", tab: "break vs continue", source: SRC, marks: "3 or 5 marks",
+    q: "Differentiate break and continue statements.",
+    three: "`break` ends the loop (or switch) completely and control goes to the statement after it. `continue` skips only the rest of the current round and goes on to the next round of the loop.",
+    parts: [
+      { h: "break",
+        core: ["`break` is a jump statement that **terminates** the nearest enclosing loop or `switch` at once. Control passes to the first statement after the loop.",
+          { code: "for (int i = 1; i <= 10; i++) {\n    if (i == 5) {\n        break;\n    }\n    System.out.print(i + \" \");\n}\nSystem.out.println(\"End\");", out: "1 2 3 4 End" }],
+        more: ["How it runs: for i = 1 to 4 the numbers are printed. When i is 5, `break` runs and the loop stops; 5 to 10 are never printed.",
+          "Real-life example: searching a list for your name and stopping as soon as you find it. Question bank use: the prime check breaks at the first divisor found.",
+          "In nested loops, `break` leaves only the innermost loop it is in."] },
+      { h: "continue",
+        core: ["`continue` is a jump statement that **skips the rest of the current round** of a loop and goes on to the next round. The loop itself keeps running.",
+          { code: "for (int i = 1; i <= 10; i++) {\n    if (i == 5) {\n        continue;\n    }\n    System.out.print(i + \" \");\n}\nSystem.out.println(\"End\");", out: "1 2 3 4 6 7 8 9 10 End" }],
+        more: ["How it runs: when i is 5, `continue` skips the `print`, so only 5 is missing. In a `for` loop control jumps to the update `i++`; in a `while` loop it jumps straight to the condition.",
+          "Common mistake: in a `while` loop, if the update `i++` comes after `continue`, it is skipped too and the loop never ends. Update first, then `continue`.",
+          "Real-life example: a teacher calling out marks skips the absent students but carries on down the list."] },
+      { h: "Same loop, side by side", full: true,
+        core: [{ table: [["Value of i", "With break at 5", "With continue at 5"], ["1 to 4", "printed", "printed"], ["5", "loop ends here", "skipped, loop goes on"], ["6 to 10", "never reached", "printed"], ["Output", "1 2 3 4 End", "1 2 3 4 6 7 8 9 10 End"]] }] },
+      { h: "Differences",
+        core: [{ table: [["Point", "break", "continue"], ["Purpose", "Ends the loop completely", "Ends only the current round"], ["Control goes to", "The statement after the loop", "The next round (update or condition)"], ["Used in", "Loops and `switch`", "Loops only"], ["Remaining rounds", "Not executed", "Still executed"], ["Example (1 to 10, at 5)", "1 2 3 4", "1 2 3 4 6 7 8 9 10"]] }] },
+      { h: "Conclusion",
+        core: ["Use `break` to stop a loop early once the job is done, and `continue` to skip particular values without stopping the loop."] },
+    ],
+    check: { short: "a definition of each, one program each with output, the difference table.", full: "how each runs, real-life examples, nested-loop rule, the while-loop trap, the side-by-side trace." },
+  },
+
+  {
+    id: "entryexit", tab: "Entry- vs exit-controlled loops", source: SRC, marks: "3 or 5 marks",
+    q: "Differentiate entry-controlled and exit-controlled loops.",
+    three: "In an entry-controlled loop (`while`, `for`) the condition is tested before the body, so the body may run zero times. In an exit-controlled loop (`do-while`) it is tested after the body, so the body runs at least once.",
+    parts: [
+      { h: "Introduction",
+        core: ["Loops are classified by **where the condition is tested**: at the entry (before the body) or at the exit (after the body)."] },
+      { h: "Entry-controlled loop",
+        core: ["The condition is checked **before** each round. If it is false at the start, the body never runs. Examples: `while` and `for`.",
+          { code: "int i = 10;\nwhile (i <= 5) {\n    System.out.println(\"Inside while\");\n    i++;\n}\nSystem.out.println(\"After while\");", out: "After while" }],
+        more: ["How it runs: `i <= 5` is false at the very first test, so the body is skipped and only \"After while\" is printed.",
+          "Real-life example: a security guard checks your ticket at the gate before you can enter.",
+          "Used when the body must not run unless the condition holds: reading a list that may be empty."] },
+      { h: "Exit-controlled loop",
+        core: ["The body runs first and the condition is checked **after** each round, so the body runs at least once. Example: `do-while`, which ends with a semicolon.",
+          { code: "int i = 10;\ndo {\n    System.out.println(\"Inside do-while\");\n    i++;\n} while (i <= 5);\nSystem.out.println(\"After do-while\");", out: "Inside do-while\nAfter do-while" }],
+        more: ["How it runs: the body runs once with i = 10, then `i <= 5` is false, so the loop stops. Same starting value, same condition, one more line of output than the `while`.",
+          "Real-life example: you taste the dish first, then decide whether it needs more salt.",
+          "Used for menus and input checking, where the user must see the question at least once."] },
+      { h: "Flowcharts", full: true,
+        core: [<Flow kind="loops" />] },
+      { h: "Differences",
+        core: [{ table: [["Point", "Entry-controlled", "Exit-controlled"], ["Condition tested", "Before the body", "After the body"], ["Minimum runs", "0", "1"], ["Loops", "`while`, `for`", "`do-while`"], ["Semicolon after while(...)", "No", "Yes"], ["If the condition is false at first", "Body never runs", "Body runs once"], ["Typical use", "Counting, reading data", "Menus, input checking"]] }] },
+      { h: "Conclusion",
+        core: ["Choose an entry-controlled loop when the body may need to run zero times, and an exit-controlled loop when it must run at least once."] },
+    ],
+    check: { short: "a definition of each, one program each with output (same start value), the difference table.", full: "how each runs, real-life examples, typical uses, both flowcharts." },
+  },
+];
 
 // ── QB program finder ──
 const QB = [
@@ -168,39 +338,6 @@ function Finder() {
   );
 }
 
-const PROGRAM = `public class Main {
-    public static void main(String[] args) {
-        int n = 5;
-        if (n % 2 == 0) {                    // selection: if-else
-            System.out.println(n + " is even");
-        } else {
-            System.out.println(n + " is odd");
-        }
-        switch (n) {                         // selection: switch
-            case 5: System.out.println("Five"); break;
-            default: System.out.println("Other");
-        }
-        long fact = 1;
-        for (int i = 1; i <= n; i++) {       // iteration: for
-            fact *= i;
-        }
-        System.out.println(n + "! = " + fact);
-        int i = 1;
-        while (true) {                       // iteration: while
-            if (i > 3) break;                // jump: break
-            System.out.println("Round " + i);
-            i++;
-        }
-    }
-}
-// Output:
-// 5 is odd
-// Five
-// 5! = 120
-// Round 1
-// Round 2
-// Round 3`;
-
 const sections = [
   {
     label: "Flashcards", kicker: "DEFINITIONS", title: "Six terms, one line each",
@@ -219,13 +356,12 @@ const sections = [
     ],
   },
   {
-    label: "Long Answer", kicker: "LONG ANSWER", title: "Control statements",
+    label: "Long Answer", kicker: "LONG ANSWER", title: "Four question bank questions",
     blocks: [
-      <P>The question bank's control-statements question (syllabus Unit I). A full answer has a definition, every statement with an example, and a program or flowchart:</P>,
-      <LongAnswer />,
-      <CodeBlock title="The example program to write (every family, with outputs)" code={PROGRAM} />,
+      <P>The four control-statement theory questions in the question bank (syllabus Unit I). Pick a question, write your answer on paper, then compare. Choose <strong>Key points only</strong> for a short, to-the-point answer, or <strong>Full answer</strong> for the long version with flowcharts and extra examples.</P>,
+      <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">Memory trick: <strong>"Select, Spin, Spring"</strong>: Selection (if, switch), Spin = iteration (while, do-while, for), Spring = jump (break, continue, return).</Note>,
-      <KeyIdea>Definition + three families + one example each + a program with output = a complete answer.</KeyIdea>,
+      <KeyIdea>Every answer has the same shape: definition, each statement with syntax and an example with output, a comparison table, a one-line conclusion.</KeyIdea>,
     ],
   },
   {
