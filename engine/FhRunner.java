@@ -100,25 +100,88 @@ public class FhRunner {
         return problems;
     }
 
-    // ── loop guard ──────────────────────────────────────────────────────────
-    // CheerpJ runs Java on the page's own thread, so an endless loop would freeze the tab and
-    // nothing could stop it (Foothold Python can kill its Web Worker; we cannot). Instead we put
-    // FhGuard.tick() at the top of every loop body. The inserted text has no newlines, so line
-    // numbers are unchanged; compile errors always come from the learner's ORIGINAL code.
-    static String guardLoops(String source) {
+    // ── guards ──────────────────────────────────────────────────────────────
+    // Loops: CheerpJ runs Java on the page's own thread, so an endless loop would freeze the tab
+    // and nothing could stop it (Foothold Python can kill its Web Worker; we cannot). Instead we
+    // put FhGuard.tick() at the top of every loop body.
+    // Divisions: CheerpJ's own integer division by zero misbehaves (7 % 0 gives 0; 10 / 0 throws
+    // an ArithmeticException with no message that escapes the runner, and can even crash ECJ
+    // while it folds the constant). So a / b becomes FhGuard.div(a, b), a % b FhGuard.rem(a, b),
+    // and x /= b becomes x /= FhGuard.nz(b, x); FhGuard throws "/ by zero" like the JVM does.
+    // Dividing by a non-zero literal (n / 2) is left alone: it cannot throw.
+    // The inserted text has no newlines, so line numbers are unchanged; compile errors always
+    // come from the learner's ORIGINAL code.
+    static String guard(String source, boolean divisions) {
         CompilerOptions opts = options();
         Parser parser = new Parser(new ProblemReporter(DefaultErrorHandlingPolicies.proceedWithAllProblems(), opts,
                 new DefaultProblemFactory(Locale.ENGLISH)), true);
         CompilationUnit cu = new CompilationUnit(source.toCharArray(), "Guard.java", "UTF-8");
         CompilationUnitDeclaration unit = parser.parse(cu, new CompilationResult(cu, 0, 0, opts.maxProblemsPerUnit));
-        TreeMap<Integer, String> ins = new TreeMap<>();
+        TreeMap<Integer, String> ins = new TreeMap<>();   // text to insert before position i
+        Set<Integer> drop = new HashSet<>();               // positions whose character is removed
         ASTVisitor v = new ASTVisitor() {
+            // an outer opener comes before an inner one at the same spot, an inner closer before an outer one
+            void open(int at, String s) { ins.merge(at, s, String::concat); }
+            void close(int at, String s) { ins.merge(at, s, (old, nw) -> nw + old); }
+            boolean isDivision(int op) { return op == OperatorIds.DIVIDE || op == OperatorIds.REMAINDER; }
+            boolean mayBeZero(Expression e) {
+                if (e instanceof DoubleLiteral || e instanceof FloatLiteral) return false;   // floating point: never throws
+                if (e instanceof IntLiteral || e instanceof LongLiteral) {
+                    String s = new String(((NumberLiteral) e).source()).toLowerCase().replace("_", "");
+                    if (s.endsWith("l")) s = s.substring(0, s.length() - 1);
+                    if (s.startsWith("0x") || s.startsWith("0b")) s = s.substring(2);
+                    return s.chars().allMatch(ch -> ch == '0');
+                }
+                return true;
+            }
+            // the '/' or '%' between two operands, skipping comments; -1 if not found
+            int operatorAt(int from, int to) {
+                for (int i = from; i < to; i++) {
+                    if (source.startsWith("/*", i)) { int e = source.indexOf("*/", i + 2); if (e < 0) return -1; i = e + 1; }
+                    else if (source.startsWith("//", i)) { int e = source.indexOf('\n', i); if (e < 0) return -1; i = e; }
+                    else if (source.charAt(i) == '/' || source.charAt(i) == '%') return i;
+                }
+                return -1;
+            }
+            public boolean visit(BinaryExpression b, BlockScope sc) {
+                int op = (b.bits & ASTNode.OperatorMASK) >> ASTNode.OperatorSHIFT;
+                if (divisions && isDivision(op) && mayBeZero(b.right)) {
+                    int at = operatorAt(b.left.sourceEnd + 1, b.right.sourceStart);
+                    if (at >= 0) {
+                        open(b.left.sourceStart, op == OperatorIds.DIVIDE ? "FhGuard.div(" : "FhGuard.rem(");
+                        open(at, ",");
+                        drop.add(at);
+                        close(b.right.sourceEnd + 1, ")");
+                    }
+                }
+                return true;
+            }
+            // x, obj.x, this.x, arr[i], arr[2]: reading it once more has no side effects
+            boolean plain(Expression e) {
+                if (e instanceof SingleNameReference || e instanceof QualifiedNameReference || e instanceof ThisReference) return true;
+                if (e instanceof FieldReference) return plain(((FieldReference) e).receiver);
+                if (e instanceof ArrayReference) {
+                    ArrayReference a = (ArrayReference) e;
+                    return plain(a.receiver) && (a.position instanceof IntLiteral || plain(a.position));
+                }
+                return false;
+            }
+            public boolean visit(CompoundAssignment c, BlockScope sc) {
+                if (divisions && isDivision(c.operator) && plain(c.lhs) && mayBeZero(c.expression)) {
+                    open(c.expression.sourceStart, "FhGuard.nz(");
+                    close(c.expression.sourceEnd + 1, "," + source.substring(c.lhs.sourceStart, c.lhs.sourceEnd + 1) + ")");
+                }
+                return true;
+            }
             void body(Statement s) {
                 if (s == null) return;
-                if (s instanceof Block) ins.merge(s.sourceStart + 1, "FhGuard.tick();", String::concat);
+                if (s instanceof Block) open(s.sourceStart + 1, "FhGuard.tick();");
                 else {
-                    ins.merge(s.sourceStart, "{FhGuard.tick();", (a, b) -> b + a);
-                    ins.merge(s.sourceEnd + 1, "}", String::concat);
+                    // an expression statement (i++;) ends at its ';', which sourceEnd leaves out
+                    int end = s instanceof Expression && ((Expression) s).statementEnd > s.sourceEnd
+                            ? ((Expression) s).statementEnd : s.sourceEnd;
+                    open(s.sourceStart, "{FhGuard.tick();");
+                    close(end + 1, "}");
                 }
             }
             public boolean visit(WhileStatement w, BlockScope sc) { body(w.action); return true; }
@@ -127,24 +190,48 @@ public class FhRunner {
             public boolean visit(ForeachStatement f, BlockScope sc) { body(f.action); return true; }
         };
         unit.traverse(v, unit.scope);
-        StringBuilder sb = new StringBuilder(source);
-        for (var e : ins.descendingMap().entrySet()) sb.insert((int) e.getKey(), e.getValue());
+        StringBuilder sb = new StringBuilder(source.length() + 64);
+        for (int i = 0; i <= source.length(); i++) {
+            String s = ins.get(i);
+            if (s != null) sb.append(s);
+            if (i < source.length() && !drop.contains(i)) sb.append(source.charAt(i));
+        }
         return sb.toString();
     }
 
     public static String compile(String fileName, String source) {
         try {
             Map<String, byte[]> out = new HashMap<>();
-            List<String> problems = compileUnit(fileName, source, out);
-            if (!problems.isEmpty()) return "ERR\n" + String.join("\n", problems);
-            // Recompile with loop guards; if that ever fails, run the unguarded classes.
+            List<String> problems;
+            Throwable crash = null;
             try {
-                Map<String, byte[]> guarded = new HashMap<>();
-                if (compileUnit(fileName, guardLoops(source), guarded).isEmpty()) out = guarded;
-                else if (DEBUG) System.err.println("FH guard compile failed:\n" + guardLoops(source));
+                problems = compileUnit(fileName, source, out);
             } catch (Throwable t) {
-                if (DEBUG) System.err.println("FH guard failed: " + t);
+                // In CheerpJ, ECJ can crash folding a constant such as 10 / 0. The guarded
+                // source below has no such constant, so it gets its chance before we give up.
+                crash = t;
+                problems = List.of();
             }
+            if (!problems.isEmpty()) return "ERR\n" + String.join("\n", problems);
+            // Recompile with guards: loops and divisions, else loops only; if both fail, run the unguarded classes.
+            for (boolean divisions : new boolean[] { true, false }) {
+                try {
+                    String g = guard(source, divisions);
+                    if (g.equals(source)) {
+                        if (crash == null) break;
+                        continue;
+                    }
+                    Map<String, byte[]> guarded = new HashMap<>();
+                    if (compileUnit(fileName, g, guarded).isEmpty()) {
+                        compiled = guarded;
+                        return "OK\n";
+                    }
+                    if (DEBUG) System.err.println("FH guard compile failed:\n" + g);
+                } catch (Throwable t) {
+                    if (DEBUG) System.err.println("FH guard failed: " + t);
+                }
+            }
+            if (crash != null) throw crash;
             compiled = out;
             return "OK\n";
         } catch (Throwable t) {
@@ -229,8 +316,10 @@ public class FhRunner {
                 try {
                     Method m = cl.loadClass(mainClass).getMethod("main", String[].class);
                     m.invoke(null, (Object) new String[0]);
-                } catch (InvocationTargetException ite) {
-                    Throwable c = ite.getCause();
+                } catch (InvocationTargetException | RuntimeException thrown) {
+                    // CheerpJ can let an exception the JVM raises itself (such as an integer division by
+                    // zero the guard missed) escape Method.invoke unwrapped: it is still the program's.
+                    Throwable c = thrown instanceof InvocationTargetException ? thrown.getCause() : thrown;
                     if ("__FH_TOO_MUCH_OUTPUT__".equals(c.getMessage())) { status[0] = "TOO_MUCH_OUTPUT"; return; }
                     if (c instanceof FhGuard.Timeout) { status[0] = "TIMEOUT"; return; }
                     // Scanner ran out of typed input: Run asks the learner, Check reports it.
