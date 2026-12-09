@@ -301,6 +301,6 @@ export default function Unit9_T(props) {
   return (
     <LessonShell {...props} unitId="Unit9_T" crumb="MODULE 9 › THEORY CORNER" title="Theory Corner: Inheritance, Interfaces and final"
       sections={sections} quiz={quiz}
-      next={{ title: "Module 9 complete! Next: Module 10 — Polymorphism", text: "One call, many behaviours: overloading, overriding, and how Java picks which version runs. Syllabus Unit III begins." }} />
+      next={{ title: "Module 9 complete! Next: Module 10 — Polymorphism and Exceptions", text: "One call, many behaviours: overloading, overriding, how Java picks which version runs, and programs that survive errors. Syllabus Unit III begins." }} />
   );
 }

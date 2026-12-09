@@ -256,6 +256,28 @@ const COURSE_CONFIG = {
           blurb: "\"Explain inheritance and its types\", abstract class vs interface, three uses of final: exam answers, part by part." },
       ],
     },
+    {
+      moduleId:    "M10",
+      moduleTitle: "Polymorphism and Exceptions",
+      icon:        "",
+      blurb: "One name that does many jobs, one call that adapts to any object, and programs that stumble without falling over.",
+      units: [
+        { unitId: "Unit10_1", title: "One Name, Many Jobs: Overloading",
+          blurb: "C needs abs, labs and fabs. Java needs one name. Change the parameters, never just the return type." },
+        { unitId: "Unit10_2", title: "Overloaded Constructors and this(...)",
+          blurb: "Three ways to admit a student, one place that does the work, and the call so balanced Java calls it ambiguous." },
+        { unitId: "Unit10_3", title: "Overriding: One Call, Many Behaviours",
+          blurb: "Animal a = new Dog(); a.sound(); prints Woof. The variable says what you may call; the object says what runs." },
+        { unitId: "Unit10_4", title: "When Things Go Wrong: try, catch, finally",
+          blurb: "Divide by zero and the program dies. Catch it, say something useful, and let finally clean up either way." },
+        { unitId: "Unit10_5", title: "throw, throws and Your Own Exceptions",
+          blurb: "A withdrawal bigger than the balance isn't a Java error until you make it one. Watch it rise up the call stack." },
+        { unitId: "Unit10_6", title: "Capstone: The Ticket Counter",
+          blurb: "Tickets that price themselves, a book() for one or for a group, and a SoldOutException. Try to overbook the hall." },
+        { unitId: "Unit10_T", title: "Theory Corner",
+          blurb: "Overloading vs overriding, checked vs unchecked, throw vs throws, final vs finally: exam answers, part by part." },
+      ],
+    },
   ],
 };
 
