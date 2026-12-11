@@ -191,6 +191,17 @@ const COURSE_CONFIG = {
       ],
     },
     {
+      moduleId:    "M6.5",
+      label:       "THINKING I",
+      moduleTitle: "Computational Thinking I: Thinking in Algorithms",
+      icon:        "",
+      blurb: "You know the tools. Now learn the plan: four moves that turn any number problem into steps, then into Java.",
+      units: [
+        { unitId: "UnitCT1_1", title: "The Four Moves: From Problem to Program",
+          blurb: "Is 28 perfect? Break it down, spot the pattern, write the algorithm, dry-run it, then code it." },
+      ],
+    },
+    {
       moduleId:    "M7",
       moduleTitle: "Arrays: One Name, a Hundred Values",
       icon:        "",
