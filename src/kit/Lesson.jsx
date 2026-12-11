@@ -70,6 +70,7 @@ export function Ex({ spec }) {
       storageKey={`${ctx.unitId}:${spec.id}`}
       solved={ctx.solved.has(spec.id)}
       onPass={(payload) => ctx.pass(spec.id, payload)}
+      onReport={(data) => ctx.report(spec.id, data)}
     />
   );
 }
@@ -84,9 +85,10 @@ function Quiz({ questions, onFinish }) {
   const [cur, setCur] = useState(0);
   const [sel, setSel] = useState(null);
   const [score, setScore] = useState(0);
+  const wrong = useRef([]);   // question numbers (from 1) answered wrong, for the teacher's dashboard
   const q = questions[cur];
-  const choose = (i) => { if (sel !== null) return; setSel(i); if (i === q.answer) setScore((s) => s + 1); };
-  const next = () => { if (cur < questions.length - 1) { setCur(cur + 1); setSel(null); } else onFinish(score, questions.length); };
+  const choose = (i) => { if (sel !== null) return; setSel(i); if (i === q.answer) setScore((s) => s + 1); else wrong.current.push(cur + 1); };
+  const next = () => { if (cur < questions.length - 1) { setCur(cur + 1); setSel(null); } else onFinish(score, questions.length, wrong.current.slice()); };
   return (
     <div style={{ maxWidth: 820 }}>
       <div style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.4, marginBottom: 8 }}>QUESTION {cur + 1} OF {questions.length}</div>
@@ -154,6 +156,10 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
     setSolved((s) => new Set([...s, id]));
     onStageComplete?.(prefix + id, payload);
   };
+  // A program the learner worked on and left unsolved (see CodeExercise.jsx).
+  const report = (id, data) => {
+    logEvent("program_attempt", { unitId: prefix + id, userId: student?.rollNo || "", detail: JSON.stringify(data) });
+  };
 
   const tabs = [...sections.map((s) => s.label), "Quiz & Finish"];
   const isQuiz = active === sections.length;
@@ -189,7 +195,7 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
   };
 
   return (
-    <Ctx.Provider value={{ unitId, solved, pass }}>
+    <Ctx.Provider value={{ unitId, solved, pass, report }}>
       <div className="fh-lesson" style={{ background: T.bg, minHeight: "100vh", fontFamily: FONT, color: T.text, paddingBottom: 60 }}>
         <style>{GLOBAL_CSS}</style>
 
@@ -259,7 +265,10 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
             <>
               <H kicker="CHECK YOURSELF">Quiz & Finish</H>
               {!quizResult ? (
-                <Quiz questions={quiz} onFinish={(score, total) => setQuizResult({ score, total })} />
+                <Quiz questions={quiz} onFinish={(score, total, wrong) => {
+                  setQuizResult({ score, total });
+                  logEvent("quiz_result", { unitId, userId: student?.rollNo || "", detail: JSON.stringify({ score, total, wrong }) });
+                }} />
               ) : (
                 <div style={{ maxWidth: 820 }}>
                   <div style={{ fontSize: 46 }}>{quizResult.score === quizResult.total ? "🎉" : quizResult.score >= quizResult.total / 2 ? "👍" : "💪"}</div>
