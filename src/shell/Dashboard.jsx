@@ -4,6 +4,7 @@ import { LIGHT as D, FONT, MONO } from './brand.js';
 const labUnitDone = (unitId, done) => done.has(unitId);
 import MANIFEST from 'virtual:foothold-manifest';   // programs to write, per unit (built by vite.config.js)
 import { TeacherStrip } from './Teachers.jsx';
+import ChangePassword from './ChangePassword.jsx';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Foothold Dashboard — ACCORDION EDITION, DARK BRAND
@@ -63,6 +64,7 @@ function FootholdMark({ size = 34 }) {
 }
 
 export default function Dashboard({ student, completedUnits, onSelectUnit, onRequestLogin, onSignOff, certStatus, onOpenCertificate, labCertStatus, onOpenLabCertificate, onOpenReport }) {
+  const [changingPassword, setChangingPassword] = useState(false);
   // Optional units (Crucibles) are bonus: excluded from the % so skipping
   // challenges never blocks 100%. completedUnits may also hold stage
   // pseudo-ids like "Unit4_C@spark"; counting only required ids filters those.
@@ -197,9 +199,13 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
           <div style={{ textAlign: 'right' }}>
             <div style={{ color: D.ink, fontWeight: 600 }}>{student.name}</div>
             <div style={{ color: D.inkMuted, fontSize: 12, fontFamily: MONO }}>{student.rollNo}</div>
+            <button onClick={() => setChangingPassword(true)} style={{ marginTop: 4, marginRight: 6, background: 'transparent', border: `1px solid ${D.border}`, color: D.inkSoft, borderRadius: 6, padding: '4px 10px', fontSize: 12, cursor: 'pointer', fontFamily: FONT }}>
+              Change password
+            </button>
             <button onClick={onSignOff} style={{ marginTop: 4, background: 'transparent', border: `1px solid ${D.border}`, color: D.inkSoft, borderRadius: 6, padding: '4px 10px', fontSize: 12, cursor: 'pointer', fontFamily: FONT }}>
               Sign Off
             </button>
+            {changingPassword && <ChangePassword student={student} onClose={() => setChangingPassword(false)} />}
           </div>
         )}
       </div>
