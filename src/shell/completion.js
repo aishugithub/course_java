@@ -11,6 +11,7 @@
 // ============================================================
 
 import COURSE_CONFIG from '../../config/course.config.js';
+import { unitVisible } from './visibility.js';
 
 // The end-of-course feedback unit. Completing it (onUnitComplete) records
 // "UnitFB" in the same Progress sheet as every other unit, so the certificate
@@ -39,11 +40,13 @@ function isCrucibleDone(unitId, set) {
 // Full certificate-eligibility snapshot computed from a completed-unit list.
 // `completedUnits` mixes real unit ids and Crucible stage pseudo-ids, so we
 // wrap it in a Set once and test against it.
+// A Crucible the teacher has switched off (admin console) is not asked for.
 export function certificateStatus(completedUnits) {
   const set = new Set(completedUnits || []);
-  const doneIds = CRUCIBLE_UNIT_IDS.filter(id => isCrucibleDone(id, set));
+  const asked = CRUCIBLE_UNIT_IDS.filter(unitVisible);
+  const doneIds = asked.filter(id => isCrucibleDone(id, set));
   const cruciblesDone = doneIds.length;
-  const cruciblesTotal = CRUCIBLE_UNIT_IDS.length;
+  const cruciblesTotal = asked.length;
   const allCrucibles = cruciblesTotal > 0 && cruciblesDone === cruciblesTotal;
   const feedbackDone = set.has(FEEDBACK_UNIT_ID);
   return {

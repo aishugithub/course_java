@@ -30,6 +30,23 @@ function readExercises() {
   return out
 }
 
+// The tab labels of every lesson, in order (the pages the admin console can
+// switch off one by one; ClassDashboard/Admin read them from course-manifest.json).
+// Lessons list their sections as { label: "...", kicker: "...", ... }; the
+// Crucibles get their four stages from src/kit/Crucible.jsx.
+const CRUCIBLE_TABS = ['✨ Spark', '🔥 Flame', '⚒️ Forge', '🗡️ Temper']
+function readTabs() {
+  const out = {}
+  for (const file of fs.readdirSync(LESSON_DIR).filter(f => f.endsWith('.jsx'))) {
+    const src = fs.readFileSync(path.join(LESSON_DIR, file), 'utf8')
+    if (/import\s+CrucibleShell\b/.test(src)) { out[file.replace('.jsx', '')] = CRUCIBLE_TABS; continue }
+    if (!/\bLessonShell\b/.test(src)) continue
+    const labels = [...src.matchAll(/\blabel:\s*"((?:[^"\\]|\\.)*)",\s*kicker:/g)].map(m => m[1].replace(/\\(.)/g, '$1'))
+    if (labels.length) out[file.replace('.jsx', '')] = labels
+  }
+  return out
+}
+
 function footholdManifest() {
   const ID = 'virtual:foothold-manifest'
   return {
@@ -45,16 +62,22 @@ function footholdManifest() {
     async generateBundle() {
       const cfg = (await import(pathToFileURL(path.resolve('config/course.config.js')).href)).default
       const exercises = readExercises()
+      const tabs = readTabs()
       const manifest = {
         courseId: cfg.courseId,
         courseTitle: cfg.courseTitle,
         modules: cfg.modules.filter(m => !m.hidden).map(m => ({
           moduleId: m.moduleId,
           title: m.moduleTitle,
+          ...(m.label ? { label: m.label } : {}),
+          defaultOff: !!m.defaultOff,
+          labRecord: !!m.labRecord,
           units: m.units.map(u => ({
             unitId: u.unitId,
             title: u.title,
             optional: !!u.optional,
+            defaultOff: !!u.defaultOff,
+            tabs: tabs[u.unitId] || [],
             programs: (exercises[u.unitId] || []).filter(x => !x.optional).map(x => ({ id: x.id, title: x.title, kind: x.kind })),
           })),
         })),

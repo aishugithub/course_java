@@ -46,6 +46,7 @@ function routeAction(body) {
     case 'getProgress':  return handleGetProgress(body);
     case 'logEvent':     return handleLogEvent(body);
     case 'feedback':     return handleFeedback(body);
+    case 'getVisibility': return handleGetVisibility(body);   // Admin.gs
     default:             return { success: false, message: 'Unknown action' };
   }
 }
@@ -320,6 +321,7 @@ function setupSheets() {
   if (!progress) progress = ss.insertSheet('Progress');
   progress.clearContents();
   progress.appendRow(['RollNo', 'CourseId', 'UnitId', 'CompletedAt']);
+  setupAdminSheets_();   // Admin.gs: Visibility tab + example roster tab
   installWeeklySignal();
   return 'Sheets created successfully!';
 }

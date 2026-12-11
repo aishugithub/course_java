@@ -67,3 +67,8 @@ export async function getProgress(student, courseId) {
 // End-of-course feedback + testimonial (from the UnitFB lesson).
 // `payload` already carries courseId/userId (assembled in App.jsx).
 export const submitFeedback = (payload) => post('feedback', payload);
+
+// The teacher's on/off switches (admin console). The token is optional: signed
+// out, the backend answers with the All classes settings. A short timeout, so
+// a slow backend never holds the page up (visibility.js keeps the last answer).
+export const fetchVisibility = (token) => post('getVisibility', token ? { token } : {}, 8000);
