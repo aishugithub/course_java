@@ -13,6 +13,9 @@
 //  `labRecord` — marks the e-Lab Record module: its units are all
 //            mandatory lab work, counted on their own (not in the course %).
 //  `tag`   — optional chip text for an optional unit.
+//  `defaultOff` — optional, on a module or a unit: true keeps it hidden
+//            from students until the teacher switches it on in the Sheet's
+//            admin console (Foothold → Admin console). Used for the lab.
 //
 //  Per-site settings (the teacher's backend, certificate signer, …) are NOT in
 //  this file: they come from config/site.js, which reads the GitHub repository

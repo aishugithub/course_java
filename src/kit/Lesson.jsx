@@ -8,6 +8,7 @@ import { createContext, useContext, useMemo, useRef, useState } from "react";
 import CodeExercise from "./CodeExercise.jsx";
 import { T, FONT, MONO, CODE_FONT, tint } from "./theme.js";
 import { logEvent } from "../shell/analytics.js";
+import { sectionVisible, useVisibility } from "../shell/visibility.js";
 
 const Ctx = createContext(null);
 const isSpec = (b) => b && typeof b === "object" && !b.$$typeof && b.kind && b.id;
@@ -132,12 +133,20 @@ const doneName = (crumb, title) => {
   return /^LESSON\s/.test(last) ? last.replace("LESSON", "Lesson") : title;
 };
 
-export default function LessonShell({ unitId, crumb, title, sections, quiz, next, challengeProgress = [], onStageComplete, onUnitComplete, lockAhead = false, student }) {
+export default function LessonShell({ unitId, crumb, title, sections: allSections, quiz, next, challengeProgress = [], onStageComplete, onUnitComplete, lockAhead = false, student }) {
   const skipsLogged = useRef(new Set());
+  // Pages the teacher switched off (admin console) are left out: no tab, and
+  // their programs are not needed to finish. `n` keeps each page's own number.
+  const vis = useVisibility();
+  const sections = useMemo(
+    () => allSections.map((s, i) => ({ ...s, n: i + 1 })).filter((s) => sectionVisible(unitId, s.n)),
+    [allSections, unitId, vis] // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const allSpecs = useMemo(() => sections.flatMap((s, si) => (s.blocks || []).filter(isSpec).map((spec) => ({ spec, si }))), [sections]);
   const prefix = `${unitId}@ex:`;
   const [solved, setSolved] = useState(() => new Set(challengeProgress.filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length))));
-  const [active, setActive] = useState(0);
+  const [activeRaw, setActive] = useState(0);
+  const active = Math.min(activeRaw, sections.length);   // the page list can shrink when the switches arrive
   const [quizResult, setQuizResult] = useState(null);
 
   const pass = (id, payload) => {
@@ -171,7 +180,7 @@ export default function LessonShell({ unitId, crumb, title, sections, quiz, next
         const left = sectionSpecs(s).filter((x) => !solved.has(x.spec.id)).length;
         if (left > 0 && !skipsLogged.current.has(s)) {
           skipsLogged.current.add(s);
-          logEvent("section_skip", { unitId, userId: student?.rollNo || "", detail: JSON.stringify({ section: s + 1, label: sections[s].label, unsolved: left, of: sectionSpecs(s).length, to: i + 1 }) });
+          logEvent("section_skip", { unitId, userId: student?.rollNo || "", detail: JSON.stringify({ section: sections[s].n, label: sections[s].label, unsolved: left, of: sectionSpecs(s).length, to: i + 1 }) });
         }
       }
     }
