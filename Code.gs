@@ -46,6 +46,7 @@ function routeAction(body) {
     case 'getProgress':  return handleGetProgress(body);
     case 'logEvent':     return handleLogEvent(body);
     case 'feedback':     return handleFeedback(body);
+    case 'logLabEvents': return handleLogLabEvents(body);   // LabDashboard.gs (optional: the lab)
     default:             return { success: false, message: 'Unknown action' };
   }
 }

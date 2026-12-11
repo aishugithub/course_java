@@ -16,9 +16,10 @@
 
 // Adds the Foothold menu to the Sheet each time the Sheet is opened.
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Foothold')
-    .addItem('Open class dashboard', 'openClassDashboard')
-    .addToUi();
+  const menu = SpreadsheetApp.getUi().createMenu('Foothold')
+    .addItem('Open class dashboard', 'openClassDashboard');
+  if (typeof openLabDashboard === 'function') menu.addItem('Lab dashboard', 'openLabDashboard');   // LabDashboard.gs, only if the lab is used
+  menu.addToUi();
   console.log("The Foothold menu is now in your Google Sheet. Go to the Sheet's browser tab "
     + '(reload it if the menu is not there) and choose  Foothold → Open class dashboard.');
 }
