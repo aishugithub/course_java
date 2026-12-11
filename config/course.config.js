@@ -199,6 +199,12 @@ const COURSE_CONFIG = {
       units: [
         { unitId: "UnitCT1_1", title: "The Four Moves: From Problem to Program",
           blurb: "Is 28 perfect? Break it down, spot the pattern, write the algorithm, dry-run it, then code it." },
+        { unitId: "UnitCT1_2", title: "Euclid's Loop: GCD and LCM",
+          blurb: "A 2300-year-old algorithm beats trying every number, and turns 3.125 into 25/8." },
+        { unitId: "UnitCT1_3", title: "Patterns: Loops Inside Loops",
+          blurb: "One loop makes a column. Put a loop inside it and triangles, staircases and Floyd's triangle appear." },
+        { unitId: "UnitCT1_4", title: "Capstone: Crack It Yourself",
+          blurb: "How many primes up to 50, and what do they add up to? No new Java: you plan it, dry-run it, code it." },
       ],
     },
     {
