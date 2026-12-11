@@ -278,6 +278,40 @@ const COURSE_CONFIG = {
           blurb: "Overloading vs overriding, checked vs unchecked, throw vs throws, final vs finally: exam answers, part by part." },
       ],
     },
+    // ── The lab (CSE23CL105). Off until the teacher switches it on in the admin
+    // console, experiment by experiment. All its code is in src/lab/: to leave the
+    // lab out of a copy, delete this module and the src/lab folder (TEACHERS_GUIDE.md).
+    {
+      moduleId:    "LAB",
+      moduleTitle: "OOP with Java Laboratory",
+      label:       "LAB",
+      icon:        "",
+      labRecord:   true,
+      defaultOff:  true,
+      blurb: "The ten lab experiments. Read the aim, put the algorithm in order, then type the program yourself: no pasting.",
+      units: [
+        { unitId: "LabExp1", title: "Decimal to Fraction", defaultOff: true,
+          blurb: "3.125 is 25/8. BigDecimal reads the digits, Euclid's GCD cuts the fraction down." },
+        { unitId: "LabExp2", title: "Stack: Push and Pop", defaultOff: true,
+          blurb: "Last in, first out. An array, a top index, and the overflow and underflow checks." },
+        { unitId: "LabExp3", title: "IntegerList: sort, max, min, sum, avg", defaultOff: true,
+          blurb: "One class around an ArrayList: bubble sort, largest, smallest, total and average." },
+        { unitId: "LabExp4", title: "Cricket Player: toString and equals", defaultOff: true,
+          blurb: "Two players with the same data: == says false, your equals() says true." },
+        { unitId: "LabExp5", title: "Two Threads: Thread and Runnable", defaultOff: true,
+          blurb: "One thread counts up, one counts down. start(), join(), and who prints first." },
+        { unitId: "LabExp6", title: "Student to File and Back", defaultOff: true,
+          blurb: "Write a Student object into student.dat, then a second program reads it back." },
+        { unitId: "LabExp7", title: "Thread Synchronisation", defaultOff: true,
+          blurb: "Two threads, one counter, 20000 increments. Watch updates vanish, then add synchronized." },
+        { unitId: "LabExp8", title: "Shallow and Deep Cloning", defaultOff: true,
+          blurb: "Change the original's city. The shallow copy moves with it; the deep copy stays home." },
+        { unitId: "LabExp9", title: "Currency Converter (GUI)", defaultOff: true,
+          blurb: "A real Swing window in your browser: type an amount, pick two currencies, click Convert." },
+        { unitId: "LabExp10", title: "Fonts and Colours (GUI)", defaultOff: true,
+          blurb: "Serif or Monospaced, bold or italic, blue on yellow: a window that restyles its own text." },
+      ],
+    },
   ],
 };
 
