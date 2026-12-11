@@ -46,6 +46,9 @@ function routeAction(body) {
     case 'getProgress':  return handleGetProgress(body);
     case 'logEvent':     return handleLogEvent(body);
     case 'feedback':     return handleFeedback(body);
+    case 'requestReset':   return body.__post ? requestReset(body) : USE_POST;     // Passwords.gs
+    case 'confirmReset':   return body.__post ? confirmReset(body) : USE_POST;     // Passwords.gs
+    case 'changePassword': return body.__post ? changePassword(body) : USE_POST;   // Passwords.gs
     default:             return { success: false, message: 'Unknown action' };
   }
 }
@@ -194,7 +197,7 @@ function handleLogin(body) {
     if (String(password).indexOf(HASH_PREFIX) !== 0) {
       sheet.getRange(i + 1, 2).setValue(newPasswordHash(given));   // upgrade a plain-text cell
     }
-    return { success: true, student: { rollNo: String(rollNo), name, batch, email, token: createSession(rollNo) } };
+    return { success: true, mustChange: isMustChange(data[i][5]), student: { rollNo: String(rollNo), name, batch, email, token: createSession(rollNo) } };   // mustChange: Passwords.gs
   }
   return { success: false, message: 'Invalid roll number or password.' };
 }

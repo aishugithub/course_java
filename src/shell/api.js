@@ -67,3 +67,12 @@ export async function getProgress(student, courseId) {
 // End-of-course feedback + testimonial (from the UnitFB lesson).
 // `payload` already carries courseId/userId (assembled in App.jsx).
 export const submitFeedback = (payload) => post('feedback', payload);
+
+// Passwords (Passwords.gs). requestReset always answers the same message,
+// whether or not the login exists. confirmReset signs the learner in on
+// success (reply carries `student`, like sign-in). changePassword keeps this
+// device signed in and signs the learner out everywhere else.
+export const requestReset = (login) => post('requestReset', { login });
+export const confirmReset = (login, code, newPassword) => post('confirmReset', { login, code, newPassword });
+export const changePassword = (student, oldPassword, newPassword) =>
+  post('changePassword', { token: student.token, oldPassword, newPassword });
