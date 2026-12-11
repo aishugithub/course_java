@@ -76,3 +76,7 @@ export const requestReset = (login) => post('requestReset', { login });
 export const confirmReset = (login, code, newPassword) => post('confirmReset', { login, code, newPassword });
 export const changePassword = (student, oldPassword, newPassword) =>
   post('changePassword', { token: student.token, oldPassword, newPassword });
+// The teacher's on/off switches (admin console). The token is optional: signed
+// out, the backend answers with the All classes settings. A short timeout, so
+// a slow backend never holds the page up (visibility.js keeps the last answer).
+export const fetchVisibility = (token) => post('getVisibility', token ? { token } : {}, 8000);

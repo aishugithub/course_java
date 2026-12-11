@@ -5,6 +5,7 @@ const labUnitDone = (unitId, done) => done.has(unitId);
 import MANIFEST from 'virtual:foothold-manifest';   // programs to write, per unit (built by vite.config.js)
 import { TeacherStrip } from './Teachers.jsx';
 import ChangePassword from './ChangePassword.jsx';
+import { moduleVisible, unitVisible, useVisibility } from './visibility.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Foothold Dashboard — ACCORDION EDITION, DARK BRAND
@@ -31,8 +32,13 @@ const MODULE_COLORS = [D.amber, D.blue, D.bronze];
 const FIRE_BG = 'rgba(231,161,62,0.10)'; // warm amber wash behind Crucible rows
 
 // Modules marked `hidden: true` in course.config.js stay out of the dashboard
-// (and out of the course %) without being deleted.
-const MODULES = COURSE_CONFIG.modules.filter(m => !m.hidden);
+// (and out of the course %) without being deleted. So do the modules and
+// lessons the teacher has switched off in the admin console (visibility.js),
+// and `defaultOff: true` ones until the teacher switches them on.
+const visibleModules = () => COURSE_CONFIG.modules
+  .filter(m => !m.hidden && moduleVisible(m))
+  .map(m => ({ ...m, units: m.units.filter(u => unitVisible(u.unitId)) }))
+  .filter(m => m.units.length > 0);
 
 // Module chip: the config's `label` if given, else "MODULE 4" / "MODULE 6.5".
 const moduleLabel = (mod) => mod.label || mod.moduleId.replace(/^M(?=\d)/, 'MODULE ');
@@ -65,6 +71,8 @@ function FootholdMark({ size = 34 }) {
 
 export default function Dashboard({ student, completedUnits, onSelectUnit, onRequestLogin, onSignOff, certStatus, onOpenCertificate, labCertStatus, onOpenLabCertificate, onOpenReport }) {
   const [changingPassword, setChangingPassword] = useState(false);
+  useVisibility();                       // re-render when the teacher's switches arrive
+  const MODULES = visibleModules();
   // Optional units (Crucibles) are bonus: excluded from the % so skipping
   // challenges never blocks 100%. completedUnits may also hold stage
   // pseudo-ids like "Unit4_C@spark"; counting only required ids filters those.
@@ -89,7 +97,7 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
     return { total: programs.length, solved, frac, finished };
   };
   const requiredList = [...requiredIds];
-  const pct = Math.round((requiredList.reduce((sum, id) => sum + unitProgress(id).frac, 0) / totalUnits) * 100);
+  const pct = totalUnits ? Math.round((requiredList.reduce((sum, id) => sum + unitProgress(id).frac, 0) / totalUnits) * 100) : 0;
   const programsWritten = completedUnits.filter(id => id.includes('@ex:')).length;
   const isGuest = !student;
 
@@ -133,7 +141,7 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
   //   2. the module holding their next incomplete unit (fresh session)
   //   3. the very first module (brand-new or fully-finished learner)
   const initialOpenModule =
-    readLastModule() || nextModuleId || MODULES[0].moduleId;
+    readLastModule() || nextModuleId || MODULES[0]?.moduleId;
 
   // Accordion state: a Set of open moduleIds.
   const [openModules, setOpenModules] = useState(() => new Set([initialOpenModule]));
@@ -291,7 +299,7 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
 
         {/* Module 1 is the story (code arrives in its capstone). Someone who wants to start
             typing Java straight away gets a one-click jump to Lesson 1.6. */}
-        {!doneSet.has('Unit1_6') && MODULES.some(m => m.moduleId === 'M1') && (
+        {!doneSet.has('Unit1_6') && MODULES.some(m => m.units.some(u => u.unitId === 'Unit1_6')) && (
           <div style={{ background: D.surface, border: `1px dashed ${D.amber}`, borderRadius: 12, padding: '12px 18px', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 220, color: D.inkSoft, fontSize: 13.5, lineHeight: 1.55 }}>
               <strong style={{ color: D.ink }}>Want to write code right away?</strong> Lessons 1.1–1.5 are the story of
@@ -304,6 +312,11 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
         )}
 
         {/* ── The accordion ── */}
+        {MODULES.length === 0 && (
+          <div style={{ background: D.surface, border: `1px solid ${D.border}`, borderRadius: 12, padding: '16px 20px', color: D.inkSoft, fontSize: 14 }}>
+            No lessons are open yet. Your teacher will open them soon.
+          </div>
+        )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {MODULES.map((mod, mIdx) => {
             const accent = mod.labRecord ? D.blue : MODULE_COLORS[mIdx % MODULE_COLORS.length];

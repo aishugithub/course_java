@@ -10,6 +10,7 @@ import { getGuestProgress, saveGuestProgress, clearGuestProgress } from './guest
 import { loadSession, storeSession, clearSession, cachedProgress, cacheProgress, unsentUnits, addUnsent, clearUnsent } from './session.js';
 import { logEvent } from './analytics.js';
 import { certificateStatus } from './completion.js';
+import { refreshVisibility, unitVisible, useVisibility } from './visibility.js';
 import COURSE_CONFIG from '../../config/course.config.js';
 import { LIGHT as DARK, FONT } from './brand.js';
 
@@ -33,6 +34,20 @@ function LoadingScreen({ message = 'Loading…' }) {
 }
 
 const LESSONS = import.meta.glob('../lessons/*.jsx');
+
+// A lesson the teacher has not opened yet (admin console), reached by a link.
+function NotOpenYet({ onBack }) {
+  return (
+    <div style={{ minHeight: '100vh', background: DARK.bgDeep, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: FONT, gap: 14, padding: 24, textAlign: 'center' }}>
+      <div style={{ fontSize: 38 }} aria-hidden="true">🔒</div>
+      <div style={{ color: DARK.ink, fontSize: 18, fontWeight: 700 }}>This lesson is not open yet</div>
+      <div style={{ color: DARK.inkSoft, fontSize: 14.5, maxWidth: 420, lineHeight: 1.6 }}>Your teacher will open it when your class gets there. Anything you already did in it is saved.</div>
+      <button onClick={onBack} style={{ marginTop: 4, background: DARK.amber, border: 'none', color: '#111A2E', borderRadius: 8, padding: '10px 18px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: FONT }}>
+        Back to Dashboard
+      </button>
+    </div>
+  );
+}
 
 // ── Web addresses (2026-11-14) ──
 // The part after # says where the learner is, so a lesson can be linked to,
@@ -81,6 +96,7 @@ export default function App() {
   // The page for teachers sits on top of whatever view the visitor was in, so
   // "Back to the course" returns them to exactly that (landing or dashboard).
   const [teachersOpen, setTeachersOpen] = useState(() => !!readAddress().teachers);
+  useVisibility();   // re-render when the teacher's on/off switches arrive (visibility.js)
 
   // Units the server did not take (no network, expired sign-in) are kept on
   // this device and sent again here, the next time the server answers.
@@ -104,6 +120,7 @@ export default function App() {
   function expireSession() {
     clearSession();
     setStudent(null);
+    refreshVisibility(null);
     setActiveUnit(null); setLessonComponent(null); activeUnitRef.current = null;
     setNotice('Your sign-in has expired. Please sign in again — nothing you did is lost.');
     goTo('#/dashboard');
@@ -115,6 +132,7 @@ export default function App() {
   useEffect(() => {
     const where = readAddress();
     const saved = loadSession();
+    refreshVisibility(saved);   // the teacher's switches for this learner's class (or All classes)
     if (saved) {
       setStudent(saved);
       setCompletedUnits([...new Set([...cachedProgress(saved.rollNo), ...unsentUnits(saved.rollNo)])]);
@@ -182,6 +200,7 @@ export default function App() {
   // untouched too (it lives under a different key in localStorage).
   function handleSignOff() {
     clearSession();
+    refreshVisibility(null);
     goTo('');
     setStudent(null);
     setCompletedUnits([]);
@@ -199,6 +218,7 @@ export default function App() {
     storeSession(studentData, keep);
     setNotice('');
     setStudent(studentData);
+    refreshVisibility(studentData);
     const r = await fetchProgress(studentData, COURSE_CONFIG.courseId);
     let completed = r.ok ? r.units : cachedProgress(studentData.rollNo);
     if (isNew) {
@@ -407,6 +427,8 @@ export default function App() {
 
   if (loadingLesson) return <LoadingScreen message="Loading lesson…" />;
   if (savingProgress) return <LoadingScreen message="Saving your progress… this can take a few seconds." />;
+
+  if (activeUnit && !unitVisible(activeUnit)) return <NotOpenYet onBack={handleBackToDashboard} />;
 
   if (activeUnit && LessonComponent) {
     // A small icon-only button instead of a text pill: on a phone screen,
