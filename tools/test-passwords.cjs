@@ -165,9 +165,10 @@ console.log('\nconfirmReset: right code, wrong code, tries, expiry');
   let r = w.post({ action: 'confirmReset', login: '2024CS001', code, newPassword: 'abc' });
   check('new password under 6 characters refused', r.success === false && /6 characters/.test(r.message), r);
   r = w.post({ action: 'confirmReset', login: '2024CS001', code: bad, newPassword: 'newpass1' });
-  check('wrong code: 4 tries left', r.success === false && /4 tries left/.test(r.message), r);
+  check('wrong code: the one failure message', r.success === false && /not right, or it has expired/.test(r.message), r);
+  check('wrong code counted in Tries', w.sheets.Resets.rows[1][3] === 1, w.sheets.Resets.rows[1]);
   r = w.post({ action: 'confirmReset', login: 'nobody', code, newPassword: 'newpass1' });
-  check('unknown login: code dead message', r.success === false && /expired or has been used up/.test(r.message), r);
+  check('unknown login: same failure message', r.success === false && /not right, or it has expired/.test(r.message), r);
   r = w.post({ action: 'confirmReset', login: ' 2024cs001 ', code: code.slice(0, 3) + ' ' + code.slice(3), newPassword: 'newpass1' });
   check('right code (spaces, any case) works', r.success === true, r);
   check('reply signs the student in', r.student && r.student.rollNo === '2024CS001' && w.api.sessionRollNo(r.student.token) === '2024CS001', r);
@@ -175,7 +176,7 @@ console.log('\nconfirmReset: right code, wrong code, tries, expiry');
   check('new password works', signIn(w, '2024CS001', 'newpass1').success === true);
   check('old password no longer works', signIn(w, '2024CS001', 'pass123').success === false);
   r = w.post({ action: 'confirmReset', login: '2024CS001', code, newPassword: 'another1' });
-  check('code cannot be used twice', r.success === false && /expired or has been used up/.test(r.message), r);
+  check('code cannot be used twice', r.success === false && /not right, or it has expired/.test(r.message), r);
 }
 {
   const w = makeWorld(STUDENTS);
@@ -184,9 +185,9 @@ console.log('\nconfirmReset: right code, wrong code, tries, expiry');
   const bad = code === '000000' ? '111111' : '000000';
   let r;
   for (let i = 1; i <= 5; i++) r = w.post({ action: 'confirmReset', login: '2024CS001', code: bad, newPassword: 'newpass1' });
-  check('5th wrong try: cannot be used again', /cannot be used again/.test(r.message), r);
+  check('5th wrong try: same failure message', /not right, or it has expired/.test(r.message), r);
   r = w.post({ action: 'confirmReset', login: '2024CS001', code, newPassword: 'newpass1' });
-  check('right code after 5 wrong tries refused', r.success === false && /expired or has been used up/.test(r.message), r);
+  check('right code after 5 wrong tries refused', r.success === false && /not right, or it has expired/.test(r.message), r);
   check('password unchanged', signIn(w, '2024CS001', 'pass123').success === true);
 }
 {
@@ -195,7 +196,7 @@ console.log('\nconfirmReset: right code, wrong code, tries, expiry');
   const code = w.codeOf(w.mail[0]);
   w.tick(15 * 60 + 1);
   const r = w.post({ action: 'confirmReset', login: '2024CS001', code, newPassword: 'newpass1' });
-  check('code older than 15 minutes refused', r.success === false && /expired/.test(r.message), r);
+  check('code older than 15 minutes refused', r.success === false && /not right, or it has expired/.test(r.message), r);
 }
 {
   const w = makeWorld(STUDENTS);
@@ -207,6 +208,16 @@ console.log('\nconfirmReset: right code, wrong code, tries, expiry');
   check('an older code stops working once a new one is sent', r.success === false, r);
   r = w.post({ action: 'confirmReset', login: '2024CS001', code: second, newPassword: 'newpass1' });
   check('the newest code works', r.success === true, r);
+}
+
+{
+  // No account leak: a wrong code for a real login (code sent), for a real
+  // login with no email, and for a login that does not exist all read the same.
+  const w = makeWorld(STUDENTS);
+  ['2024CS001', '2024CS002', 'nobody'].forEach(l => w.post({ action: 'requestReset', login: l }));
+  const replies = ['2024CS001', '2024CS002', 'nobody'].map(l => w.post({ action: 'confirmReset', login: l, code: '000000', newPassword: 'newpass1' }));
+  check('wrong-code replies identical for real, no-email and unknown logins',
+    replies.every(r => JSON.stringify(r) === JSON.stringify(replies[0])) && replies[0].success === false, replies);
 }
 
 console.log('\nTeacher reset and MustChange');

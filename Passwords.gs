@@ -37,9 +37,12 @@ const RESET_SENT = {
     + 'It works for 15 minutes. Check your spam folder too. '
     + 'No email after a few minutes? Ask your teacher to reset your password.',
 };
-const RESET_CODE_DEAD = {
+// The only answer confirmReset gives for a wrong, expired or used-up code, or
+// a login with no code at all. One message for all of them, so trying a code
+// cannot tell anyone whether an account exists (same as course_python).
+const RESET_CODE_BAD = {
   success: false,
-  message: 'This code has expired or has been used up. Ask for a new code.',
+  message: 'That code is not right, or it has expired. Check the code, or ask for a new one.',
 };
 
 // ---------- small helpers ----------
@@ -181,7 +184,7 @@ function confirmReset(body) {
   if (password.length < MIN_PASSWORD) {
     return { success: false, message: 'Please choose a password with at least 6 characters.' };
   }
-  if (!login) return RESET_CODE_DEAD;
+  if (!login) return RESET_CODE_BAD;
 
   const sheet = resetsSheet();
   const data = sheet.getDataRange().getValues();
@@ -189,24 +192,17 @@ function confirmReset(body) {
   for (let i = data.length - 1; i >= 1; i--) {
     if (loginKey(data[i][0]) === login) { row = i; break; }   // newest code only
   }
-  if (row < 0) return RESET_CODE_DEAD;
+  if (row < 0) return RESET_CODE_BAD;
   const tries = Number(data[row][3]) || 0;
-  if (tries >= RESET_TRIES || !(new Date(data[row][2]).getTime() > Date.now())) return RESET_CODE_DEAD;
+  if (tries >= RESET_TRIES || !(new Date(data[row][2]).getTime() > Date.now())) return RESET_CODE_BAD;
 
   if (!/^\d{6}$/.test(code) || !passwordMatches(data[row][1], code)) {
-    const used = tries + 1;
-    sheet.getRange(row + 1, 4).setValue(used);
-    const left = RESET_TRIES - used;
-    return {
-      success: false,
-      message: left > 0
-        ? 'That code is not right. You have ' + left + (left === 1 ? ' try' : ' tries') + ' left.'
-        : 'That code is not right, and it cannot be used again. Ask for a new code.',
-    };
+    sheet.getRange(row + 1, 4).setValue(tries + 1);
+    return RESET_CODE_BAD;
   }
 
   const found = findStudent(login);
-  if (!found) return RESET_CODE_DEAD;
+  if (!found) return RESET_CODE_BAD;
   storePassword(found, password, false);
   endSessions(login);
   // The code is spent: remove every code row for this login.
