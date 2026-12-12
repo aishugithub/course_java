@@ -13,6 +13,9 @@
 //  `labRecord` — marks the e-Lab Record module: its units are all
 //            mandatory lab work, counted on their own (not in the course %).
 //  `tag`   — optional chip text for an optional unit.
+//  `defaultOff` — optional, on a module or a unit: true keeps it hidden
+//            from students until the teacher switches it on in the Sheet's
+//            admin console (Foothold → Admin console). Used for the lab.
 //
 //  Per-site settings (the teacher's backend, certificate signer, …) are NOT in
 //  this file: they come from config/site.js, which reads the GitHub repository
@@ -188,6 +191,23 @@ const COURSE_CONFIG = {
           blurb: "Give it any number: prime? palindrome? Armstrong? A menu, a switch and every loop in one program." },
         { unitId: "Unit6_T", title: "Theory Corner",
           blurb: "\"Explain control statements\", entry vs exit controlled, break vs continue: exam answers, part by part." },
+      ],
+    },
+    {
+      moduleId:    "M6.5",
+      label:       "THINKING I",
+      moduleTitle: "Computational Thinking I: Thinking in Algorithms",
+      icon:        "",
+      blurb: "You know the tools. Now learn the plan: four moves that turn any number problem into steps, then into Java.",
+      units: [
+        { unitId: "UnitCT1_1", title: "The Four Moves: From Problem to Program",
+          blurb: "Is 28 perfect? Break it down, spot the pattern, write the algorithm, dry-run it, then code it." },
+        { unitId: "UnitCT1_2", title: "Euclid's Loop: GCD and LCM",
+          blurb: "A 2300-year-old algorithm beats trying every number, and turns 3.125 into 25/8." },
+        { unitId: "UnitCT1_3", title: "Patterns: Loops Inside Loops",
+          blurb: "One loop makes a column. Put a loop inside it and triangles, staircases and Floyd's triangle appear." },
+        { unitId: "UnitCT1_4", title: "Capstone: Crack It Yourself",
+          blurb: "How many primes up to 50, and what do they add up to? No new Java: you plan it, dry-run it, code it." },
       ],
     },
     {
