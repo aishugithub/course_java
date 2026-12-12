@@ -6,9 +6,8 @@ these steps back in order on the "Test the algorithm" tab, and the same steps ap
 `// Step` comments in their editor. So each step has to stand on its own and be
 in a clear order.
 
-Live now: **Experiments 1 and 2.** Experiments 3–10 are built and self-tested but
-not shipped. Their wording comes to you for approval when they are switched on
-(`docs/LAB_STATUS.md`).
+All ten experiments are on the site, each switched off until you switch it on. Please
+read an experiment's table below before you switch it on.
 
 Nothing goes live for students until you switch the lab on in the admin console (it is
 `defaultOff`). If you want a step worded differently, edit `steps` in
@@ -54,3 +53,105 @@ because they are the three menu choices and none comes before another.
 - The menu line is `1. Push 2. Pop 3. Display 4. Exit`: single spaces and no blank line
   before it, because the graded output must not depend on counting spaces.
 - "Exiting..." is now "Exiting".
+
+---
+
+## Experiment 3: IntegerList (sort, max, min, sum, avg)
+
+The manual's steps describe the methods; the new steps follow what main() does, in the
+order the program runs, so the student can put them in order.
+
+| New step | Manual | New wording | Why |
+|---|---|---|---|
+| 1 | Step 1: Create the class IntegerList with a private ArrayList<Integer> and a method add(). | Make an empty IntegerList (it keeps the numbers in an ArrayList<Integer>). | Same idea, said as the first thing main() does. |
+| 2 | Step 5 (first half): read n and the n integers. | Read n, then read n integers and add each one to the list with add(). | Reading comes before any method can work. |
+| 3 | *(not a step)* | Print the list as it was typed. | The manual's program prints it; now it is a step. |
+| 4 | Step 2: sort(): compare adjacent elements and swap if out of order, for n - 1 passes. | Sort the list with bubble sort (for n - 1 passes, compare each element with the next one and swap them if the first is bigger), then print it again. | "Adjacent" and "out of order" made concrete. |
+| 5 | Step 3: max() / min(): start with the first element and replace it whenever a larger / smaller one is found. | Find the largest and the smallest: start with the first element, walk through the list and keep any bigger (or smaller) one. Print both. | Same rule; adds the print. |
+| 6 | Step 4: sum(); avg(): return (double) sum() / size. | Add up all the elements for the sum; the average is (double) sum / the number of elements. Print both, the average with 2 decimals. | Adds the print and the 2 decimals the output uses. |
+
+The check refuses `Collections.sort` and `Arrays.sort`: step 4 asks for bubble sort.
+
+## Experiment 4: Cricket Player (toString and equals)
+
+| New step | Manual | New wording | Why |
+|---|---|---|---|
+| 1 | Step 1: Declare the five private fields and initialise them in a constructor. | Give CricketPlayer five private fields (name, age, totalRuns, totalBoundaries, teamName) and a constructor that copies its parameters into them. | Names the fields. |
+| 2 | Step 2: Override toString() to return all the field values as a formatted string. | Override toString() so it returns all five values in one readable line. | "Formatted" made concrete. |
+| 3–5 | Step 3: equals(): true if same reference; false if null or a different class; otherwise compare every field. | Three steps: (3) if obj is this very object, return true; (4) if obj is null or of a different class, return false; (5) otherwise cast obj and return true only if every field matches (numbers with ==, Strings with equals()). | One long step split into the three checks, in the order the code does them; says how to compare each kind of field. |
+| 6 | Step 4: Override hashCode() using Objects.hash() on the same fields. | Same. | |
+| 7 | Step 5: In main(), create three players (two with identical data), print them and compare with == and equals(). | In main, make p1 and p2 with the same data and p3 with different data. Print all three, then print p1 == p2, p1.equals(p2) and p1.equals(p3). | Names the three comparisons the output shows. |
+
+"Test the algorithm" accepts steps 2 to 6 in any order (they are separate methods).
+
+## Experiment 5: Two Threads (Thread and Runnable)
+
+| New step | Manual | New wording | Why |
+|---|---|---|---|
+| 1 | Step 1: IncreasingThread extends Thread; run() prints 1 to 100. | Same. | |
+| 2 | Step 2: DecreasingTask implements Runnable; run() prints 100 to 1. | Same. | |
+| 3 | Step 3: create t1 from IncreasingThread and t2 as new Thread(new DecreasingTask()). | Same, plus: a Runnable needs a Thread to run it. | Says why t2 is built differently. |
+| 4 | Step 4: Start both threads with start(). | Same. | |
+| 5 | Step 5: Call join() on both so the final message prints only after both finish. | Call t1.join() and t2.join(): main waits here until both threads have finished. | |
+| 6 | *(part of step 5)* | Print Both threads have finished. | The final message is its own step. |
+
+Steps 1 and 2 may be in either order. The two threads' lines mix differently on each run,
+so the check looks at each thread's numbers in order, not at the exact mix.
+
+## Experiment 6: Student to File and Back (serialization)
+
+| New step | Manual | New wording | Why |
+|---|---|---|---|
+| 1 | Step 1: Student (roll number, name, department, CGPA) implementing Serializable, with display(). | Same, and display() prints the four values. | |
+| 2–3 | Step 2: WriteStudent: read the details, create a Student, open an ObjectOutputStream on student.dat and call writeObject(). | Split in two: (2) read the details and make the Student object; (3) open the ObjectOutputStream on a new FileOutputStream("student.dat") and save with writeObject(). | One step was doing two jobs. |
+| 4 | Step 4: compile the three files, run WriteStudent first and then ReadStudent. | Run WriteStudent. The file student.dat now holds the object. | On the site there is nothing to compile by hand; the order of running is kept. |
+| 5–6 | Step 3: ReadStudent: open an ObjectInputStream, readObject(), cast to Student, call display(). | Split in two: (5) open the stream and readObject(); (6) cast the result to Student, then display(). | Same split as above. |
+
+Two programs on one page. The file is kept in the browser, so ReadStudent reads what
+WriteStudent saved. The check also confirms the file really holds the student.
+
+## Experiment 7: Thread Synchronisation
+
+| New step | Manual | New wording | Why |
+|---|---|---|---|
+| 1 | Step 1: abstract class Counter with count and increment(). | Abstract class Counter with an int count = 0 and an abstract method increment(). | |
+| 2 | Step 2: UnsafeCounter: increment() reads count, yields, then writes count + 1 (not synchronised). | Copies count into temp, calls Thread.yield(), then sets count = temp + 1. It is NOT synchronized. | Names the three lines the student types. |
+| 3 | Step 3: SafeCounter: the same, declared synchronized. | Same. | |
+| 4 | Step 4: start two threads that each call increment() 10000 times, join both. | runTwoThreads(counter): one Runnable that calls increment() 10000 times, two threads, join() both, return counter.count. | Names the helper method the program uses. |
+| 5 | Step 5: print the final count for both counters and compare with 20000. | Print the expected count 20000, then the final count of an UnsafeCounter and of a SafeCounter. | |
+
+Steps 2 and 3 may be in either order. The unsafe count changes on every run (about 12000
+in the browser), so the check accepts any unsafe count up to 20000 and asks that the
+safe one is exactly 20000.
+
+## Experiment 8: Shallow and Deep Cloning
+
+| New step | Manual | New wording | Why |
+|---|---|---|---|
+| 1 | Step 1: Address (city, pincode) implements Cloneable and overrides clone(). | Same, and clone() returns super.clone(). | |
+| 2 | Step 2: Employee (id, name, address) implements Cloneable. | Same. | |
+| 3 | Step 3: shallowClone(): return (Employee) super.clone(). | Same, plus: the copy gets the same Address object as the original. | Says what "shallow" means here. |
+| 4 | Step 4: deepClone(): super.clone(), then replace address with address.clone(). | copy = (Employee) super.clone(); then copy.address = (Address) address.clone(), so the copy gets its own Address. Return copy. | Spells out the cast and the return. |
+| 5–6 | Step 5: create the original and both copies, change the original's name and city, print all three. | Split in two: (5) make the three and print them; (6) change the original's name and city and print all three again: the shallow copy shows the new city, the deep copy keeps the old one. | The "before" print lets students see the change. |
+
+## Experiment 9: Currency Converter (GUI)
+
+| New step | Manual | New wording | Why |
+|---|---|---|---|
+| 1 | Step 1: class extends JPanel implements ActionListener; text field, two combo boxes, button, label. | Same, with the class name CurrencyConverter. | |
+| 2 | Step 2: BorderLayout and GridLayout; addActionListener(). | A 4 x 2 GridLayout form in the CENTER and the result label at the SOUTH; addActionListener(this). | Says where each part goes. |
+| 3–4 | Step 3: read the amount, convert to INR with the source rate, divide by the target rate. | Split in two: (3) read the amount with Double.parseDouble(); (4) result = amount x rate of the from currency / rate of the to currency. | |
+| 5 | Step 4: show the result in the label; an invalid amount shows an error in red. | Same, with the exact texts: 100.00 USD = 8350.00 INR in green, Please enter a valid amount in red. | The check needs exact texts. |
+| 6 | Step 5: JFrame, add the panel, pack(), visible. | Same. | |
+
+The window runs in the page. The rates are the manual's fixed sample rates.
+
+## Experiment 10: Fonts and Colours (GUI)
+
+| New step | Manual | New wording | Why |
+|---|---|---|---|
+| 1–2 | Step 1: class extends JPanel implements ActionListener; sample label, combo boxes, Bold and Italic check boxes. | Split in two: (1) the class, the label and the lists of choices; (2) put the controls on the panel and make the label opaque with setOpaque(true). | The manual's concept note says setOpaque is needed; now it is in a step. |
+| 3 | Step 2: register the same ActionListener with all controls. | Same, with this. | |
+| 4 | Step 3 (first half): build the style from the check boxes. | Start with style = Font.PLAIN, and add Font.BOLD and Font.ITALIC with \| when their boxes are ticked. | Shows how styles combine. |
+| 5 | Step 3 (second half) and Step 4: create the Font; set font, text and background colours. | Make new Font(name, style, size) and set it on the label; set its text and background colours. | |
+| 6 | Step 5: JFrame, add the panel, pack(), visible. | actionPerformed() calls applyChanges(). Then the same as the manual. | |
