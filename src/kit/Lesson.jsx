@@ -8,6 +8,7 @@ import { createContext, useContext, useMemo, useRef, useState } from "react";
 import CodeExercise from "./CodeExercise.jsx";
 import { T, FONT, MONO, CODE_FONT, tint } from "./theme.js";
 import { logEvent } from "../shell/analytics.js";
+import { sectionVisible, useVisibility } from "../shell/visibility.js";
 
 const Ctx = createContext(null);
 const isSpec = (b) => b && typeof b === "object" && !b.$$typeof && b.kind && b.id;
@@ -69,6 +70,7 @@ export function Ex({ spec }) {
       storageKey={`${ctx.unitId}:${spec.id}`}
       solved={ctx.solved.has(spec.id)}
       onPass={(payload) => ctx.pass(spec.id, payload)}
+      onReport={(data) => ctx.report(spec.id, data)}
     />
   );
 }
@@ -83,9 +85,10 @@ function Quiz({ questions, onFinish }) {
   const [cur, setCur] = useState(0);
   const [sel, setSel] = useState(null);
   const [score, setScore] = useState(0);
+  const wrong = useRef([]);   // question numbers (from 1) answered wrong, for the teacher's dashboard
   const q = questions[cur];
-  const choose = (i) => { if (sel !== null) return; setSel(i); if (i === q.answer) setScore((s) => s + 1); };
-  const next = () => { if (cur < questions.length - 1) { setCur(cur + 1); setSel(null); } else onFinish(score, questions.length); };
+  const choose = (i) => { if (sel !== null) return; setSel(i); if (i === q.answer) setScore((s) => s + 1); else wrong.current.push(cur + 1); };
+  const next = () => { if (cur < questions.length - 1) { setCur(cur + 1); setSel(null); } else onFinish(score, questions.length, wrong.current.slice()); };
   return (
     <div style={{ maxWidth: 820 }}>
       <div style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.4, marginBottom: 8 }}>QUESTION {cur + 1} OF {questions.length}</div>
@@ -132,18 +135,30 @@ const doneName = (crumb, title) => {
   return /^LESSON\s/.test(last) ? last.replace("LESSON", "Lesson") : title;
 };
 
-export default function LessonShell({ unitId, crumb, title, sections, quiz, next, challengeProgress = [], onStageComplete, onUnitComplete, lockAhead = false, student }) {
+export default function LessonShell({ unitId, crumb, title, sections: allSections, quiz, next, challengeProgress = [], onStageComplete, onUnitComplete, lockAhead = false, student }) {
   const skipsLogged = useRef(new Set());
+  // Pages the teacher switched off (admin console) are left out: no tab, and
+  // their programs are not needed to finish. `n` keeps each page's own number.
+  const vis = useVisibility();
+  const sections = useMemo(
+    () => allSections.map((s, i) => ({ ...s, n: i + 1 })).filter((s) => sectionVisible(unitId, s.n)),
+    [allSections, unitId, vis] // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const allSpecs = useMemo(() => sections.flatMap((s, si) => (s.blocks || []).filter(isSpec).map((spec) => ({ spec, si }))), [sections]);
   const prefix = `${unitId}@ex:`;
   const [solved, setSolved] = useState(() => new Set(challengeProgress.filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length))));
-  const [active, setActive] = useState(0);
+  const [activeRaw, setActive] = useState(0);
+  const active = Math.min(activeRaw, sections.length);   // the page list can shrink when the switches arrive
   const [quizResult, setQuizResult] = useState(null);
 
   const pass = (id, payload) => {
     if (solved.has(id)) return;
     setSolved((s) => new Set([...s, id]));
     onStageComplete?.(prefix + id, payload);
+  };
+  // A program the learner worked on and left unsolved (see CodeExercise.jsx).
+  const report = (id, data) => {
+    logEvent("program_attempt", { unitId: prefix + id, userId: student?.rollNo || "", detail: JSON.stringify(data) });
   };
 
   const tabs = [...sections.map((s) => s.label), "Quiz & Finish"];
@@ -171,7 +186,7 @@ export default function LessonShell({ unitId, crumb, title, sections, quiz, next
         const left = sectionSpecs(s).filter((x) => !solved.has(x.spec.id)).length;
         if (left > 0 && !skipsLogged.current.has(s)) {
           skipsLogged.current.add(s);
-          logEvent("section_skip", { unitId, userId: student?.rollNo || "", detail: JSON.stringify({ section: s + 1, label: sections[s].label, unsolved: left, of: sectionSpecs(s).length, to: i + 1 }) });
+          logEvent("section_skip", { unitId, userId: student?.rollNo || "", detail: JSON.stringify({ section: sections[s].n, label: sections[s].label, unsolved: left, of: sectionSpecs(s).length, to: i + 1 }) });
         }
       }
     }
@@ -180,7 +195,7 @@ export default function LessonShell({ unitId, crumb, title, sections, quiz, next
   };
 
   return (
-    <Ctx.Provider value={{ unitId, solved, pass }}>
+    <Ctx.Provider value={{ unitId, solved, pass, report }}>
       <div className="fh-lesson" style={{ background: T.bg, minHeight: "100vh", fontFamily: FONT, color: T.text, paddingBottom: 60 }}>
         <style>{GLOBAL_CSS}</style>
 
@@ -250,7 +265,10 @@ export default function LessonShell({ unitId, crumb, title, sections, quiz, next
             <>
               <H kicker="CHECK YOURSELF">Quiz & Finish</H>
               {!quizResult ? (
-                <Quiz questions={quiz} onFinish={(score, total) => setQuizResult({ score, total })} />
+                <Quiz questions={quiz} onFinish={(score, total, wrong) => {
+                  setQuizResult({ score, total });
+                  logEvent("quiz_result", { unitId, userId: student?.rollNo || "", detail: JSON.stringify({ score, total, wrong }) });
+                }} />
               ) : (
                 <div style={{ maxWidth: 820 }}>
                   <div style={{ fontSize: 46 }}>{quizResult.score === quizResult.total ? "🎉" : quizResult.score >= quizResult.total / 2 ? "👍" : "💪"}</div>

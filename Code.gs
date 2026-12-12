@@ -46,6 +46,10 @@ function routeAction(body) {
     case 'getProgress':  return handleGetProgress(body);
     case 'logEvent':     return handleLogEvent(body);
     case 'feedback':     return handleFeedback(body);
+    case 'requestReset':   return body.__post ? requestReset(body) : USE_POST;     // Passwords.gs
+    case 'confirmReset':   return body.__post ? confirmReset(body) : USE_POST;     // Passwords.gs
+    case 'changePassword': return body.__post ? changePassword(body) : USE_POST;   // Passwords.gs
+    case 'getVisibility': return handleGetVisibility(body);   // Admin.gs
     case 'logLabEvents': return handleLogLabEvents(body);   // LabDashboard.gs (optional: the lab)
     default:             return { success: false, message: 'Unknown action' };
   }
@@ -195,7 +199,7 @@ function handleLogin(body) {
     if (String(password).indexOf(HASH_PREFIX) !== 0) {
       sheet.getRange(i + 1, 2).setValue(newPasswordHash(given));   // upgrade a plain-text cell
     }
-    return { success: true, student: { rollNo: String(rollNo), name, batch, email, token: createSession(rollNo) } };
+    return { success: true, mustChange: isMustChange(data[i][5]), student: { rollNo: String(rollNo), name, batch, email, token: createSession(rollNo) } };   // mustChange: Passwords.gs
   }
   return { success: false, message: 'Invalid roll number or password.' };
 }
@@ -321,6 +325,7 @@ function setupSheets() {
   if (!progress) progress = ss.insertSheet('Progress');
   progress.clearContents();
   progress.appendRow(['RollNo', 'CourseId', 'UnitId', 'CompletedAt']);
+  setupAdminSheets_();   // Admin.gs: Visibility tab + example roster tab
   installWeeklySignal();
   return 'Sheets created successfully!';
 }

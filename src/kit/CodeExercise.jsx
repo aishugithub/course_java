@@ -81,6 +81,27 @@ function CoachCard({ c }) {
   );
 }
 
+// ── Effort tracking (for the teacher's class dashboard) ──
+// Each program counts its own active seconds: a second counts when the tab is
+// visible, the learner touched the page in the last 60 s, and this program is
+// the one they last clicked or typed in. With it go the checks, runs, hints,
+// whether the solution was opened, the error types and the last failed test.
+// What happened since the last report is sent:
+//   - with the pass (onPass payload, logged as challenge_stage_complete), or
+//   - as a "program_attempt" (onReport) when the learner leaves an unsolved
+//     program they worked on (lesson closed, tab hidden or closed).
+// Fire-and-forget, like every other event: it never slows the learner.
+const IDLE_MS = 60000;
+const MIN_REPORT_SECS = 10;
+let lastInput = Date.now();
+let focusEx = null;
+if (typeof window !== "undefined") {
+  ["keydown", "pointerdown", "pointermove", "wheel", "touchstart", "scroll"].forEach((ev) =>
+    window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
+}
+const freshStat = () => ({ secs: 0, checks: 0, runs: 0, errors: [], lastFail: "", hints: 0, solution: false });
+const plainMsg = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, 120);
+
 // The reference program with the lines to type highlighted and marked ✎.
 function ShowLines({ code, lines }) {
   const set = new Set(lines);
@@ -91,7 +112,7 @@ function ShowLines({ code, lines }) {
   ));
 }
 
-export default function CodeExercise({ spec, solved = false, onPass, storageKey }) {
+export default function CodeExercise({ spec, solved = false, onPass, onReport, storageKey }) {
   const kind = (spec.kind === "type" && spec.typeLines?.length ? KIND.typeGaps : KIND[spec.kind]) || KIND.write;
   const starter = useMemo(() => starterOf(spec), [spec]);
   const key = `fh-code:${storageKey || spec.id}`;
@@ -109,8 +130,38 @@ export default function CodeExercise({ spec, solved = false, onPass, storageKey 
   const errorsSeen = useRef([]);
   const runs = useRef(0);
 
+  // Effort since the last report (see "Effort tracking" above).
+  const me = useRef({});
+  const stat = useRef(freshStat());
+  const passedRef = useRef(solved);
+  const reportRef = useRef(onReport);
+  reportRef.current = onReport;
+  useEffect(() => { stat.current.hints = Math.max(stat.current.hints, hintsShown); }, [hintsShown]);
+  useEffect(() => { if (showSolution) stat.current.solution = true; }, [showSolution]);
+  useEffect(() => {
+    const tick = setInterval(() => {
+      if (!passedRef.current && focusEx === me.current && document.visibilityState === "visible" && Date.now() - lastInput < IDLE_MS) stat.current.secs += 1;
+    }, 1000);
+    const report = () => {
+      const s = stat.current;
+      if (passedRef.current || (s.secs < MIN_REPORT_SECS && !s.checks && !s.runs)) return;
+      reportRef.current?.({ ...s, errors: [...new Set(s.errors)].slice(0, 8), solved: false });
+      stat.current = { ...freshStat(), hints: s.hints, solution: s.solution };
+    };
+    const onHide = () => { if (document.visibilityState === "hidden") report(); };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", report);
+    return () => {
+      clearInterval(tick);
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", report);
+      report();
+    };
+  }, []);
+
+  const mark = () => { focusEx = me.current; };
   useEffect(() => { warmUp(); return onStatus(setPyStatus); }, []);
-  useEffect(() => { setPassed((p) => p || solved); }, [solved]);
+  useEffect(() => { setPassed((p) => p || solved); if (solved) passedRef.current = true; }, [solved]);
   useEffect(() => { store.set(key, code); }, [key, code]);
 
   const tests = spec.tests || [];
@@ -123,9 +174,9 @@ export default function CodeExercise({ spec, solved = false, onPass, storageKey 
 
   const run = async () => {
     if (busy) return;
-    setBusy("run"); setVerdict(null); runs.current++;
+    setBusy("run"); setVerdict(null); runs.current++; stat.current.runs++;
     const res = await exec(sampleInputs);
-    if (res.error) errorsSeen.current.push(res.error.type);
+    if (res.error) { errorsSeen.current.push(res.error.type); stat.current.errors.push(res.error.type); }
     setLastRun(res); setBusy(null); setPhase("");
   };
 
@@ -134,13 +185,21 @@ export default function CodeExercise({ spec, solved = false, onPass, storageKey 
     setBusy("check"); runs.current++;
     const { ok, items, coach: errCoach, first, errors } = await grade(spec, code, { onPhase: setPhase });
     errorsSeen.current.push(...errors);
+    stat.current.errors.push(...errors);
     setLastRun(first); setVerdict({ ok, items, coach: errCoach }); setBusy(null); setPhase("");
     if (ok) {
       if (!passed) {
         setPassed(true);
-        onPass?.({ attempts: fails + 1, runs: runs.current, errors: [...new Set(errorsSeen.current)].slice(0, 8) });
+        passedRef.current = true;
+        // attempts / runs / errors / secs are counted since the last report, so
+        // the dashboard can add a learner's events for a program together.
+        const s = stat.current;
+        onPass?.({ attempts: s.checks + 1, runs: s.runs, errors: [...new Set(s.errors)].slice(0, 8), secs: s.secs, hints: s.hints, solution: s.solution });
       }
     } else {
+      stat.current.checks++;
+      const bad = items.find((it) => !it.ok);
+      if (bad) stat.current.lastFail = plainMsg(bad.label + (bad.msg ? ": " + bad.msg : ""));
       setFails((f) => f + 1);
       // 1st failed check: the coach/diff is enough. From the 2nd on, auto-reveal one hint each time.
       setHintsShown((h) => Math.min(hints.length, Math.max(h, fails)));
@@ -155,7 +214,8 @@ export default function CodeExercise({ spec, solved = false, onPass, storageKey 
   });
 
   return (
-    <div style={{ background: T.card, border: `1.5px solid ${passed ? tint(T.green, "66") : T.border}`, borderRadius: 14, padding: 18, marginTop: 18, boxShadow: "0 1px 0 rgba(22,41,74,.04)" }}>
+    <div onPointerDownCapture={mark} onKeyDownCapture={mark} onFocusCapture={mark}
+      style={{ background: T.card, border: `1.5px solid ${passed ? tint(T.green, "66") : T.border}`, borderRadius: 14, padding: 18, marginTop: 18, boxShadow: "0 1px 0 rgba(22,41,74,.04)" }}>
       <div className="fh-ex">
         {/* ── left: the task ── */}
         <div>
