@@ -17,7 +17,10 @@
 //
 //  Nothing here is public: it runs only for people who can open the Sheet.
 //  It reads Students, Progress, Events, Visibility and the roster tabs. It
-//  writes only the "Analytics ..." and "Programs ..." tabs.
+//  writes only the "Analytics ..." and "Programs ..." tabs, and "Export to
+//  Excel" writes a separate workbook in your Drive (Foothold analytics export).
+//
+//  Students are always listed in attendance order: by register number.
 //
 //  The list of lessons and programs, with a short description of each, comes
 //  from the course site itself (course-manifest.json, rebuilt on every
@@ -48,7 +51,7 @@ function onOpen() {
 // The page, with the shared calculations (fhAnalyse_, fhGroup_) put into it,
 // so the screen and the Sheet tabs always count the same way.
 function dashboardHtml_() {
-  const shared = [fhAnalyse_, fhGroup_, fhReach_].map(function (f) { return f.toString(); }).join('\n\n');
+  const shared = [fhAnalyse_, fhRegCmp_, fhGroup_, fhReach_].map(function (f) { return f.toString(); }).join('\n\n');
   return CLASS_DASHBOARD_HTML.replace('/*FH_SHARED*/', function () { return shared; });
 }
 
@@ -253,14 +256,18 @@ function fhAnalyse_(raw, manifest) {
     if (!people[id]) { people[id] = init; list.push(init); }
     return people[id];
   }
+  // A login matches a roster row as itself or, for an email, by the part
+  // before the @: 21aiml001@college.edu.in is the roster row 21AIML001.
+  function local(l) { var at = l.indexOf('@'); return at > 0 ? l.slice(0, at) : ''; }
   (raw.roster || []).forEach(function (r) {
     var logins = [r.rollNo, r.otherLogin].map(function (x) { return String(x || '').trim().toLowerCase(); }).filter(Boolean);
     if (!logins.length || byLogin[logins[0]]) return;   // on two rosters: the first one wins
+    logins.slice().forEach(function (l) { var b = local(l); if (b && logins.indexOf(b) === -1) logins.push(b); });
     var p = person(logins[0], { id: logins[0], rollNo: r.rollNo, name: r.name, cls: r.cls, onRoster: true, logins: [], login: '', batch: '', signedUp: false });
     logins.forEach(function (l) { if (!byLogin[l]) { byLogin[l] = p.id; p.logins.push(l); } });
   });
   function attach(login, name, batch, signed, shown) {
-    var id = byLogin[login] || login;
+    var id = byLogin[login] || (local(login) && byLogin[local(login)]) || login;
     var p = person(id, { id: id, rollNo: '', name: '', cls: '', onRoster: false, logins: [login], login: shown || login, batch: '', signedUp: false });
     if (!byLogin[login]) { byLogin[login] = id; if (p.logins.indexOf(login) === -1) p.logins.push(login); }
     if (!p.name && name) p.name = name;
@@ -363,7 +370,24 @@ function fhAnalyse_(raw, manifest) {
     s.first = first; s.months = Object.keys(months); s.solvedAll = solvedAll; s.used = any;
   });
 
+  list.sort(fhRegCmp_);
   return { now: now, today: today, modules: modules, units: units, programs: programs, people: list, classes: raw.classes || [], visOf: visOf, kinds: KIND };
+}
+
+// Attendance order: by register number (roll number), numbers compared as
+// numbers, so 2 comes before 10. Students on no roster follow, by login.
+// Every list of students on the dashboard and in the Sheet uses this order.
+function fhRegCmp_(a, b) {
+  function key(s) {
+    var k = String(s.rollNo || '').trim();
+    if (!k && s.login) { k = String(s.login).trim(); var at = k.indexOf('@'); if (at > 0) k = k.slice(0, at); }
+    return k.toLowerCase();
+  }
+  var x = key(a), y = key(b);
+  if (!!a.anon !== !!b.anon) return a.anon ? 1 : -1;
+  if (!a.onRoster !== !b.onRoster) return a.onRoster ? -1 : 1;
+  if (!x !== !y) return x ? -1 : 1;
+  return x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' }) || String(a.name || '').localeCompare(String(b.name || ''));
 }
 
 // Figures for one group of students (a class, all classes, ...).
@@ -536,7 +560,7 @@ function writeAnalyticsTabs(choice) {
 
 function fhWriteTabs_(model, choice) {
   const label = fhLabel_(choice);
-  const people = fhPick_(model, choice).sort(function (a, b) { return (a.cls + ' ' + a.name).localeCompare(b.cls + ' ' + b.name); });
+  const people = fhPick_(model, choice).sort(fhRegCmp_);   // attendance order
   const g = fhGroup_(model, people);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'd MMM yyyy, h:mm a');
@@ -635,6 +659,209 @@ function fhWriteTabs_(model, choice) {
   if (names.length) b.setColumnWidths(fixed + 1, names.length, 84);
 
   return 'Updated the tabs "Analytics ' + label + '" and "Programs ' + label + '" (' + people.length + ' students, ' + g.programs.length + ' programs).';
+}
+
+// ------------------------------------------------------------
+//  Export to Excel: every figure of the dashboard for one group, in one
+//  workbook, students in attendance order (register number). The workbook is
+//  a Google Sheet of its own in your Drive, "Foothold analytics export",
+//  rewritten on every export (it never holds the Students or Progress tabs, so
+//  no password or other login data leaves the course Sheet). The page then
+//  gives you a link that downloads it as an .xlsx file.
+// ------------------------------------------------------------
+function exportClassWorkbook(choice) {
+  choice = choice || 'ALL';
+  const data = fhLoad_();
+  if (!data.manifest) throw new Error('Could not read the course list from your course site. Open the class dashboard once and save the site address.');
+  const model = fhAnalyse_(data.raw, data.manifest);
+  const label = fhLabel_(choice);
+  const people = fhPick_(model, choice).sort(fhRegCmp_);   // attendance order
+  const g = fhGroup_(model, people);
+  const tz = Session.getScriptTimeZone();
+  const stamp = Utilities.formatDate(new Date(), tz, 'd MMM yyyy, h:mm a');
+  const today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const pct = function (f) { return f == null ? '' : Math.round(f * 1000) / 10; };
+  const reg = function (s) { return s.anon ? 'anonymous' : s.rollNo || s.login || ''; };
+  const email = function (s) { return s.anon ? '' : (s.logins || []).filter(function (l) { return l.indexOf('@') > 0; })[0] || ''; };
+  const cls = function (s) { return s.anon ? 'Anonymous' : s.cls || 'Not in a class'; };
+  const progByKey = {};
+  model.programs.forEach(function (p) { progByKey[p.key] = p; });
+
+  // The workbook: reuse the one from last time, or make it.
+  const props = PropertiesService.getScriptProperties();
+  let book = null;
+  try { const id = props.getProperty('FOOTHOLD_EXPORT_ID'); if (id) book = SpreadsheetApp.openById(id); } catch (e) { book = null; }
+  if (!book) { book = SpreadsheetApp.create('Foothold analytics export'); props.setProperty('FOOTHOLD_EXPORT_ID', book.getId()); }
+  const title = (data.manifest.courseTitle || 'Course') + ' analytics - ' + label + ' - ' + today;
+  book.rename(title.replace(/[\\/:*?"<>|]/g, '-'));
+  const keep = book.insertSheet('fh-tmp-' + Date.now());
+  book.getSheets().forEach(function (sh) { if (sh.getSheetId() !== keep.getSheetId()) book.deleteSheet(sh); });
+
+  const HEAD = '#EDE8DC', NAVY = '#16294A';
+  let first = true;
+  function sheet(name, heading, note, head, rows, widths) {
+    let sh;
+    if (first) { sh = keep.setName(name); first = false; } else sh = book.insertSheet(name);
+    sh.getRange(1, 1).setValue(heading).setFontWeight('bold').setFontSize(13).setFontColor(NAVY);
+    sh.getRange(2, 1).setValue(note).setFontColor('#40506A');
+    if (head.length) sh.getRange(4, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground(HEAD).setWrap(true).setVerticalAlignment('top');
+    if (rows.length && head.length) sh.getRange(5, 1, rows.length, head.length).setValues(rows).setVerticalAlignment('top');
+    sh.setFrozenRows(4);
+    (widths || []).forEach(function (w, i) { if (w) sh.setColumnWidth(i + 1, w); });
+    return sh;
+  }
+  const intro = label + ', ' + stamp + '. Students in register-number order.';
+
+  // 1. Summary
+  const sum = [
+    ['Group', label], ['Exported', stamp], ['Students', g.n], ['Signed up', g.signedUp], ['Active in the last 7 days', g.active7],
+    ['Average course progress of those signed up (%)', pct(g.avgPct)], ['Stuck on a program now', g.stuckPeople], ['Earned the certificate', g.certs],
+    ['Programs switched on for this group', g.programs.length],
+    ['Programs solved (all students)', g.programs.reduce(function (t, o) { return t + o.solved; }, 0)],
+    ['Active hours (all students)', Math.round(people.reduce(function (t, s) { return t + s.time; }, 0) / 360) / 10],
+  ];
+  const classRows = [];
+  if (choice === 'ALL' || choice === 'EVERY') {
+    model.classes.forEach(function (c) {
+      const ps = model.people.filter(function (s) { return s.cls === c; }), cg = fhGroup_(model, ps);
+      classRows.push(['Class ' + c, cg.n + ' students, ' + cg.signedUp + ' signed up, ' + cg.active7 + ' active this week, average progress ' + pct(cg.avgPct) + '%, ' + cg.stuckPeople + ' stuck, ' + cg.certs + ' certificates']);
+    });
+  }
+  sheet('Summary', label + ': summary', intro, ['Figure', 'Value'], sum.concat(classRows), [340, 520]);
+
+  // 2. Students: one row per student
+  const headS = ['Reg No', 'Name', 'Email / login', 'Class', 'Status', 'Course progress %', 'Lessons covered (80%+)', 'Lessons required',
+    'Programs solved', 'Programs switched on', 'Programs to go', 'Stuck now', 'Tried, not solved', 'Solved after a struggle', 'Stuck on (lesson and program)',
+    'Crucibles done', 'Crucibles', 'Feedback given', 'Certificate', 'Quiz first try %', 'Quizzes taken', 'Active minutes',
+    'Days active this week', 'Days active last week', 'Days active 2 weeks ago', 'Days active 3 weeks ago', 'Days active in 30 days',
+    'First active', 'Last active', 'Days since last active', 'Sections skipped', 'Make It skipped (lessons)'];
+  const rowsS = people.map(function (s) {
+    const stuckOn = Object.keys(s.ps).filter(function (k) { return s.ps[k].st === 'stuck'; })
+      .map(function (k) { const p = progByKey[k]; return p.code + ' ' + p.title; }).join('; ');
+    return [reg(s), s.name, email(s), cls(s), s.status, pct(s.pct), s.covered, s.nReq, s.solved, s.total, s.toGo, s.stuck, s.tried, s.hard, stuckOn,
+      s.crucibles, s.crucTotal, s.feedback ? 'yes' : 'no', s.cert ? 'yes' : 'no', s.quizPct === null ? '' : pct(s.quizPct), s.quizN, Math.round(s.time / 60),
+      s.weeks[0], s.weeks[1], s.weeks[2], s.weeks[3], s.d30, s.first ? s.first.slice(0, 10) : '', s.last ? s.last.slice(0, 10) : 'never',
+      s.idle === null ? '' : s.idle, s.skips, s.makeSkip];
+  });
+  const shS = sheet('Students', label + ': students', intro, headS, rowsS, [110, 190, 220, 110]);
+  shS.setFrozenColumns(2);
+  if (rowsS.length) shS.getRange(5, 15, rowsS.length, 1).setWrap(true);
+  shS.setColumnWidth(15, 320);
+
+  // 3. Lessons: % of each lesson's programs solved, per student
+  const lessons = model.units.filter(function (u) { return people.some(function (s) { return model.visOf(s.cls).units[u.id]; }); });
+  const headL = ['Reg No', 'Name', 'Class'].concat(lessons.map(function (u) { return (u.lesson || u.code) + ' ' + u.title; }));
+  const rowsL = people.map(function (s) {
+    const vis = model.visOf(s.cls);
+    return [reg(s), s.name, cls(s)].concat(lessons.map(function (u) { return vis.units[u.id] ? pct(s.unitFrac[u.id] || 0) : 'off'; }));
+  });
+  sheet('Lesson progress', label + ': lesson progress (% of each lesson done)', intro + ' off = lesson switched off for that class.', headL, rowsL, [110, 190, 110]).setFrozenColumns(2);
+
+  // 4. Lesson details: time, quiz and skipped pages, per student and lesson
+  const headD = ['Reg No', 'Name', 'Class', 'Module', 'Lesson', 'Title', 'Done %', 'Programs solved', 'Programs', 'Minutes in lesson', 'Quiz first try score', 'Quiz total', 'Wrong questions', 'Pages skipped'];
+  const rowsD = [];
+  people.forEach(function (s) {
+    const vis = model.visOf(s.cls);
+    lessons.forEach(function (u) {
+      if (!vis.units[u.id]) return;
+      const progs = u.programs.filter(function (p) { return vis.progs[p.key]; });
+      const solved = progs.filter(function (p) { const x = s.ps[p.key]; return x && (x.st === 'done' || x.st === 'hard'); }).length;
+      const q = s.quiz[u.id], t = s.timeByUnit[u.id] || 0, sk = s.skipsByUnit[u.id] || 0;
+      if (!t && !q && !sk && !solved && !(s.unitFrac[u.id] > 0)) return;
+      rowsD.push([reg(s), s.name, cls(s), u.modShort, u.lesson || u.code, u.title, pct(s.unitFrac[u.id] || 0), solved, progs.length, Math.round(t / 6) / 10,
+        q ? q.first.score : '', q ? q.first.total : '', q && q.first.wrong.length ? 'Q' + q.first.wrong.join(', Q') : '', sk]);
+    });
+  });
+  sheet('Lesson details', label + ': each student in each lesson they opened', intro, headD, rowsD, [110, 190, 110, 90, 110, 240]).setFrozenColumns(2);
+
+  // 5. Programs: one row per program, one column per student
+  const headP = ['Module', 'Lesson', 'Program', 'Type', 'What the program asks', 'Students it is on for', 'Solved', 'Solved after a struggle', 'Stuck', 'Tried, not solved',
+    'Not started', 'Median minutes to solve', 'Average tries', 'Opened the solution', 'Most common error', 'Where they get stuck'];
+  const fixed = headP.length;
+  const rowsP = g.programs.map(function (o) {
+    const p = o.p;
+    const row = [p.modShort, p.code + ' ' + p.unitTitle, p.title, p.kindLabel, p.desc, o.eligible, o.solved, o.hard, o.stuck, o.tried, o.none,
+      fhMins_(o.medSecs), o.avgTries ? Math.round(o.avgTries * 10) / 10 : '', o.sol, o.topErr ? o.topErr.k + ' (' + o.topErr.n + ')' : '', o.topFail ? o.topFail.k + ' (' + o.topFail.n + ')' : ''];
+    people.forEach(function (s) {
+      if (!model.visOf(s.cls).progs[p.key]) { row.push('off'); return; }
+      const x = s.ps[p.key];
+      row.push(!x ? '' : x.st === 'done' || x.st === 'hard' ? 'solved' + (x.t ? ' ' + x.t : '') + (x.st === 'hard' ? ' struggled' : '') : x.st + (x.t ? ' ' + x.t : ''));
+    });
+    return row;
+  });
+  const shP = sheet('Programs', label + ': every program', intro + ' Student columns: solved N = solved in N tries, struggled = 4+ tries or the solution opened, stuck N = not solved after N failed checks, tried = opened but not solved, off = switched off, blank = not started.',
+    headP.concat(people.map(function (s) { return reg(s) + ' ' + s.name; })), rowsP, [80, 200, 200, 90, 320]);
+  shP.setFrozenColumns(3);
+  if (rowsP.length) shP.getRange(5, 5, rowsP.length, 1).setWrap(true);
+
+  // 6. Program attempts: one row per student and program they worked on
+  const headA = ['Reg No', 'Name', 'Class', 'Module', 'Lesson', 'Program', 'Type', 'Status', 'Tries', 'Runs', 'Minutes', 'Hints opened', 'Opened the solution', 'Solved on', 'Errors', 'Last failed test'];
+  const ST = { done: 'solved', hard: 'solved after a struggle', stuck: 'stuck', tried: 'tried, not solved' };
+  const rowsA = [];
+  people.forEach(function (s) {
+    model.programs.forEach(function (p) {
+      const x = s.ps[p.key];
+      if (!x) return;
+      rowsA.push([reg(s), s.name, cls(s), p.modShort, p.code + ' ' + p.unitTitle, p.title, p.kindLabel, ST[x.st] || x.st, x.t || '', x.r || '', fhMins_(x.s), x.h || '', x.v ? 'yes' : '',
+        x.at ? x.at.slice(0, 10) : '', Object.keys(x.e || {}).map(function (k) { return k + (x.e[k] > 1 ? ' x' + x.e[k] : ''); }).join(', '), x.st === 'stuck' || x.st === 'tried' ? x.lf || '' : '']);
+    });
+  });
+  sheet('Program attempts', label + ': every program each student worked on', intro, headA, rowsA, [110, 190, 110, 80, 200, 200]).setFrozenColumns(2);
+
+  // 7. Exercise types and modules
+  const headK = ['Exercise type', 'Programs', 'Times started', 'Solved %', 'Median minutes to solve', 'Average tries', 'Solved after a struggle %', 'Stuck or tried %', 'Opened the solution %'];
+  const rowsK = g.kinds.map(function (k) { return [k.label, k.programs, k.started, pct(k.solveRate), fhMins_(k.medSecs), k.avgTries ? Math.round(k.avgTries * 10) / 10 : '', pct(k.hardRate), pct(k.stuckRate), pct(k.solRate)]; });
+  sheet('Exercise types', label + ': by exercise type', intro, headK, rowsK, [160]);
+  const headM = ['Module', 'Title', 'Programs', 'Solved % (all students)', 'Struggled', 'Stuck or tried', 'Average minutes per solved program', 'Most common error'];
+  const rowsM = g.modules.map(function (m) { return [m.short, m.title, m.programs, pct(m.done), m.hard, m.stuck, m.solved ? fhMins_(m.secs / m.solved) : '', m.topErr ? m.topErr.k : '']; });
+  sheet('Modules', label + ': by module', intro, headM, rowsM, [100, 260]);
+
+  // 8. Quiz questions and errors
+  const headQ = ['Lesson', 'Title', 'Question no', 'Question', 'Wrong on the first try', 'Took the quiz', 'Wrong %'];
+  const rowsQ = g.quiz.map(function (q) { return [q.unit.lesson || q.unit.code, q.unit.title, q.n, q.text, q.wrong, q.takers, pct(q.rate)]; });
+  const shQ = sheet('Quiz questions', label + ': quiz questions, most often wrong first', intro, headQ, rowsQ, [110, 220, 80, 420]);
+  if (rowsQ.length) shQ.getRange(5, 4, rowsQ.length, 1).setWrap(true);
+  const headE = ['Error', 'Times', 'Modules where it happens most'];
+  const rowsE = g.errors.map(function (e) { return [e.k, e.n, e.mods.map(function (m) { return m.m + ' ' + m.n; }).join(', ')]; });
+  sheet('Errors', label + ': errors students hit most', intro, headE, rowsE, [320, 80, 320]);
+
+  // 9. Attendance: days active, one column per day for the last 28 days
+  const days = [];
+  for (let i = 27; i >= 0; i--) days.push(Utilities.formatDate(new Date(Date.now() - i * 86400000), tz, 'dd MMM'));
+  const headT = ['Reg No', 'Name', 'Class', 'This week', 'Last week', '2 weeks ago', '3 weeks ago', 'Last 30 days', 'Last active'].concat(days);
+  const rowsT = people.map(function (s) {
+    return [reg(s), s.name, cls(s), s.weeks[0], s.weeks[1], s.weeks[2], s.weeks[3], s.d30, s.last ? s.last.slice(0, 10) : 'never']
+      .concat(days.map(function (d, i) { return s.strip.charAt(i) === '1' ? 1 : ''; }));
+  });
+  rowsT.push(['', 'Students active that day', '', '', '', '', '', '', ''].concat(g.daily));
+  const shT = sheet('Attendance', label + ': days active (use of the course, not classroom presence)', intro + ' 1 = worked in the course that day.', headT, rowsT, [110, 190, 110]);
+  shT.setFrozenColumns(2);
+  if (days.length) shT.setColumnWidths(10, days.length, 52);
+
+  // 10. Needs attention
+  const att = [];
+  people.forEach(function (s) {
+    if (s.status === 'Not signed up') att.push([reg(s), s.name, cls(s), 'On the roster but not signed up', '']);
+    if (s.status === 'Not started') att.push([reg(s), s.name, cls(s), 'Signed up but not started', '']);
+    if (s.status === 'Inactive') att.push([reg(s), s.name, cls(s), 'Gone quiet (7 days or more)', 'Last active ' + (s.last ? s.last.slice(0, 10) : 'never') + ', ' + Math.round(s.pct * 100) + '% done']);
+    if (s.stuck > 0) att.push([reg(s), s.name, cls(s), 'Stuck on programs', Object.keys(s.ps).filter(function (k) { return s.ps[k].st === 'stuck'; }).map(function (k) { return progByKey[k].code + ' ' + progByKey[k].title; }).join('; ')]);
+    if (s.makeSkip >= 2) att.push([reg(s), s.name, cls(s), 'Skipping the Make It tasks', s.makeSkip + ' lessons covered without the final program']);
+  });
+  const shN = sheet('Needs attention', label + ': needs attention', intro, ['Reg No', 'Name', 'Class', 'What', 'Details'], att, [110, 190, 110, 230, 420]);
+  if (att.length) shN.getRange(5, 5, att.length, 1).setWrap(true);
+
+  book.setActiveSheet(book.getSheets()[0]);
+  SpreadsheetApp.flush();
+  const id = book.getId();
+  let user = '';
+  try { user = Session.getActiveUser().getEmail(); } catch (e) { user = ''; }
+  const au = user ? '&authuser=' + encodeURIComponent(user) : '';
+  return JSON.stringify({
+    message: 'Exported ' + people.length + ' students and ' + g.programs.length + ' programs (' + label + ').',
+    xlsx: 'https://docs.google.com/spreadsheets/d/' + id + '/export?format=xlsx' + au,
+    sheet: 'https://docs.google.com/spreadsheets/d/' + id + '/edit' + (user ? '?authuser=' + encodeURIComponent(user) : ''),
+    name: book.getName() + '.xlsx',
+  });
 }
 
 // Every class tab, plus any group tab you made from the dashboard. Run by the
@@ -748,7 +975,8 @@ const CLASS_DASHBOARD_HTML = String.raw`<!doctype html>
       <label class="sub" for="cls"><strong>Class</strong></label> <select id="cls"></select>
       <input type="search" id="q" placeholder="Find a student…">
       <span class="spacer"></span>
-      <button class="act primary" id="export" title="Writes this class to the tabs Analytics and Programs in your Sheet">Update this class's tabs in the Sheet</button>
+      <button class="act primary" id="excel" title="Every figure for the class picked here, in one Excel workbook: students, lessons, programs, quiz, errors, attendance">Export to Excel</button>
+      <button class="act" id="export" title="Writes this class to the tabs Analytics and Programs in your Sheet">Update this class's tabs in the Sheet</button>
     </div>
     <div id="msg"></div>
     <div class="tiles" id="tiles"></div>
@@ -780,7 +1008,7 @@ const CLASS_DASHBOARD_HTML = String.raw`<!doctype html>
 /*FH_SHARED*/
 
 var S = { model:null, group:null, cls:'ALL', view:'students', q:'', open:null, mapMod:'', progMod:'', progOpen:null, detailFilter:'all',
-  sort:{ key:'name', dir:1 }, psort:{ key:'difficulty', dir:-1 }, asort:{ key:'d7', dir:1 } };
+  sort:{ key:'reg', dir:1 }, psort:{ key:'difficulty', dir:-1 }, asort:{ key:'reg', dir:1 } };
 var GROUPS = { ALL:'All my classes', NONE:'Not in any class', ANON:'Anonymous visitors', EVERY:'Everyone' };
 var DAY = 86400000;
 function $(id) { return document.getElementById(id); }
@@ -837,7 +1065,7 @@ function inGroup(s) {
   if (S.cls === 'EVERY') return true;
   return s.cls === S.cls;
 }
-function groupPeople() { return S.model.people.filter(inGroup); }
+function groupPeople() { return S.model.people.filter(inGroup).sort(fhRegCmp_); }   // attendance order
 function shown() { var q = S.q.toLowerCase(); return groupPeople().filter(function (s) { return !q || (s.name + ' ' + s.rollNo + ' ' + s.login).toLowerCase().indexOf(q) !== -1; }); }
 function regroup() { S.group = fhGroup_(S.model, groupPeople()); render(); }
 
@@ -858,27 +1086,28 @@ function render() {
 // ── sorting ──
 function head(cols, sort) { return '<tr>' + cols.map(function (c) { return '<th class="' + (c[2] ? 'num' : '') + '" data-key="' + c[0] + '">' + c[1] + (sort && sort.key === c[0] ? (sort.dir > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr>'; }
 function val(x, k) { var v = typeof k === 'function' ? k(x) : x[k]; return v == null ? -1 : v; }
-function sortBy(list, sort, keyFn) { return list.slice().sort(function (a, b) { var x = keyFn ? keyFn(a, sort.key) : val(a, sort.key), y = keyFn ? keyFn(b, sort.key) : val(b, sort.key); if (typeof x === 'string') return sort.dir * x.localeCompare(y); return sort.dir * ((x || 0) - (y || 0)); }); }
+function sortBy(list, sort, keyFn) { if (sort.key === 'reg') return list.slice().sort(function (a, b) { return sort.dir * fhRegCmp_(a, b); }); return list.slice().sort(function (a, b) { var x = keyFn ? keyFn(a, sort.key) : val(a, sort.key), y = keyFn ? keyFn(b, sort.key) : val(b, sort.key); if (typeof x === 'string') return sort.dir * x.localeCompare(y); return sort.dir * ((x || 0) - (y || 0)); }); }
 function bindSort(sort) {
   Array.prototype.forEach.call(document.querySelectorAll('#view th[data-key]'), function (th) {
-    th.onclick = function () { var k = th.getAttribute('data-key'); if (sort.key === k) sort.dir = -sort.dir; else { sort.key = k; sort.dir = /^(name|cls|title|kind|status|order|code)$/.test(k) ? 1 : -1; } render(); };
+    th.onclick = function () { var k = th.getAttribute('data-key'); if (sort.key === k) sort.dir = -sort.dir; else { sort.key = k; sort.dir = /^(reg|name|cls|title|kind|status|order|code)$/.test(k) ? 1 : -1; } render(); };
   });
 }
 function bindPick() { Array.prototype.forEach.call(document.querySelectorAll('#view [data-id]'), function (el) { el.onclick = function () { openStudent(el.getAttribute('data-id')); }; }); }
-function nameCell(s) { return '<strong>' + esc(s.name) + '</strong>' + (s.rollNo && s.rollNo !== s.name ? ' <span class="muted small">' + esc(s.rollNo) + '</span>' : s.login && s.login !== s.name ? ' <span class="muted small">' + esc(s.login) + '</span>' : ''); }
+function regOf(s) { return s.anon ? '' : s.rollNo || s.login || ''; }
+function nameCell(s, noReg) { return '<strong>' + esc(s.name) + '</strong>' + (noReg ? '' : s.rollNo && s.rollNo !== s.name ? ' <span class="muted small">' + esc(s.rollNo) + '</span>' : s.login && s.login !== s.name ? ' <span class="muted small">' + esc(s.login) + '</span>' : ''); }
 
 // ── Students ──
 function renderStudents() {
-  var cols = [['name','Student'],['cls','Class'],['pct','Course progress'],['solved','Programs solved',1],['stuck','Stuck now',1],['hard','Struggled',1],['crucibles','Crucibles',1],['quizPct','Quiz, first try',1],['time','Active time',1],['d7','Days active (7)',1],['last','Last active'],['status','Status']];
+  var cols = [['reg','Reg No'],['name','Student'],['cls','Class'],['pct','Course progress'],['solved','Programs solved',1],['stuck','Stuck now',1],['hard','Struggled',1],['crucibles','Crucibles',1],['quizPct','Quiz, first try',1],['time','Active time',1],['d7','Days active (7)',1],['last','Last active'],['status','Status']];
   var rows = sortBy(shown(), S.sort).map(function (s) {
-    return '<tr class="pick" data-id="' + esc(s.id) + '"><td>' + nameCell(s) + '</td><td>' + esc(s.cls || '–') + '</td><td>' + meter(s.pct) + pctTxt(s.pct) + '</td>'
+    return '<tr class="pick" data-id="' + esc(s.id) + '"><td class="small">' + esc(regOf(s)) + '</td><td>' + nameCell(s, true) + '</td><td>' + esc(s.cls || '–') + '</td><td>' + meter(s.pct) + pctTxt(s.pct) + '</td>'
       + '<td class="num">' + s.solved + ' / ' + s.total + '</td><td class="num">' + (s.stuck ? '<span class="st stuck">' + s.stuck + '</span>' : '<span class="muted">0</span>') + '</td>'
       + '<td class="num">' + (s.hard ? '<span class="st hard">' + s.hard + '</span>' : '<span class="muted">0</span>') + '</td>'
       + '<td class="num">' + s.crucibles + ' / ' + s.crucTotal + '</td><td class="num">' + (s.quizPct === null ? '<span class="muted">–</span>' : pctTxt(s.quizPct)) + '</td>'
       + '<td class="num">' + mins(s.time) + '</td><td class="num">' + s.d7 + '</td><td>' + ago(s.last) + '</td><td>' + statusPill(s) + '</td></tr>';
   }).join('');
-  $('view').innerHTML = '<div class="card" style="max-height:470px"><table><thead>' + head(cols, S.sort) + '</thead><tbody>' + (rows || '<tr><td colspan="12" class="muted">No students match.</td></tr>') + '</tbody></table></div>'
-    + '<div class="sub" style="margin-top:6px">Click a student to see every module, lesson and program: what is solved, where they are stuck, time and tries. Click a column heading to sort.</div>';
+  $('view').innerHTML = '<div class="card" style="max-height:470px"><table><thead>' + head(cols, S.sort) + '</thead><tbody>' + (rows || '<tr><td colspan="13" class="muted">No students match.</td></tr>') + '</tbody></table></div>'
+    + '<div class="sub" style="margin-top:6px">Click a student to see every module, lesson and program: what is solved, where they are stuck, time and tries. Students are listed by register number; click a column heading to sort by something else.</div>';
   bindSort(S.sort); bindPick();
 }
 
@@ -943,7 +1172,7 @@ function renderMap() {
   if (!g.modules.length) { $('view').innerHTML = '<div class="muted">No programs are switched on for this group.</div>'; return; }
   if (!S.mapMod || !g.modules.some(function (x) { return x.id === S.mapMod; })) S.mapMod = g.modules[0].id;
   var progs = g.programs.filter(function (o) { return o.p.modId === S.mapMod; });
-  var people = sortBy(shown(), { key:'name', dir:1 });
+  var people = shown();   // attendance order
   var h = '<div class="bar" style="margin-top:0"><select id="mapMod">' + moduleOptions(S.mapMod) + '</select><span class="legend small">'
     + '<span class="c-done">2</span>solved in 2 tries <span class="c-hard">6</span>struggled <span class="c-stuck">4</span>stuck <span class="c-tried">·</span>tried <span class="c-off">&nbsp;&nbsp;</span>switched off · blank: not started · hover a square for details</span></div>';
   h += '<div class="card" style="max-height:520px"><table class="map"><thead><tr><th style="vertical-align:bottom">Student</th>';
@@ -1028,10 +1257,10 @@ function renderQuiz() {
 function renderActivity() {
   var g = S.group, max = Math.max.apply(null, g.daily.concat([1]));
   var bars = g.daily.map(function (n, i) { return '<div title="' + (27 - i === 0 ? 'Today' : (27 - i) + ' days ago') + ': ' + n + ' students" style="height:' + Math.round(n / max * 100) + '%"></div>'; }).join('');
-  var cols = [['name','Student'],['cls','Class'],['d7','This week',1],['w1','Last week',1],['w2','2 weeks ago',1],['w3','3 weeks ago',1],['d30','Last 30 days',1],['strip','Last 28 days'],['last','Last active']];
+  var cols = [['reg','Reg No'],['name','Student'],['cls','Class'],['d7','This week',1],['w1','Last week',1],['w2','2 weeks ago',1],['w3','3 weeks ago',1],['d30','Last 30 days',1],['strip','Last 28 days'],['last','Last active']];
   var key = function (s, k) { return k === 'w1' ? s.weeks[1] : k === 'w2' ? s.weeks[2] : k === 'w3' ? s.weeks[3] : k === 'strip' ? s.d30 : s[k]; };
   var rows = sortBy(shown(), S.asort, key).map(function (s) {
-    return '<tr class="pick" data-id="' + esc(s.id) + '"><td>' + nameCell(s) + '</td><td>' + esc(s.cls || '–') + '</td><td class="num">' + s.weeks[0] + '</td><td class="num">' + s.weeks[1] + '</td><td class="num">' + s.weeks[2] + '</td><td class="num">' + s.weeks[3] + '</td><td class="num">' + s.d30 + '</td><td>' + strip(s) + '</td><td>' + ago(s.last) + '</td></tr>';
+    return '<tr class="pick" data-id="' + esc(s.id) + '"><td class="small">' + esc(regOf(s)) + '</td><td>' + nameCell(s, true) + '</td><td>' + esc(s.cls || '–') + '</td><td class="num">' + s.weeks[0] + '</td><td class="num">' + s.weeks[1] + '</td><td class="num">' + s.weeks[2] + '</td><td class="num">' + s.weeks[3] + '</td><td class="num">' + s.d30 + '</td><td>' + strip(s) + '</td><td>' + ago(s.last) + '</td></tr>';
   }).join('');
   $('view').innerHTML = '<div class="card pad" style="margin-bottom:12px"><h2>Students active each day, last 28 days</h2><div class="days">' + bars + '</div><div class="sub">Oldest on the left, today on the right. A day counts when the student worked in the course (opened a lesson, ran or checked a program, took a quiz).</div></div>'
     + '<div class="card" style="max-height:420px"><table><thead>' + head(cols, S.asort) + '</thead><tbody>' + rows + '</tbody></table></div>'
@@ -1080,20 +1309,20 @@ function renderAttention() {
   S.model.programs.forEach(function (p) { byKey[p.key] = p; });
   var nos = list.filter(function (s) { return s.status === 'Not signed up'; });
   var never = list.filter(function (s) { return s.status === 'Not started'; });
-  var quiet = list.filter(function (s) { return s.status === 'Inactive'; }).sort(function (a, b) { return b.idle - a.idle; });
-  var stuck = list.filter(function (s) { return s.stuck > 0; }).sort(function (a, b) { return b.stuck - a.stuck; });
-  var noMake = list.filter(function (s) { return s.makeSkip >= 2; }).sort(function (a, b) { return b.makeSkip - a.makeSkip; });
+  var quiet = list.filter(function (s) { return s.status === 'Inactive'; });   // every list here stays in attendance order
+  var stuck = list.filter(function (s) { return s.stuck > 0; });
+  var noMake = list.filter(function (s) { return s.makeSkip >= 2; });
   var hard = g.programs.filter(function (o) { return o.started >= 3 && (o.avgTries >= 3 || o.stuckRate >= 0.25 || o.solRate >= 0.25); }).sort(function (a, b) { return b.difficulty - a.difficulty; }).slice(0, 12);
-  function who(s) { return '<strong class="pick" data-id="' + esc(s.id) + '" style="text-decoration:underline dotted">' + esc(s.name) + '</strong>'; }
+  function who(s) { return (regOf(s) ? '<span class="muted small">' + esc(regOf(s)) + '</span> ' : '') + '<strong class="pick" data-id="' + esc(s.id) + '" style="text-decoration:underline dotted">' + esc(s.name) + '</strong>'; }
   function block(title, items, empty) { return '<div class="card pad"><h2>' + title + ' <span class="muted small">' + items.length + '</span></h2>' + (items.length ? '<ul class="plain">' + items.join('') + '</ul>' : '<div class="muted">' + empty + '</div>') + '</div>'; }
   $('view').innerHTML = '<div class="cols">'
-    + block('Stuck on programs right now', stuck.slice(0, 40).map(function (s) {
+    + block('Stuck on programs right now', stuck.map(function (s) {
         var ks = Object.keys(s.ps).filter(function (k) { return s.ps[k].st === 'stuck'; }).map(function (k) { return byKey[k]; }).sort(function (a, b) { return a.order - b.order; });
         return '<li>' + who(s) + ' — ' + ks.slice(0, 5).map(function (p) { return esc(p.code + ' ' + p.title); }).join('; ') + (ks.length > 5 ? ' and ' + (ks.length - 5) + ' more' : '') + '</li>';
       }), 'Nobody is stuck right now.')
     + block('Programs the class finds hard', hard.map(function (o) { return '<li><strong>' + esc(o.p.title) + '</strong> <span class="muted small">' + esc(o.p.modShort + ' · ' + o.p.code + ' · ' + o.p.kindLabel) + '</span> — ' + (o.avgTries ? o.avgTries.toFixed(1) + ' tries on average, ' : '') + (o.stuck + o.tried) + ' stuck or tried, ' + o.sol + ' opened the solution</li>'; }), 'No program stands out as hard yet.')
     + block('Gone quiet (7 days or more)', quiet.map(function (s) { return '<li>' + who(s) + ' — ' + pctTxt(s.pct) + ' done, last active ' + ago(s.last) + '</li>'; }), 'Nobody. Everyone who started has been active this week.')
-    + block('On the roster but not signed up', nos.map(function (s) { return '<li>' + who(s) + ' <span class="muted small">' + esc(s.rollNo) + '</span></li>'; }), 'Everyone on the roster has signed up.')
+    + block('On the roster but not signed up', nos.map(function (s) { return '<li>' + who(s) + '</li>'; }), 'Everyone on the roster has signed up.')
     + block('Signed up but not started', never.map(function (s) { return '<li>' + who(s) + '</li>'; }), 'Everyone has started.')
     + block('Skipping the Make It tasks', noMake.map(function (s) { return '<li>' + who(s) + ' — covered ' + s.makeSkip + ' lessons without writing the final program</li>'; }), 'Nobody is leaving out the final programs.')
     + '</div>';
@@ -1112,6 +1341,18 @@ $('export').onclick = function () {
   btn.disabled = true; btn.textContent = 'Updating the tabs…';
   google.script.run.withSuccessHandler(function (msg) { btn.disabled = false; btn.textContent = label; $('msg').innerHTML = '<div class="ok">' + esc(msg) + '</div>'; })
     .withFailureHandler(function (e) { btn.disabled = false; btn.textContent = label; $('msg').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }).writeAnalyticsTabs(S.cls);
+};
+
+$('excel').onclick = function () {
+  var btn = this, label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Preparing the workbook…';
+  $('msg').innerHTML = '<div class="note">Writing every figure for ' + esc($('cls').options[$('cls').selectedIndex].text) + ' to a workbook. This takes up to a minute.</div>';
+  google.script.run.withSuccessHandler(function (json) {
+    btn.disabled = false; btn.textContent = label;
+    var r = JSON.parse(json);
+    $('msg').innerHTML = '<div class="ok">' + esc(r.message) + ' <a href="' + esc(r.xlsx) + '" target="_blank" rel="noopener"><strong>Download the Excel file (.xlsx)</strong></a>'
+      + ' · <a href="' + esc(r.sheet) + '" target="_blank" rel="noopener">open it in Google Sheets</a></div>';
+  }).withFailureHandler(function (e) { btn.disabled = false; btn.textContent = label; $('msg').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }).exportClassWorkbook(S.cls);
 };
 
 load();

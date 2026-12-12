@@ -96,16 +96,26 @@ function labDashboardData() {
   // Who: the roster (with classes) and the Students tab (names).
   const people = {};
   const roster = typeof rosterStudents === 'function' ? rosterStudents() : [];
-  const alias = {};   // other login → roll number
+  const alias = {};   // other login, or roll number before an @ → roll number
+  const local = function (l) { const at = l.indexOf('@'); return at > 0 ? l.slice(0, at) : ''; };
   roster.forEach(function (s) {
-    const id = idOf(s.rollNo);
-    people[id] = { id: id, login: s.rollNo, name: s.name, cls: s.cls, inRoster: true };
+    const id = idOf(s.rollNo) || idOf(s.otherLogin);
+    if (!id || people[id]) return;   // on two rosters: the first one wins
+    people[id] = { id: id, login: s.rollNo || s.otherLogin, name: s.name, cls: s.cls, inRoster: true };
+    if (local(id) && !alias[local(id)]) alias[local(id)] = id;
     if (s.otherLogin) alias[idOf(s.otherLogin)] = id;
   });
+  // A student who signed up as 21aiml001@college.edu.in is the roster row 21AIML001.
+  const toRoster = function (id) {
+    if (alias[id]) return alias[id];
+    if (people[id] && people[id].inRoster) return id;
+    const b = local(id);
+    return b && people[b] && people[b].inRoster ? b : b && alias[b] ? alias[b] : id;
+  };
   labRows_('Students').forEach(function (r) {
     let id = idOf(r[0]);
     if (!id) return;
-    id = alias[id] || id;
+    id = toRoster(id);
     if (!people[id]) people[id] = { id: id, login: String(r[0]).trim(), name: String(r[2] || '').trim(), cls: '', inRoster: false };
     else if (!people[id].name) people[id].name = String(r[2] || '').trim();
   });
@@ -120,7 +130,7 @@ function labDashboardData() {
     let user = idOf(r[2]);
     const type = String(r[3]), unit = String(r[5] || ''), when = iso(r[0]);
     if (!user || !/^LabExp\d+$/.test(unit)) return;
-    user = alias[user] || user;
+    user = toRoster(user);
     if (!people[user]) people[user] = { id: user, login: String(r[2]).trim(), name: '', cls: '', inRoster: false };
     let d = {};
     try { d = JSON.parse(String(r[6] || '{}')) || {}; } catch (e) { d = {}; }
@@ -139,7 +149,7 @@ function labDashboardData() {
     const unit = String(r[2] || '');
     if (!/^LabExp\d+$/.test(unit)) return;
     let user = idOf(r[0]);
-    user = alias[user] || user;
+    user = toRoster(user);
     if (!people[user]) people[user] = { id: user, login: String(r[0]).trim(), name: '', cls: '', inRoster: false };
     const x = get(user, unit);
     x.saved = iso(r[3]);
@@ -216,7 +226,13 @@ function who(p) { return esc(p.name || p.login) + (p.name ? ' <span class="muted
 function shownPeople() {
   var c = $('cls').value;
   return D.people.filter(function (p) { return c === '' || (c === '-' ? !p.cls : p.cls === c); })
-    .sort(function (a, b) { return (a.cls || '~').localeCompare(b.cls || '~') || String(a.name || a.login).localeCompare(String(b.name || b.login)); });
+    .sort(regCmp);   // attendance order
+}
+// By register number (numbers compared as numbers); students on no roster last.
+function regCmp(a, b) {
+  function key(p) { var k = String(p.login || '').trim().toLowerCase(), at = k.indexOf('@'); return at > 0 ? k.slice(0, at) : k; }
+  if (!a.inRoster !== !b.inRoster) return a.inRoster ? -1 : 1;
+  return key(a).localeCompare(key(b), undefined, { numeric: true, sensitivity: 'base' });
 }
 
 function start(json) {

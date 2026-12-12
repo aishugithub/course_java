@@ -14,10 +14,17 @@
 //  menu  Foothold → Add a class roster tab. It is ignored while it still has
 //  that name.
 //
-//  Other files call only these three:
+//  Other files call only these:
 //    rosterClasses()       → ['E01', 'E02']
 //    rosterStudents()      → [{ rollNo, name, otherLogin, cls }]
+//    rosterFind(login)     → that student's roster row, or null
 //    classOfLogin(login)   → 'E01', or '' when the login is on no roster
+//
+//  A login matches a roster row when it is the roll number, the other login,
+//  or the roll number followed by any @domain: a student who signed up as
+//  21AIML001@college.edu.in is the roster row 21AIML001 (and the other way
+//  round, when the roster holds the full email and the student types the
+//  roll number alone). Capitals and spaces never matter.
 // ============================================================
 
 const ROSTER_PREFIX = 'Roster ';
@@ -66,15 +73,33 @@ function rosterStudents() {
   return out;
 }
 
-function classOfLogin(login) {
-  const want = String(login == null ? '' : login).trim().toLowerCase();
-  if (!want) return '';
-  const list = rosterStudents();
-  for (let i = 0; i < list.length; i++) {
-    const s = list[i];
-    if (s.rollNo.toLowerCase() === want || (s.otherLogin && s.otherLogin.toLowerCase() === want)) return s.cls;
+// The forms of a login that can match a roster row: the whole login, then
+// the part before the @ when it is an email.
+function rosterKeys_(login) {
+  const s = String(login == null ? '' : login).trim().toLowerCase();
+  if (!s) return [];
+  const at = s.indexOf('@');
+  return at > 0 ? [s, s.slice(0, at)] : [s];
+}
+
+// The roster row for a login, or null.
+function rosterFind(login, list) {
+  const keys = rosterKeys_(login);
+  if (!keys.length) return null;
+  list = list || rosterStudents();
+  for (let k = 0; k < keys.length; k++) {            // the whole login first
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      const mine = rosterKeys_(s.rollNo).concat(rosterKeys_(s.otherLogin));
+      if (mine.indexOf(keys[k]) !== -1) return s;
+    }
   }
-  return '';
+  return null;
+}
+
+function classOfLogin(login) {
+  const s = rosterFind(login);
+  return s ? s.cls : '';
 }
 
 // Makes (or tidies) the example tab. Safe to run again: it never touches a
