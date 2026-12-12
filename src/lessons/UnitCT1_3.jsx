@@ -12,7 +12,7 @@ const Box = ({ name, v, col = T.teal }) => (
     <div style={{ fontFamily: CODE_FONT, fontSize: 18, fontWeight: 700 }}>{v}</div>
   </div>
 );
-const Out = ({ lines, col = T.text }) => (
+const Out = ({ lines, col = T.termText }) => (
   <pre style={{ margin: 0, minHeight: 60, fontFamily: CODE_FONT, fontSize: 15, lineHeight: 1.5, background: T.termBg, color: T.termText, borderRadius: 10, padding: "10px 14px" }}>
     {lines.map((l, i) => <div key={i} style={{ color: col }}>{l || " "}</div>)}
   </pre>
