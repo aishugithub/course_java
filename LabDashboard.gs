@@ -21,17 +21,10 @@
 // ============================================================
 
 const LAB_EVENT_TYPES = ['lab_open', 'lab_tab_time', 'lab_order_try', 'lab_order_solved', 'lab_code_check', 'lab_paste_blocked', 'lab_complete'];
+// The experiments that are live on the site (add a line when another one ships).
 const LAB_EXPERIMENTS = [
   ['LabExp1', 'Decimal to Fraction'],
   ['LabExp2', 'Stack: Push and Pop'],
-  ['LabExp3', 'IntegerList'],
-  ['LabExp4', 'Cricket Player'],
-  ['LabExp5', 'Two Threads'],
-  ['LabExp6', 'Student to File'],
-  ['LabExp7', 'Synchronisation'],
-  ['LabExp8', 'Cloning'],
-  ['LabExp9', 'Currency Converter'],
-  ['LabExp10', 'Fonts and Colours'],
 ];
 
 // ── 1. The site's batches of lab events ─────────────────────

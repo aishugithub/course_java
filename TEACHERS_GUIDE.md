@@ -131,6 +131,33 @@ skill. Only people you share the Sheet with can open the dashboard.
 **Looking after their data.** The Sheet holds names, emails and learning records. Keep
 it private (do not share it by link), and never upload an export of it to GitHub.
 
+## The lab (optional)
+
+The course includes lab experiments (module **LAB**, for the OOP with Java Laboratory).
+Each one has four tabs: Aim, Algorithm, Test the algorithm and Code it. Students
+put the jumbled steps in order, then type the program into a half-filled editor where
+pasting is switched off.
+
+**The lab is off until you switch it on**, experiment by experiment, in
+**Foothold → Admin console**.
+
+**Using the lab.**
+
+1. In Apps Script, add a script file named `LabDashboard` and paste
+   [`LabDashboard.gs`](LabDashboard.gs) into it.
+2. Save, then deploy a new version (Deploy → Manage deployments → edit → New version).
+3. Reload the Sheet.
+
+The lab's records then go to their own tab, `LabEvents` (never `Events`). The menu
+**Foothold → Lab dashboard** shows, per student and experiment, the time on each tab,
+ordering tries, code checks, blocked pastes and the completion date. It also shows who
+is done and who has not started, filtered by your class roster tabs.
+
+**Not using the lab?** Do nothing: leave it switched off and do not add
+`LabDashboard.gs`. Students never see it, nothing is logged, and the Lab dashboard menu
+item does not appear. (`Code.gs` has one line, `case 'logLabEvents'`, that is simply
+never called.)
+
 ---
 
 ## Keeping up with new modules
