@@ -50,7 +50,7 @@ function unitKind(mod, unit) {
   if (mod.labRecord) {
     return /_5$/.test(unit.unitId)
       ? { chip: 'MINI PROJECT', icon: '🔥', fire: true }
-      : { chip: 'EXPERIMENT ' + unit.unitId.replace('UnitLAB', ''), icon: '🧪', fire: false };
+      : { chip: 'EXPERIMENT ' + unit.unitId.replace(/^(UnitLAB|LabExp)/, ''), icon: '🧪', fire: false };
   }
   if (!unit.optional) return { chip: unit.unitId.replace('Unit', '').replace('_', '.'), icon: '▶️', fire: false };
   if (/_C$/.test(unit.unitId)) return { chip: 'CRUCIBLE · FOR THE CERTIFICATE', icon: '🔥', fire: true };

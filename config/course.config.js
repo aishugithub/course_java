@@ -298,6 +298,24 @@ const COURSE_CONFIG = {
           blurb: "Overloading vs overriding, checked vs unchecked, throw vs throws, final vs finally: exam answers, part by part." },
       ],
     },
+    // ── The lab (CSE23CL105). Off until the teacher switches it on in the admin
+    // console, experiment by experiment. All its code is in src/lab/: to leave the
+    // lab out of a copy, delete this module and the src/lab folder (TEACHERS_GUIDE.md).
+    {
+      moduleId:    "LAB",
+      moduleTitle: "OOP with Java Laboratory",
+      label:       "LAB",
+      icon:        "",
+      labRecord:   true,
+      defaultOff:  true,
+      blurb: "The lab experiments. Read the aim, put the algorithm in order, then type the program yourself: no pasting.",
+      units: [
+        { unitId: "LabExp1", title: "Decimal to Fraction", defaultOff: true,
+          blurb: "3.125 is 25/8. BigDecimal reads the digits, Euclid's GCD cuts the fraction down." },
+        { unitId: "LabExp2", title: "Stack: Push and Pop", defaultOff: true,
+          blurb: "Last in, first out. An array, a top index, and the overflow and underflow checks." },
+      ],
+    },
   ],
 };
 
