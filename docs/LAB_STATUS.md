@@ -1,6 +1,6 @@
 # Lab (module LAB, CSE23CL105): status
 
-Updated 2026-12-13.
+Updated 2026-12-13: all ten experiments are on the site, each switched off until the teacher switches it on.
 
 ## Live: Experiments 1 and 2
 
@@ -18,39 +18,25 @@ Updated 2026-12-13.
   - LabExp1 [4,9,11,19,21,26,27,29,30,32,34,35,36,39,40]: rotating line `public class`.
   - LabExp2 [9,10,15,18,19,20,26,27,29,30,41,42,49,51,57,61,64,67,76]: rotating line the `main` header.
 
-## Built, not shipped: Experiments 3–10
+## On the site, switched off: Experiments 3–10
 
-These are in `src/lab/later/`, which the site never imports.
+Moved back from `src/lab/later/` on 2026-12-13, unchanged since the 2026-12-11 build that
+passed labSelfTest. Each is `defaultOff: true`. Their wording, manual beside new, is in
+`docs/LAB_ALGORITHM_CHANGES.md`: read an experiment's table before switching it on.
 
-- `experimentsLater.js`: aims, ideas, clarified steps and tests.
-- `solutionsLater.js`: the model programs.
-- `img/`: the manual's Swing screenshots for Exp 9 and 10.
-
-| Exp | Title | State on 2026-12-11 |
+| Exp | Title | Notes |
 |---|---|---|
-| 3 | IntegerList: sort, max, min, sum, avg | labSelfTest passed (solution passes, starter fails) |
-| 4 | Cricket Player: toString and equals | passed; hidden check class tests equals() with new players |
-| 5 | Two Threads: Thread and Runnable | passed; needs the lab's join() fix (below) |
-| 6 | Student to File and Back | passed; two programs (WriteStudent, ReadStudent), file kept in the browser |
-| 7 | Thread Synchronisation | passed; unsafe count ~12000, safe 20000 in CheerpJ |
-| 8 | Shallow and Deep Cloning | passed; hidden check class tests shared vs own Address |
-| 9 | Currency Converter (GUI) | passed; real Swing window in the page, checker drives the panel |
-| 10 | Fonts and Colours (GUI) | passed; same |
+| 3 | IntegerList: sort, max, min, sum, avg | bubble sort written by hand (Collections.sort refused) |
+| 4 | Cricket Player: toString and equals | hidden check class tests equals() with new players |
+| 5 | Two Threads: Thread and Runnable | needs the lab's join() fix (below) |
+| 6 | Student to File and Back | two programs (WriteStudent, ReadStudent), file kept in the browser |
+| 7 | Thread Synchronisation | unsafe count ~12000, safe 20000 in CheerpJ |
+| 8 | Shallow and Deep Cloning | hidden check class tests shared vs own Address |
+| 9 | Currency Converter (GUI) | real Swing window in the page, checker drives the panel |
+| 10 | Fonts and Colours (GUI) | same |
 
-Still to do before shipping any of them:
-
-- Get your approval of their algorithm wording; add them to LAB_ALGORITHM_CHANGES.md.
-- Run renderCheck on their pages.
-- Run the real paste test.
-
-To ship one:
-
-1. Move its entry (and any helper it uses) into `src/lab/experiments.js`.
-2. Move its program into `src/lab/solutions.js`.
-3. Run `node src/lab/tools/buildStarters.mjs`.
-4. Add `src/lab/LabExpN.jsx` (copy LabExp1.jsx, change the id).
-5. Add its line to the LAB module in the config and to `LAB_EXPERIMENTS` in `LabDashboard.gs`.
-6. For Exp 9 and 10, move their images back to `src/lab/img/` and fix the import paths.
+Checked 2026-12-13: labRenderCheck clean on all eight (every tab opens), typed lines plain
+ASCII, starters in sync, site builds without solutions in it.
 
 ## CheerpJ findings (from the feasibility check)
 
