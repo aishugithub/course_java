@@ -63,10 +63,12 @@ export function mainClassOf(code) {
 // The runner marks each line the program read between \u0001 and \u0002.
 export const plain = (s) => s.replace(/[\u0001\u0002]/g, "");
 
-async function job(code, inputs, timeoutMs, onPhase) {
+async function job(code, inputs, timeoutMs, onPhase, mainClass) {
   await warmUp();
   if (!R) return { stdout: "", error: { type: "RunnerError", msg: "Java could not start in this browser." }, compileErrors: [] };
   const className = mainClassOf(code);
+  // mainClass (optional): run another class of the same file, e.g. the lab's hidden GUI check.
+  const runClass = mainClass || className;
   if (!className) return { stdout: "", className, error: { type: "NoClass", msg: "No class found" }, compileErrors: [] };
   onPhase?.("compiling");
   const c = await R.compile(className + ".java", code);
@@ -79,7 +81,7 @@ async function job(code, inputs, timeoutMs, onPhase) {
   }
   onPhase?.("running");
   const stdin = inputs.length ? inputs.join("\n") + "\n" : "";
-  const r = await R.run(className, stdin, timeoutMs);
+  const r = await R.run(runClass, stdin, timeoutMs);
   const nl = r.indexOf("\n");
   const head = r.slice(0, nl), out = r.slice(nl + 1);
   const [kind, ...rest] = head.split(" ");
@@ -97,8 +99,8 @@ async function job(code, inputs, timeoutMs, onPhase) {
   return { stdout: plain(stdout), trace, className, error, compileErrors: [] };
 }
 
-export function runJava(code, { inputs = [], timeoutMs = 4000, onPhase } = {}) {
-  const p = queue.then(() => job(code, inputs, timeoutMs, onPhase));
+export function runJava(code, { inputs = [], timeoutMs = 4000, onPhase, mainClass } = {}) {
+  const p = queue.then(() => job(code, inputs, timeoutMs, onPhase, mainClass));
   queue = p.catch(() => {});
   return p;
 }

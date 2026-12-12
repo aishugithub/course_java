@@ -50,6 +50,7 @@ function routeAction(body) {
     case 'confirmReset':   return body.__post ? confirmReset(body) : USE_POST;     // Passwords.gs
     case 'changePassword': return body.__post ? changePassword(body) : USE_POST;   // Passwords.gs
     case 'getVisibility': return handleGetVisibility(body);   // Admin.gs
+    case 'logLabEvents': return handleLogLabEvents(body);   // LabDashboard.gs (optional: the lab)
     default:             return { success: false, message: 'Unknown action' };
   }
 }

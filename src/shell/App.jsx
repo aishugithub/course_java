@@ -33,7 +33,10 @@ function LoadingScreen({ message = 'Loading…' }) {
   );
 }
 
-const LESSONS = import.meta.glob('../lessons/*.jsx');
+// Lessons, plus the lab's experiment pages (src/lab/LabExp*.jsx). A copy of the course
+// without the src/lab folder still builds: the second pattern then matches nothing.
+const LESSONS = import.meta.glob(['../lessons/*.jsx', '../lab/LabExp*.jsx']);
+const lessonPath = (unitId) => [`../lessons/${unitId}.jsx`, `../lab/${unitId}.jsx`].find((p) => LESSONS[p]);
 
 // A lesson the teacher has not opened yet (admin console), reached by a link.
 function NotOpenYet({ onBack }) {
@@ -243,9 +246,9 @@ export default function App() {
   const CHUNK_RELOAD_KEY = 'foothold_chunk_reload';
 
   async function handleSelectUnit(unitId) {
-    const path = `../lessons/${unitId}.jsx`;
+    const path = lessonPath(unitId);
     // A link to a lesson that does not exist (mistyped or removed): show the dashboard.
-    if (!LESSONS[path]) { goTo('#/dashboard'); return; }
+    if (!path) { goTo('#/dashboard'); return; }
     setLoadingLesson(true);
     setLessonError(null);
     setActiveUnit(unitId);
