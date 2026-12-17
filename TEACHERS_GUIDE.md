@@ -153,6 +153,15 @@ The lab's records then go to their own tab, `LabEvents` (never `Events`). The me
 ordering tries, code checks, blocked pastes and the completion date. It also shows who
 is done and who has not started, filtered by your class roster tabs.
 
+**Model programs for teachers.** A teacher account (Students tab, `Role` = `Teacher`)
+gets a fifth tab on every experiment, **Model program**: the full program in large type,
+with a Copy button and a Projector view, to project in class or to help a student who is
+stuck. Students never see it. The programs are not in the website; your Apps Script sends
+them to teacher accounts only. To switch it on, add two script files, `LabModelPrograms`
+and `LabSolutions`, paste [`LabModelPrograms.gs`](LabModelPrograms.gs) and
+[`LabSolutions.gs`](LabSolutions.gs) into them, and deploy a new version. When the
+lab programs change, paste the new `LabSolutions.gs` over the old one.
+
 **Not using the lab?** Do nothing: leave it switched off and do not add
 `LabDashboard.gs`. Students never see it, nothing is logged, and the Lab dashboard menu
 item does not appear. (`Code.gs` has one line, `case 'logLabEvents'`, that is simply

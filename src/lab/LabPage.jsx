@@ -1,7 +1,10 @@
 // ── One lab experiment: Aim · Algorithm · Test the algorithm · Code it ──
 // Module LAB (docs/REVAMP_CONTRACT.md §3). The Code it tab opens only once the
-// jumbled steps are back in order. The full program is never shown: the editor
-// starts half-filled (starters.js) and there is no solution button.
+// jumbled steps are back in order. A student never sees the full program: the
+// editor starts half-filled (starters.js) and there is no solution button.
+// A teacher account gets one more tab, "Model program" (LabModel.jsx), with the
+// full program fetched from the backend (modelPrograms.js); it appears only
+// when the backend sends the program, so an old backend shows nothing.
 // Events go to the lab's own tab through labLog.js (never the Events tab).
 
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +13,8 @@ import { EXPERIMENTS } from "./experiments.js";
 import { STARTERS } from "./starters.js";
 import LabOrder from "./LabOrder.jsx";
 import LabCode from "./LabCode.jsx";
+import LabModel from "./LabModel.jsx";
+import { fetchModelPrograms } from "./modelPrograms.js";
 import { labLog, setLabStudent, flushLab } from "./labLog.js";
 import { useTeacher } from "../shell/role.js";
 
@@ -18,6 +23,7 @@ const TABS = [
   { key: "algorithm", label: "Algorithm" },
   { key: "order", label: "Test the algorithm" },
   { key: "code", label: "Code it" },
+  { key: "model", label: "Model program", teacher: true },   // teacher accounts only
 ];
 const IDLE_MS = 120000;   // no key, click or scroll for 2 minutes: the clock stops
 
@@ -115,6 +121,17 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
 
   // A teacher account (role.js) can open Code it before the steps are in order.
   const teacher = useTeacher();
+  // Teacher only: ask the backend for the model program. A student sends no request.
+  const [models, setModels] = useState(null);
+  useEffect(() => {
+    setModels(null);
+    if (!teacher) return undefined;
+    let live = true;
+    fetchModelPrograms(student, unitId).then((p) => { if (live) setModels(p); });
+    return () => { live = false; };
+  }, [teacher, unitId, student?.token]); // eslint-disable-line
+  const hasModel = teacher && !!models;
+  useEffect(() => { if (tab === 4 && !hasModel) setTab(3); }, [tab, hasModel]);
   const isLocked = (i) => !teacher && i === 3 && !st.orderSolved;
   const open = (i) => { if (isLocked(i)) return; setTab(i); window.scrollTo({ top: 0 }); };
   const done = (i) => (i === 2 ? st.orderSolved : i === 3 ? allPassed : false);
@@ -135,6 +152,7 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
         </div>
         <div className="fh-tabs" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "8px var(--pad)", scrollbarWidth: "none" }}>
           {TABS.map((t, i) => {
+            if (t.teacher && !hasModel) return null;
             const on = i === tab;
             return (
               <button key={t.key} disabled={isLocked(i)} onClick={() => open(i)} title={isLocked(i) ? "Opens when the steps are in the right order (Test the algorithm)" : undefined}
@@ -142,6 +160,7 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
                   color: on ? "#fff" : T.slate, fontSize: 13, fontWeight: on ? 700 : 500, cursor: isLocked(i) ? "not-allowed" : "pointer", opacity: isLocked(i) ? 0.5 : 1, fontFamily: "inherit", whiteSpace: "nowrap" }}>
                 {isLocked(i) && <span style={{ marginRight: 4 }}>🔒</span>}
                 {done(i) && <span style={{ color: on ? "#9BE3BC" : T.green, marginRight: 4 }}>✓</span>}
+                {t.teacher && <span style={{ marginRight: 4 }}>🎓</span>}
                 <span style={{ opacity: 0.6, marginRight: 4 }}>{i + 1}</span>{t.label}
               </button>
             );
@@ -223,6 +242,14 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
                     </button>}
               </div>
             )}
+          </>
+        )}
+
+        {tab === 4 && hasModel && (
+          <>
+            <Kicker>EXPERIMENT {exp.n} · MODEL PROGRAM</Kicker>
+            <Title>The full program</Title>
+            <LabModel exp={exp} programs={models} />
           </>
         )}
 
