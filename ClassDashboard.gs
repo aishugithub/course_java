@@ -16,6 +16,7 @@
 //  count against that class.
 //
 //  Nothing here is public: it runs only for people who can open the Sheet.
+//  Teacher accounts (Students tab, Role = Teacher) are left out.
 //  It reads Students, Progress, Events, Visibility and the roster tabs. It
 //  writes only the "Analytics ..." and "Programs ..." tabs, and "Export to
 //  Excel" writes a separate workbook in your Drive (Foothold analytics export).
@@ -40,6 +41,8 @@ function onOpen() {
     .addItem('Keep the class analytics tabs updated (every hour)', 'installAnalyticsTrigger')
     .addSeparator()
     .addItem("Reset a student's password", 'menuResetPassword')   // Passwords.gs
+    .addItem('Make a teacher account…', 'menuMakeTeacher')        // Passwords.gs
+    .addItem('Remove teacher access…', 'menuRemoveTeacher')       // Passwords.gs
     .addItem('Admin console', 'openAdminConsole')            // Admin.gs
     .addItem('Add a class roster tab', 'addRosterTabFromMenu'); // Roster.gs
   if (typeof openLabDashboard === 'function') menu.addItem('Lab dashboard', 'openLabDashboard');   // LabDashboard.gs, only if the lab is used
@@ -93,14 +96,17 @@ function fhRaw_() {
   const tzOff = (z.charAt(0) === '-' ? -1 : 1) * (Number(z.slice(1, 3)) * 60 + Number(z.slice(3, 5))) * 60000;
   const dayOf = function (s) { const t = new Date(s).getTime(); return isNaN(t) ? '' : new Date(t + tzOff).toISOString().slice(0, 10); };
 
+  // Teacher accounts (Role = Teacher, Code.gs) are left out of everything here.
+  const teachers = typeof teacherLogins_ === 'function' ? teacherLogins_() : {};
   const students = rowsOf('Students')
-    .filter(function (r) { return String(r[0]).trim(); })
+    .filter(function (r) { return String(r[0]).trim() && !teachers[idOf(r[0])]; })
     .map(function (r) { return { id: idOf(r[0]), login: String(r[0]).trim(), name: String(r[2] || '').trim(), batch: String(r[3] || '').trim() }; });
 
   const progress = {};   // login -> { unitId or unit@ex:id : iso }
   rowsOf('Progress').forEach(function (r) {
     if (!r[0] || !r[2]) return;
     const u = idOf(r[0]);
+    if (teachers[u]) return;
     (progress[u] = progress[u] || {})[String(r[2])] = iso(r[3]) || '1';
   });
 
@@ -114,7 +120,7 @@ function fhRaw_() {
     const anonId = idOf(r[1]);
     const user = idOf(r[2]) || (anonId && anonId !== 'unknown' ? 'anon:' + anonId : '');
     if (type === 'session_start' && /^https?:\/\//.test(detail) && !/localhost|127\.0\.0\.1/.test(detail)) eventsSite = detail;
-    if (!user) return;
+    if (!user || teachers[user]) return;
     const u = ev[user] = ev[user] || { first: '', last: '', days: {}, time: {}, prog: {}, skips: {}, quiz: {}, solved: {}, work: false };
     if (when && (!u.first || when < u.first)) u.first = when;
     if (WORK[type]) u.work = true;
@@ -158,7 +164,8 @@ function fhRaw_() {
     now: new Date().toISOString(), tzOff: tzOff,
     sites: [eventsSite, saved].filter(function (s, i, a) { return s && a.indexOf(s) === i; }),
     students: students, progress: progress, ev: ev,
-    roster: typeof rosterStudents === 'function' ? rosterStudents() : [],      // Roster.gs
+    roster: (typeof rosterStudents === 'function' ? rosterStudents() : [])     // Roster.gs
+      .filter(function (r) { return !teachers[idOf(r.rollNo)] && !teachers[idOf(r.otherLogin)]; }),
     classes: typeof rosterClasses === 'function' ? rosterClasses() : [],       // Roster.gs
     vis: typeof visibilityRows_ === 'function' ? visibilityRows_() : [],       // Admin.gs
   };

@@ -13,6 +13,8 @@ import { coach, norm } from "../kit/javaCoach.js";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 import { runLab, gradeLab } from "./labRun.js";
 import { attachDisplay, detachDisplay } from "./labGui.js";
+import { useTeacher } from "../shell/role.js";
+import { TeacherTag } from "../shell/TeacherBanner.jsx";
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -115,6 +117,7 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
   const slot = useRef(null);
   const hints = part.hints || [];
   const hasInput = (sample.inputs || []).length > 0;
+  const teacher = useTeacher();   // role.js: a teacher account may paste
 
   useEffect(() => { warmUp(); return onStatus(setStatus); }, []);
   useEffect(() => { store.set(key, code); }, [key, code]);
@@ -167,8 +170,14 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
           <div style={{ fontSize: 17, fontWeight: 700, color: T.text, fontFamily: CODE_FONT }}>{part.file}</div>
           <div style={{ fontSize: 14.5, color: T.slate, lineHeight: 1.65, marginTop: 6 }}>{part.task}</div>
           <div style={{ fontSize: 13, color: T.muted, lineHeight: 1.6, marginTop: 8 }}>
-            The // Step comments are your algorithm. Type each ✎ line yourself (the first key you type replaces the ✎ note). Pasting is switched off.
+            The // Step comments are your algorithm. Type each ✎ line yourself (the first key you type replaces the ✎ note).{teacher ? "" : " Pasting is switched off."}
           </div>
+          {teacher && (
+            <div style={{ fontSize: 13, color: T.slate, lineHeight: 1.6, marginTop: 8 }}>
+              <TeacherTag>Pasting is on because this is a teacher account</TeacherTag>{" "}
+              The full lab programs are not published with the site, so there is no solution to show here.
+            </div>
+          )}
 
           {shownTest && (
             <>
@@ -209,7 +218,9 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
         </div>
 
         <div style={{ minWidth: 0 }}>
-          <PasteBlockedEditor value={code} onChange={setCode} onRun={run} minLines={18} label={part.file} onBlocked={(via) => onPaste?.(via)} />
+          {teacher
+            ? <CodeEditor value={code} onChange={setCode} onRun={run} minLines={18} label={part.file} allowPaste />
+            : <PasteBlockedEditor value={code} onChange={setCode} onRun={run} minLines={18} label={part.file} onBlocked={(via) => onPaste?.(via)} />}
           {hasInput && (
             <>
               {label("INPUT FOR ▶ RUN: ONE LINE PER VALUE THE PROGRAM READS")}

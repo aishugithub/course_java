@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, Suspense, lazy } from 'react';
 import Landing from './Landing.jsx';
 import Login from './Login.jsx';
 import Dashboard from './Dashboard.jsx';
@@ -7,7 +7,9 @@ import ActiveTimer from './ActiveTimer.jsx';
 import Teachers, { TEACHERS_PAGE_ON, TEACHERS_HASH } from './Teachers.jsx';
 import { fetchProgress, saveProgress, saveProgressMany, submitFeedback } from './api.js';
 import { getGuestProgress, saveGuestProgress, clearGuestProgress } from './guestProgress.js';
-import { loadSession, storeSession, clearSession, cachedProgress, cacheProgress, unsentUnits, addUnsent, clearUnsent } from './session.js';
+import { loadSession, storeSession, updateSession, clearSession, cachedProgress, cacheProgress, unsentUnits, addUnsent, clearUnsent } from './session.js';
+import { roleOf, setRoleFrom } from './role.js';
+import TeacherBanner from './TeacherBanner.jsx';
 import { logEvent } from './analytics.js';
 import { certificateStatus } from './completion.js';
 import { refreshVisibility, unitVisible, useVisibility } from './visibility.js';
@@ -75,10 +77,20 @@ function goTo(hash) {
 const UNIT_TITLES = Object.fromEntries(COURSE_CONFIG.modules.flatMap(m => m.units.map(u => [u.unitId, u.title])));
 const SITE_TITLE = 'Foothold — Learn Java';
 
+// Every view, plus the teacher-account banner (role.js) on top of all of them.
+export default function App() {
+  return (
+    <>
+      <AppViews />
+      <TeacherBanner />
+    </>
+  );
+}
+
 // view walks: 'landing' -> 'dashboard' (guest or signed-in) -> 'lesson'.
 // 'login' is reachable from either 'landing' or 'dashboard' (guest wanting
 // to save progress), and always returns to 'dashboard' one way or another.
-export default function App() {
+function AppViews() {
   const [view, setView]                       = useState('landing');
   const [student, setStudent]                 = useState(null); // null = guest
   const [completedUnits, setCompletedUnits]   = useState([]);
@@ -100,6 +112,16 @@ export default function App() {
   // "Back to the course" returns them to exactly that (landing or dashboard).
   const [teachersOpen, setTeachersOpen] = useState(() => !!readAddress().teachers);
   useVisibility();   // re-render when the teacher's on/off switches arrive (visibility.js)
+  // Teacher account (role.js): follows whoever is signed in, before the screen paints.
+  useLayoutEffect(() => { setRoleFrom(student); }, [student]);
+
+  // getProgress also tells us the account's role from the Sheet, so making or
+  // removing a teacher account takes effect at the next load without signing
+  // in again. An older Code.gs sends no role: then nothing changes.
+  function followRole(who, r) {
+    if (!who || r.role === undefined || roleOf({ role: r.role }) === roleOf(who)) return;
+    setStudent(updateSession({ role: r.role }) || { ...who, role: r.role });
+  }
 
   // Units the server did not take (no network, expired sign-in) are kept on
   // this device and sent again here, the next time the server answers.
@@ -143,6 +165,7 @@ export default function App() {
       fetchProgress(saved, COURSE_CONFIG.courseId).then((r) => {
         if (r.expired) { clearSession(); setStudent(null); setNotice('Your sign-in has expired. Please sign in again — nothing you did is lost.'); setView('login'); return; }
         if (!r.ok) return;   // server unreachable: keep showing the copy from this device
+        followRole(saved, r);
         setCompletedUnits(prev => [...new Set([...r.units, ...prev.filter(u => unsentUnits(saved.rollNo).includes(u))])]);
         sendUnsent(saved);
       });
@@ -223,6 +246,7 @@ export default function App() {
     setStudent(studentData);
     refreshVisibility(studentData);
     const r = await fetchProgress(studentData, COURSE_CONFIG.courseId);
+    if (r.ok) followRole(studentData, r);
     let completed = r.ok ? r.units : cachedProgress(studentData.rollNo);
     if (isNew) {
       const guest = getGuestProgress(COURSE_CONFIG.courseId).filter(u => !completed.includes(u));

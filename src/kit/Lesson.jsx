@@ -8,7 +8,9 @@ import { createContext, useContext, useMemo, useRef, useState } from "react";
 import CodeExercise from "./CodeExercise.jsx";
 import { T, FONT, MONO, CODE_FONT, tint } from "./theme.js";
 import { logEvent } from "../shell/analytics.js";
-import { sectionVisible, useVisibility } from "../shell/visibility.js";
+import { sectionVisible, sectionOffForStudents, unitOffForStudents, useVisibility } from "../shell/visibility.js";
+import { useTeacher } from "../shell/role.js";
+import { OffTag } from "../shell/TeacherBanner.jsx";
 
 const Ctx = createContext(null);
 const isSpec = (b) => b && typeof b === "object" && !b.$$typeof && b.kind && b.id;
@@ -139,7 +141,9 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
   const skipsLogged = useRef(new Set());
   // Pages the teacher switched off (admin console) are left out: no tab, and
   // their programs are not needed to finish. `n` keeps each page's own number.
+  // A teacher account (role.js) sees them, tagged "Off for students", and no tab is locked.
   const vis = useVisibility();
+  const teacher = useTeacher();
   const sections = useMemo(
     () => allSections.map((s, i) => ({ ...s, n: i + 1 })).filter((s) => sectionVisible(unitId, s.n)),
     [allSections, unitId, vis] // eslint-disable-line react-hooks/exhaustive-deps
@@ -171,7 +175,8 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
   const pct = (solvedCount + (quizResult ? 1 : 0)) / (required.length + 1);
 
   const firstOpen = sections.findIndex((_, i) => !sectionDone(i));
-  const isLocked = (i) => lockAhead && firstOpen !== -1 && i > firstOpen;
+  const isLocked = (i) => !teacher && lockAhead && firstOpen !== -1 && i > firstOpen;
+  const offTab = (i) => teacher && i < sections.length && sectionOffForStudents(unitId, sections[i].n);
   const sec = sections[active];
   const curSpecs = isQuiz ? [] : sectionSpecs(active);
   const curLeft = curSpecs.filter((x) => !solved.has(x.spec.id)).length;
@@ -205,7 +210,7 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
             <Logo />
             <div style={{ minWidth: 0 }}>
               <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1.4, color: T.bronze }}>{crumb}</div>
-              <div style={{ fontSize: 17, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</div>
+              <div style={{ fontSize: 17, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}{teacher && unitOffForStudents(unitId) && <OffTag style={{ marginLeft: 8 }} />}</div>
             </div>
             {required.length > 0 && <div style={{ marginLeft: "auto", textAlign: "right", fontSize: 12.5, color: T.slate, whiteSpace: "nowrap" }}>
               <strong style={{ color: T.text }}>{solvedCount}</strong> / {required.length} programs written
@@ -228,6 +233,7 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
                   {isLocked(i) && <span style={{ marginRight: 4 }}>🔒</span>}
                   {done && <span style={{ color: on ? "#9BE3BC" : T.green, marginRight: 4 }}>✓</span>}
                   <span style={{ opacity: 0.6, marginRight: 4 }}>{i + 1}</span>{t}
+                  {offTab(i) && <OffTag style={{ marginLeft: 6 }} />}
                 </button>
               );
             })}
@@ -238,11 +244,12 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
         <div style={{ padding: "26px var(--pad) 0" }}>
           {!isQuiz && (
             <>
+              {offTab(active) && <div style={{ marginBottom: 8 }}><OffTag /> <span style={{ fontSize: 13, color: T.muted }}>Students do not see this page. You see it because this is a teacher account.</span></div>}
               {sec.title && <H kicker={sec.kicker}>{sec.title}</H>}
               {(sec.blocks || []).map((b, i) => (isSpec(b) ? <Ex key={b.id} spec={b} /> : <div key={i}>{b}</div>))}
 
               <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-                <button disabled={curLeft > 0} onClick={() => { setActive(active + 1); window.scrollTo({ top: 0 }); }} style={btnStyle(T.navy, "#fff", curLeft > 0)}>
+                <button disabled={curLeft > 0 && !teacher} onClick={() => { setActive(active + 1); window.scrollTo({ top: 0 }); }} style={btnStyle(T.navy, "#fff", curLeft > 0 && !teacher)}>
                   Continue → {tabs[active + 1]}
                 </button>
                 {curLeft > 0 && (
@@ -253,7 +260,9 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
               </div>
               {curLeft > 0 && (
                 <div style={{ marginTop: 10, fontSize: 13, color: T.muted, maxWidth: "78ch", lineHeight: 1.6 }}>
-                  {lockAhead
+                  {teacher
+                    ? "🎓 Teacher account: Continue works without writing these programs. For a student it waits until they are written."
+                    : lockAhead
                     ? "🔒 In the Crucible, each stage opens only when the one before it is finished."
                     : <>Already know this? If you're sure you want to skip, click the next section in the bar at the top. The lesson gets its ✓ only when every program is written.</>}
                 </div>
