@@ -15,11 +15,8 @@ import { runLab, gradeLab } from "./labRun.js";
 import { attachDisplay, detachDisplay } from "./labGui.js";
 import { useTeacher } from "../shell/role.js";
 import { TeacherTag } from "../shell/TeacherBanner.jsx";
-
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
-};
+import { useSavedProgram } from "../shell/programs.js";
+import ResumeLater, { SavedNote } from "../kit/ResumeLater.jsx";
 
 const PASTE_TYPES = new Set(["insertFromPaste", "insertFromPasteAsQuotation", "insertFromDrop", "insertFromYank"]);
 
@@ -104,8 +101,11 @@ function CoachCard({ c }) {
 const label = (t) => <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, margin: "14px 0 4px" }}>{t}</div>;
 
 export default function LabCode({ unitId, index, count, part, starter, passed, onPass, onCheck, onPaste }) {
-  const key = `fh-lab-code:${unitId}:${index}`;
-  const [code, setCode] = useState(() => store.get(key) ?? starter);
+  // Kept on this device and in the student's account as program p1, p2, ... of the
+  // experiment (src/shell/programs.js). fh-lab-code:<unitId>:<n> is the key used
+  // before programs were kept per student (still read once).
+  const prog = useSavedProgram({ unitId, progId: `p${index + 1}`, starter, solved: passed, oldKey: `fh-lab-code:${unitId}:${index}` });
+  const { code, setCode } = prog;
   const sample = useMemo(() => (part.tests || []).find((t) => !t.hidden) || {}, [part]);
   const [input, setInput] = useState(() => (sample.inputs || []).join("\n"));
   const [status, setStatus] = useState("idle");
@@ -120,7 +120,6 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
   const teacher = useTeacher();   // role.js: a teacher account may paste
 
   useEffect(() => { warmUp(); return onStatus(setStatus); }, []);
-  useEffect(() => { store.set(key, code); }, [key, code]);
   useEffect(() => {
     if (!part.gui) return undefined;
     const el = slot.current;
@@ -146,7 +145,8 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
     setVerdict(v);
     setBusy(null);
     onCheck?.({ ok: v.ok, failed: v.items.filter((i) => !i.ok).map((i) => i.label).slice(0, 6) });
-    if (v.ok) { if (!passed) onPass?.(); }
+    // A passed program goes to the student's account (unless it is already there as it is).
+    if (v.ok) { if (!passed) onPass?.(); prog.saveSolved(code); }
     else { setFails((f) => f + 1); setHintsShown((h) => Math.min(hints.length, Math.max(h, fails))); }
   };
 
@@ -262,6 +262,7 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
               {verdict.ok ? (
                 <div style={{ background: tint(T.green, "14"), border: `1.5px solid ${T.green}`, borderRadius: 10, padding: "12px 14px", color: T.green, fontWeight: 700, fontSize: 14.5 }}>
                   🎉 Every check passed.
+                  {prog.available && prog.accountSolved && <SavedNote style={{ marginTop: 6 }} />}
                 </div>
               ) : (
                 <>
@@ -277,6 +278,8 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
               )}
             </div>
           )}
+          {/* "passed" is kept per device by LabPage; with the account in reach, its solved copy decides. */}
+          {!verdict?.ok && <ResumeLater prog={prog} passed={passed && (!prog.available || prog.accountSolved)} where="experiment" />}
         </div>
       </div>
     </div>
