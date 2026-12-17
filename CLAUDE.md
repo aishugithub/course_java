@@ -167,8 +167,11 @@ The approved design:
 - **Tests:** `node tools/test-lab-models.cjs` (teacher gets programs; student, no token, made-up token,
   GET, role removed refused; LabSolutions.gs matches solutions.js). After a build, no model program is in
   `dist/` (the site never imports `solutions.js` or `LabSolutions.gs`).
-- **The GitHub repository is public**, so `src/lab/solutions.js` (and `LabSolutions.gs`) can be read there
-  by anyone. The site gate stops casual copying on the site only; see HANDOFF.md for the options.
+- **`solutions.js` stays in the public repo (Aishu decided 2026-12-17).** The repository is public, so
+  `src/lab/solutions.js` and `LabSolutions.gs` can be read on GitHub. That is accepted: students can find
+  any answer on Google or from ChatGPT/Claude anyway, so hiding it from this repo alone gains nothing.
+  What matters are the teaching gates (ordering test, typing with paste blocked, progress), which work.
+  Do not git-ignore, move or purge the model programs, and do not propose it again.
 
 - Teachers project the lab model programs in class and use them to help students who are stuck.
 - A teacher account (Role = Teacher) sees the full model program of every lab experiment; a
