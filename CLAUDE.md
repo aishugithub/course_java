@@ -118,6 +118,29 @@ The approved design:
 
 ## Saved programs, "Resume later" and module PDF (approved by Aishu 2026-12-17)
 
+**Built 2026-12-17** (branch `AishuWithClaude/saved-programs-227564`; waits for the deploy bundle below).
+Where it lives:
+
+- **Backend:** `Programs.gs` (new: `handleGetPrograms`, `handleSavePrograms`, `withSolvedProgram_`;
+  Programs tab `Key | Login | UnitId | Updated | Data...`, JSON split over cells of 45,000 characters,
+  each cell starting with `~` so Sheets never reads a piece as a formula or number). `Code.gs` has
+  only the route lines (`saveProgress` goes through `withSolvedProgram_` when Programs.gs is there;
+  `getPrograms`, `savePrograms`). Tests: `node tools/test-programs.cjs`.
+- **Site:** `src/shell/programs.js` (device key `fh-prog:<login|guest>:<unitId>:<programId>`, the
+  account row store, `useSavedProgram` for an editor, newer-copy rule, one-time upload of old
+  `fh-code:` / `fh-lab-code:` copies), `src/kit/ResumeLater.jsx` (button, warm line, status,
+  "Your program is saved."), used by `kit/CodeExercise.jsx` and `lab/LabCode.jsx` (lab programs are
+  `p1`, `p2` of `LabExpN`). The solved code rides `Lesson.jsx pass → App.jsx handleStageComplete →
+  api.js saveProgress(..., { code })`; the lab sends `savePrograms` itself when a program passes.
+  `Lesson.jsx` reads the row as the lesson opens. Old backend: `getPrograms` fails, the row is
+  "off", no button shows, nothing else changes.
+- **Module PDF:** `Dashboard.jsx` `ModulePdfOffer` at the end of each module with programs;
+  `src/shell/modulePdf.js` (loaded on click; one `getPrograms` for the whole module) and
+  `src/shell/pdf.js` (a ~120-line PDF writer: standard Helvetica/Courier fonts, real text, no
+  library). Full task texts come from `virtual:foothold-tasks` (vite.config.js).
+- Known limit: the lab's own "passed" marks (`fh-lab:<unitId>` in LabPage.jsx) are still per
+  device, not per student; the PDF trusts them for guests only.
+
 **Why:** a student's typed programs live only in the browser they typed them in
 (`fh-code:<unitId>:<exId>` in `src/kit/CodeExercise.jsx`, same idea in `src/lab/LabCode.jsx`).
 Back in an old module on another PC (lab PC vs home), the editor is empty. Also the key is not
@@ -183,9 +206,14 @@ The approved design:
 
 ## Deploy bundle waiting for Aishu (as of 2026-12-17)
 
-Lab model programs session: `Code.gs` (one route line, `getLabSolutions`), new `LabModelPrograms.gs`,
-new `LabSolutions.gs` (generated).
+Site pushed to `main` 2026-12-17 (teacher account, saved programs, lab model programs). Aishu pastes
+these `.gs` files into Apps Script and deploys ONE new version:
 
-Aishu pastes all changed `.gs` files and deploys ONE new Apps Script version, covering:
-the teacher account (Code.gs, Passwords.gs, ClassDashboard.gs, LabDashboard.gs), saved
-programs, and lab model programs. Each session lists the `.gs` files it changed.
+- **Code.gs** (role on sign-in/getProgress; route lines for getPrograms, savePrograms, saveProgress
+  with the solved code, getLabSolutions).
+- **Passwords.gs**, **ClassDashboard.gs**, **LabDashboard.gs** (teacher account).
+- **Programs.gs** (new file: + → Script, name `Programs`): saved programs and Resume later.
+  Also add it to the teachers' template Sheet. A copy without it keeps working (no Resume later button).
+- **LabModelPrograms.gs** (new file, name `LabModelPrograms`) and **LabSolutions.gs** (new file, name
+  `LabSolutions`; generated, re-paste after `node src/lab/tools/buildLabSolutionsGs.mjs`): the lab
+  Model program tab for teacher accounts. Without them a teacher simply has no Model program tab.

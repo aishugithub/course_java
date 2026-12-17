@@ -24,6 +24,8 @@ import { starterOf } from "./typeLines.js";
 import { T, CODE_FONT, MONO, tint } from "./theme.js";
 import { useTeacher } from "../shell/role.js";
 import { TeacherTag } from "../shell/TeacherBanner.jsx";
+import { useSavedProgram } from "../shell/programs.js";
+import ResumeLater, { SavedNote } from "./ResumeLater.jsx";
 
 const KIND = {
   type: { label: "TYPE IT", color: T.blue, verb: "Type this program yourself, then run it." },
@@ -34,11 +36,6 @@ const KIND = {
   modify: { label: "MODIFY IT", color: T.orange, verb: "Change the working program to do something new." },
   make: { label: "MAKE IT", color: T.amber, verb: "Your own program, start to finish." },
   predict: { label: "TRACE IT", color: T.teal, verb: "Don't run it — read it the way Java would, then type exactly what it prints." },
-};
-
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 
 function Terminal({ run }) {
@@ -114,12 +111,16 @@ function ShowLines({ code, lines }) {
   ));
 }
 
-export default function CodeExercise({ spec, solved = false, onPass, onReport, storageKey }) {
+// unitId / storageKey: where the program is kept. On this device and in the
+// student's account (src/shell/programs.js): the editor opens on the newer of
+// the two; "Resume later" sends an unsolved program, a pass sends the solved one
+// with the "solved" message (onPass returns that request's reply).
+export default function CodeExercise({ spec, solved = false, onPass, onReport, storageKey, unitId }) {
   const kind = (spec.kind === "type" && spec.typeLines?.length ? KIND.typeGaps : KIND[spec.kind]) || KIND.write;
   const starter = useMemo(() => starterOf(spec), [spec]);
-  const key = `fh-code:${storageKey || spec.id}`;
-  // An untouched empty save (from before an exercise was half-filled) gives way to the starter.
-  const [code, setCode] = useState(() => { const s = store.get(key); return s != null && (s.trim() || !starter) ? s : starter; });
+  // fh-code:<unitId>:<id> is the key used before programs were kept per student (still read once).
+  const prog = useSavedProgram({ unitId: unitId || "lesson", progId: spec.id, starter, solved, oldKey: `fh-code:${storageKey || spec.id}` });
+  const { code, setCode } = prog;
   const [pyStatus, setPyStatus] = useState("idle");
   const [busy, setBusy] = useState(null); // null | "run" | "check"
   const [phase, setPhase] = useState("");
@@ -165,7 +166,6 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   const mark = () => { focusEx = me.current; };
   useEffect(() => { warmUp(); return onStatus(setPyStatus); }, []);
   useEffect(() => { setPassed((p) => p || solved); if (solved) passedRef.current = true; }, [solved]);
-  useEffect(() => { store.set(key, code); }, [key, code]);
 
   const tests = spec.tests || [];
   const sampleInputs = tests[0]?.inputs || [];
@@ -198,7 +198,9 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
         // attempts / runs / errors / secs are counted since the last report, so
         // the dashboard can add a learner's events for a program together.
         const s = stat.current;
-        onPass?.({ attempts: s.checks + 1, runs: s.runs, errors: [...new Set(s.errors)].slice(0, 8), secs: s.secs, hints: s.hints, solution: s.solution });
+        const sent = onPass?.({ attempts: s.checks + 1, runs: s.runs, errors: [...new Set(s.errors)].slice(0, 8), secs: s.secs, hints: s.hints, solution: s.solution }, code);
+        const solvedCode = code;
+        Promise.resolve(sent).then((r) => prog.markSolved(solvedCode, r && r.programSaved), () => prog.markSolved(solvedCode));
       }
     } else {
       stat.current.checks++;
@@ -318,6 +320,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
               {verdict.ok ? (
                 <div style={{ background: tint(T.green, "14"), border: `1.5px solid ${T.green}`, borderRadius: 10, padding: "12px 14px", color: T.green, fontWeight: 700, fontSize: 14.5 }}>
                   🎉 Correct! {spec.success || (predict ? "Your trace matches Java exactly." : "Every test passed.")}
+                  {prog.available && prog.accountSolved && <SavedNote style={{ marginTop: 6 }} />}
                 </div>
               ) : (
                 <>
@@ -333,6 +336,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
               )}
             </div>
           )}
+          {!(passed && verdict?.ok) && <ResumeLater prog={prog} passed={passed} />}
         </div>
       </div>
     </div>
