@@ -42,8 +42,11 @@ export const registerStudent = (email, password, name) => post('register', { use
 
 // `student` is the object sign-in returned ({ rollNo, token, … }). rollNo is
 // still sent so a backend that has not been updated yet keeps working.
-export const saveProgress = (student, courseId, unitId) =>
-  post('saveProgress', { token: student.token, rollNo: student.rollNo, courseId, unitId });
+// `program` ({ code }): a solved program's code, riding with its "solved"
+// message (Programs.gs). The reply then carries programSaved (the time), or
+// nothing from a backend that does not keep programs yet.
+export const saveProgress = (student, courseId, unitId, program) =>
+  post('saveProgress', { token: student.token, rollNo: student.rollNo, courseId, unitId, ...(program ? { program } : {}) });
 
 // Several units in one request — a guest's progress moving into a new account.
 export const saveProgressMany = (student, courseId, unitIds) =>
@@ -82,3 +85,10 @@ export const changePassword = (student, oldPassword, newPassword) =>
 // out, the backend answers with the All classes settings. A short timeout, so
 // a slow backend never holds the page up (visibility.js keeps the last answer).
 export const fetchVisibility = (token) => post('getVisibility', token ? { token } : {}, 8000);
+
+// Saved programs (Programs.gs, src/shell/programs.js). getPrograms reads the
+// student's rows for one or more lessons / lab experiments; savePrograms keeps
+// drafts ("Resume later") or solved copies. A backend without Programs.gs
+// answers success: false, and the site then works exactly as before.
+export const getPrograms = (student, unitIds) => post('getPrograms', { token: student.token, unitIds }, 20000);
+export const savePrograms = (student, unitId, programs) => post('savePrograms', { token: student.token, unitId, programs }, 20000);
