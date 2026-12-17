@@ -192,6 +192,7 @@ function handleLogin(body) {
   const who   = String(body.rollNo || '').trim().toLowerCase();
   const given = String(body.password || '').trim();
   if (!who || !given) return { success: false, message: 'Invalid roll number or password.' };
+  const roleIdx = roleIndexIn_(data[0]);
   for (let i = 1; i < data.length; i++) {
     const [rollNo, password, name, batch, email] = data[i];
     if (String(rollNo).trim().toLowerCase() !== who) continue;
@@ -199,9 +200,63 @@ function handleLogin(body) {
     if (String(password).indexOf(HASH_PREFIX) !== 0) {
       sheet.getRange(i + 1, 2).setValue(newPasswordHash(given));   // upgrade a plain-text cell
     }
-    return { success: true, mustChange: isMustChange(data[i][5]), student: { rollNo: String(rollNo), name, batch, email, token: createSession(rollNo) } };   // mustChange: Passwords.gs
+    const role = roleIdx < 0 ? '' : roleOf_(data[i][roleIdx]);
+    return { success: true, mustChange: isMustChange(data[i][5]), student: { rollNo: String(rollNo), name, batch, email, role, token: createSession(rollNo) } };   // mustChange: Passwords.gs
   }
   return { success: false, message: 'Invalid roll number or password.' };
+}
+
+// ------------------------------------------------------------
+// Teacher accounts (2026-12-17). The Students tab has a "Role" column
+// (found by its header, after the other columns): "Teacher" marks a teacher
+// account, empty means a student. Sign-in and getProgress send the role to
+// the site, which then opens every gate and shows every solution, and says
+// on screen that it does so because this is a teacher account. The class and
+// lab dashboards leave teacher accounts out. Set or clear it from the Sheet:
+// Foothold → Make a teacher account… / Remove teacher access… (Passwords.gs).
+// The site never sets the role itself.
+// ------------------------------------------------------------
+const ROLE_HEADER = 'Role';
+const MIN_ROLE_COL = 7;   // never before column G: F is MustChange (Passwords.gs)
+
+function roleOf_(cell) {
+  return String(cell == null ? '' : cell).trim().toLowerCase() === 'teacher' ? 'teacher' : '';
+}
+
+// 0-based index of the Role column in a header row, or -1.
+function roleIndexIn_(header) {
+  return (header || []).map(function (h) { return String(h == null ? '' : h).trim().toLowerCase(); }).indexOf('role');
+}
+
+// 1-based Role column of the Students tab. With create, adds the header
+// (after the last used column, never before G) when it is missing.
+function roleColumn_(sheet, create) {
+  const width = Math.max(sheet.getLastColumn(), 1);
+  const idx = roleIndexIn_(sheet.getRange(1, 1, 1, width).getValues()[0]);
+  if (idx >= 0) return idx + 1;
+  if (!create) return 0;
+  const col = Math.max(width + 1, MIN_ROLE_COL);
+  sheet.getRange(1, col).setValue(ROLE_HEADER);
+  return col;
+}
+
+// { login (lower case): true } for every teacher account.
+function teacherLogins_() {
+  const out = {};
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Students');
+  if (!sheet) return out;
+  const data = sheet.getDataRange().getValues();
+  const idx = roleIndexIn_(data[0]);
+  if (idx < 0) return out;
+  for (let i = 1; i < data.length; i++) {
+    const login = String(data[i][0] == null ? '' : data[i][0]).trim().toLowerCase();
+    if (login && roleOf_(data[i][idx])) out[login] = true;
+  }
+  return out;
+}
+
+function roleOfLogin_(login) {
+  return teacherLogins_()[String(login == null ? '' : login).trim().toLowerCase()] ? 'teacher' : '';
 }
 
 // ------------------------------------------------------------
@@ -305,7 +360,8 @@ function handleGetProgress(body) {
       units.push(String(data[i][2]));
     }
   }
-  return { success: true, completedUnits: units };
+  // role: so a stored sign-in follows the Sheet when a teacher account is made or removed.
+  return { success: true, completedUnits: units, role: roleOfLogin_(rollNo) };
 }
 
 // Run ONCE, on a new, empty Sheet. It refuses to run on a Sheet that already

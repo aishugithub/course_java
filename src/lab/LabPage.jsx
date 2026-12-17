@@ -11,6 +11,7 @@ import { STARTERS } from "./starters.js";
 import LabOrder from "./LabOrder.jsx";
 import LabCode from "./LabCode.jsx";
 import { labLog, setLabStudent, flushLab } from "./labLog.js";
+import { useTeacher } from "../shell/role.js";
 
 const TABS = [
   { key: "aim", label: "Aim" },
@@ -112,8 +113,10 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
     }
   }, [allPassed]); // eslint-disable-line
 
-  const open = (i) => { if (i === 3 && !st.orderSolved) return; setTab(i); window.scrollTo({ top: 0 }); };
-  const isLocked = (i) => i === 3 && !st.orderSolved;
+  // A teacher account (role.js) can open Code it before the steps are in order.
+  const teacher = useTeacher();
+  const isLocked = (i) => !teacher && i === 3 && !st.orderSolved;
+  const open = (i) => { if (isLocked(i)) return; setTab(i); window.scrollTo({ top: 0 }); };
   const done = (i) => (i === 2 ? st.orderSolved : i === 3 ? allPassed : false);
 
   return (
@@ -187,7 +190,7 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
                 if (ok) labLog("lab_order_solved", unitId, { tries });
                 update((x) => ({ ...x, orderTries: tries, orderSolved: x.orderSolved || ok }));
               }} />
-            {st.orderSolved && <button onClick={() => open(3)} style={{ marginTop: 18, padding: "11px 20px", borderRadius: 9, border: "none", background: T.navy, color: "#fff", fontWeight: 700, fontSize: 14.5, cursor: "pointer", fontFamily: "inherit" }}>Continue → Code it</button>}
+            {(st.orderSolved || teacher) && <button onClick={() => open(3)} style={{ marginTop: 18, padding: "11px 20px", borderRadius: 9, border: "none", background: T.navy, color: "#fff", fontWeight: 700, fontSize: 14.5, cursor: "pointer", fontFamily: "inherit" }}>Continue → Code it</button>}
           </>
         )}
 

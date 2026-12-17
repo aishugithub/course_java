@@ -22,6 +22,8 @@ import { coach, norm } from "./javaCoach.js";
 import { grade } from "./grade.js";
 import { starterOf } from "./typeLines.js";
 import { T, CODE_FONT, MONO, tint } from "./theme.js";
+import { useTeacher } from "../shell/role.js";
+import { TeacherTag } from "../shell/TeacherBanner.jsx";
 
 const KIND = {
   type: { label: "TYPE IT", color: T.blue, verb: "Type this program yourself, then run it." },
@@ -126,6 +128,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   const [fails, setFails] = useState(0);
   const [hintsShown, setHintsShown] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
+  const teacher = useTeacher();
   const [passed, setPassed] = useState(solved);
   const errorsSeen = useRef([]);
   const runs = useRef(0);
@@ -167,7 +170,8 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   const tests = spec.tests || [];
   const sampleInputs = tests[0]?.inputs || [];
   const hints = spec.hints || [];
-  const canSolution = spec.solution && fails >= Math.max(2, hints.length + 1);
+  // A teacher account (role.js) gets the solution from the start, and may paste.
+  const canSolution = spec.solution && (teacher || fails >= Math.max(2, hints.length + 1));
   const predict = spec.kind === "predict";
 
   const exec = (inputs) => runJava(code, { inputs, timeoutMs: spec.timeoutMs || 4000, onPhase: setPhase });
@@ -264,11 +268,15 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
           {canSolution && !passed && (
             <div style={{ marginTop: 10 }}>
               {!showSolution ? (
-                <button onClick={() => setShowSolution(true)} style={{ background: "none", border: "none", color: T.slate, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0, fontFamily: "inherit" }}>
-                  Still stuck? Show one correct solution (you'll still type it)
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <button onClick={() => setShowSolution(true)} style={{ background: "none", border: "none", color: T.slate, fontSize: 13, cursor: "pointer", textDecoration: "underline", padding: 0, fontFamily: "inherit" }}>
+                    {teacher && fails < Math.max(2, hints.length + 1) ? "Show solution" : "Still stuck? Show one correct solution (you'll still type it)"}
+                  </button>
+                  {teacher && <TeacherTag />}
+                </div>
               ) : (
                 <div>
+                  {teacher && <TeacherTag style={{ marginTop: 4 }} />}
                   <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, margin: "6px 0 4px" }}>{predict ? "WHAT JAVA PRINTS — FIND WHERE YOUR TRACE WENT WRONG, THEN TYPE IT" : "ONE CORRECT SOLUTION — STUDY IT, THEN TYPE IT"}</div>
                   <pre style={{ margin: 0, fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.6, background: T.surface, border: `1px dashed ${T.borderStrong}`, borderRadius: 8, padding: "10px 12px", userSelect: "none", whiteSpace: "pre-wrap", color: T.text }}>{spec.solution}</pre>
                 </div>
@@ -280,7 +288,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
         {/* ── right: editor + terminal ── */}
         <div style={{ minWidth: 0 }}>
           {predict && <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, marginBottom: 4 }}>YOUR PREDICTION — TYPE THE OUTPUT, LINE BY LINE</div>}
-          <CodeEditor value={code} onChange={setCode} onRun={predict ? check : run} allowPaste={spec.allowPaste} minLines={spec.minLines || (predict ? 4 : 6)} />
+          <CodeEditor value={code} onChange={setCode} onRun={predict ? check : run} allowPaste={spec.allowPaste || teacher} minLines={spec.minLines || (predict ? 4 : 6)} />
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
             {!predict && <button onClick={run} disabled={!!busy || pyStatus === "failed"} style={btn(T.navy, "#fff", !!busy)}>{busy === "run" ? "Running…" : "▶ Run"}</button>}
             <button onClick={check} disabled={!!busy || pyStatus === "failed"} style={btn(T.green, "#fff", !!busy)}>{busy === "check" ? "Checking…" : predict ? "✓ Check my prediction" : "✓ Check my answer"}</button>

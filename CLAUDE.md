@@ -68,10 +68,31 @@ Run `selfTest(unitId)` for each changed lesson and `renderCheck([...])` in the
 preview pane (see HANDOFF.md §6): every solution passes, every starter fails,
 no render errors.
 
-## Teacher account (approved by Aishu 2026-12-17; to build next)
+## Teacher account (approved by Aishu 2026-12-17)
 
-The same design goes into Foothold Linux and, after its catch-up, Foothold Python. **Build it here first**;
-the others copy it from this repo.
+**Teacher account: built 2026-12-17** (site pushed; Aishu pastes the `.gs` files and deploys a new version).
+
+The same design goes into Foothold Linux and, after its catch-up, Foothold Python. **Built here first**;
+the others copy it from this repo. What to copy:
+
+- **Site:** `src/shell/role.js` (the role store: `roleOf`, `setRoleFrom`, `isTeacher`, `useTeacher`, the
+  three on-screen texts) and `src/shell/TeacherBanner.jsx` (banner, `OffTag`, `TeacherTag`). Then the hooks:
+  `App.jsx` (`setRoleFrom(student)` in a layout effect, `followRole` after `fetchProgress`, `<TeacherBanner/>`
+  beside every view), `session.js` `updateSession`, `api.js` `fetchProgress` returns `role`,
+  `visibility.js` (`...Visible` true for a teacher, `...OffForStudents` for the tags), `kit/Lesson.jsx`
+  (`isLocked`, Continue button, tab/heading tags), `kit/CodeExercise.jsx` (`canSolution`, tag, paste),
+  `lab/LabPage.jsx` (`isLocked`), `lab/LabCode.jsx` (plain editor with paste for a teacher), `Dashboard.jsx` tags.
+- **Backend:** `Code.gs` (Role helpers `roleOf_`, `roleIndexIn_`, `roleColumn_`, `teacherLogins_`,
+  `roleOfLogin_`; `handleLogin` and `handleGetProgress` send `role`), `Passwords.gs` (`studentReply` sends
+  `role`; `makeTeacherAccount`, `removeTeacherAccess`, `menuMakeTeacher`, `menuRemoveTeacher`),
+  `ClassDashboard.gs` (menu items; `fhRaw_` skips teacher logins), `LabDashboard.gs` (`labDashboardData`
+  skips them). Tests: `node tools/test-teacher.cjs`.
+- The Role column is found by its header (`Role`); when missing it is added after the last used column,
+  never before G (F is MustChange).
+- The lab's model programs (`src/lab/solutions.js`) are deliberately not in the published site, so a teacher
+  gets no lab solution button: "Code it" opens and pasting is on, with a note saying why.
+
+The approved design:
 
 - **Why:** a teacher checking the site must not have to clear every gate. A teacher account opens every gate
   and shows every solution, and says on screen that it is doing so because this is a teacher account.

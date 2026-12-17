@@ -95,7 +95,10 @@ function labDashboardData() {
 
   // Who: the roster (with classes) and the Students tab (names).
   const people = {};
-  const roster = typeof rosterStudents === 'function' ? rosterStudents() : [];
+  // Teacher accounts (Role = Teacher, Code.gs) are left out of everything here.
+  const teachers = typeof teacherLogins_ === 'function' ? teacherLogins_() : {};
+  const roster = (typeof rosterStudents === 'function' ? rosterStudents() : [])
+    .filter(function (s) { return !teachers[idOf(s.rollNo)] && !teachers[idOf(s.otherLogin)]; });
   const alias = {};   // other login, or roll number before an @ → roll number
   const local = function (l) { const at = l.indexOf('@'); return at > 0 ? l.slice(0, at) : ''; };
   roster.forEach(function (s) {
@@ -114,7 +117,7 @@ function labDashboardData() {
   };
   labRows_('Students').forEach(function (r) {
     let id = idOf(r[0]);
-    if (!id) return;
+    if (!id || teachers[id]) return;
     id = toRoster(id);
     if (!people[id]) people[id] = { id: id, login: String(r[0]).trim(), name: String(r[2] || '').trim(), cls: '', inRoster: false };
     else if (!people[id].name) people[id].name = String(r[2] || '').trim();
@@ -129,7 +132,7 @@ function labDashboardData() {
   labRows_('LabEvents').forEach(function (r) {
     let user = idOf(r[2]);
     const type = String(r[3]), unit = String(r[5] || ''), when = iso(r[0]);
-    if (!user || !/^LabExp\d+$/.test(unit)) return;
+    if (!user || teachers[user] || !/^LabExp\d+$/.test(unit)) return;
     user = toRoster(user);
     if (!people[user]) people[user] = { id: user, login: String(r[2]).trim(), name: '', cls: '', inRoster: false };
     let d = {};
@@ -149,6 +152,7 @@ function labDashboardData() {
     const unit = String(r[2] || '');
     if (!/^LabExp\d+$/.test(unit)) return;
     let user = idOf(r[0]);
+    if (teachers[user]) return;
     user = toRoster(user);
     if (!people[user]) people[user] = { id: user, login: String(r[0]).trim(), name: '', cls: '', inRoster: false };
     const x = get(user, unit);

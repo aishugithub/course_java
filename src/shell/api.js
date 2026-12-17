@@ -49,14 +49,16 @@ export const saveProgress = (student, courseId, unitId) =>
 export const saveProgressMany = (student, courseId, unitIds) =>
   post('saveProgress', { token: student.token, rollNo: student.rollNo, courseId, unitIds }, 30000);
 
-// Resolves to { ok, units, expired }:
+// Resolves to { ok, units, expired, role }:
 //   ok: false      → the server could not be reached (do NOT treat as "no progress")
 //   expired: true  → the sign-in is too old; ask the learner to sign in again
+//   role           → 'teacher' or '' from the Sheet (role.js); undefined when
+//                    the backend does not send it (an older Code.gs)
 export async function fetchProgress(student, courseId) {
   const data = await post('getProgress', { token: student.token, rollNo: student.rollNo, courseId });
   if (data && data.code === 'SESSION') return { ok: false, expired: true, units: [] };
   if (!data || !Array.isArray(data.completedUnits)) return { ok: false, expired: false, units: [] };
-  return { ok: true, expired: false, units: data.completedUnits };
+  return { ok: true, expired: false, units: data.completedUnits, role: typeof data.role === 'string' ? data.role : undefined };
 }
 
 // Kept for the certificate screens: just the list (empty when unreachable).
