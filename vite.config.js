@@ -16,7 +16,7 @@ const LESSON_DIR = path.resolve('src/lessons')
 
 // A program's task (JSX) as one short plain-English line, for the teacher's
 // dashboard: "Marks are 80, 91 and 76, so the total is 247. It prints ..."
-function plainTask(body) {
+function plainTask(body, max = 170) {
   const m = body.match(/task:\s*<>([\s\S]*?)<\/>/) || body.match(/task:\s*"((?:[^"\\]|\\.)*)"/)
   if (!m) return ''
   const kept = []   // {"text"} pieces are set aside first, so a "{" inside one survives
@@ -28,7 +28,7 @@ function plainTask(body) {
     .replace(/\\n/g, ' / ')                                      // a written \n between output lines
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ').trim()
-  if (text.length <= 170) return text
+  if (text.length <= max) return text
   const cut = text.slice(0, 170)
   return cut.slice(0, Math.max(cut.lastIndexOf(' '), 120)) + '...'
 }
@@ -93,16 +93,40 @@ function readTabs() {
   return out
 }
 
+// Every program's whole task as plain text, per unit: { unitId: { id: task } }.
+// Only the module PDF (src/shell/modulePdf.js) loads it, in its own chunk.
+function readTasks() {
+  const out = {}
+  for (const file of fs.readdirSync(LESSON_DIR).filter(f => f.endsWith('.jsx'))) {
+    const src = fs.readFileSync(path.join(LESSON_DIR, file), 'utf8')
+    if (!src.includes('kit/')) continue
+    const starts = [...src.matchAll(/\bid:\s*"([^"]+)",\s*kind:\s*"([a-z]+)"/g)]
+    const tasks = {}
+    starts.forEach((m, i) => {
+      const body = src.slice(m.index, i + 1 < starts.length ? starts[i + 1].index : m.index + 4000)
+      tasks[m[1]] = plainTask(body, Infinity)
+    })
+    if (starts.length) out[file.replace('.jsx', '')] = tasks
+  }
+  return out
+}
+
 function footholdManifest() {
   const ID = 'virtual:foothold-manifest'
+  const TASKS = 'virtual:foothold-tasks'
   return {
     name: 'foothold-manifest',
-    resolveId(id) { if (id === ID) return '\0' + ID },
-    load(id) { if (id === '\0' + ID) return `export default ${JSON.stringify(readExercises())};` },
+    resolveId(id) { if (id === ID || id === TASKS) return '\0' + id },
+    load(id) {
+      if (id === '\0' + ID) return `export default ${JSON.stringify(readExercises())};`
+      if (id === '\0' + TASKS) return `export default ${JSON.stringify(readTasks())};`
+    },
     handleHotUpdate({ file, server }) {
       if (file.startsWith(LESSON_DIR.replace(/\\/g, '/')) || file.startsWith(LESSON_DIR)) {
-        const mod = server.moduleGraph.getModuleById('\0' + ID)
-        if (mod) server.moduleGraph.invalidateModule(mod)
+        for (const v of [ID, TASKS]) {
+          const mod = server.moduleGraph.getModuleById('\0' + v)
+          if (mod) server.moduleGraph.invalidateModule(mod)
+        }
       }
     },
     async generateBundle() {

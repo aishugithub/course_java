@@ -11,6 +11,7 @@ import { logEvent } from "../shell/analytics.js";
 import { sectionVisible, sectionOffForStudents, unitOffForStudents, useVisibility } from "../shell/visibility.js";
 import { useTeacher } from "../shell/role.js";
 import { OffTag } from "../shell/TeacherBanner.jsx";
+import { useProgramsRow } from "../shell/programs.js";
 
 const Ctx = createContext(null);
 const isSpec = (b) => b && typeof b === "object" && !b.$$typeof && b.kind && b.id;
@@ -70,8 +71,9 @@ export function Ex({ spec }) {
     <CodeExercise
       spec={spec}
       storageKey={`${ctx.unitId}:${spec.id}`}
+      unitId={ctx.unitId}
       solved={ctx.solved.has(spec.id)}
-      onPass={(payload) => ctx.pass(spec.id, payload)}
+      onPass={(payload, code) => ctx.pass(spec.id, payload, code)}
       onReport={(data) => ctx.report(spec.id, data)}
     />
   );
@@ -144,6 +146,7 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
   // A teacher account (role.js) sees them, tagged "Off for students", and no tab is locked.
   const vis = useVisibility();
   const teacher = useTeacher();
+  useProgramsRow(unitId);   // the student's saved programs for this lesson: one read as it opens (programs.js)
   const sections = useMemo(
     () => allSections.map((s, i) => ({ ...s, n: i + 1 })).filter((s) => sectionVisible(unitId, s.n)),
     [allSections, unitId, vis] // eslint-disable-line react-hooks/exhaustive-deps
@@ -155,10 +158,12 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
   const active = Math.min(activeRaw, sections.length);   // the page list can shrink when the switches arrive
   const [quizResult, setQuizResult] = useState(null);
 
-  const pass = (id, payload) => {
-    if (solved.has(id)) return;
+  // The solved code goes with the "solved" message (App.jsx → saveProgress);
+  // the reply (a promise, or nothing for a guest) tells the editor if the account kept it.
+  const pass = (id, payload, code) => {
+    if (solved.has(id)) return undefined;
     setSolved((s) => new Set([...s, id]));
-    onStageComplete?.(prefix + id, payload);
+    return onStageComplete?.(prefix + id, payload, typeof code === "string" ? { code } : undefined);
   };
   // A program the learner worked on and left unsolved (see CodeExercise.jsx).
   const report = (id, data) => {

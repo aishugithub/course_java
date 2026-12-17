@@ -132,8 +132,9 @@ function AppViews() {
     if (r && r.success) clearUnsent(who.rollNo);
   }
 
-  function saveToServer(unitId) {
-    return saveProgress(student, COURSE_CONFIG.courseId, unitId).then((r) => {
+  // `program` ({ code }): a solved program's code, riding with its "solved" message.
+  function saveToServer(unitId, program) {
+    return saveProgress(student, COURSE_CONFIG.courseId, unitId, program).then((r) => {
       if (r && r.success) return r;
       addUnsent(student.rollNo, unitId);
       if (r && r.code === 'SESSION') expireSession();
@@ -371,9 +372,13 @@ function AppViews() {
   // optional { hintsUsed, attempts, ... } a Crucible unit could pass in future
   // without any change here or to Code.gs. No existing Crucible file passes
   // one today, so this is a no-op until a Crucible unit opts in.
-  function handleStageComplete(stageId, payload) {
+  // `program` ({ code }, 2026-12-17): the solved program's code goes in the same
+  // request (Programs.gs keeps it in the student's account). The reply is
+  // returned so the editor can say "Your program is saved." (still not awaited here).
+  function handleStageComplete(stageId, payload, program) {
+    let sent;
     if (student) {
-      saveToServer(stageId);
+      sent = saveToServer(stageId, program);
     } else {
       saveGuestProgress(COURSE_CONFIG.courseId, stageId);
     }
@@ -383,6 +388,7 @@ function AppViews() {
       detail: payload ? JSON.stringify(payload) : '',
     });
     setCompletedUnits(prev => [...new Set([...prev, stageId])]);
+    return sent;
   }
 
   // End-of-course feedback from UnitFB. The lesson calls this prop with its
