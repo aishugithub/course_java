@@ -89,8 +89,9 @@ the others copy it from this repo. What to copy:
   skips them). Tests: `node tools/test-teacher.cjs`.
 - The Role column is found by its header (`Role`); when missing it is added after the last used column,
   never before G (F is MustChange).
-- The lab's model programs (`src/lab/solutions.js`) are deliberately not in the published site, so a teacher
-  gets no lab solution button: "Code it" opens and pasting is on, with a note saying why.
+- The lab's model programs (`src/lab/solutions.js`) are deliberately not in the published site. A teacher's
+  "Code it" opens and pasting is on; the full program is in a teacher-only **Model program** tab that gets
+  it from the backend (see "Lab model programs for teacher accounts" below).
 
 The approved design:
 
@@ -150,6 +151,25 @@ The approved design:
 
 ## Lab model programs for teacher accounts (approved by Aishu 2026-12-17)
 
+**Built 2026-12-17** (branch `AishuWithClaude/lab-model-programs-74e196`; Aishu pastes the `.gs` files below).
+
+- **Backend:** `LabSolutions.gs` is GENERATED from `src/lab/solutions.js` by
+  `node src/lab/tools/buildLabSolutionsGs.mjs` (hint markers `//@` stripped). Re-run it and re-paste
+  `LabSolutions.gs` whenever a lab program changes (with `buildStarters.mjs`). `LabModelPrograms.gs` has
+  `handleGetLabSolutions` (action `getLabSolutions`, `{ token, unitId? }`): POST only, login from
+  `sessionRollNo(token)`, answers only when `roleOfLogin_` is `teacher`; else `SESSION` / `NOT_TEACHER` /
+  `NO_PROGRAMS` (LabSolutions.gs missing) / `UNKNOWN`. `Code.gs` has only the route line.
+- **Site:** `src/lab/modelPrograms.js` (fetch, memory-only cache, never localStorage; returns null on any
+  refusal, old backend or network error) and `src/lab/LabModel.jsx` (line numbers, A-/A+ remembered,
+  Copy, Projector view = full window + full screen where allowed, Esc leaves; `TeacherTag`).
+  `LabPage.jsx` asks only when `useTeacher()` is true and shows tab 5 "Model program" only when the
+  backend sent the program. A student sends no request; an old backend shows nothing.
+- **Tests:** `node tools/test-lab-models.cjs` (teacher gets programs; student, no token, made-up token,
+  GET, role removed refused; LabSolutions.gs matches solutions.js). After a build, no model program is in
+  `dist/` (the site never imports `solutions.js` or `LabSolutions.gs`).
+- **The GitHub repository is public**, so `src/lab/solutions.js` (and `LabSolutions.gs`) can be read there
+  by anyone. The site gate stops casual copying on the site only; see HANDOFF.md for the options.
+
 - Teachers project the lab model programs in class and use them to help students who are stuck.
 - A teacher account (Role = Teacher) sees the full model program of every lab experiment; a
   student never does, and the programs must not be in the published site's JavaScript
@@ -159,6 +179,9 @@ The approved design:
   "Shown because this is a teacher account".
 
 ## Deploy bundle waiting for Aishu (as of 2026-12-17)
+
+Lab model programs session: `Code.gs` (one route line, `getLabSolutions`), new `LabModelPrograms.gs`,
+new `LabSolutions.gs` (generated).
 
 Aishu pastes all changed `.gs` files and deploys ONE new Apps Script version, covering:
 the teacher account (Code.gs, Passwords.gs, ClassDashboard.gs, LabDashboard.gs), saved

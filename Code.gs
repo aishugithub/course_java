@@ -51,6 +51,7 @@ function routeAction(body) {
     case 'changePassword': return body.__post ? changePassword(body) : USE_POST;   // Passwords.gs
     case 'getVisibility': return handleGetVisibility(body);   // Admin.gs
     case 'logLabEvents': return handleLogLabEvents(body);   // LabDashboard.gs (optional: the lab)
+    case 'getLabSolutions': return handleGetLabSolutions(body);   // LabModelPrograms.gs (teacher accounts only)
     default:             return { success: false, message: 'Unknown action' };
   }
 }

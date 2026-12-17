@@ -175,7 +175,7 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
           {teacher && (
             <div style={{ fontSize: 13, color: T.slate, lineHeight: 1.6, marginTop: 8 }}>
               <TeacherTag>Pasting is on because this is a teacher account</TeacherTag>{" "}
-              The full lab programs are not published with the site, so there is no solution to show here.
+              The full program is in the Model program tab (sent by the backend to teacher accounts only; it is not in the published site).
             </div>
           )}
 
