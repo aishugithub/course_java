@@ -42,7 +42,10 @@ function routeAction(body) {
     // Sign-in and sign-up arrive as a POST, so a password is never part of a web address.
     case 'login':        return body.__post ? handleLogin(body) : USE_POST;
     case 'register':     return body.__post ? handleRegister(body) : USE_POST;
-    case 'saveProgress': return handleSaveProgress(body);
+    // A solved program's code rides with its "solved" message (Programs.gs); without Programs.gs, as before.
+    case 'saveProgress': return typeof withSolvedProgram_ === 'function' ? withSolvedProgram_(body, handleSaveProgress(body)) : handleSaveProgress(body);
+    case 'getPrograms':  return handleGetPrograms(body);    // Programs.gs
+    case 'savePrograms': return handleSavePrograms(body);   // Programs.gs
     case 'getProgress':  return handleGetProgress(body);
     case 'logEvent':     return handleLogEvent(body);
     case 'feedback':     return handleFeedback(body);

@@ -59,6 +59,60 @@ function unitKind(mod, unit) {
   return { chip: unit.tag || 'EXTRA', icon: '⭐', fire: false };
 }
 
+// ── The module PDF (2026-12-17) ──
+// One offer at the end of each module that has programs to write (not one per
+// lesson): every program of the module, solved copy or latest draft, in a PDF
+// made in the browser (modulePdf.js, loaded only when asked for).
+const moduleHasPrograms = (mod) => mod.labRecord || mod.units.some(u => (MANIFEST[u.unitId] || []).length > 0);
+// "Module 4", "the Lab", or a module's own label ("THINKING I" → "Thinking I").
+const endName = (mod) => (mod.labRecord ? 'the Lab'
+  : mod.label ? mod.label.split(/\s+/).map(w => (/^[IVX]+$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())).join(' ')
+  : 'Module ' + mod.moduleId.replace(/^M/, ''));
+
+function ModulePdfOffer({ mod, completedUnits }) {
+  const [state, setState] = useState('');   // '' | 'making' | 'done' | 'error'
+  const [made, setMade] = useState(null);
+  async function make() {
+    if (state === 'making') return;
+    setState('making');
+    try {
+      const { downloadModulePdf } = await import('./modulePdf.js');
+      setMade(await downloadModulePdf(mod, completedUnits, endName(mod)));
+      setState('done');
+    } catch (err) {
+      console.error('Module PDF failed:', err);
+      setState('error');
+    }
+  }
+  return (
+    <div style={{ margin: '6px 18px 10px 46px', padding: '12px 14px', borderRadius: 10, border: `1px dashed ${D.border}`, background: D.bgDeep, display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <span style={{ fontSize: 18, lineHeight: '22px' }} aria-hidden="true">📄</span>
+      <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+        <div style={{ color: D.ink, fontSize: 14, fontWeight: 600, lineHeight: 1.5 }}>
+          This is the end of {endName(mod)}. Would you like a PDF of what you have done?
+        </div>
+        <div style={{ color: D.inkSoft, fontSize: 12.5, marginTop: 2, lineHeight: 1.5 }}>
+          Every program of {endName(mod)}, with its task: your solved copy, or your latest draft marked "not yet solved".
+        </div>
+        {state === 'done' && made && (
+          <div role="status" style={{ color: D.green, fontSize: 12.5, marginTop: 6, fontWeight: 600 }}>
+            ✓ Your PDF is ready: {made.fileName} is in your downloads ({made.counts.solved} solved, {made.counts.draft} not yet solved, {made.counts.none} not started).
+          </div>
+        )}
+        {state === 'error' && (
+          <div role="status" style={{ color: D.red || '#C0392B', fontSize: 12.5, marginTop: 6 }}>
+            The PDF could not be made just now. Please try again.
+          </div>
+        )}
+      </div>
+      <button onClick={make} disabled={state === 'making'}
+        style={{ flex: '0 0 auto', background: D.amber, color: '#111A2E', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 700, cursor: state === 'making' ? 'wait' : 'pointer', fontFamily: FONT }}>
+        {state === 'making' ? 'Making your PDF…' : state === 'done' ? 'Make it again' : 'Yes, make my PDF'}
+      </button>
+    </div>
+  );
+}
+
 // Brand mark: three climbing steps. On dark, the two lower steps go light and
 // the summit step keeps the amber — same colourway as the Landing hero.
 function FootholdMark({ size = 34 }) {
@@ -426,6 +480,7 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
                           </div>
                         );
                       })}
+                      {moduleHasPrograms(mod) && <ModulePdfOffer mod={mod} completedUnits={completedUnits} />}
                     </div>
                   </div>
                 </div>
