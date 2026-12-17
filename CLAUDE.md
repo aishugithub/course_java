@@ -67,3 +67,29 @@ only keys a beginner can find and see clearly.
 Run `selfTest(unitId)` for each changed lesson and `renderCheck([...])` in the
 preview pane (see HANDOFF.md §6): every solution passes, every starter fails,
 no render errors.
+
+## Teacher account (approved by Aishu 2026-12-17; to build next)
+
+The same design goes into Foothold Linux and, after its catch-up, Foothold Python. **Build it here first**;
+the others copy it from this repo.
+
+- **Why:** a teacher checking the site must not have to clear every gate. A teacher account opens every gate
+  and shows every solution, and says on screen that it is doing so because this is a teacher account.
+- **The marker is in the Sheet, nowhere else.** Students tab gets a **Role** column (after the existing ones;
+  add the header if it is missing, never re-run `setupSheets`). `Teacher` = teacher; blank = student.
+  `handleLogin` returns `student.role`; the site never sets the role itself.
+- **Foothold menu (Sheet):** "Make a teacher account…" (asks for a login: an existing row gets Role =
+  Teacher; a new login is created with a temporary password and must-change, like the teacher reset in
+  `Passwords.gs`) and "Remove teacher access…". The menu lives where "Reset a student's password" is.
+- **What a teacher account sees on the site:**
+  - a banner on every page: "Teacher account: all gates open, solutions shown";
+  - every lesson tab, Crucible stage and lab tab open (`isLocked` false, incl. "Code it" before the
+    algorithm order is solved);
+  - lessons/sections/experiments switched off for students are shown too, tagged "Off for students";
+  - "Show solution" available from the start on every exercise (no `fails >=` wait), with a small tag
+    "Shown because this is a teacher account"; lab paste blocking off;
+- **Analytics:** the teacher's own events and progress are left out of the class and lab dashboards.
+- The solutions already ship in the site's JavaScript, so this is a teaching gate, not a security lock;
+  the Sheet-only role is enough.
+- **Deploy:** the site goes live by push to `main` (GitHub Pages workflow). Aishu pastes the changed `.gs`
+  files into Apps Script and deploys a new version herself.
