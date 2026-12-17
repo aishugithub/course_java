@@ -1,11 +1,14 @@
 // ── Lab model programs (AUTHOR ONLY) ──
 // Never imported by the site: only by labSelfTest.js (browser console) and by
-// tools/buildStarters.mjs. So the full programs are not in the published site.
+// tools/buildStarters.mjs and tools/buildLabSolutionsGs.mjs. So the full programs
+// are not in the published site; teacher accounts get them from the backend
+// (LabSolutions.gs, generated from this file; LabModelPrograms.gs).
 //
 // A line ending in  //@ <hint>  is one the student types: in the editor it becomes
 //   <same indent>// ✎ <hint>
 // Every other line (including the // Step comments) is already in the editor.
 // After changing anything here, run:  node src/lab/tools/buildStarters.mjs
+//   and  node src/lab/tools/buildLabSolutionsGs.mjs  (then paste LabSolutions.gs into Apps Script)
 // Typed lines: plain ASCII only, no decorative symbols (CLAUDE.md, type-friendly characters).
 
 export const SOLUTIONS = {
