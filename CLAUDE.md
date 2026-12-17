@@ -114,3 +114,52 @@ The approved design:
   the Sheet-only role is enough.
 - **Deploy:** the site goes live by push to `main` (GitHub Pages workflow). Aishu pastes the changed `.gs`
   files into Apps Script and deploys a new version herself.
+
+## Saved programs, "Resume later" and module PDF (approved by Aishu 2026-12-17)
+
+**Why:** a student's typed programs live only in the browser they typed them in
+(`fh-code:<unitId>:<exId>` in `src/kit/CodeExercise.jsx`, same idea in `src/lab/LabCode.jsx`).
+Back in an old module on another PC (lab PC vs home), the editor is empty. Also the key is not
+per student, so on a shared lab PC the next student sees the last student's code.
+
+The approved design:
+
+- **Store:** a new **Programs** tab, one row per student per lesson (and per lab experiment):
+  key `rollNo|unitId`, then JSON with, per program, the solved copy and the latest draft, each
+  with a time. Never in the Progress tab (it is read in full at every sign-in and save). Find a
+  student's row with a TextFinder / single-row lookup, never a full-tab read. A cell holds at
+  most 50,000 characters; split if a row could exceed it.
+- **When it is sent** (every POST waits on one script lock in `doPost`, so few sends):
+  - **On solve, automatically**: the solved code goes with the "solved" message the site already
+    sends. On screen, plainly: "Your program is saved."
+  - **Unsolved: only when the student presses "Resume later"**, on every lesson program and every
+    lab editor. No save on Run/Check, no save on leaving. Beside the button, a warm, explanatory
+    line, e.g. that it keeps their work in their account so they can come back (any computer),
+    find the error and carry on from where they stopped. Then a status: "Saved at 10:42" /
+    "Changes not saved yet".
+  - A solved copy is never overwritten by a later draft.
+- **When it loads:** opening a lesson / experiment fetches that student's one row. The editor
+  shows the newer of the device copy and the account copy. The device key becomes per student.
+  Old device copies (old key) with nothing in the account are uploaded the first time.
+- **Old backend:** if the site is live before the new Apps Script is deployed, everything works
+  as before (no errors shown).
+- **Module PDF:** one offer at the end of each module, not per lesson: "This is the end of
+  Module N. Would you like a PDF of what you have done?" Every program of the module with its
+  module, lesson, title and task; solved copy, else the latest draft marked "not yet solved".
+  Plain ASCII-friendly code font, light theme.
+
+## Lab model programs for teacher accounts (approved by Aishu 2026-12-17)
+
+- Teachers project the lab model programs in class and use them to help students who are stuck.
+- A teacher account (Role = Teacher) sees the full model program of every lab experiment; a
+  student never does, and the programs must not be in the published site's JavaScript
+  (`src/lab/solutions.js` is never imported by the site). They reach the browser only from the
+  backend, and only for a teacher's session token.
+- Display is for projecting: large, readable code, a copy button, tagged
+  "Shown because this is a teacher account".
+
+## Deploy bundle waiting for Aishu (as of 2026-12-17)
+
+Aishu pastes all changed `.gs` files and deploys ONE new Apps Script version, covering:
+the teacher account (Code.gs, Passwords.gs, ClassDashboard.gs, LabDashboard.gs), saved
+programs, and lab model programs. Each session lists the `.gs` files it changed.
