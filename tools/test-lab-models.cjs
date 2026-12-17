@@ -73,7 +73,7 @@ function makeWorld(tabs, opts = {}) {
     LockService: {}, ContentService: {}, ScriptApp: {}, UrlFetchApp: {}, HtmlService: {},
   };
   vm.createContext(ctx);
-  const files = ['Code.gs', 'Passwords.gs', 'Roster.gs', 'Admin.gs', 'ClassDashboard.gs', 'LabDashboard.gs', 'LabModelPrograms.gs'].concat(opts.noPrograms ? [] : ['LabSolutions.gs']);
+  const files = ['Code.gs', 'Passwords.gs', 'Roster.gs', 'Admin.gs', 'ClassDashboard.gs', 'LabDashboard.gs', 'Programs.gs', 'LabModelPrograms.gs'].concat(opts.noPrograms ? [] : ['LabSolutions.gs']);
   const code = files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n')
     + '\n;this.__api = { routeAction, makeTeacherAccount, removeTeacherAccess, teacherLogins_, LAB: (typeof LAB_SOLUTIONS === "undefined" ? null : LAB_SOLUTIONS) };';
   vm.runInContext(code, ctx, { filename: files.join('+') });
