@@ -26,6 +26,12 @@ show: POUR, typeLines: [2, 4, 8, 12], solution: POUR,
 - Aim for about a third to a half of the non-blank lines in a short program.
   In a long program, blank only the key lines and the rotating line.
 - The pre-filled starter must still FAIL and the solution PASS (selfTest).
+- **Every exercise opens with its question.** The `task` starts with
+  `<strong>The question:</strong>` and says in plain words what the program
+  is meant to do (e.g. "find the first number from 1 to 100 that divides
+  exactly by both 7 and 5"), before any "run it / then change" steps. Never
+  just "Type it and run": a student must know the problem, not only copy code.
+  Do not repeat "type the missing lines" (the card already says it).
 - WRITE IT and MAKE IT exercises stay as full typing: they test writing
   from scratch.
 

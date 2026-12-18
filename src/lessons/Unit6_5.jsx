@@ -135,7 +135,7 @@ const PREDICT = `public class Main {
 export const EXERCISES = {
   find: {
     id: "find", kind: "type", title: "Search and stop",
-    task: <>Type it and run. Then delete the <code>break;</code> and run again: how many checks now, and how many "Found" lines?</>,
+    task: <><strong>The question:</strong> find the first number from 1 to 100 that divides exactly by both 7 and 5, print it, and stop looking. The program also counts how many numbers it checked. Once it runs, delete the <code>break;</code> and run again: how many checks now, and how many "Found" lines?</>,
     show: FIND, typeLines: [2, 5, 6, 8], solution: FIND,
     hints: ["checks++ goes first inside the loop, so every round is counted.", "break; sits inside the if, after the println."],
     tests: [{ expect: "Found: 35\nChecks made: 35" }],

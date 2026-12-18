@@ -155,7 +155,7 @@ const PREDICT = `public class Main {
 export const EXERCISES = {
   calc: {
     id: "calc", kind: "type", title: "The menu calculator",
-    task: <>Type it and press ▶ Run. Then try <code>choice = 1</code> and <code>choice = 9</code>.</>,
+    task: <><strong>The question:</strong> a menu calculator. Choice 1 adds <code>a</code> and <code>b</code>, 2 subtracts, 3 multiplies, 4 divides, and any other choice prints "Invalid choice". Once it runs, try <code>choice = 1</code> and <code>choice = 9</code>.</>,
     show: CALC, typeLines: [2, 5, 12, 14, 18], solution: CALC,
     hints: ["Every case ends with break;", "(a * b) needs brackets, or + would join a and b as text first (Lesson 5.5)."],
     tests: [{ expect: "20 * 5 = 100" }],
