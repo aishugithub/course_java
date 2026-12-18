@@ -150,7 +150,7 @@ const PREDICT = `public class Main {
 export const EXERCISES = {
   fact: {
     id: "fact", kind: "type", title: "Factorial",
-    task: <>Type it and run. Then set <code>n = 20</code>, and try changing <code>long</code> to <code>int</code> to watch it go wrong.</>,
+    task: <><strong>The question:</strong> work out the factorial of <code>n</code> (5! = 1 x 2 x 3 x 4 x 5) with a loop and print it. Once it runs, set <code>n = 20</code>, and try changing <code>long</code> to <code>int</code> to watch it go wrong.</>,
     show: FACT, typeLines: [1, 5, 6], solution: FACT,
     hints: ["long fact = 1; (start at 1, not 0: anything × 0 is 0)", "fact = fact * i; inside the loop."],
     tests: [{ expect: "5! = 120" }],
