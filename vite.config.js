@@ -152,6 +152,7 @@ function footholdManifest() {
             title: u.title,
             optional: !!u.optional,
             defaultOff: !!u.defaultOff,
+            ...(u.test ? { test: true } : {}),
             tabs: tabs[u.unitId] || [],
             programs: (exercises[u.unitId] || []).filter(x => !x.optional).map(x => ({ id: x.id, title: x.title, kind: x.kind, page: x.page, desc: x.desc })),
             quiz: quizzes[u.unitId] || [],
