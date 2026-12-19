@@ -31,6 +31,12 @@
 //  active seconds, failed checks, runs, hints opened, whether the solution
 //  was opened, error types and the last failed test, both when it is solved
 //  and when a student leaves it unsolved ("program_attempt" events).
+//
+//  Class tests (CA tests, src/kit/TestShell.jsx) have their own "Class tests"
+//  tab: each student's mark (Progress record "<unitId>@test:<score>of<total>"),
+//  the spread of marks, who has not sat it, and the questions answered wrong
+//  most often (quiz_result events). Marks show even when the test is switched
+//  off for the class again, and they are kept out of "Quiz, first try".
 // ============================================================
 
 // Adds the Foothold menu to the Sheet each time the Sheet is opened.
@@ -219,7 +225,7 @@ function fhAnalyse_(raw, manifest) {
   var DAY = 86400000, GOOD = 0.8, now = new Date(raw.now).getTime();
   var KIND = { type: 'TYPE IT', predict: 'TRACE IT', fix: 'FIX IT', complete: 'COMPLETE IT', modify: 'MODIFY IT', write: 'WRITE IT', make: 'MAKE IT' };
   var STAGES = ['spark', 'flame', 'forge', 'temper'];
-  function titleCase(s) { return String(s).split(' ').map(function (w) { return /^[IVX]+$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase(); }).join(' '); }
+  function titleCase(s) { return String(s).split(' ').map(function (w) { return /^[IVX]+$|\d/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase(); }).join(' '); }
 
   var modules = [], units = [], programs = [];
   manifest.modules.forEach(function (mod) {
@@ -230,7 +236,9 @@ function fhAnalyse_(raw, manifest) {
       var code = m ? m[1] + '.' + m[2] : /_C$/.test(u.unitId) ? short + ' Crucible' : /_T$/.test(u.unitId) ? short + ' Theory' : u.unitId;
       var lesson = m ? 'Lesson ' + m[1] + '.' + m[2] : /_C$/.test(u.unitId) ? 'Crucible' : /_T$/.test(u.unitId) ? 'Theory Corner' : '';
       var unit = { id: u.unitId, title: u.title, code: code, lesson: lesson, modId: mod.moduleId, modShort: short, modTitle: mod.title, modOff: !!mod.defaultOff,
-        defaultOff: !!u.defaultOff, optional: !!u.optional, crucible: /_C$/.test(u.unitId), quiz: u.quiz || [], order: units.length, programs: [] };
+        defaultOff: !!u.defaultOff, optional: !!u.optional, crucible: /_C$/.test(u.unitId), quiz: u.quiz || [], order: units.length, programs: [],
+        // A class test (TestShell): marked by the manifest, or by its module (CA1, CA2, CA3 ...) on an older manifest.
+        test: !!u.test || /^CA\d+$/i.test(String(mod.moduleId)) };
       (u.programs || []).forEach(function (p, i) {
         var prog = { key: u.unitId + '@ex:' + p.id, id: p.id, unit: u.unitId, code: code, n: i + 1, title: p.title, kind: p.kind, kindLabel: KIND[p.kind] || String(p.kind).toUpperCase(),
           page: p.page || 0, desc: p.desc || '', modId: mod.moduleId, modShort: short, lesson: lesson, unitTitle: u.title, order: programs.length };
@@ -240,6 +248,9 @@ function fhAnalyse_(raw, manifest) {
       units.push(unit);
     });
   });
+
+  var testUnits = units.filter(function (u) { return u.test; }), isTest = {};
+  testUnits.forEach(function (u) { isTest[u.id] = true; });
 
   // Which units and programs are switched on for a class (Admin console).
   var visCache = {};
@@ -354,8 +365,29 @@ function fhAnalyse_(raw, manifest) {
     var dayIdx = Object.keys(e.days).map(function (d) { return Math.round((todayT - Date.parse(d)) / DAY); });
     dayIdx.forEach(function (i) { if (i >= 0 && i < 28) weeks[Math.floor(i / 7)]++; if (i >= 0 && i < 30) d30++; });
     for (var i = 27; i >= 0; i--) strip += dayIdx.indexOf(i) !== -1 ? '1' : '0';
+    // Class tests (one attempt each). The mark comes from the Progress record
+    // "<unitId>@test:<score>of<total>" the site saves on submit; the wrong
+    // questions from the quiz_result event. Either one alone is enough. Shown
+    // whether or not the test is switched on for the class today: a test is
+    // usually switched off again once the class has sat it.
+    var tests = {};
+    testUnits.forEach(function (u) {
+      var rec = null;
+      Object.keys(have).forEach(function (k) {
+        var m = /^(.+)@test:(\d+)of(\d+)$/.exec(k);
+        if (!m || m[1] !== u.id) return;
+        var at = have[k] !== '1' ? have[k] : '';
+        if (!rec || (at && (!rec.at || at < rec.at))) rec = { score: Number(m[2]), total: Number(m[3]), at: at };
+      });
+      var q = e.quiz[u.id];
+      if (!rec && q) rec = { score: q.first.score, total: q.first.total, at: '' };
+      if (!rec) return;
+      rec.wrong = q ? q.first.wrong : null;   // null: not known (the event did not arrive)
+      rec.pct = rec.total ? rec.score / rec.total : 0;
+      tests[u.id] = rec;
+    });
     var qs = 0, qt = 0, qn = 0;
-    Object.keys(e.quiz).forEach(function (u) { if (vis.units[u] === false) return; qs += e.quiz[u].first.score; qt += e.quiz[u].first.total; qn++; });
+    Object.keys(e.quiz).forEach(function (u) { if (vis.units[u] === false || isTest[u]) return; qs += e.quiz[u].first.score; qt += e.quiz[u].first.total; qn++; });
     var skips = 0; Object.keys(e.skips).forEach(function (u) { skips += e.skips[u]; });
     var pct = nReq ? sum / nReq : 0;
     var idle = last ? Math.floor((now - new Date(last).getTime()) / DAY) : null;
@@ -368,7 +400,7 @@ function fhAnalyse_(raw, manifest) {
     s.stuck = stuck; s.tried = tried; s.hard = hard; s.makeSkip = makeSkip; s.crucibles = cr; s.crucTotal = crT;
     s.feedback = !!have.UnitFB; s.cert = crT > 0 && cr === crT && !!have.UnitFB;
     s.time = time; s.last = last; s.idle = idle; s.status = status; s.d7 = weeks[0]; s.d30 = d30; s.weeks = weeks; s.strip = strip;
-    s.quizPct = qt ? qs / qt : null; s.quizN = qn; s.skips = skips;
+    s.quizPct = qt ? qs / qt : null; s.quizN = qn; s.skips = skips; s.tests = tests;
     // For the all-time count (fhReach_): first seen, months active, everything solved.
     var first = e.first, months = {}, solvedAll = 0;
     Object.keys(have).forEach(function (k) { if (have[k] !== '1' && (!first || have[k] < first)) first = have[k]; if (k.indexOf('@ex:') !== -1) solvedAll++; });
@@ -378,7 +410,7 @@ function fhAnalyse_(raw, manifest) {
   });
 
   list.sort(fhRegCmp_);
-  return { now: now, today: today, modules: modules, units: units, programs: programs, people: list, classes: raw.classes || [], visOf: visOf, kinds: KIND };
+  return { now: now, today: today, modules: modules, units: units, programs: programs, tests: testUnits, people: list, classes: raw.classes || [], visOf: visOf, kinds: KIND };
 }
 
 // Attendance order: by register number (roll number), numbers compared as
@@ -465,7 +497,7 @@ function fhGroup_(model, people) {
   // Quiz questions answered wrong on the first try.
   g.quiz = [];
   model.units.forEach(function (u) {
-    if (!u.quiz.length) return;
+    if (!u.quiz.length || u.test) return;   // class tests have their own figures (g.tests)
     var takers = 0, wrong = {};
     people.forEach(function (s) {
       if (!model.visOf(s.cls).units[u.id]) return;
@@ -481,6 +513,32 @@ function fhGroup_(model, people) {
     });
   });
   g.quiz.sort(function (a, b) { return b.rate - a.rate || b.wrong - a.wrong; });
+
+  // Class tests: marks of everyone in the group who sat each test, the spread
+  // of marks, who has not sat it, and each question's wrong count.
+  g.tests = (model.tests || []).map(function (u) {
+    var marks = [], absent = [], wrong = {}, known = 0, total = u.quiz.length;
+    people.forEach(function (s) {
+      if (s.anon) return;   // a test needs a signed-in student
+      var t = (s.tests || {})[u.id];
+      if (!t) { absent.push(s); return; }
+      marks.push(t.score);
+      if (t.total) total = t.total;
+      if (t.wrong) { known++; t.wrong.forEach(function (n) { wrong[n] = (wrong[n] || 0) + 1; }); }
+    });
+    var bands = [];
+    for (var b = 0; b <= total; b++) bands.push(0);
+    marks.forEach(function (m) { if (m >= 0 && m <= total) bands[m]++; });
+    var questions = u.quiz.map(function (text, i) {
+      var w = wrong[i + 1] || 0;
+      return { n: i + 1, text: text, wrong: w, takers: known, rate: known ? w / known : 0 };
+    });
+    var pass = marks.filter(function (m) { return total && m / total >= 0.5; }).length;
+    return { unit: u, total: total, takers: marks.length, absent: absent, avg: mean(marks), median: median(marks),
+      max: marks.length ? Math.max.apply(null, marks) : 0, min: marks.length ? Math.min.apply(null, marks) : 0,
+      pass: pass, bands: bands, known: known,
+      questions: questions.slice().sort(function (a, b) { return b.rate - a.rate || a.n - b.n; }) };
+  });
 
   // How many of the group were active on each of the last 28 days.
   g.daily = [];
@@ -588,13 +646,15 @@ function fhWriteTabs_(model, choice) {
   const a = tab('Analytics ' + label);
   const headA = ['Roll No', 'Name', 'Class', 'Status', 'Course progress %', 'Programs solved', 'Programs to go', 'Stuck now (programs)',
     'Solved after a struggle', 'Stuck on (lesson and program)', 'Crucibles', 'Quiz, first try %', 'Active minutes',
-    'Days active this week', 'Days active last week', 'Days active in 30 days', 'Last active', 'Sections skipped', 'Make It skipped (lessons)'];
+    'Days active this week', 'Days active last week', 'Days active in 30 days', 'Last active', 'Sections skipped', 'Make It skipped (lessons)']
+    .concat(model.tests.map(function (u) { return u.title + ' (mark)'; }));
   const rowsA = people.map(function (s) {
     const stuckOn = Object.keys(s.ps).filter(function (k) { return s.ps[k].st === 'stuck'; })
       .map(function (k) { const p = progByKey[k]; return p.code + ' ' + p.title; }).join('; ');
     return [s.anon ? 'anonymous' : s.rollNo || s.login, s.name, s.anon ? 'Anonymous' : s.cls || 'Not in a class', s.status, Math.round(s.pct * 100), s.solved, s.toGo, s.stuck, s.hard,
       stuckOn, s.crucibles + ' of ' + s.crucTotal, s.quizPct === null ? '' : Math.round(s.quizPct * 100), Math.round(s.time / 60),
-      s.weeks[0], s.weeks[1], s.d30, s.last ? s.last.slice(0, 10) : 'never', s.skips, s.makeSkip];
+      s.weeks[0], s.weeks[1], s.d30, s.last ? s.last.slice(0, 10) : 'never', s.skips, s.makeSkip]
+      .concat(model.tests.map(function (u) { const x = s.tests[u.id]; return x ? x.score + ' of ' + x.total : s.anon ? '' : 'not sat'; }));
   });
   a.getRange(1, 1).setValue(label + ': students').setFontWeight('bold').setFontSize(14).setFontColor(NAVY);
   a.getRange(2, 1).setValue('Updated ' + stamp + '. ' + g.n + ' students, ' + g.signedUp + ' signed up, ' + g.active7 + ' active this week, average progress '
@@ -736,6 +796,34 @@ function exportClassWorkbook(choice) {
   }
   sheet('Summary', label + ': summary', intro, ['Figure', 'Value'], sum.concat(classRows), [340, 520]);
 
+  // 1b. Class tests: one row per student, the mark of each test (one attempt)
+  if (g.tests.length) {
+    const headX = ['Reg No', 'Name', 'Email / login', 'Class'];
+    g.tests.forEach(function (t) { headX.push(t.unit.title + ' (out of ' + t.total + ')', t.unit.title + ': wrong questions', t.unit.title + ': submitted'); });
+    if (g.tests.length > 1) headX.push('Total (out of ' + g.tests.reduce(function (n, t) { return n + t.total; }, 0) + ')');
+    const rowsX = people.filter(function (s) { return !s.anon; }).map(function (s) {
+      const row = [reg(s), s.name, email(s), cls(s)];
+      let n = 0, any = false;
+      g.tests.forEach(function (t) {
+        const x = s.tests[t.unit.id];
+        if (x) { n += x.score; any = true; }
+        row.push(x ? x.score : 'not sat', x && x.wrong ? (x.wrong.length ? 'Q' + x.wrong.join(', Q') : 'none') : '',
+          x && x.at ? Utilities.formatDate(new Date(x.at), tz, 'd MMM yyyy, h:mm a') : '');
+      });
+      if (g.tests.length > 1) row.push(any ? n : '');
+      return row;
+    });
+    const testNote = g.tests.map(function (t) {
+      return t.unit.title + ': ' + t.takers + ' sat it, ' + t.absent.length + ' not yet' + (t.takers ? ', average ' + Math.round(t.avg * 10) / 10 + ' of ' + t.total + ', highest ' + t.max + ', lowest ' + t.min : '') + '.';
+    }).join(' ');
+    sheet('Class tests', label + ': class test marks', intro + ' ' + testNote, headX, rowsX, [110, 190, 220, 110]).setFrozenColumns(2);
+    const headTQ = ['Test', 'Question no', 'Question', 'Wrong', 'Papers counted', 'Wrong %'];
+    const rowsTQ = [];
+    g.tests.forEach(function (t) { t.questions.forEach(function (q) { rowsTQ.push([t.unit.title, q.n, q.text, q.wrong, q.takers, pct(q.rate)]); }); });
+    const shTQ = sheet('Test questions', label + ': class test questions, most often wrong first', intro + ' Question numbers follow the answer key (students saw them shuffled).', headTQ, rowsTQ, [200, 80, 420]);
+    if (rowsTQ.length) shTQ.getRange(5, 3, rowsTQ.length, 1).setWrap(true);
+  }
+
   // 2. Students: one row per student
   const headS = ['Reg No', 'Name', 'Email / login', 'Class', 'Status', 'Course progress %', 'Lessons covered (80%+)', 'Lessons required',
     'Programs solved', 'Programs switched on', 'Programs to go', 'Stuck now', 'Tried, not solved', 'Solved after a struggle', 'Stuck on (lesson and program)',
@@ -756,7 +844,7 @@ function exportClassWorkbook(choice) {
   shS.setColumnWidth(15, 320);
 
   // 3. Lessons: % of each lesson's programs solved, per student
-  const lessons = model.units.filter(function (u) { return people.some(function (s) { return model.visOf(s.cls).units[u.id]; }); });
+  const lessons = model.units.filter(function (u) { return !u.test && people.some(function (s) { return model.visOf(s.cls).units[u.id]; }); });
   const headL = ['Reg No', 'Name', 'Class'].concat(lessons.map(function (u) { return (u.lesson || u.code) + ' ' + u.title; }));
   const rowsL = people.map(function (s) {
     const vis = model.visOf(s.cls);
@@ -989,6 +1077,7 @@ const CLASS_DASHBOARD_HTML = String.raw`<!doctype html>
     <div class="tiles" id="tiles"></div>
     <div class="tabs" id="tabs">
       <button class="tab on" data-view="students">Students</button>
+      <button class="tab" data-view="tests">Class tests</button>
       <button class="tab" data-view="map">Progress map</button>
       <button class="tab" data-view="programs">Programs</button>
       <button class="tab" data-view="kinds">By exercise type</button>
@@ -1015,7 +1104,7 @@ const CLASS_DASHBOARD_HTML = String.raw`<!doctype html>
 /*FH_SHARED*/
 
 var S = { model:null, group:null, cls:'ALL', view:'students', q:'', open:null, mapMod:'', progMod:'', progOpen:null, detailFilter:'all',
-  sort:{ key:'reg', dir:1 }, psort:{ key:'difficulty', dir:-1 }, asort:{ key:'reg', dir:1 } };
+  sort:{ key:'reg', dir:1 }, psort:{ key:'difficulty', dir:-1 }, asort:{ key:'reg', dir:1 }, tsort:{ key:'reg', dir:1 } };
 var GROUPS = { ALL:'All my classes', NONE:'Not in any class', ANON:'Anonymous visitors', EVERY:'Everyone' };
 var DAY = 86400000;
 function $(id) { return document.getElementById(id); }
@@ -1085,7 +1174,7 @@ function render() {
     [g.stuckPeople, 'stuck on a program now'], [g.certs, 'earned the certificate']
   ].map(function (t) { return '<div class="tile"><div class="n">' + t[0] + '</div><div class="l">' + t[1] + '</div></div>'; }).join('');
   var v = S.view;
-  if (v === 'students') renderStudents(); else if (v === 'map') renderMap(); else if (v === 'programs') renderPrograms();
+  if (v === 'students') renderStudents(); else if (v === 'tests') renderTests(); else if (v === 'map') renderMap(); else if (v === 'programs') renderPrograms();
   else if (v === 'kinds') renderKinds(); else if (v === 'quiz') renderQuiz(); else if (v === 'activity') renderActivity();
   else if (v === 'classes') renderClasses(); else if (v === 'reach') renderReach(); else renderAttention();
 }
@@ -1136,8 +1225,15 @@ function renderDetail() {
     + mins(s.time) + ' active · ' + s.d7 + ' days active this week · last active ' + ago(s.last) + '</div>'
     + '<div class="tabs" style="margin:8px 0 0">' + [['all','Every program'],['open','Not solved yet'],['trouble','Stuck or struggled']].map(function (x) { return '<button class="tab' + (f === x[0] ? ' on' : '') + '" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div><div class="body">';
   var mod = null, any = false;
+  if ((m.tests || []).length && !s.anon) {
+    any = true;
+    h += '<div class="lesson"><div class="lh"><strong>Class tests</strong><span class="small">' + m.tests.map(function (u) {
+      var t = s.tests[u.id];
+      return esc(u.title) + ': ' + (t ? '<strong>' + t.score + ' / ' + t.total + '</strong>' + (t.wrong && t.wrong.length ? ' <span class="muted">(wrong: Q' + t.wrong.join(', Q') + ')</span>' : '') : '<span class="muted">not sat</span>');
+    }).join(' · ') + '</span></div></div>';
+  }
   m.units.forEach(function (u) {
-    if (!vis.units[u.id]) return;
+    if (!vis.units[u.id] || u.test) return;
     var progs = u.programs.filter(function (p) { return vis.progs[p.key]; });
     var rows = progs.map(function (p) { var x = s.ps[p.key]; return { p:p, x:x, st: x ? x.st : 'none' }; }).filter(function (r) {
       return f === 'all' || (f === 'open' && r.st !== 'done' && r.st !== 'hard') || (f === 'trouble' && (r.st === 'stuck' || r.st === 'tried' || r.st === 'hard'));
@@ -1246,6 +1342,65 @@ function renderKinds() {
   $('view').innerHTML = '<div class="card"><table><thead><tr><th>Exercise type</th><th class="num">Programs</th><th class="num">Times started</th><th>Solved</th><th class="num">Median time to solve</th><th class="num">Average tries</th><th class="num">Solved after a struggle</th><th class="num">Stuck or tried</th><th class="num">Opened solution</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
     + '<div class="sub" style="margin:6px 0 14px">Each row adds up every student and every program of that type. The jump from TYPE IT to WRITE IT and MAKE IT shows where the effort really starts.</div>'
     + '<div class="card"><table><thead><tr><th>Module</th><th class="num">Programs</th><th>Solved (all students)</th><th class="num">Struggled</th><th class="num">Stuck or tried</th><th class="num">Average time per solved program</th><th>Most common error</th></tr></thead><tbody>' + mods + '</tbody></table></div>';
+}
+
+// ── Class tests (CA tests: one attempt, marks) ──
+function testName(u) { return u.modShort + ' · ' + u.title; }
+function markTxt(t) { return t ? t.score + ' / ' + t.total : '<span class="muted">not sat</span>'; }
+function renderTests() {
+  var g = S.group, tests = g.tests || [];
+  if (!tests.length) { $('view').innerHTML = '<div class="muted">This course has no class tests.</div>'; return; }
+  var h = '';
+  tests.forEach(function (t) {
+    var u = t.unit, one = function (x) { return (Math.round(x * 10) / 10) + ' / ' + t.total; };
+    var maxBand = Math.max.apply(null, t.bands.concat([1]));
+    var bars = t.bands.map(function (n, m) {
+      return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px" title="' + n + (n === 1 ? ' student' : ' students') + ' scored ' + m + '">'
+        + '<span class="small muted">' + (n || '') + '</span><div style="width:100%;height:' + Math.round(n / maxBand * 80) + 'px;min-height:' + (n ? 3 : 0) + 'px;background:' + (t.total && m / t.total >= 0.5 ? 'var(--good)' : 'var(--warn)') + ';border-radius:3px 3px 0 0"></div>'
+        + '<span class="small">' + m + '</span></div>';
+    }).join('');
+    var q = t.questions.filter(function (x) { return x.wrong; }).map(function (x) {
+      return '<li><strong>' + pctTxt(x.rate) + '</strong> wrong (' + x.wrong + ' of ' + x.takers + ') · <span class="muted small">Q' + x.n + '</span><br>' + esc(x.text) + '</li>';
+    });
+    var absent = t.absent.map(function (s) { return '<li>' + (regOf(s) ? '<span class="muted small">' + esc(regOf(s)) + '</span> ' : '') + '<strong class="pick" data-id="' + esc(s.id) + '" style="text-decoration:underline dotted">' + esc(s.name) + '</strong>' + (s.status === 'Not signed up' ? ' <span class="muted small">not signed up</span>' : '') + '</li>'; });
+    h += '<div class="card pad" style="margin-bottom:14px"><h2>' + esc(testName(u)) + '</h2>'
+      + '<div class="tiles" style="margin:6px 0 10px">' + [
+          [t.takers + ' <span class="small muted">of ' + (t.takers + t.absent.length) + '</span>', 'sat the test'],
+          [t.takers ? one(t.avg) : '–', 'average mark'], [t.takers ? one(t.median) : '–', 'median mark'],
+          [t.takers ? t.max + ' / ' + t.total : '–', 'highest'], [t.takers ? t.min + ' / ' + t.total : '–', 'lowest'],
+          [t.takers ? t.pass + ' <span class="small muted">(' + pctTxt(t.pass / t.takers) + ')</span>' : '–', 'scored half or more']
+        ].map(function (x) { return '<div class="tile"><div class="n">' + x[0] + '</div><div class="l">' + x[1] + '</div></div>'; }).join('') + '</div>'
+      + (t.takers ? '<h3>How the marks spread</h3><div style="display:flex;gap:4px;align-items:flex-end;height:118px;max-width:760px">' + bars + '</div><div class="sub">Number of students at each mark, 0 to ' + t.total + '. Green: half or more.</div>' : '<div class="muted">Nobody in this group has sat this test yet.</div>')
+      + '<div class="cols" style="margin-top:12px"><div><h3>Questions answered wrong most often</h3>'
+      + (q.length ? '<ul class="plain">' + q.join('') + '</ul>' : '<div class="muted">' + (t.known ? 'No wrong answers.' : t.takers ? 'Only the marks reached the Sheet, not which questions were wrong.' : 'No answers recorded yet.') + '</div>')
+      + (t.known && t.known < t.takers ?'<div class="sub" style="margin-top:6px">Counted from ' + t.known + ' of the ' + t.takers + ' papers: for the rest only the mark reached the Sheet.</div>' : '')
+      + '<div class="sub" style="margin-top:6px">Q numbers are the question order in the answer key; every student saw the questions shuffled.</div></div>'
+      + '<div><h3>Not sat yet <span class="muted small">' + t.absent.length + '</span></h3>' + (absent.length ? '<ul class="plain">' + absent.join('') + '</ul>' : '<div class="muted">Everyone in this group has sat it.</div>') + '</div></div></div>';
+  });
+  // Marks of every student, every test, in register order.
+  var cols = [['reg','Reg No'],['name','Student'],['cls','Class']];
+  tests.forEach(function (t, i) { cols.push(['t' + i, esc(t.unit.title), 1]); });
+  if (tests.length > 1) cols.push(['sum', 'Total', 1]);
+  cols.push(['at', 'Submitted']);
+  var outOf = 0; tests.forEach(function (t) { outOf += t.total; });
+  var key = function (s, k) {
+    if (k === 'sum') { var n = 0, any = false; tests.forEach(function (t) { var x = s.tests[t.unit.id]; if (x) { n += x.score; any = true; } }); return any ? n : -1; }
+    if (k === 'at') { var a = ''; tests.forEach(function (t) { var x = s.tests[t.unit.id]; if (x && x.at > a) a = x.at; }); return a; }
+    if (/^t\d+$/.test(k)) { var x = s.tests[tests[Number(k.slice(1))].unit.id]; return x ? x.score : -1; }
+    return s[k];
+  };
+  var rows = sortBy(shown().filter(function (s) { return !s.anon; }), S.tsort, key).map(function (s) {
+    var sum = key(s, 'sum'), at = key(s, 'at');
+    return '<tr class="pick" data-id="' + esc(s.id) + '"><td class="small">' + esc(regOf(s)) + '</td><td>' + nameCell(s, true) + '</td><td>' + esc(s.cls || '–') + '</td>'
+      + tests.map(function (t) { var x = s.tests[t.unit.id]; return '<td class="num">' + (x ? '<span class="st ' + (x.pct >= 0.5 ? 'done' : 'hard') + '">' + markTxt(x) + '</span>' : markTxt(null)) + '</td>'; }).join('')
+      + (tests.length > 1 ? '<td class="num">' + (sum >= 0 ? '<strong>' + sum + ' / ' + outOf + '</strong>' : '<span class="muted">–</span>') + '</td>' : '')
+      + '<td class="small">' + (at ? esc(new Date(at).toLocaleString(undefined, { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' })) : '<span class="muted">–</span>') + '</td></tr>';
+  }).join('');
+  h += '<div class="card pad" style="padding-bottom:4px"><h2>Marks</h2></div><div class="card" style="max-height:470px;border-top:0;border-radius:0 0 10px 10px"><table><thead>' + head(cols, S.tsort) + '</thead><tbody>'
+    + (rows || '<tr><td colspan="' + cols.length + '" class="muted">No students match.</td></tr>') + '</tbody></table></div>'
+    + '<div class="sub" style="margin-top:6px">Each test has one attempt. Marks show even after you switch the test off for the class. Export to Excel adds a "Class tests" sheet with these marks.</div>';
+  $('view').innerHTML = h;
+  bindSort(S.tsort); bindPick();
 }
 
 // ── Quiz and errors ──

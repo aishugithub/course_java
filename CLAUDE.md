@@ -224,6 +224,14 @@ The approved design:
 - Questions live in `const quiz = [...]` (double-quoted `q:`) so the manifest picks them up. The answer
   key was checked in the preview: every Test 2 program run through the engine, every Test 1 option
   compiled (`export const QUESTIONS` exists for that check).
+- **Test analytics (2026-12-19):** `ClassDashboard.gs` has a **Class tests** tab (marks per student, average,
+  median, spread, who has not sat it, most-wrong questions), a "Class tests" and "Test questions" sheet in
+  Export to Excel, and a mark column per test in the "Analytics <class>" tabs. A unit is a test when the
+  manifest says `test: true` (vite.config.js) or its module id is `CA<n>`. Mark = Progress record
+  `<unitId>@test:XofY`, else the `quiz_result` event; wrong questions from the event. Marks show even when
+  the test module is switched off again; tests are kept out of "Quiz, first try". Tests:
+  `node tools/test-class-tests.cjs` (`... out.html` writes a preview of the dashboard page with fake data).
+  Goes live only when Aishu pastes the new `ClassDashboard.gs` and reloads the Sheet.
 
 ## Deploy bundle waiting for Aishu (as of 2026-12-17)
 
