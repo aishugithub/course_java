@@ -12,7 +12,12 @@
 //    Key    M:<moduleId>   a module         (M:M4)
 //           U:<unitId>     a lesson         (U:Unit4_2)
 //           S:<unitId>:<n> one page (tab) of a lesson, n counted from 1 (S:Unit4_2:3)
-//    Class  ALL, or a class from a roster tab (E01). A class row beats an ALL row.
+//           R:<unitId>     the review of a class test, open to students who
+//                          took it (default off; Class tests tab of the console)
+//    Class  ALL, a class from a roster tab (E01), or ONE student: their roll
+//           number as the roster holds it (Class tests tab). A student row
+//           beats a class row, and a class row beats an ALL row. A student row
+//           that opens a lesson opens it even when its module is off for the class.
 //    State  on / off. With no row an item is on, except items marked
 //           defaultOff in the course config (the lab), which stay off until
 //           switched on.
@@ -21,7 +26,7 @@
 
 const VIS_SHEET = 'Visibility';
 const VIS_HEADERS = ['Key', 'Class', 'State', 'ChangedAt'];
-const VIS_KEY_RE = /^(M:[A-Za-z0-9_.-]+|U:[A-Za-z0-9_.-]+|S:[A-Za-z0-9_.-]+:\d{1,3})$/;
+const VIS_KEY_RE = /^(M:[A-Za-z0-9_.-]+|U:[A-Za-z0-9_.-]+|R:[A-Za-z0-9_.-]+|S:[A-Za-z0-9_.-]+:\d{1,3})$/;
 
 function visibilitySheet_() {
   return sheetWithHeader(VIS_SHEET, VIS_HEADERS);   // sheetWithHeader is in Code.gs
@@ -51,13 +56,27 @@ function visibilityRows_() {
 // ------------------------------------------------------------
 function handleGetVisibility(body) {
   const login = body && body.token ? sessionRollNo(body.token) : null;
-  const cls = login ? classOfLogin(login) : '';
-  const states = {};
+  const me = login ? rosterFind(login) : null;
+  const cls = me ? me.cls : '';
+  const ids = me ? studentIds_(me) : [];
+  const states = {}, own = {};
   const rows = visibilityRows_();
   rows.forEach(function (r) { if (r.cls.toUpperCase() === 'ALL') states[r.key] = r.state; });
   if (cls) rows.forEach(function (r) { if (r.cls === cls) states[r.key] = r.state; });
-  return { success: true, cls: cls, states: states };
+  // Rows for this one student (Class tests tab): on top, and listed apart in
+  // `own`, because a student row opens a lesson even inside a closed module.
+  if (ids.length) rows.forEach(function (r) { if (ids.indexOf(r.cls.toLowerCase()) !== -1) { states[r.key] = r.state; own[r.key] = r.state; } });
+  return { success: true, cls: cls, states: states, own: own };
 }
+
+// The names a student row may carry in the Class column: the roster's roll
+// number and other login, lower case.
+function studentIds_(s) {
+  return [s.rollNo, s.otherLogin].map(function (x) { return String(x || '').trim().toLowerCase(); }).filter(String);
+}
+// The one name the console writes for a student: the roster's roll number
+// (or the other login when the roster row has no roll number).
+function studentKey_(s) { return String(s.rollNo || s.otherLogin || '').trim(); }
 
 // ------------------------------------------------------------
 // The console's server calls.
@@ -90,6 +109,11 @@ function adminSaveSiteUrl(url) {
 function saveVisibility(changes) {
   if (!Array.isArray(changes) || !changes.length) return JSON.stringify(visibilityRows_());
   const classes = rosterClasses();
+  let students = null;   // read only when a change names a student
+  const isStudent = function (cls) {
+    students = students || rosterStudents().map(studentKey_).map(function (x) { return x.toLowerCase(); });
+    return students.indexOf(cls.toLowerCase()) !== -1;
+  };
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -105,7 +129,7 @@ function saveVisibility(changes) {
       const cls = String(c.cls || 'ALL').trim();
       const state = String(c.state || '').trim().toLowerCase();
       if (!VIS_KEY_RE.test(key)) throw new Error('Not a valid switch: ' + key);
-      if (cls !== 'ALL' && classes.indexOf(cls) === -1) throw new Error('There is no roster tab for the class ' + cls + '.');
+      if (cls !== 'ALL' && classes.indexOf(cls) === -1 && !isStudent(cls)) throw new Error('There is no roster tab for the class ' + cls + ', and no student with that roll number on a roster.');
       if (state && state !== 'on' && state !== 'off') throw new Error('A switch is on or off, not ' + state + '.');
       const id = key + '|' + cls;
       if (where[id] !== undefined) {
@@ -122,7 +146,156 @@ function saveVisibility(changes) {
   } finally {
     lock.releaseLock();
   }
+  // Publishing a review: fill in the answers of students who took the test
+  // before the site kept them (see testAnswersBackfill_).
+  changes.forEach(function (c) {
+    const m = /^R:(.+)$/.exec(String(c.key || '').trim());
+    if (m && String(c.state || '').toLowerCase() === 'on') { try { testAnswersBackfill_(m[1]); } catch (e) { /* the review still opens */ } }
+  });
   return JSON.stringify(visibilityRows_());
+}
+
+// ------------------------------------------------------------
+// Class tests (TestShell.jsx): who may sit a test, retests, the review.
+//
+// Progress records of a class test, per student (UnitId column):
+//   <unitId>@test:<score>of<total>     attempt 1, saved by the site on submit
+//   <unitId>@test<k>:<score>of<total>  attempt k (k = 2, 3, ...) after a retest
+//   <unitId>@ans:<answers>             the answers of attempt 1 (@ans<k>: attempt k),
+//        one character per question in the paper's own order: the option
+//        picked (0 = first), - none, c right / x wrong (option not known:
+//        filled in from the quiz_result event, testAnswersBackfill_)
+//   <unitId>@retest:<k>                the teacher allowed attempt k+1
+// The mark that counts is the one of the latest attempt taken.
+// ------------------------------------------------------------
+const TEST_REC_RE = /^(.+?)@(test|ans|retest)(\d*):(.*)$/;
+
+// Every class-test record of one test: { login: { courseId, test:{k:{score,total,at}}, ans:{k:str}, retest:k } }
+function testRecords_(unitId) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Progress');
+  const out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(function (r) {
+    const m = TEST_REC_RE.exec(String(r[2]));
+    if (!m || m[1] !== unitId) return;
+    const login = String(r[0]).trim();
+    const o = out[login] = out[login] || { courseId: String(r[1]), test: {}, ans: {}, retest: 0 };
+    const at = r[3] ? new Date(r[3]).toISOString() : '';
+    if (m[2] === 'retest') { o.retest = Math.max(o.retest, Number(m[4]) || 0); return; }
+    const k = Number(m[3]) || 1;
+    if (m[2] === 'ans') { o.ans[k] = m[4]; return; }
+    const sc = /^(\d+)of(\d+)$/.exec(m[4]);
+    if (sc && (!o.test[k] || at < o.test[k].at)) o.test[k] = { score: Number(sc[1]), total: Number(sc[2]), at: at };
+  });
+  return out;
+}
+
+function regCmp_(a, b) {
+  return String(a.rollNo || a.otherLogin).localeCompare(String(b.rollNo || b.otherLogin), undefined, { numeric: true, sensitivity: 'base' });
+}
+
+// The console's Class tests tab: every roster student, in register order,
+// with their attempts at this test.
+function adminTestData(unitId) {
+  unitId = String(unitId || '').trim();
+  if (!/^[A-Za-z0-9_.-]+$/.test(unitId)) throw new Error('Not a test: ' + unitId);
+  const roster = rosterStudents();
+  const recs = testRecords_(unitId);
+  const byKey = {};
+  Object.keys(recs).forEach(function (login) {
+    const s = rosterFind(login, roster);
+    if (!s) return;
+    const key = studentKey_(s), o = recs[login], b = byKey[key] = byKey[key] || { test: {}, ans: {}, retest: 0 };
+    Object.keys(o.test).forEach(function (k) { if (!b.test[k] || o.test[k].at < b.test[k].at) b.test[k] = o.test[k]; });
+    Object.keys(o.ans).forEach(function (k) { b.ans[k] = o.ans[k]; });
+    b.retest = Math.max(b.retest, o.retest);
+  });
+  const students = roster.slice().sort(regCmp_).map(function (s) {
+    const key = studentKey_(s), b = byKey[key] || { test: {}, ans: {}, retest: 0 };
+    const attempts = Object.keys(b.test).map(Number).sort(function (x, y) { return x - y; })
+      .map(function (k) { return { k: k, score: b.test[k].score, total: b.test[k].total, at: b.test[k].at }; });
+    return { key: key, rollNo: s.rollNo, name: s.name, cls: s.cls, allowed: b.retest + 1, attempts: attempts };
+  });
+  return JSON.stringify({ unitId: unitId, students: students, rows: visibilityRows_() });
+}
+
+// "Allow a retest": the student gets one more attempt (a new, empty paper on
+// every computer) and the test is opened for them alone. Their earlier mark
+// stays in the Progress tab; the new attempt's mark replaces it on the dashboard.
+function adminAllowRetest(unitId, key) {
+  unitId = String(unitId || '').trim();
+  key = String(key || '').trim();
+  const roster = rosterStudents();
+  const s = rosterFind(key, roster);
+  if (!s) throw new Error('No student ' + key + ' on a roster.');
+  const recs = testRecords_(unitId);
+  let login = '', courseId = '', retest = 0, taken = {};
+  Object.keys(recs).forEach(function (l) {
+    if (rosterFind(l, roster) !== s) return;
+    const o = recs[l];
+    if (!login || Object.keys(o.test).length) { login = l; courseId = o.courseId; }
+    retest = Math.max(retest, o.retest);
+    Object.keys(o.test).forEach(function (k) { taken[k] = true; });
+  });
+  const allowed = retest + 1;
+  if (!taken[allowed]) {
+    throw new Error(s.name + ' (' + studentKey_(s) + ') has not taken attempt ' + allowed + ' yet. Tick them under "Who can take the test" instead.');
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Progress')
+      .appendRow([login, courseId, unitId + '@retest:' + allowed, new Date().toISOString()]);
+  } finally {
+    lock.releaseLock();
+  }
+  saveVisibility([{ key: 'U:' + unitId, cls: studentKey_(s), state: 'on' }]);
+  return adminTestData(unitId);
+}
+
+// Students who took the test before the site saved their answers have only
+// their mark and the quiz_result event (which questions were wrong). When a
+// review is published, each such attempt gets an @ans record made from that
+// event: c for a right answer, x for a wrong one. The site shows the exact
+// option where the student's own browser still has it.
+function testAnswersBackfill_(unitId) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ev = ss.getSheetByName('Events');
+  const recs = testRecords_(unitId);
+  const need = [];
+  Object.keys(recs).forEach(function (login) {
+    const o = recs[login];
+    Object.keys(o.test).forEach(function (k) { if (!o.ans[k]) need.push({ login: login, k: Number(k), rec: o.test[k], courseId: o.courseId }); });
+  });
+  if (!need.length || !ev || ev.getLastRow() < 2) return 0;
+  const events = {};   // login -> [detail objects], oldest first
+  ev.getRange(2, 1, ev.getLastRow() - 1, 7).getValues().forEach(function (r) {
+    if (String(r[3]) !== 'quiz_result' || String(r[5]) !== unitId) return;
+    let d = null;
+    try { d = JSON.parse(String(r[6] || '')); } catch (e) { return; }
+    if (!d || !(Number(d.total) > 0)) return;
+    const login = String(r[2]).trim();
+    (events[login] = events[login] || []).push(d);
+  });
+  const rows = [];
+  need.forEach(function (n) {
+    // The latest event with this attempt's mark.
+    const list = (events[n.login] || []).filter(function (d) { return Number(d.score) === n.rec.score && Number(d.total) === n.rec.total; });
+    const d = list[list.length - 1];
+    if (!d) return;
+    let str = '';
+    if (typeof d.ans === 'string' && d.ans.length === n.rec.total) str = d.ans;
+    else {
+      const wrong = (Array.isArray(d.wrong) ? d.wrong : []).map(Number);
+      for (let i = 1; i <= n.rec.total; i++) str += wrong.indexOf(i) !== -1 ? 'x' : 'c';
+    }
+    rows.push([n.login, n.courseId, unitId + '@ans' + (n.k > 1 ? n.k : '') + ':' + str, new Date().toISOString()]);
+  });
+  if (rows.length) {
+    const pr = ss.getSheetByName('Progress');
+    pr.getRange(pr.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
+  }
+  return rows.length;
 }
 
 // The "Reset a student's password" box. Passwords.gs (teacherResetPassword)
@@ -186,6 +359,14 @@ const ADMIN_CONSOLE_HTML = String.raw`<!doctype html>
   button.act { font:inherit; padding:8px 16px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; font-weight:600; }
   button.act.light { background:var(--card); color:var(--ink); border-color:var(--border); }
   #status { font-size:12.5px; color:var(--soft); }
+  table.stu { width:100%; border-collapse:collapse; font-size:13.5px; }
+  table.stu th { text-align:left; font-size:12px; color:var(--soft); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--border); background:#FBFAF6; }
+  table.stu td { padding:7px 10px; border-top:1px solid var(--border); vertical-align:middle; }
+  table.stu tr.changed td { background:#FFF7E8; }
+  table.stu input[type=checkbox] { width:17px; height:17px; cursor:pointer; }
+  .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:12px 14px; }
+  .mark { font-weight:700; } .mark.low { color:var(--bad); } .mark.ok { color:var(--good); }
+  .warnbox { background:#FFF7E8; border:1px solid var(--amber); border-radius:10px; padding:10px 14px; margin:10px 0; font-size:13px; color:var(--ink); }
 </style></head>
 <body><div class="wrap">
   <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
@@ -195,13 +376,15 @@ const ADMIN_CONSOLE_HTML = String.raw`<!doctype html>
   <div id="app" style="display:none">
     <div class="tabs">
       <button class="tab on" data-view="vis">What students see</button>
+      <button class="tab" data-view="tests">Class tests</button>
       <button class="tab" data-view="pw">Reset a password</button>
     </div>
     <div id="view"></div>
   </div>
 </div>
 <script>
-var S = { data:null, manifest:null, view:'vis', cls:'ALL', open:{}, busy:false };
+var S = { data:null, manifest:null, view:'vis', cls:'ALL', open:{}, busy:false,
+          tu:'', tcls:'', tdata:{}, pend:{}, sure:'', tbusy:false };
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 function problem(html) { $('problem').innerHTML = html; }
@@ -330,7 +513,145 @@ function renderPw() {
   };
 }
 
-function render() { if (S.view === 'vis') renderVis(); else renderPw(); }
+// ── Class tests: who may sit a test, retests, the review ──
+function testUnits() {
+  var out = [];
+  (S.manifest.modules || []).forEach(function (mod) {
+    mod.units.forEach(function (u) { if (u.test || /^CA\d+$/.test(mod.moduleId)) out.push({ u:u, mod:mod }); });
+  });
+  return out;
+}
+// A switch for one class: its own row, else the All classes row, else the default.
+function classState(key, defaultOff, cls) {
+  var c = cls ? rowFor(key, cls) : null; if (c) return c.state === 'on';
+  var a = rowFor(key, 'ALL'); if (a) return a.state === 'on';
+  return !defaultOff;
+}
+function ownRow(key, stu) {
+  var rows = S.data.rows, k = String(stu).toLowerCase();
+  for (var i = 0; i < rows.length; i++) if (rows[i].key === key && rows[i].cls.toLowerCase() === k) return rows[i];
+  return null;
+}
+function fmtAt(iso) {
+  if (!iso) return '';
+  var d = new Date(iso); if (isNaN(d)) return '';
+  var mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+  return d.getDate() + ' ' + mon + ', ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+}
+function loadTest(unitId, then) {
+  S.tbusy = true; status('Reading the test records…'); render();
+  google.script.run.withSuccessHandler(function (json) {
+    var d = JSON.parse(json); S.tdata[unitId] = d.students; S.data.rows = d.rows; S.tbusy = false;
+    status('Changes reach a student the next time they open or refresh the course.'); if (then) then(); render();
+  }).withFailureHandler(function (e) { S.tbusy = false; status(''); problem('<div class="err">' + esc(e.message) + '</div>'); render(); })
+    .adminTestData(unitId);
+}
+function renderTests() {
+  var tests = testUnits(), classes = S.data.classes;
+  if (!tests.length) { $('view').innerHTML = '<div class="note">This course has no class tests.</div>'; return; }
+  if (!classes.length) { $('view').innerHTML = '<div class="note">Class tests are opened student by student from the class roster tabs, and there are none yet. Use the menu <strong>Foothold → Add a class roster tab</strong> first.</div>'; return; }
+  if (!S.tu || !tests.some(function (t) { return t.u.unitId === S.tu; })) { S.tu = tests[0].u.unitId; S.pend = {}; }
+  if (classes.indexOf(S.tcls) === -1) { S.tcls = classes[0]; S.pend = {}; }
+  var t = tests.filter(function (x) { return x.u.unitId === S.tu; })[0], u = t.u, mod = t.mod;
+  var html = '<div class="tabs" style="margin-top:0"><span class="small" style="color:var(--soft);margin-right:4px">Test:</span>'
+    + tests.map(function (x) { return '<button class="tab' + (x.u.unitId === S.tu ? ' on' : '') + '" data-tu="' + esc(x.u.unitId) + '">' + esc(x.u.title) + '</button>'; }).join('')
+    + '</div><div class="tabs" style="margin-top:0"><span class="small" style="color:var(--soft);margin-right:4px">Class:</span>'
+    + classes.map(function (c) { return '<button class="tab' + (S.tcls === c ? ' on' : '') + '" data-tcls="' + esc(c) + '">Class ' + esc(c) + '</button>'; }).join('') + '</div>';
+  var list = S.tdata[u.unitId];
+  if (!list) { $('view').innerHTML = html + '<div class="note">Reading the test records…</div>'; bindTests(); if (!S.tbusy) loadTest(u.unitId); return; }
+  var mine = list.filter(function (s) { return s.cls === S.tcls; });
+  var classOpen = classState('M:' + mod.moduleId, mod.defaultOff, S.tcls) && classState('U:' + u.unitId, u.defaultOff, S.tcls);
+  var taken = mine.filter(function (s) { return s.attempts.length; }).length;
+  var reviewOn = classState('R:' + u.unitId, true, S.tcls);
+  var busy = S.busy || S.tbusy;
+
+  // The review
+  html += '<div class="card pad" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'
+    + '<div style="flex:1;min-width:260px"><h2 style="margin:0">Review for class ' + esc(S.tcls) + '</h2>'
+    + '<div class="sub">' + taken + ' of ' + mine.length + ' students in this class have taken this test.</div></div>'
+    + '<span class="state">' + (reviewOn ? 'On' : 'Off') + '</span><button class="sw' + (reviewOn ? ' on' : '') + '"' + (busy ? ' disabled' : '') + ' id="revSw" title="' + (reviewOn ? 'Hide the review again' : 'Publish the review') + '"><i></i></button></div>'
+    + '<div class="sub" style="margin-top:8px">' + (reviewOn
+      ? '<strong>Published.</strong> Each student of class ' + esc(S.tcls) + ' who took the test sees every question with the right answer, their own answer, and whether it was correct. Students who have not taken it see nothing.'
+      : 'Not published. Students see only their score. Publish once everyone who will sit the test has taken it: after that, every student who took it sees the right answers.') + '</div>'
+    + (!reviewOn && taken < mine.length ? '<div class="warnbox">' + (mine.length - taken) + ' student' + (mine.length - taken === 1 ? ' has' : 's have') + ' not taken the test yet. Once the review is out, the answers can travel to them.</div>' : '')
+    + '</div>';
+
+  // Who may sit it
+  var changed = Object.keys(S.pend).length;
+  html += '<div class="card"><div class="bar"><h2 style="margin:0;flex:1;min-width:200px">Who can take the test</h2>'
+    + '<button class="act light" id="selAll"' + (busy ? ' disabled' : '') + '>Select all</button>'
+    + '<button class="act light" id="selNone"' + (busy ? ' disabled' : '') + '>Clear all</button>'
+    + '<button class="act" id="saveStu"' + (busy || !changed ? ' disabled' : '') + '>Save' + (changed ? ' (' + changed + ' change' + (changed === 1 ? '' : 's') + ')' : '') + '</button>'
+    + (changed ? '<button class="linkbtn" id="undoStu">Undo changes</button>' : '') + '</div>'
+    + '<div class="sub" style="padding:0 14px 10px">A tick opens this test for that student, even when the ' + esc(mod.title) + ' module is switched off for the class. '
+    + 'Untick to close it. Students without a setting of their own follow the class switches in "What students see": for class ' + esc(S.tcls) + ' the test is <strong>' + (classOpen ? 'open' : 'closed') + '</strong> there.</div>';
+  if (!mine.length) html += '<div class="note" style="margin:0 14px 14px">The roster tab for class ' + esc(S.tcls) + ' has no students.</div>';
+  else {
+    html += '<table class="stu"><tr><th style="width:40px"></th><th>Roll No</th><th>Name</th><th>Mark</th><th>Setting</th><th></th></tr>';
+    mine.forEach(function (s) {
+      var own = ownRow('U:' + u.unitId, s.key);
+      var open = own ? own.state === 'on' : classOpen;
+      var shown = S.pend[s.key] !== undefined ? S.pend[s.key] : open;
+      var last = s.attempts[s.attempts.length - 1];
+      var mark = '<span class="muted">Not taken</span>';
+      if (last) {
+        mark = '<span class="mark ' + (last.score * 2 >= last.total ? 'ok' : 'low') + '">' + last.score + ' / ' + last.total + '</span>'
+          + (last.k > 1 ? ' <span class="tag">retest</span>' : '') + ' <span class="tag">' + esc(fmtAt(last.at)) + '</span>';
+        if (s.attempts.length > 1) mark += '<div class="tag">earlier: ' + s.attempts.slice(0, -1).map(function (a) { return a.score + ' / ' + a.total; }).join(', ') + '</div>';
+      }
+      if (last && s.allowed > last.k) mark += '<div class="tag set">retest allowed, not taken yet</div>';
+      var act = '';
+      if (last && last.k === s.allowed) {
+        act = S.sure === s.key
+          ? '<span class="small">Give ' + esc(s.name || s.key) + ' a new attempt?</span> <button class="act" data-retest="' + esc(s.key) + '"' + (busy ? ' disabled' : '') + '>Yes</button> <button class="linkbtn" data-nosure="1">No</button>'
+          : '<button class="linkbtn" data-sure="' + esc(s.key) + '"' + (busy ? ' disabled' : '') + '>Allow a retest</button>';
+      }
+      html += '<tr' + (S.pend[s.key] !== undefined ? ' class="changed"' : '') + '><td><input type="checkbox" data-stu="' + esc(s.key) + '"' + (shown ? ' checked' : '') + (busy ? ' disabled' : '') + '></td>'
+        + '<td class="code" style="font-size:12.5px">' + esc(s.rollNo || s.key) + '</td><td>' + esc(s.name) + '</td><td>' + mark + '</td>'
+        + '<td><span class="tag' + (own ? ' set' : '') + '">' + (own ? 'this student' : 'class') + '</span></td><td style="white-space:nowrap">' + act + '</td></tr>';
+    });
+    html += '</table>';
+    var owned = mine.filter(function (s) { return ownRow('U:' + u.unitId, s.key); }).length;
+    html += '<div class="bar"><span class="sub" style="flex:1">"Allow a retest" gives a student a fresh, empty paper and opens the test for them alone. Their new mark replaces the earlier one (the earlier one stays in the Progress tab). A student who saw the published review has seen the answers.</span>'
+      + (owned ? '<button class="linkbtn" id="dropOwn"' + (busy ? ' disabled' : '') + '>Remove the ' + owned + ' student setting' + (owned === 1 ? '' : 's') + ' (follow the class switch)</button>' : '') + '</div>';
+  }
+  html += '</div>';
+  $('view').innerHTML = html;
+  bindTests(mine, u, classOpen);
+}
+function bindTests(mine, u, classOpen) {
+  each('[data-tu]', function (b) { b.onclick = function () { S.tu = b.getAttribute('data-tu'); S.pend = {}; S.sure = ''; problem(''); render(); }; });
+  each('[data-tcls]', function (b) { b.onclick = function () { S.tcls = b.getAttribute('data-tcls'); S.pend = {}; S.sure = ''; problem(''); render(); }; });
+  if (!mine) return;
+  var openNow = function (s) { var own = ownRow('U:' + u.unitId, s.key); return own ? own.state === 'on' : classOpen; };
+  var setPend = function (s, v) { if (v === openNow(s)) delete S.pend[s.key]; else S.pend[s.key] = v; };
+  each('[data-stu]', function (c) { c.onchange = function () { var k = c.getAttribute('data-stu'); mine.forEach(function (s) { if (s.key === k) setPend(s, c.checked); }); render(); }; });
+  if ($('selAll')) $('selAll').onclick = function () { mine.forEach(function (s) { setPend(s, true); }); render(); };
+  if ($('selNone')) $('selNone').onclick = function () { mine.forEach(function (s) { setPend(s, false); }); render(); };
+  if ($('undoStu')) $('undoStu').onclick = function () { S.pend = {}; render(); };
+  if ($('saveStu')) $('saveStu').onclick = function () {
+    var changes = Object.keys(S.pend).map(function (k) { return { key:'U:' + u.unitId, cls:k, state: S.pend[k] ? 'on' : 'off' }; });
+    S.pend = {}; save(changes);
+  };
+  if ($('dropOwn')) $('dropOwn').onclick = function () {
+    S.pend = {}; save(mine.filter(function (s) { return ownRow('U:' + u.unitId, s.key); }).map(function (s) { return { key:'U:' + u.unitId, cls:ownRow('U:' + u.unitId, s.key).cls, state:'' }; }));
+  };
+  if ($('revSw')) $('revSw').onclick = function () {
+    problem(''); save([{ key:'R:' + u.unitId, cls:S.tcls, state: classState('R:' + u.unitId, true, S.tcls) ? 'off' : 'on' }]);
+  };
+  each('[data-sure]', function (b) { b.onclick = function () { S.sure = b.getAttribute('data-sure'); render(); }; });
+  each('[data-nosure]', function (b) { b.onclick = function () { S.sure = ''; render(); }; });
+  each('[data-retest]', function (b) { b.onclick = function () {
+    var k = b.getAttribute('data-retest'); S.sure = ''; S.tbusy = true; status('Giving a new attempt…'); render();
+    google.script.run.withSuccessHandler(function (json) {
+      var d = JSON.parse(json); S.tdata[u.unitId] = d.students; S.data.rows = d.rows; S.tbusy = false;
+      status('Done. ' + k + ' gets a new, empty paper the next time they open or refresh the course.'); render();
+    }).withFailureHandler(function (e) { S.tbusy = false; status(''); problem('<div class="err">' + esc(e.message) + '</div>'); render(); })
+      .adminAllowRetest(u.unitId, k);
+  }; });
+}
+
+function render() { if (S.view === 'vis') renderVis(); else if (S.view === 'tests') renderTests(); else renderPw(); }
 function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
 each('.tabs .tab[data-view]', function (b) {
   b.onclick = function () { S.view = b.getAttribute('data-view'); each('.tab[data-view]', function (x) { x.className = 'tab' + (x === b ? ' on' : ''); }); problem(''); render(); };

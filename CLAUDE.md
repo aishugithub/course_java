@@ -68,6 +68,15 @@ only keys a beginner can find and see clearly.
   line is long or symbol-heavy and is not the point of the lesson, leave it
   pre-filled instead of in `typeLines`.
 
+## Finishing a task: commit, push, deploy (Aishu, 2026-12-19)
+
+When a piece of work is finished and its checks pass, **commit it and push it to `main` without asking**:
+the push deploys the site (GitHub Pages workflow). Do not end with "Shall I push?". Only hold back when
+Aishu says so for that task. Then check that the deploy workflow run succeeded and say so.
+The Apps Script part stays Aishu's: list the `.gs` files she must paste and deploy as a new version.
+Commit only the files of the task (never stray files such as Office `~$` lock files), with no Claude
+attribution (see the global rules).
+
 ## Before every push
 
 Run `selfTest(unitId)` for each changed lesson and `renderCheck([...])` in the
@@ -232,6 +241,28 @@ The approved design:
   the test module is switched off again; tests are kept out of "Quiz, first try". Tests:
   `node tools/test-class-tests.cjs` (`... out.html` writes a preview of the dashboard page with fake data).
   Goes live only when Aishu pastes the new `ClassDashboard.gs` and reloads the Sheet.
+
+## Class tests: review, per-student opening, retests (built 2026-12-19)
+
+- **Admin console → Class tests tab** (`Admin.gs`): pick a test and a class. "Review for class X" switch
+  (Visibility key `R:<unitId>`, per class, default off). "Who can take the test": the class's roster in
+  register order, tick boxes, Select all / Clear all / Save, mark per student, "Allow a retest".
+- **Student rows in the Visibility tab:** the Class column may hold one student's roster roll number. A
+  student row beats the class row; `getVisibility` also returns them as `own`, and `visibility.js` lets an
+  own `U:` row open (or close) a lesson by itself, even inside a module that is off for the class. A test
+  whose review is published stays on the dashboard (`unitShown`); `testOpen` / `reviewPublished` for TestShell.
+- **Progress records** (`src/kit/testAttempts.js`, `Admin.gs` header comment): `<unitId>@test<k>:XofY`
+  (k empty for attempt 1), `<unitId>@ans<k>:<one char per question: option index, -, c, x>`,
+  `<unitId>@retest:<k>`. The latest attempt's mark counts (ClassDashboard.gs, console). The site saves
+  `@ans` right after the mark; quiz_result detail now carries `ans` and `attempt`. Device key for attempt
+  k > 1: `fh-test:<login>:<unitId>:try<k>`.
+- **Tests sat before 2026-12-19** have no `@ans`: publishing a review runs `testAnswersBackfill_`
+  (c / x from the quiz_result event); a student's own browser uploads the exact options once if its
+  score matches. Review then shows right/wrong per question and the right answer.
+- Tests: `node tools/test-test-access.cjs` (29 checks). Checked in the preview with a stand-in backend:
+  own row opens Test 1 only, submit saves mark + answers, review appears on publish, c/x review, retest.
+- Goes live when Aishu pastes **Admin.gs** and **ClassDashboard.gs** (no new file, no Code.gs change) and
+  the site is pushed. Old backend: no `own`, no `R:`; the site behaves as before (no review shown).
 
 ## Deploy bundle waiting for Aishu (as of 2026-12-17)
 

@@ -157,8 +157,8 @@ function fhRaw_() {
     } else if (type === 'quiz_result' && d && Number(d.total) > 0) {
       const res = { score: Number(d.score) || 0, total: Number(d.total), wrong: Array.isArray(d.wrong) ? d.wrong.slice(0, 50).map(Number) : [] };
       const q = u.quiz[unit];
-      if (!q) u.quiz[unit] = { first: res, best: res.score, n: 1 };
-      else { q.n += 1; q.best = Math.max(q.best, res.score); }
+      if (!q) u.quiz[unit] = { first: res, last: res, best: res.score, n: 1 };
+      else { q.n += 1; q.best = Math.max(q.best, res.score); q.last = res; }
     }
   });
 
@@ -365,24 +365,30 @@ function fhAnalyse_(raw, manifest) {
     var dayIdx = Object.keys(e.days).map(function (d) { return Math.round((todayT - Date.parse(d)) / DAY); });
     dayIdx.forEach(function (i) { if (i >= 0 && i < 28) weeks[Math.floor(i / 7)]++; if (i >= 0 && i < 30) d30++; });
     for (var i = 27; i >= 0; i--) strip += dayIdx.indexOf(i) !== -1 ? '1' : '0';
-    // Class tests (one attempt each). The mark comes from the Progress record
-    // "<unitId>@test:<score>of<total>" the site saves on submit; the wrong
-    // questions from the quiz_result event. Either one alone is enough. Shown
-    // whether or not the test is switched on for the class today: a test is
-    // usually switched off again once the class has sat it.
+    // Class tests (one attempt each, more when the teacher allows a retest:
+    // Admin.gs). The mark comes from the Progress record
+    // "<unitId>@test<k>:<score>of<total>" the site saves on submit (k empty for
+    // the first attempt); the latest attempt counts. The wrong questions come
+    // from the quiz_result event of that attempt. Either one alone is enough.
+    // Shown whether or not the test is switched on for the class today: a test
+    // is usually switched off again once the class has sat it.
     var tests = {};
     testUnits.forEach(function (u) {
-      var rec = null;
+      var rec = null, earlier = [], retest = false;
       Object.keys(have).forEach(function (k) {
-        var m = /^(.+)@test:(\d+)of(\d+)$/.exec(k);
+        if (k.indexOf(u.id + '@retest:') === 0) retest = true;
+        var m = /^(.+)@test(\d*):(\d+)of(\d+)$/.exec(k);
         if (!m || m[1] !== u.id) return;
         var at = have[k] !== '1' ? have[k] : '';
-        if (!rec || (at && (!rec.at || at < rec.at))) rec = { score: Number(m[2]), total: Number(m[3]), at: at };
+        var r = { score: Number(m[3]), total: Number(m[4]), at: at, attempt: Number(m[2]) || 1 };
+        if (!rec || r.attempt > rec.attempt || (r.attempt === rec.attempt && at && (!rec.at || at < rec.at))) { if (rec && rec.attempt < r.attempt) earlier.push(rec); rec = r; }
+        else if (r.attempt < rec.attempt) earlier.push(r);
       });
       var q = e.quiz[u.id];
-      if (!rec && q) rec = { score: q.first.score, total: q.first.total, at: '' };
+      if (!rec && q && !retest) rec = { score: q.first.score, total: q.first.total, at: '', attempt: 1 };
       if (!rec) return;
-      rec.wrong = q ? q.first.wrong : null;   // null: not known (the event did not arrive)
+      rec.wrong = q ? (rec.attempt > 1 ? q.last.wrong : q.first.wrong) : null;   // null: not known (the event did not arrive)
+      rec.earlier = earlier.sort(function (a, b) { return a.attempt - b.attempt; }).map(function (x) { return x.score; });
       rec.pct = rec.total ? rec.score / rec.total : 0;
       tests[u.id] = rec;
     });
@@ -1346,7 +1352,7 @@ function renderKinds() {
 
 // ── Class tests (CA tests: one attempt, marks) ──
 function testName(u) { return u.modShort + ' · ' + u.title; }
-function markTxt(t) { return t ? t.score + ' / ' + t.total : '<span class="muted">not sat</span>'; }
+function markTxt(t) { return t ? t.score + ' / ' + t.total + (t.attempt > 1 ? ' <span class="small" title="Retest. Earlier: ' + (t.earlier || []).join(', ') + '">(retest)</span>' : '') : '<span class="muted">not sat</span>'; }
 function renderTests() {
   var g = S.group, tests = g.tests || [];
   if (!tests.length) { $('view').innerHTML = '<div class="muted">This course has no class tests.</div>'; return; }
@@ -1398,7 +1404,7 @@ function renderTests() {
   }).join('');
   h += '<div class="card pad" style="padding-bottom:4px"><h2>Marks</h2></div><div class="card" style="max-height:470px;border-top:0;border-radius:0 0 10px 10px"><table><thead>' + head(cols, S.tsort) + '</thead><tbody>'
     + (rows || '<tr><td colspan="' + cols.length + '" class="muted">No students match.</td></tr>') + '</tbody></table></div>'
-    + '<div class="sub" style="margin-top:6px">Each test has one attempt. Marks show even after you switch the test off for the class. Export to Excel adds a "Class tests" sheet with these marks.</div>';
+    + '<div class="sub" style="margin-top:6px">Each test has one attempt; after a retest (admin console, Class tests) the latest mark counts. Marks show even after you switch the test off for the class. Export to Excel adds a "Class tests" sheet with these marks.</div>';
   $('view').innerHTML = h;
   bindSort(S.tsort); bindPick();
 }
