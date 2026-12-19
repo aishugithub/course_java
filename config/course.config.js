@@ -210,6 +210,24 @@ const COURSE_CONFIG = {
           blurb: "How many primes up to 50, and what do they add up to? No new Java: you plan it, dry-run it, code it." },
       ],
     },
+    // ── Class tests. Off until the teacher opens the module in the admin console
+    // on the day of the test (and switches it off again afterwards). A test is
+    // optional: it stays out of the course % and the certificate rules.
+    // `test: true` gives the unit the TEST chip on the Dashboard.
+    {
+      moduleId:    "CA3",
+      label:       "CA3 TEST",
+      moduleTitle: "CA3 Component 1 Quiz",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "Two class tests, 15 questions and 30 minutes each, on Modules 1 to 6 and Thinking I. One attempt each: sign in first.",
+      units: [
+        { unitId: "UnitCA3_1", title: "Test 1: Java Syntax", optional: true, test: true, tag: "TEST 1 · 15 QUESTIONS · 30 MIN",
+          blurb: "How well do you know the language? Program structure, types, casting, operators, if, switch and loops." },
+        { unitId: "UnitCA3_2", title: "Test 2: Logic and Tracing", optional: true, test: true, tag: "TEST 2 · 15 QUESTIONS · 30 MIN",
+          blurb: "Follow a program the way Java does: what every line does to the variables, in order." },
+      ],
+    },
     {
       moduleId:    "M7",
       moduleTitle: "Arrays: One Name, a Hundred Values",

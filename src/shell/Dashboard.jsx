@@ -54,6 +54,7 @@ function unitKind(mod, unit) {
       ? { chip: 'MINI PROJECT', icon: '🔥', fire: true }
       : { chip: 'EXPERIMENT ' + unit.unitId.replace(/^(UnitLAB|LabExp)/, ''), icon: '🧪', fire: false };
   }
+  if (unit.test) return { chip: unit.tag || 'TEST', icon: '📝', fire: false };
   if (!unit.optional) return { chip: unit.unitId.replace('Unit', '').replace('_', '.'), icon: '▶️', fire: false };
   if (/_C$/.test(unit.unitId)) return { chip: 'CRUCIBLE · FOR THE CERTIFICATE', icon: '🔥', fire: true };
   return { chip: unit.tag || 'EXTRA', icon: '⭐', fire: false };
@@ -377,8 +378,10 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
           {MODULES.map((mod, mIdx) => {
             const accent = mod.labRecord ? D.blue : MODULE_COLORS[mIdx % MODULE_COLORS.length];
             // In the e-Lab Record every unit is required lab work.
-            const required = mod.labRecord ? mod.units : mod.units.filter(u => !u.optional);
-            const isDone = (u) => (mod.labRecord ? labUnitDone(u.unitId, doneSet) : doneSet.has(u.unitId));
+            // A test module (CA3) counts its tests, though they stay out of the course %.
+            const required = mod.labRecord || mod.units.every(u => u.test) ? mod.units : mod.units.filter(u => !u.optional);
+            const isDone = (u) => (mod.labRecord ? labUnitDone(u.unitId, doneSet)
+              : doneSet.has(u.unitId) || (u.test && completedUnits.some(id => id.startsWith(u.unitId + '@test'))));
             const modDone = required.filter(isDone).length;
             const modComplete = required.length > 0 && modDone === required.length;
             const isOpen = openModules.has(mod.moduleId);
