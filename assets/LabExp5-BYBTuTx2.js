@@ -1,0 +1,1 @@
+import{j as r}from"./index-CJ5dGbK8.js";import{L as o}from"./LabPage-CkgOOcSW.js";import"./ResumeLater-fA0T0n1a.js";import"./programs-NDsUhX6-.js";import"./experiments-CGUh1xOF.js";function x(t){return r.jsx(o,{unitId:"LabExp5",...t})}export{x as default};
