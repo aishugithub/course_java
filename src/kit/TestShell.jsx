@@ -13,8 +13,14 @@
 //   - question order and option order are shuffled per student (seeded by
 //     the login), so neighbours see different screens; wrong answers are
 //     reported by the ORIGINAL question number;
-//   - the student sees only the score, never the answer key, so the paper
-//     can be given to another class later;
+//   - the student sees only the score until the teacher publishes the review
+//     for their class (admin console, Class tests): then every question with
+//     the right answer, their own answer and whether it was right. So the
+//     paper can still go to another class (or an absent student) first;
+//   - the answers go to the account too ("<unitId>@ans:..."), so the review
+//     works on any computer; the teacher can open the test for single
+//     students and allow a retest (a new attempt k: "@test<k>:", "@ans<k>:",
+//     testAttempts.js); the latest attempt's mark counts;
 //   - a teacher account sees the answer key (tagged) and can try the test;
 //     a teacher's try is not recorded.
 // The module that holds a test is defaultOff in course.config.js: the
@@ -25,6 +31,8 @@ import { P, H, Note, CodeBlock, btnStyle } from "./Lesson.jsx";
 import { T, FONT, MONO, tint } from "./theme.js";
 import { logEvent } from "../shell/analytics.js";
 import { useTeacher } from "../shell/role.js";
+import { testOpen, reviewPublished, useVisibility } from "../shell/visibility.js";
+import { attemptOf, markOf, earlierMark, answersOf, markRecord, answersRecord, encodeAnswers } from "./testAttempts.js";
 import { TeacherTag } from "../shell/TeacherBanner.jsx";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -63,11 +71,75 @@ function AnswerKey({ questions }) {
   );
 }
 
+// The review: every question in the paper's own order, the right answer, the
+// student's answer and whether it was right. `ans`: the answer string
+// (testAttempts.js); null when no answers are known at all.
+function Review({ questions, ans }) {
+  const [onlyWrong, setOnlyWrong] = useState(false);
+  const rows = questions.map((q, i) => {
+    const ch = ans ? ans.charAt(i) : "";
+    const picked = /^\d$/.test(ch) ? Number(ch) : ch === "c" ? q.answer : null;
+    const right = ch === "c" || picked === q.answer;
+    const state = right ? "right" : ch === "x" ? "wrong-unknown" : picked === null ? "none" : "wrong";
+    return { q, i, picked, right, state };
+  });
+  const nRight = rows.filter((r) => r.right).length;
+  const shown = onlyWrong ? rows.filter((r) => !r.right) : rows;
+  const chip = (r) => {
+    const [txt, c] = r.right ? ["✓ Correct", T.green]
+      : r.state === "none" ? ["Not answered", T.amber]
+      : ["✗ Wrong", T.red];
+    return <span style={{ fontSize: 12.5, fontWeight: 700, color: c, background: tint(c, "14"), border: `1px solid ${tint(c, "55")}`, borderRadius: 999, padding: "2px 10px", whiteSpace: "nowrap" }}>{txt}</span>;
+  };
+  return (
+    <div style={{ maxWidth: 900 }}>
+      {!ans && <Note color={T.amber} icon="ℹ️">Your answers were not saved in your account, so this review shows the right answers only.</Note>}
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", margin: "6px 0 10px" }}>
+        {ans && <span style={{ fontSize: 14.5, color: T.slate }}><strong style={{ color: T.green }}>{nRight} correct</strong> · <strong style={{ color: T.red }}>{questions.length - nRight} not correct</strong></span>}
+        {ans && nRight < questions.length && (
+          <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
+            {[[false, "All questions"], [true, "Only the ones I got wrong"]].map(([v, label]) => (
+              <button key={label} onClick={() => setOnlyWrong(v)} style={{ padding: "6px 12px", borderRadius: 999, border: `1.5px solid ${onlyWrong === v ? T.navy : T.border}`, background: onlyWrong === v ? T.navy : T.card, color: onlyWrong === v ? "#fff" : T.slate, fontSize: 13, fontWeight: onlyWrong === v ? 700 : 500, cursor: "pointer", fontFamily: "inherit" }}>{label}</button>
+            ))}
+          </span>
+        )}
+      </div>
+      {shown.map(({ q, i, picked, right, state }) => (
+        <div key={i} style={{ borderTop: `1px solid ${T.border}`, padding: "14px 0" }}>
+          <div style={{ display: "flex", gap: 10, alignItems: "baseline", marginBottom: 8 }}>
+            <div style={{ fontWeight: 700, fontSize: 15.5, flex: 1 }}>Q{i + 1}. {q.q}</div>
+            {ans && chip({ right, state })}
+          </div>
+          {q.code && <div style={{ marginBottom: 8 }}><CodeBlock code={q.code} /></div>}
+          {q.options.map((o, j) => {
+            const isKey = j === q.answer, mine = ans && picked === j;
+            const c = isKey ? T.green : mine ? T.red : null;
+            return (
+              <div key={j} style={{ display: "flex", gap: 10, alignItems: "baseline", fontSize: 14, padding: "6px 10px", margin: "3px 0", borderRadius: 8, border: `1.5px solid ${c ? tint(c, "66") : "transparent"}`, background: c ? tint(c, "10") : "transparent", color: c || T.slate }}>
+                <span style={{ fontWeight: 700, flexShrink: 0, width: 22 }}>{isKey ? "✓" : mine ? "✗" : ""}</span>
+                <span style={{ flex: 1, fontFamily: /[;{}=]/.test(o) ? MONO : "inherit", whiteSpace: "pre-wrap", fontWeight: isKey || mine ? 700 : 400 }}>{o}</span>
+                <span style={{ fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>
+                  {isKey && mine ? "Your answer, correct" : isKey ? "Correct answer" : mine ? "Your answer" : ""}
+                </span>
+              </div>
+            );
+          })}
+          {state === "wrong-unknown" && <div style={{ fontSize: 13, color: T.slate, marginTop: 4 }}>You did not get this one. Which option you chose was not saved.</div>}
+          <div style={{ marginTop: 6, fontSize: 13.5, color: T.slate, background: tint(T.purple, "10"), borderRadius: 8, padding: "8px 12px" }}>💡 {q.explain}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function TestShell({ unitId, crumb, title, about, minutes = 30, quiz: questions, student, challengeProgress = [], onStageComplete, onUnitComplete }) {
   const teacher = useTeacher();
+  useVisibility();   // re-render when the teacher opens/closes the test or publishes the review
   const login = student?.rollNo || "";
-  const key = `fh-test:${login || "guest"}:${unitId}`;
   const total = questions.length;
+  // The attempt the student is on (a retest from the teacher starts attempt 2, ...).
+  const attempt = teacher ? 1 : attemptOf(challengeProgress, unitId);
+  const key = `fh-test:${login || "guest"}:${unitId}` + (attempt > 1 ? `:try${attempt}` : "");
 
   // Per-student order of questions and of the options inside each question.
   const order = useMemo(() => {
@@ -77,6 +149,8 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
   }, [login, unitId, total, questions]);
 
   const [saved, setSaved] = useState(() => readJson(key));          // { startedAt, answers, result }
+  const [savedKey, setSavedKey] = useState(key);
+  if (savedKey !== key) { setSavedKey(key); setSaved(readJson(key)); }   // a retest arrived while the page was open
   const [cur, setCur] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [confirming, setConfirming] = useState(false);
@@ -85,8 +159,11 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
   const submittedRef = useRef(false);
 
   // The account already holds an attempt (another computer, or a cleared browser).
-  const doneInAccount = challengeProgress.find((p) => p.startsWith(`${unitId}@test`));
-  const accountScore = doneInAccount && /@test:(\d+)of(\d+)$/.exec(doneInAccount);
+  const accountMark = markOf(challengeProgress, unitId, attempt);
+  const doneInAccount = !!accountMark;
+  const before = attempt > 1 ? earlierMark(challengeProgress, unitId, attempt) : null;
+  const open = testOpen(unitId);
+  const review = teacher || reviewPublished(unitId);
   const answers = saved?.answers || {};
   const result = saved?.result || null;
   const started = !!saved?.startedAt && !result;
@@ -97,11 +174,17 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
   const start = () => { const t = Date.now(); setNow(t); store({ startedAt: t, answers: {} }); setCur(0); window.scrollTo({ top: 0 }); };
   const choose = (qi, oi) => store({ ...saved, answers: { ...answers, [qi]: oi } });
 
+  // The mark first (it is what counts), then the answers (for the review).
+  // A record the server does not take is kept on this device and sent again
+  // later (App.jsx, unsent units).
   const send = (res) => {
     if (teacher || !student) return;
     setSending("busy");
-    const p = onStageComplete?.(`${unitId}@test:${res.score}of${res.total}`, res);
-    Promise.resolve(p).then((r) => setSending(r && r.success ? "ok" : "fail"), () => setSending("fail"));
+    const p = onStageComplete?.(markRecord(unitId, attempt, res.score, res.total), res);
+    Promise.resolve(p).then((r) => {
+      setSending(r && r.success ? "ok" : "fail");
+      if (res.ans && !answersOf(challengeProgress, unitId, attempt)) onStageComplete?.(answersRecord(unitId, attempt, res.ans));
+    }, () => setSending("fail"));
   };
 
   const submit = (auto = false) => {
@@ -111,12 +194,13 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
     const wrong = [];
     questions.forEach((q, i) => { if (answers[i] === q.answer) score += 1; else wrong.push(i + 1); });
     const secs = Math.round((Math.min(Date.now(), saved.startedAt + minutes * 60000) - saved.startedAt) / 1000);
-    const res = { score, total, wrong, answered: Object.keys(answers).length, secs, auto, at: new Date().toISOString() };
+    const ans = encodeAnswers(answers, total);
+    const res = { score, total, wrong, ans, attempt, answered: Object.keys(answers).length, secs, auto, at: new Date().toISOString() };
     store({ ...saved, result: res });
     setConfirming(false);
     window.scrollTo({ top: 0 });
     if (!teacher && student) {
-      logEvent("quiz_result", { unitId, userId: login, detail: JSON.stringify({ score, total, wrong }) });
+      logEvent("quiz_result", { unitId, userId: login, detail: JSON.stringify({ score, total, wrong, ans, attempt }) });
       send(res);
     }
   };
@@ -128,6 +212,22 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
     return () => clearInterval(id);
   }, [started]);
   useEffect(() => { if (started && left <= 0) submit(true); }); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Answers for the review: this computer's copy of a submitted paper when its
+  // score agrees, else the account's (any computer). A copy found here that
+  // the account lacks (a test sat before answers were saved) is sent up once.
+  const localAns = result ? (result.ans || encodeAnswers(answers, total)) : null;
+  const localOk = localAns && [...localAns].filter((c, i) => c === String(questions[i].answer)).length === result.score
+    && (!accountMark || accountMark.score === result.score);
+  const accountAns = answersOf(challengeProgress, unitId, attempt);
+  const reviewAns = localOk ? localAns : accountAns;
+  const uploadedRef = useRef(false);
+  useEffect(() => {
+    if (uploadedRef.current || teacher || !student || !localOk || !accountMark || sending === "busy") return;
+    if (accountAns && !/[cx]/.test(accountAns)) return;
+    uploadedRef.current = true;
+    onStageComplete?.(answersRecord(unitId, attempt, localAns));
+  }, [teacher, student, localOk, accountMark, accountAns, sending]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answeredCount = Object.keys(answers).length;
   const low = started && left < 5 * 60000;
@@ -174,7 +274,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
         <div style={{ fontSize: 40 }}>✅</div>
         <div style={{ fontWeight: 700, fontSize: 22, margin: "4px 0 6px" }}>Test submitted{result.auto ? " (time ran out)" : ""}</div>
         <div style={{ fontSize: 30, fontWeight: 700, margin: "4px 0 10px" }}>Your score: {result.score} / {result.total}</div>
-        <P>You answered {result.answered} of {result.total} questions. Your teacher will go through the answers in class.</P>
+        <P>You answered {result.answered} of {result.total} questions.{review ? "" : " The review (the right answers, and which of yours were right) opens here once your teacher publishes it, after everyone in your class has taken the test."}</P>
         {teacher ? (
           <Note color={T.blue} icon="🎓">Teacher account: this try is not recorded. <button onClick={() => { submittedRef.current = false; store(null); }} style={{ background: "none", border: "none", color: T.blue, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 14.5, padding: 0 }}>Take it again</button></Note>
         ) : sending === "busy" ? (
@@ -187,13 +287,37 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
         {!teacher && <button onClick={() => onUnitComplete?.({ test: true, score: result.score, of: result.total })} style={{ ...btnStyle(T.green), marginTop: 6 }}>Back to the dashboard</button>}
       </Card>
     );
+    if (review) body = (
+      <>
+        {body}
+        <div style={{ height: 26 }} /><H kicker="REVIEW">Your answers, question by question</H>
+        {teacher && <div style={{ marginBottom: 10 }}><TeacherTag /></div>}
+        <P>The questions are in the paper's own order (you saw them shuffled), with the options as written in the paper.</P>
+        <Review questions={questions} ans={reviewAns} />
+      </>
+    );
   } else if (doneInAccount && !teacher) {
     body = (
-      <Card color={T.green}>
-        <div style={{ fontWeight: 700, fontSize: 19, marginBottom: 6 }}>✅ You have already taken this test</div>
-        {accountScore && <div style={{ fontSize: 22, fontWeight: 700, margin: "4px 0 10px" }}>Your score: {accountScore[1]} / {accountScore[2]}</div>}
-        <P>A test can be taken once. Your answers are saved in your account.</P>
-        <button onClick={() => onUnitComplete?.({ test: true })} style={btnStyle(T.green)}>Back to the dashboard</button>
+      <>
+        <Card color={T.green}>
+          <div style={{ fontWeight: 700, fontSize: 19, marginBottom: 6 }}>✅ You have already taken this test</div>
+          <div style={{ fontSize: 22, fontWeight: 700, margin: "4px 0 10px" }}>Your score: {accountMark.score} / {accountMark.total}</div>
+          <P>{review ? "Your teacher has published the review: it is below." : "A test can be taken once. The review (the right answers, and which of yours were right) opens here once your teacher publishes it, after everyone in your class has taken the test."}</P>
+          <button onClick={() => onUnitComplete?.({ test: true })} style={btnStyle(T.green)}>Back to the dashboard</button>
+        </Card>
+        {review && <>
+          <div style={{ height: 26 }} /><H kicker="REVIEW">Your answers, question by question</H>
+          <P>The questions are in the paper's own order (you saw them shuffled), with the options as written in the paper.</P>
+          <Review questions={questions} ans={reviewAns} />
+        </>}
+      </>
+    );
+  } else if (!started && !open) {
+    body = (
+      <Card color={T.amber} bg={tint(T.amber, "12")}>
+        <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 6 }}>🔒 This test is closed</div>
+        <P>{reviewPublished(unitId) ? "The review is for the students who took the test, and you have not taken it." : "Your teacher has not opened this test for you."} If you should take it, ask your teacher to open it for you.</P>
+        <button onClick={() => onUnitComplete?.({ test: true })} style={btnStyle(T.navy)}>Back to the dashboard</button>
       </Card>
     );
   } else if (!started) {
@@ -201,6 +325,9 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
       <>
         <H kicker="CLASS TEST">{title}</H>
         {about && <P>{about}</P>}
+        {attempt > 1 && (
+          <Note color={T.blue} icon="🔁">Your teacher has given you another attempt at this test.{before ? ` Your earlier score was ${before.score} / ${before.total}.` : ""} You start with a fresh paper, and the mark of this attempt replaces the earlier one.</Note>
+        )}
         <Card color={T.navy} style={{ marginBottom: 16 }}>
           <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Before you start</div>
           <ul style={{ margin: 0, paddingLeft: 20, color: T.slate, fontSize: 14.5, lineHeight: 1.8 }}>
@@ -208,6 +335,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
             <li><strong>{minutes} minutes.</strong> The clock starts when you press Start and keeps running if you close the page. At 0:00 the test submits itself.</li>
             <li>Move between questions freely and change any answer until you press <strong>Submit test</strong>.</li>
             <li><strong>One attempt only.</strong> Do not run any code: work it out in your head or on paper.</li>
+            <li>Your score shows as soon as you submit. The full review comes later, when your teacher publishes it.</li>
           </ul>
         </Card>
         {teacher && <Note color={T.blue} icon="🎓">Teacher account: you can try the test; your try is not recorded. The <strong>Answer key</strong> tab above has every answer with its explanation.</Note>}

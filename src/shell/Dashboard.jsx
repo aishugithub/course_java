@@ -5,6 +5,7 @@ const labUnitDone = (unitId, done) => done.has(unitId);
 import MANIFEST from 'virtual:foothold-manifest';   // programs to write, per unit (built by vite.config.js)
 import { TeacherStrip } from './Teachers.jsx';
 import ChangePassword from './ChangePassword.jsx';
+import { takenNow } from '../kit/testAttempts.js';
 import { moduleVisible, unitVisible, moduleOffForStudents, unitOffForStudents, useVisibility } from './visibility.js';
 import { isTeacher } from './role.js';
 import { OffTag } from './TeacherBanner.jsx';
@@ -381,7 +382,7 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
             // A test module (CA3) counts its tests, though they stay out of the course %.
             const required = mod.labRecord || mod.units.every(u => u.test) ? mod.units : mod.units.filter(u => !u.optional);
             const isDone = (u) => (mod.labRecord ? labUnitDone(u.unitId, doneSet)
-              : doneSet.has(u.unitId) || (u.test && completedUnits.some(id => id.startsWith(u.unitId + '@test'))));
+              : doneSet.has(u.unitId) || (u.test && takenNow(completedUnits, u.unitId)));
             const modDone = required.filter(isDone).length;
             const modComplete = required.length > 0 && modDone === required.length;
             const isOpen = openModules.has(mod.moduleId);
