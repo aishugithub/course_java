@@ -210,6 +210,21 @@ The approved design:
 - Display is for projecting: large, readable code, a copy button, tagged
   "Shown because this is a teacher account".
 
+## Class tests: CA3 Component 1 (built 2026-12-19)
+
+- Module `CA3` in `config/course.config.js` (after Thinking I), `defaultOff: true`: Aishu opens it in
+  the admin console on test day. Units `UnitCA3_1` (Test 1: Java Syntax) and `UnitCA3_2` (Test 2:
+  Logic and Tracing), 15 MCQs and 30 minutes each, scope Modules 1-6 + Thinking I (no arrays).
+  Units are `optional: true, test: true` (out of the course %; 📝 chip in `Dashboard.jsx`).
+- `src/kit/TestShell.jsx`: no feedback while answering, timer (auto-submit at 0; reload keeps answers
+  and clock in `fh-test:<login>:<unitId>`), one attempt (Progress record `<unitId>@test:<score>of<total>`
+  + `quiz_result` event = "quiz first try" on the class dashboard, wrong answers by ORIGINAL number),
+  question and option order shuffled per login, students see only their score, a teacher account
+  gets an Answer key tab and an unrecorded try. Sign-in required.
+- Questions live in `const quiz = [...]` (double-quoted `q:`) so the manifest picks them up. The answer
+  key was checked in the preview: every Test 2 program run through the engine, every Test 1 option
+  compiled (`export const QUESTIONS` exists for that check).
+
 ## Deploy bundle waiting for Aishu (as of 2026-12-17)
 
 Site pushed to `main` 2026-12-17 (teacher account, saved programs, lab model programs). Aishu pastes
