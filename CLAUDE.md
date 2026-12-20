@@ -313,7 +313,9 @@ these `.gs` files into Apps Script and deploys ONE new version:
 - Each deck topic: a real-life analogy slide, a code slide, and a predict-the-output or activity slide
   (activities from the course plan's teaching notes). Light palette like the Unit 1 decks.
 - Unit II deck: `javacoursedocument/Unit 2/Unit_2_Java_Encapsulation_Inheritance_Abstraction.pptx`
-  (sessions 15-24; approved outline of ~43 slides, 2026-12-20).
+  (sessions 15-24). **Built 2026-12-20: 47 slides**, in Foothold order, speaker notes on every slide.
+  Slide 46 lists the question bank's 12 Unit II questions: change it when the bank changes. It was built with
+  pptxgenjs scripts that are not in the repo, so a later edit means changing the .pptx directly.
 
 ## Solution books for Modules 1-7 (Aishu, 2026-12-20)
 
