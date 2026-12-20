@@ -223,7 +223,8 @@ The approved design:
 
 - Module `CA3` in `config/course.config.js` (after Thinking I), `defaultOff: true`: Aishu opens it in
   the admin console on test day. Units `UnitCA3_1` (Test 1: Java Syntax) and `UnitCA3_2` (Test 2:
-  Logic and Tracing), 15 MCQs and 15 minutes each, scope Modules 1-6 + Thinking I (no arrays).
+  Logic and Tracing), 15 MCQs each; Test 1 15 minutes, Test 2 20 minutes (Aishu 2026-12-20: tracing needs
+  thinking time), scope Modules 1-6 + Thinking I (no arrays).
   Units are `optional: true, test: true` (out of the course %; 📝 chip in `Dashboard.jsx`).
 - `src/kit/TestShell.jsx`: no feedback while answering, timer (auto-submit at 0; reload keeps answers
   and clock in `fh-test:<login>:<unitId>`), one attempt (Progress record `<unitId>@test:<score>of<total>`
