@@ -136,6 +136,9 @@ export default function ExamAnswers({ answers }) {
   );
 }
 
+// The Theory Corner PDF (src/shell/theoryPdf.js) prints every answer, at every level.
+ExamAnswers.print = ({ answers }) => ({ answers });
+
 // Every code item that states an output, as a runnable program.
 export function runnableItems(answers) {
   const list = [];

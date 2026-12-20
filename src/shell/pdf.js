@@ -1,5 +1,6 @@
 // ============================================================
-//  PDF.JS — a very small PDF writer for the module PDF (modulePdf.js).
+//  PDF.JS — a very small PDF writer for the module PDF (modulePdf.js) and
+//  the Theory Corner notes (theoryPdf.js).
 //  No library: A4 pages, the PDF standard fonts (Helvetica for text,
 //  Courier for code: real, selectable text, never images, never ligatures),
 //  lines of text and filled boxes. Characters outside Windows-1252 are
@@ -15,10 +16,16 @@ const BASE_FONTS = { F1: 'Helvetica', F2: 'Helvetica-Bold', F3: 'Courier', F4: '
 // Helvetica glyph widths (1/1000 em) for the characters 32..126.
 const HELV = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
 
+// Helvetica-Bold glyph widths for the same characters.
+const HELV_BOLD = [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584];
+
 // Windows-1252 codes for the typographic characters that have one.
 const WIN = { '€': 0x80, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99 };
 // Everything else that is not Latin-1 becomes plain ASCII.
-const ASCII = { '▶': '', '►': '', '✎': '*', '₹': 'Rs.', '→': '->', '←': '<-', '⇒': '=>', '≤': '<=', '≥': '>=', '≠': '!=', '≈': '~', '✓': 'v', '✔': 'v', '✗': 'x', '✘': 'x', '›': '>', '‹': '<', '−': '-', ' ': ' ', ' ': ' ', ' ': ' ' };
+const ASCII = { '▶': '', '►': '', '✎': '*', '₹': 'Rs.', '→': '->', '←': '<-', '⇒': '=>', '≤': '<=', '≥': '>=', '≠': '!=', '≈': '~', '✓': 'v', '✔': 'v', '✗': 'x', '✘': 'x', 'ℹ': '', '⊃': 'contains', '⊂': 'is inside', '▎': '', '▲': '', '▼': '', '↺': '', '⚡': '', '✍': '','›': '>', '‹': '<', '−': '-', ' ': ' ', ' ': ' ', ' ': ' ' };
+
+// Characters that had no stand-in and printed as '?' (checked by the PDF tests).
+export const unmapped = new Set();
 
 // The text as a string of single-byte characters (each charCode < 256).
 export function toWin(str) {
@@ -31,7 +38,7 @@ export function toWin(str) {
     else if (c >= 160 && c < 256) out += ch;
     else if (c > 0xffff || (c >= 0x2600 && c < 0x2800) || (c >= 0xfe00 && c < 0xfe10) || c === 0x200d) out += '';   // emoji: left out
     else if (c < 32) out += ' ';
-    else out += '?';
+    else { unmapped.add(ch); out += '?'; }
   }
   return out;
 }
@@ -39,12 +46,13 @@ export function toWin(str) {
 // Width of a (toWin) string in points.
 export function widthOf(s, font, size) {
   if (font === 'F3' || font === 'F5') return s.length * 0.6 * size;
+  const table = font === 'F2' ? HELV_BOLD : HELV;
   let w = 0;
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);
-    w += c >= 32 && c <= 126 ? HELV[c - 32] : 556;
+    w += c >= 32 && c <= 126 ? table[c - 32] : 556;
   }
-  return (w / 1000) * size * (font === 'F2' ? 1.06 : 1);
+  return (w / 1000) * size;
 }
 
 const esc = (s) => s.replace(/[\\()]/g, (m) => '\\' + m).replace(/[\x80-\xff]/g, (m) => '\\' + m.charCodeAt(0).toString(8).padStart(3, '0'));
@@ -63,6 +71,16 @@ export function createPdf({ title = 'Foothold' } = {}) {
       ops.push(`BT ${rgb(color)} rg /${font} ${num(size)} Tf ${num(x)} ${num(y)} Td (${esc(s)}) Tj ET`);
     },
     rect(x, y, w, h, color) { ops.push(`${rgb(color)} rg ${num(x)} ${num(y)} ${num(w)} ${num(h)} re f`); },
+    // A straight line; dash: e.g. [3, 2] for a dashed line.
+    line(x1, y1, x2, y2, { color = '#1B2A41', width = 0.6, dash } = {}) {
+      ops.push(`q ${rgb(color)} RG ${num(width)} w [${dash ? dash.map(num).join(' ') : ''}] 0 d ${num(x1)} ${num(y1)} m ${num(x2)} ${num(y2)} l S Q`);
+    },
+    // A closed shape through points [[x, y], ...]: filled, outlined or both.
+    poly(points, { fill, stroke, width = 0.8 } = {}) {
+      const path = points.map(([x, y], i) => `${num(x)} ${num(y)} ${i ? 'l' : 'm'}`).join(' ') + ' h';
+      const op = fill && stroke ? 'B' : fill ? 'f' : 'S';
+      ops.push(`q ${fill ? rgb(fill) + ' rg ' : ''}${stroke ? rgb(stroke) + ' RG ' : ''}${num(width)} w ${path} ${op} Q`);
+    },
     // The finished file, as bytes.
     output() {
       const objs = [];

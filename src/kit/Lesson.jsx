@@ -24,6 +24,8 @@ const GLOBAL_CSS = `
   .fh-lesson code { font-family: ${CODE_FONT}; font-size: .92em; background: ${T.deep}; color: ${T.orange}; padding: 1px 6px; border-radius: 4px; }
   .fh-lesson button:focus-visible, .fh-lesson textarea:focus-visible { outline: 2px solid ${T.amber}; outline-offset: 2px; }
   @media (max-width: 920px) { .fh-ex, .fh-two { grid-template-columns: 1fr; } }
+  .fh-pdf-short { display: none; }
+  @media (max-width: 640px) { .fh-pdf-long, .fh-pdf-msg { display: none; } .fh-pdf-short { display: inline; } }
 `;
 
 // ── Small building blocks for unit files ──
@@ -55,6 +57,12 @@ export function Note({ children, color = T.yellow, icon = "⚠️" }) {
     </div>
   );
 }
+
+// How the Theory Corner PDF (src/shell/theoryPdf.js) prints these blocks.
+P.print = ({ children }) => ({ text: children });
+KeyIdea.print = ({ children, title }) => ({ keyIdea: children, title });
+Note.print = ({ children }) => ({ note: children });
+CodeBlock.print = ({ code, title }) => ({ code, title });
 
 export function CodeBlock({ code, title }) {
   return (
@@ -139,6 +147,33 @@ const doneName = (crumb, title) => {
   return /^LESSON\s/.test(last) ? last.replace("LESSON", "Lesson") : title;
 };
 
+// "Download PDF to print" on a Theory Corner: the whole corner as notes, every
+// answer at every level (3, 5 and 12 marks), with how to present a long answer.
+// The PDF writer is loaded only on click (its own chunk).
+function TheoryPdfButton({ crumb, title, sections, quiz, student }) {
+  const [st, setSt] = useState({ busy: false, msg: "" });
+  const make = async () => {
+    setSt({ busy: true, msg: "" });
+    try {
+      const { downloadTheoryPdf } = await import("../shell/theoryPdf.js");
+      const r = await downloadTheoryPdf({ crumb, title, sections, quiz, who: student?.rollNo || "" });
+      setSt({ busy: false, msg: `Downloaded ${r.fileName} (${r.pages} pages)` });
+    } catch (e) {
+      console.error(e);
+      setSt({ busy: false, msg: "The PDF could not be made. Please try again." });
+    }
+  };
+  return (
+    <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+      {st.msg && <span className="fh-pdf-msg" style={{ maxWidth: 240, fontSize: 12, color: T.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.msg}</span>}
+      <button onClick={make} disabled={st.busy} title="This whole Theory Corner as notes to print and study offline: definitions, differences, every long answer in its 3, 5 and 12-mark versions, and how to present a long answer."
+        aria-label="Download this Theory Corner as a PDF to print" style={{ ...btnStyle(T.navy, "#fff", st.busy), padding: "8px 14px", fontSize: 13.5, whiteSpace: "nowrap", flex: "0 0 auto" }}>
+        {st.busy ? <><span className="fh-pdf-long">Making the PDF…</span><span className="fh-pdf-short">…</span></> : <>🖨 <span className="fh-pdf-long">Download PDF to print</span><span className="fh-pdf-short">PDF</span></>}
+      </button>
+    </div>
+  );
+}
+
 export default function LessonShell({ unitId, crumb, title, sections: allSections, quiz, next, challengeProgress = [], onStageComplete, onUnitComplete, lockAhead = false, student }) {
   const skipsLogged = useRef(new Set());
   // Pages the teacher switched off (admin console) are left out: no tab, and
@@ -170,6 +205,7 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
     logEvent("program_attempt", { unitId: prefix + id, userId: student?.rollNo || "", detail: JSON.stringify(data) });
   };
 
+  const isTheory = /_T$/.test(unitId);   // a Theory Corner: notes to print (theoryPdf.js)
   const tabs = [...sections.map((s) => s.label), "Quiz & Finish"];
   const isQuiz = active === sections.length;
   const sectionSpecs = (si) => allSpecs.filter((x) => x.si === si && !x.spec.optional);
@@ -217,6 +253,7 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
               <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1.4, color: T.bronze }}>{crumb}</div>
               <div style={{ fontSize: 17, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}{teacher && unitOffForStudents(unitId) && <OffTag style={{ marginLeft: 8 }} />}</div>
             </div>
+            {isTheory && <TheoryPdfButton crumb={crumb} title={title} sections={sections} quiz={quiz} student={student} />}
             {required.length > 0 && <div style={{ marginLeft: "auto", textAlign: "right", fontSize: 12.5, color: T.slate, whiteSpace: "nowrap" }}>
               <strong style={{ color: T.text }}>{solvedCount}</strong> / {required.length} programs written
             </div>}

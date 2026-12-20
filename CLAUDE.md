@@ -264,6 +264,23 @@ The approved design:
 - Goes live when Aishu pastes **Admin.gs** and **ClassDashboard.gs** (no new file, no Code.gs change) and
   the site is pushed. Old backend: no `own`, no `R:`; the site behaves as before (no review shown).
 
+## Theory Corner PDF to print (built 2026-12-20)
+
+- Every Theory Corner (unit id ending `_T`) has "🖨 Download PDF to print" in the lesson header
+  (`TheoryPdfButton` in `kit/Lesson.jsx`; "PDF" on a phone). `src/shell/theoryPdf.js` (own chunk, loaded on
+  click) prints the corner's visible sections through each block's static `print(props)`: `P`, `KeyIdea`,
+  `Note`, `CodeBlock` (Lesson.jsx), `ExamAnswers` (ExamAnswer.jsx), and in each `Unit*_T.jsx`
+  `Flashcards`, `DiffTable`, `Finder`, `LongAnswer` (2.T), `Flow` (6.T flowcharts as vector figures).
+  **A new interactive block in a Theory Corner needs a `.print` too**, or it is left out of the PDF.
+- Content: cover + contents + how to read the notes; a page "How to present a long answer (12 marks)"
+  (3/5/12-mark table, nine steps, an annotated answer-sheet sample); every long answer with the command
+  word advice, an ANSWER PLAN (headings tagged DEFINITION / EXAMPLE / DIAGRAM / TABLE / PROGRAM + OUTPUT /
+  CONCLUSION), "Keywords to underline" (the `**bold**` words, underlined in the text too), the 3-mark box,
+  KEY lines (solid bar) and FULL lines (broken bar, readable in black and white), examiner's checklist;
+  then the quiz with answers. Marks follow `5. Assessment pattern.docx`: 3, 5 and 12.
+- Test: `node tools/test-theory-pdf.mjs [outDir]` builds all ten PDFs through Vite (every long answer
+  printed, no character printed as "?"). No backend change.
+
 ## Deploy bundle waiting for Aishu (as of 2026-12-17)
 
 Site pushed to `main` 2026-12-17 (teacher account, saved programs, lab model programs). Aishu pastes

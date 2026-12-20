@@ -338,6 +338,36 @@ function Finder() {
   );
 }
 
+// How the Theory Corner PDF (src/shell/theoryPdf.js) prints the interactive blocks.
+Flashcards.print = () => ({ cards: CARDS });
+DiffTable.print = () => ({ diffs: DIFFS });
+Finder.print = () => ({ programs: QB });
+Flow.print = ({ kind }) => ({ figure: kind === "ifelse" ? {
+  w: 420, h: 250, shapes: [
+    { t: "text", x: 210, y: 18, s: "if-else", bold: true, anchor: "middle" },
+    { t: "dia", cx: 210, cy: 70, label: "condition?" },
+    { t: "box", x: 20, y: 130, w: 120, h: 38, label: "if block" },
+    { t: "box", x: 280, y: 130, w: 120, h: 38, label: "else block" },
+    { t: "box", x: 150, y: 200, w: 120, h: 36, label: "next statement" },
+    { t: "arrow", pts: [[138, 70], [80, 70], [80, 128]] }, { t: "text", x: 92, y: 62, s: "true" },
+    { t: "arrow", pts: [[282, 70], [340, 70], [340, 128]] }, { t: "text", x: 298, y: 62, s: "false" },
+    { t: "arrow", pts: [[80, 168], [80, 218], [148, 218]] }, { t: "arrow", pts: [[340, 168], [340, 218], [272, 218]] },
+  ] } : {
+  w: 640, h: 250, shapes: [
+    { t: "text", x: 160, y: 18, s: "while, for: entry-controlled", bold: true, anchor: "middle" },
+    { t: "dia", cx: 160, cy: 70, label: "condition?" },
+    { t: "box", x: 100, y: 140, w: 120, h: 38, label: "body + update" },
+    { t: "arrow", pts: [[160, 102], [160, 138]] }, { t: "text", x: 168, y: 124, s: "true" },
+    { t: "arrow", pts: [[100, 159], [50, 159], [50, 70], [86, 70]] },
+    { t: "arrow", pts: [[232, 70], [282, 70]] }, { t: "text", x: 240, y: 62, s: "false" }, { t: "text", x: 286, y: 75, s: "exit" },
+    { t: "text", x: 480, y: 18, s: "do-while: exit-controlled", bold: true, anchor: "middle" },
+    { t: "box", x: 420, y: 40, w: 120, h: 38, label: "body + update" },
+    { t: "dia", cx: 480, cy: 150, label: "condition?" },
+    { t: "arrow", pts: [[480, 78], [480, 116]] },
+    { t: "arrow", pts: [[408, 150], [370, 150], [370, 59], [418, 59]] }, { t: "text", x: 330, y: 140, s: "true" },
+    { t: "arrow", pts: [[480, 182], [480, 222]] }, { t: "text", x: 488, y: 206, s: "false" }, { t: "text", x: 466, y: 242, s: "exit" },
+  ] } });
+
 const sections = [
   {
     label: "Flashcards", kicker: "DEFINITIONS", title: "Six terms, one line each",
