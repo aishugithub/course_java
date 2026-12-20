@@ -213,7 +213,7 @@ export const ANSWERS = [
           { code: "class Box {\n    int count;\n    double price;\n    boolean open;\n    String label;\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Box b = new Box();\n        System.out.println(b.count + \" \" + b.price + \" \" + b.open + \" \" + b.label);\n    }\n}", out: "0 0.0 false null" }] },
       { h: "Static (class) variable",
         core: ["Declared in a class with the **`static`** keyword. **Only one copy exists**, shared by all objects; it is created when the class is loaded. It is accessed with the class name.",
-          { code: "static String college = \"ABC\";\nStudent.college = \"XYZ\";" }],
+          { code: "class Student {\n    static String college = \"ABC\";   // static\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Student.college = \"XYZ\";   // by class name\n    }\n}" }],
         more: ["Real-life example: every student of a college shares the same college name; if it changes, it changes for everyone.",
           "Static variables are used for values common to all objects (college name, interest rate) and for counters (`static int count;` increased in the constructor counts the objects created)."] },
       { h: "Example program with output",

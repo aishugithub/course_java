@@ -11,11 +11,11 @@ const pill = (on, col = T.navy) => ({
 // ── Flashcards ──
 const CARDS = [
   ["Control statement", T.blue, "A statement that changes the order in which a program's statements run, instead of plain top to bottom.", "Traffic signals deciding which road moves", "if, switch, for, break"],
-  ["Selection (decision)", T.blue, "Chooses which block runs, based on a condition or a value.", "A fork in the road", "if (marks >= 40) { … } else { … }"],
-  ["Iteration (loop)", T.green, "Repeats a block while a condition is true.", "Laps round a running track", "for (int i = 1; i <= 10; i++)"],
+  ["Selection (decision)", T.blue, "Chooses which block runs, based on a condition or a value.", "A fork in the road", "if (marks >= 40) { pass = true; } else { pass = false; }"],
+  ["Iteration (loop)", T.green, "Repeats a block while a condition is true.", "Laps round a running track", "for (int i = 1; i <= 10; i++) { sum += i; }"],
   ["Jump", T.red, "Transfers control elsewhere at once: break, continue, return.", "An emergency exit", "if (found) break;"],
-  ["Entry-controlled loop", T.teal, "Tests the condition before each round, so it may run zero times (while, for).", "A guard checks your ticket at the gate", "while (i <= 5) { … }"],
-  ["Exit-controlled loop", T.purple, "Tests the condition after each round, so it runs at least once (do-while).", "Taste the dish, then decide if it needs more salt", "do { … } while (i <= 5);"],
+  ["Entry-controlled loop", T.teal, "Tests the condition before each round, so it may run zero times (while, for).", "A guard checks your ticket at the gate", "while (i <= 5) { i++; }"],
+  ["Exit-controlled loop", T.purple, "Tests the condition after each round, so it runs at least once (do-while).", "Taste the dish, then decide if it needs more salt", "do { i++; } while (i <= 5);"],
 ];
 
 function Flashcards() {
