@@ -84,20 +84,23 @@ const PROG = [
   "    }",
   "}",
   "",
-  "    // inside main:",
-  "    Calc c = new Calc();",
-  "    int x = 4;",
-  "    int y = c.square(x + 1);",
-  "    System.out.println(y);",
+  "public class Main {",
+  "    public static void main(String[] args) {",
+  "        Calc c = new Calc();",
+  "        int x = 4;",
+  "        int y = c.square(x + 1);",
+  "        System.out.println(y);",
+  "    }",
+  "}",
 ];
 const STEPS = [
-  { line: 7, frames: [["main", []]], say: "main starts. Its stack frame (its own box of local variables) is created." },
-  { line: 8, frames: [["main", [["c", "→ Calc object"]]]], say: "new Calc() makes an object on the heap; c holds the arrow to it." },
-  { line: 9, frames: [["main", [["c", "→ Calc"], ["x", 4]]]], say: "x = 4 goes into main's frame." },
-  { line: 10, frames: [["main", [["c", "→ Calc"], ["x", 4]]], ["square", [["n", 5]]]], say: "The call: x + 1 = 5 is worked out first, then COPIED into the parameter n. A new frame for square sits on top." },
+  { line: 8, frames: [["main", []]], say: "main starts. Its stack frame (its own box of local variables) is created." },
+  { line: 9, frames: [["main", [["c", "→ Calc object"]]]], say: "new Calc() makes an object on the heap; c holds the arrow to it." },
+  { line: 10, frames: [["main", [["c", "→ Calc"], ["x", 4]]]], say: "x = 4 goes into main's frame." },
+  { line: 11, frames: [["main", [["c", "→ Calc"], ["x", 4]]], ["square", [["n", 5]]]], say: "The call: x + 1 = 5 is worked out first, then COPIED into the parameter n. A new frame for square sits on top." },
   { line: 2, frames: [["main", [["c", "→ Calc"], ["x", 4]]], ["square", [["n", 5], ["r", 25]]]], say: "r is a local of square. It lives only in square's frame." },
   { line: 3, frames: [["main", [["c", "→ Calc"], ["x", 4], ["y", 25]]]], say: "return r: the value 25 goes back to the caller and square's frame is thrown away. n and r are gone." },
-  { line: 11, frames: [["main", [["c", "→ Calc"], ["x", 4], ["y", 25]]]], say: "println(y) prints 25.", out: "25" },
+  { line: 12, frames: [["main", [["c", "→ Calc"], ["x", 4], ["y", 25]]]], say: "println(y) prints 25.", out: "25" },
 ];
 function Trace() {
   const [s, setS] = useState(0);
@@ -135,10 +138,11 @@ function Trace() {
 }
 
 // ── Gotchas ──
+const MAIN = (lines) => `public class Main {\n    public static void main(String[] args) {\n${lines.map((l) => "        " + l + "\n").join("")}    }\n}`;
 const GOT = [
-  { k: "Missing return", bad: `int square(int n) {\n    int r = n * n;\n}`, err: "error: missing return statement", good: `int square(int n) {\n    int r = n * n;\n    return r;\n}`, why: "The header promises an int. Every path through the body must return one." },
-  { k: "Using a void result", bad: `void greet() {\n    System.out.println("Hi");\n}\n\nString s = greet();`, err: "error: incompatible types: void cannot be converted to String", good: `String greet() {\n    return "Hi";\n}\n\nString s = greet();`, why: "void means nothing comes back, so there is nothing to store. Return a value if the caller needs one." },
-  { k: "Changing a parameter", bad: `void addTen(int x) {\n    x = x + 10;\n}\n\nint n = 5;\naddTen(n);   // n is still 5!`, err: "No error. The program just doesn't do what you meant.", good: `int addTen(int x) {\n    return x + 10;\n}\n\nint n = 5;\nn = addTen(n);   // n is 15`, why: "Java copies the argument's value into the parameter (pass by value). Changing the copy never changes the caller's variable. Return the new value instead." },
+  { k: "Missing return", bad: `class Calc {\n    int square(int n) {\n        int r = n * n;\n    }\n}`, err: "error: missing return statement", good: `class Calc {\n    int square(int n) {\n        int r = n * n;\n        return r;\n    }\n}`, why: "The header promises an int. Every path through the body must return one." },
+  { k: "Using a void result", bad: `class Greeter {\n    void greet() {\n        System.out.println("Hi");\n    }\n}\n\n${MAIN(["Greeter g = new Greeter();", "String s = g.greet();"])}`, err: "error: incompatible types: void cannot be converted to String", good: `class Greeter {\n    String greet() {\n        return "Hi";\n    }\n}\n\n${MAIN(["Greeter g = new Greeter();", "String s = g.greet();", "System.out.println(s);"])}`, why: "void means nothing comes back, so there is nothing to store. Return a value if the caller needs one." },
+  { k: "Changing a parameter", bad: `class Box {\n    void addTen(int x) {\n        x = x + 10;\n    }\n}\n\n${MAIN(["Box b = new Box();", "int n = 5;", "b.addTen(n);   // n is still 5!", "System.out.println(n);"])}`, err: "No error. The program just doesn't do what you meant: it prints 5.", good: `class Box {\n    int addTen(int x) {\n        return x + 10;\n    }\n}\n\n${MAIN(["Box b = new Box();", "int n = 5;", "n = b.addTen(n);   // n is 15", "System.out.println(n);"])}`, why: "Java copies the argument's value into the parameter (pass by value). Changing the copy never changes the caller's variable. Return the new value instead." },
 ];
 function Gotchas() {
   const [k, setK] = useState(0);
@@ -196,7 +200,7 @@ public class Main {
 export const EXERCISES = {
   calc: {
     id: "calc", kind: "type", title: "Two kinds of method",
-    task: <>One method <strong>returns</strong> a value, the other just <strong>does</strong> something (<code>void</code>). Type the highlighted lines and run.</>,
+    task: <><strong>The question:</strong> give a <code>Calc</code> class two methods: <code>greet</code> prints a greeting for a name, and <code>square</code> works out a number times itself and hands it back. One method <strong>returns</strong> a value, the other just <strong>does</strong> something (<code>void</code>).</>,
     show: CALC, typeLines: [2, 3, 6, 11, 15], solution: CALC,
     hints: ["int square(int n) {  then  return n * n;", "void greet(String name) {", "int s = c.square(7);  stores the returned value."],
     tests: [{ expect: "Hello, Asha\nSquare: 49" }],
@@ -204,13 +208,13 @@ export const EXERCISES = {
   },
   pred: {
     id: "pred", kind: "predict", title: "Predict: inside and outside",
-    task: <>The method changes <code>x</code>. Does <code>n</code> in main change too?</>,
+    task: <><strong>The question:</strong> <code>main</code> passes <code>n</code> to a method that adds 10 to its parameter <code>x</code>. What do the "inside" and "outside" lines print? Does <code>n</code> in main change too?</>,
     code: PRED, solution: "inside: 15\noutside: 5",
     hints: ["n's value 5 is COPIED into x.", "x becomes 15 inside the method; n in main is untouched."],
   },
   fixAvg: {
     id: "fixAvg", kind: "fix", title: "Bug: the average that never comes back",
-    task: <>It should print <code>Average: 80.0</code>. The method works the answer out… and then keeps it.</>,
+    task: <><strong>The question:</strong> a <code>Marks</code> class has a method that works out the average of three marks for <code>main</code> to print. It should print <code>Average: 80.0</code>. The method works the answer out... and then keeps it.</>,
     starter: `class Marks {
     void average(int a, int b, int c) {
         double avg = (a + b + c) / 3.0;
@@ -244,7 +248,7 @@ public class Main {
   },
   grade: {
     id: "grade", kind: "make", title: "Make: a grading method",
-    task: <>Give <code>Grader</code> a method <code>char grade(int marks)</code>: 90 or more → <code>'A'</code>, 75 or more → <code>'B'</code>, 50 or more → <code>'C'</code>, else <code>'F'</code>. main is written; it should print <code>95 A</code>, <code>80 B</code>, <code>40 F</code>.</>,
+    task: <><strong>The question:</strong> write a method that turns a mark into a grade letter. Give <code>Grader</code> a method <code>char grade(int marks)</code>: 90 or more → <code>'A'</code>, 75 or more → <code>'B'</code>, 50 or more → <code>'C'</code>, else <code>'F'</code>. main is written; it should print <code>95 A</code>, <code>80 B</code>, <code>40 F</code>.</>,
     starter: `class Grader {
     // char grade(int marks) { ... }
 }
@@ -286,7 +290,7 @@ public class Main {
   },
   rect: {
     id: "rect", kind: "make", title: "Make: area and perimeter",
-    task: <>Methods can use the object's own fields. Add <code>int area()</code> and <code>int perimeter()</code> to <code>Rectangle</code>, using <code>length</code> and <code>width</code>. Expected: <code>Area: 24</code> and <code>Perimeter: 20</code>.</>,
+    task: <><strong>The question:</strong> work out the area and the perimeter of a rectangle from its own length and width. Methods can use the object's own fields. Add <code>int area()</code> and <code>int perimeter()</code> to <code>Rectangle</code>, using <code>length</code> and <code>width</code>. Expected: <code>Area: 24</code> and <code>Perimeter: 20</code>.</>,
     starter: `class Rectangle {
     int length;
     int width;
@@ -331,6 +335,76 @@ public class Main {
     requires: [{ re: /int\s+area\s*\(\s*\)/, msg: "Write int area()." }, { re: /int\s+perimeter\s*\(\s*\)/, msg: "Write int perimeter()." }],
     forbids: [{ re: /return\s+(24|20)\s*;/, msg: "Work it out from length and width, not typed numbers." }],
   },
+  studentGrade: {
+    id: "studentGrade", kind: "make", title: "Make: a Student who knows the grade",
+    task: <><strong>The question:</strong> write a <code>Student</code> class with fields and methods: one method shows the student's details, another works out and returns the grade (the question-bank program). Give <code>Student</code> two methods. <code>void display()</code> prints <code>Asha, roll 12, marks 92</code> from the fields. <code>char getGrade()</code> returns <code>'A'</code> for 90 or more, <code>'B'</code> for 75 or more, <code>'C'</code> for 50 or more, else <code>'F'</code>. main is written; it should print <code>Asha, roll 12, marks 92</code>, <code>Grade: A</code>, <code>Ravi, roll 15, marks 64</code>, <code>Grade: C</code>.</>,
+    starter: `class Student {
+    String name;
+    int rollNo;
+    int marks;
+
+    // void display() here
+    // char getGrade() here
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student a = new Student();
+        a.name = "Asha";
+        a.rollNo = 12;
+        a.marks = 92;
+        Student b = new Student();
+        b.name = "Ravi";
+        b.rollNo = 15;
+        b.marks = 64;
+        a.display();
+        System.out.println("Grade: " + a.getGrade());
+        b.display();
+        System.out.println("Grade: " + b.getGrade());
+    }
+}`,
+    solution: `class Student {
+    String name;
+    int rollNo;
+    int marks;
+
+    void display() {
+        System.out.println(name + ", roll " + rollNo + ", marks " + marks);
+    }
+
+    char getGrade() {
+        if (marks >= 90) {
+            return 'A';
+        } else if (marks >= 75) {
+            return 'B';
+        } else if (marks >= 50) {
+            return 'C';
+        }
+        return 'F';
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student a = new Student();
+        a.name = "Asha";
+        a.rollNo = 12;
+        a.marks = 92;
+        Student b = new Student();
+        b.name = "Ravi";
+        b.rollNo = 15;
+        b.marks = 64;
+        a.display();
+        System.out.println("Grade: " + a.getGrade());
+        b.display();
+        System.out.println("Grade: " + b.getGrade());
+    }
+}`,
+    hints: ["void display() {  then one println that joins name, \", roll \", rollNo, \", marks \" and marks.", "char getGrade() {  reads the field marks: no parameter needed.", "An else-if ladder with return 'A'; return 'B'; return 'C'; and a last return 'F';"],
+    tests: [{ expect: "Asha, roll 12, marks 92\nGrade: A\nRavi, roll 15, marks 64\nGrade: C" }],
+    requires: [{ re: /void\s+display\s*\(\s*\)/, msg: "Write the method void display()." }, { re: /char\s+getGrade\s*\(\s*\)/, msg: "Write the method char getGrade()." }],
+    forbids: [{ re: /"(Asha|Ravi),/, msg: "display() should print the fields, not a typed name." }],
+  },
 };
 const E = EXERCISES;
 
@@ -371,11 +445,12 @@ const sections = [
   {
     label: "Code It", kicker: "HANDS ON", title: "Write your own methods",
     blocks: [
-      <P>Returning methods, void methods, and methods that use the object's fields.</P>,
+      <P>Returning methods, void methods, and methods that use the object's fields, including the question-bank Student.</P>,
       E.calc,
       E.pred,
       E.fixAvg,
       E.grade,
+      E.studentGrade,
       E.rect,
       <KeyIdea>Parameters and locals vanish when the method ends, but fields stay with the object. Which variable lives where, and for how long? Lesson 8.2.</KeyIdea>,
     ],

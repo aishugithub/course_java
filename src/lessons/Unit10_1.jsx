@@ -12,25 +12,34 @@ const pre = { fontFamily: CODE_FONT, fontSize: 13.5, background: T.codeBg, borde
 const NEED = {
   c: {
     label: "C: a new name each time", col: T.orange,
-    code: `int    add_int(int a, int b);
-double add_double(double a, double b);
-int    add_three(int a, int b, int c);
+    code: `#include <stdio.h>
 
-add_int(2, 3);
-add_double(2.5, 1.5);
-add_three(1, 2, 3);
+int add_int(int a, int b) { return a + b; }
+double add_double(double a, double b) { return a + b; }
+int add_three(int a, int b, int c) { return a + b + c; }
+
+int main() {
+    printf("%d\\n", add_int(2, 3));
+    printf("%.1f\\n", add_double(2.5, 1.5));
+    printf("%d\\n", add_three(1, 2, 3));
+    return 0;
+}
 // C's own library: abs(), labs(), fabs()`,
     say: "C allows only one function per name. Three kinds of 'add' means three names to remember, and calling the wrong one silently truncates.",
   },
   java: {
     label: "Java: one name, many versions", col: T.green,
-    code: `static int    add(int a, int b)          { ... }
-static double add(double a, double b)    { ... }
-static int    add(int a, int b, int c)   { ... }
+    code: `public class Main {
+    static int add(int a, int b) { return a + b; }
+    static double add(double a, double b) { return a + b; }
+    static int add(int a, int b, int c) { return a + b + c; }
 
-add(2, 3);
-add(2.5, 1.5);
-add(1, 2, 3);
+    public static void main(String[] args) {
+        System.out.println(add(2, 3));
+        System.out.println(add(2.5, 1.5));
+        System.out.println(add(1, 2, 3));
+    }
+}
 // Java's own library: Math.abs() for int, long, float, double`,
     say: "One name. Java looks at the arguments and picks the matching version. That is method overloading.",
   },
@@ -155,7 +164,7 @@ const SHOW = `public class Main {
 export const EXERCISES = {
   areaTyped: {
     id: "areaTyped", kind: "type", title: "Two areas, one name",
-    task: <>Type the class header and both <code>area</code> versions: one for a square, one for a rectangle.</>,
+    task: <><strong>The question:</strong> work out the area of a square (one number) and of a rectangle (two numbers) with two methods that share one name, <code>area</code>. Type the class header and both <code>area</code> versions.</>,
     show: AREA, typeLines: [1, 2, 6, 7], solution: AREA,
     hints: ["public class Main {", "static int area(int side) {", "static int area(int length, int width) {", "return length * width;"],
     tests: [{ expect: "25\n24" }],
@@ -163,13 +172,13 @@ export const EXERCISES = {
   },
   show: {
     id: "show", kind: "predict", title: "Predict: which show() runs?",
-    task: <>Three versions of <code>show</code>. Trace the three calls and type the output.</>,
+    task: <><strong>The question:</strong> there are three versions of <code>show</code>: for an <code>int</code>, a <code>double</code> and a <code>String</code>. <code>main</code> calls <code>show</code> three times. Trace the three calls: which version runs each time, and what does it print?</>,
     code: SHOW, solution: "int 7\ndouble 7.5\nString 7",
     hints: ["Look only at the type of each argument: 7, 7.5 and \"7\".", "7 is an int, 7.5 is a double, \"7\" (in quotes) is a String."],
   },
   fixHalf: {
     id: "fixHalf", kind: "fix", title: "Bug: two halves that clash",
-    task: <>It should print <code>3</code> then <code>3.5</code>. The two <code>half</code> methods differ only in return type. Change one so they are a real overload.</>,
+    task: <><strong>The question:</strong> halve a whole number and halve a decimal number with two methods both called <code>half</code>. It should print <code>3</code> then <code>3.5</code>. The two <code>half</code> methods differ only in return type. Change one so they are a real overload.</>,
     starter: `public class Main {
     static int half(int n) {
         return n / 2;
@@ -204,7 +213,7 @@ export const EXERCISES = {
   },
   max3: {
     id: "max3", kind: "make", title: "Make: biggest of three",
-    task: <><code>max(int a, int b)</code> already works. Add an overload <code>max(int a, int b, int c)</code>. Expected: <code>9</code> then <code>11</code>. Bonus: let the new one call the old one.</>,
+    task: <><strong>The question:</strong> find the largest of two numbers and the largest of three numbers with methods that share one name, <code>max</code>. <code>max(int a, int b)</code> already works. Add an overload <code>max(int a, int b, int c)</code>. Expected: <code>9</code> then <code>11</code>. Bonus: let the new one call the old one.</>,
     starter: `public class Main {
     static int max(int a, int b) {
         if (a > b) {

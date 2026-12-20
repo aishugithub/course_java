@@ -79,8 +79,8 @@ function Rules() {
       </div>
       <div style={{ marginTop: 12, fontWeight: 700, fontSize: 14 }}>Spot the difference:</div>
       <div style={{ display: "flex", gap: 6, margin: "6px 0" }}>
-        <button onClick={() => setVoid(true)} style={{ ...pill(voidOn, T.red), fontFamily: CODE_FONT }}>void Phone() {"{…}"}</button>
-        <button onClick={() => setVoid(false)} style={{ ...pill(!voidOn, T.green), fontFamily: CODE_FONT }}>Phone() {"{…}"}</button>
+        <button onClick={() => setVoid(true)} style={{ ...pill(voidOn, T.red), fontFamily: CODE_FONT }}>void Phone()</button>
+        <button onClick={() => setVoid(false)} style={{ ...pill(!voidOn, T.green), fontFamily: CODE_FONT }}>Phone()</button>
       </div>
       <div style={pre}>{`class Phone {
     String brand;
@@ -88,27 +88,45 @@ function Rules() {
         brand = "Nokia";
     }
 }
-Phone p = new Phone();
-System.out.println(p.brand);   // ${voidOn ? "null" : "Nokia"}`}</div>
+
+public class Main {
+    public static void main(String[] args) {
+        Phone p = new Phone();
+        System.out.println(p.brand);   // ${voidOn ? "null" : "Nokia"}
+    }
+}`}</div>
       <div style={{ fontSize: 14, color: voidOn ? T.red : T.green }}>{voidOn ? "With void it's just a method that happens to be named Phone. new uses Java's free default constructor, which sets nothing: null." : "No return type: a real constructor. new runs it, so brand is Nokia."}</div>
     </div>
   );
 }
 
 // ── Three types ──
+// Each type is shown as a whole program: the constructor(s) inside class Student, the objects made in main.
+const typeProgram = (ctor, mainLines) => `class Student {
+    String name;
+    int age;
+
+${ctor.map((l) => (l ? "    " + l : "")).join("\n")}
+}
+
+public class Main {
+    public static void main(String[] args) {
+${mainLines.map((l) => "        " + l).join("\n")}
+    }
+}`;
 const TYPES = {
   def: {
-    name: "Default (no-arg)", code: `Student() {\n    name = "New student";\n    age = 18;\n}\n\nStudent a = new Student();`,
+    name: "Default (no-arg)", code: typeProgram(["Student() {", "    name = \"New student\";", "    age = 18;", "}"], ["Student a = new Student();"]),
     objs: [["a → Student", [["name", "\"New student\""], ["age", 18]]]],
     say: "No parameters. Every object starts with the same sensible values. (If you write NO constructor at all, Java adds an empty one that leaves null and 0.)",
   },
   par: {
-    name: "Parameterised", code: `Student(String name, int age) {\n    this.name = name;\n    this.age = age;\n}\n\nStudent a = new Student("Asha", 19);\nStudent b = new Student("Ravi", 20);`,
+    name: "Parameterised", code: typeProgram(["Student(String name, int age) {", "    this.name = name;", "    this.age = age;", "}"], ["Student a = new Student(\"Asha\", 19);", "Student b = new Student(\"Ravi\", 20);"]),
     objs: [["a → Student", [["name", "\"Asha\""], ["age", 19]]], ["b → Student", [["name", "\"Ravi\""], ["age", 20]]]],
     say: "The caller passes the values. Each object is born with its own data. this.name = name from Lesson 8.2 is in every one of these.",
   },
   copy: {
-    name: "Copy", code: `Student(Student other) {\n    this.name = other.name;\n    this.age = other.age;\n}\n\nStudent a = new Student("Asha", 19);\nStudent b = new Student(a);\nb.age = 25;`,
+    name: "Copy", code: typeProgram(["Student(String name, int age) {", "    this.name = name;", "    this.age = age;", "}", "", "Student(Student other) {", "    this.name = other.name;", "    this.age = other.age;", "}"], ["Student a = new Student(\"Asha\", 19);", "Student b = new Student(a);", "b.age = 25;"]),
     objs: [["a → Student", [["name", "\"Asha\""], ["age", 19]]], ["b → Student (a NEW object)", [["name", "\"Asha\""], ["age", 25]]]],
     say: "Takes an object of the same class and copies its fields into a brand-new object. Changing b leaves a alone. Compare b = a (Lesson 7.1): that makes two arrows to ONE object.",
   },
@@ -236,7 +254,7 @@ public class Main {
 export const EXERCISES = {
   student: {
     id: "student", kind: "type", title: "A parameterised constructor",
-    task: <>Type the constructor and the first <code>new</code>. Notice: no return type, same name as the class.</>,
+    task: <><strong>The question:</strong> give every <code>Student</code> its name and age the moment it is created, with a parameterised constructor, then show two students. Notice: no return type, same name as the class.</>,
     show: STUDENT, typeLines: [5, 6, 7, 11, 17], solution: STUDENT,
     hints: ["Student(String name, int age) {", "this.name = name;  and  this.age = age;", "Student a = new Student(\"Asha\", 19);"],
     tests: [{ expect: "Asha, 19\nRavi, 20" }],
@@ -244,19 +262,19 @@ export const EXERCISES = {
   },
   voidPhone: {
     id: "voidPhone", kind: "predict", title: "Predict: the sneaky void",
-    task: <>Look closely at the line that looks like a constructor.</>,
+    task: <><strong>The question:</strong> a <code>Phone</code> class tries to set its brand to Nokia when it is created. What does it print? Look closely at the line that looks like a constructor.</>,
     code: VOIDPHONE, solution: "Brand: null",
     hints: ["void Phone() has a return type, so it's a method, not a constructor.", "new Phone() uses Java's default constructor, which sets nothing."],
   },
   book: {
     id: "book", kind: "predict", title: "Predict: two constructors",
-    task: <>A class can have more than one constructor. <code>new</code> picks the one whose parameters match the arguments.</>,
+    task: <><strong>The question:</strong> a <code>Book</code> class has two constructors, and <code>main</code> makes one book with each. What are the title and pages of each book? <code>new</code> picks the constructor whose parameters match the arguments.</>,
     code: BOOK, solution: "Untitled 100\nJava 450",
     hints: ["new Book() matches the no-argument constructor.", "new Book(\"Java\", 450) matches Book(String t, int p)."],
   },
   fixAcc: {
     id: "fixAcc", kind: "fix", title: "Bug: the account that won't open",
-    task: <>It should print <code>Meena has 500</code>. Two bugs in the constructor.</>,
+    task: <><strong>The question:</strong> open a bank account with its owner and balance through a constructor, and print them. It should print <code>Meena has 500</code>. Two bugs in the constructor.</>,
     starter: `class Account {
     String owner;
     int balance;
@@ -295,7 +313,7 @@ public class Main {
   },
   copyPoint: {
     id: "copyPoint", kind: "make", title: "Make: a copy constructor",
-    task: <>Add a copy constructor <code>Point(Point p)</code> so that <code>b</code> is a separate copy of <code>a</code>. Expected: <code>a: 3,4</code> then <code>b: 10,4</code>.</>,
+    task: <><strong>The question:</strong> make a second point that starts as a copy of the first, so that changing the copy leaves the first alone. Add a copy constructor <code>Point(Point p)</code> so that <code>b</code> is a separate copy of <code>a</code>. Expected: <code>a: 3,4</code> then <code>b: 10,4</code>.</>,
     starter: `class Point {
     int x;
     int y;
@@ -345,6 +363,72 @@ public class Main {
     tests: [{ expect: "a: 3,4\nb: 10,4" }],
     requires: [{ re: /Point\s*\(\s*Point\s+\w+\s*\)/, msg: "Write the copy constructor Point(Point p)." }],
   },
+  threeCtors: {
+    id: "threeCtors", kind: "make", title: "Make: all three constructors in one class",
+    task: <><strong>The question:</strong> give one class a default, a parameterised and a copy constructor, and make an object with each (the question-bank program). In <code>Student</code>, write <code>Student()</code> (name <code>"New student"</code>, age <code>18</code>), <code>Student(String name, int age)</code>, and the copy constructor <code>Student(Student other)</code>. main is written; it should print <code>New student, 18</code>, <code>Asha, 19</code>, <code>Asha, 25</code>. The copy <code>c</code> gets age 25, and <code>b</code> must stay 19.</>,
+    starter: `class Student {
+    String name;
+    int age;
+
+    // 1. default constructor
+    // 2. parameterised constructor
+    // 3. copy constructor
+
+    void show() {
+        System.out.println(name + ", " + age);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student a = new Student();
+        Student b = new Student("Asha", 19);
+        Student c = new Student(b);
+        c.age = 25;
+        a.show();
+        b.show();
+        c.show();
+    }
+}`,
+    solution: `class Student {
+    String name;
+    int age;
+
+    Student() {
+        name = "New student";
+        age = 18;
+    }
+
+    Student(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    Student(Student other) {
+        this.name = other.name;
+        this.age = other.age;
+    }
+
+    void show() {
+        System.out.println(name + ", " + age);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student a = new Student();
+        Student b = new Student("Asha", 19);
+        Student c = new Student(b);
+        c.age = 25;
+        a.show();
+        b.show();
+        c.show();
+    }
+}`,
+    hints: ["Student() {  name = \"New student\";  age = 18;  }", "Student(String name, int age) {  this.name = name;  this.age = age;  }", "Student(Student other) {  this.name = other.name;  this.age = other.age;  }"],
+    tests: [{ expect: "New student, 18\nAsha, 19\nAsha, 25" }],
+    requires: [{ re: /Student\s*\(\s*\)\s*\{/, msg: "Write the default constructor Student()." }, { re: /Student\s*\(\s*String\s+\w+\s*,\s*int\s+\w+\s*\)/, msg: "Write the constructor Student(String name, int age)." }, { re: /Student\s*\(\s*Student\s+\w+\s*\)/, msg: "Write the copy constructor Student(Student other)." }],
+  },
 };
 const E = EXERCISES;
 
@@ -385,12 +469,13 @@ const sections = [
   {
     label: "Code It", kicker: "HANDS ON", title: "Write constructors",
     blocks: [
-      <P>Parameterised, two at once, a copy constructor, and the void bug.</P>,
+      <P>Parameterised, two at once, a copy constructor, the void bug, and all three kinds in one class.</P>,
       E.student,
       E.voidPhone,
       E.book,
       E.fixAcc,
       E.copyPoint,
+      E.threeCtors,
       <KeyIdea>Right now anyone can still write <code>a.balance = -5000</code>. Lesson 8.4: <code>private</code> locks the fields, and methods guard the door.</KeyIdea>,
     ],
   },

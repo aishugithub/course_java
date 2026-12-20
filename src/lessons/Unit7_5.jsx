@@ -149,7 +149,7 @@ const PRED = `public class Main {
 export const EXERCISES = {
   add: {
     id: "add", kind: "type", title: "Matrix addition",
-    task: <>The question-bank program. Type it and run. Then change <code>+</code> to <code>-</code>: subtraction is the same program.</>,
+    task: <><strong>The question:</strong> add two 2 x 2 matrices cell by cell and print the result matrix (the question-bank program). Once it runs, change <code>+</code> to <code>-</code>: subtraction is the same program.</>,
     show: ADD, typeLines: [1, 5, 8], solution: ADD,
     hints: ["int[][] sum = new int[2][2]; makes the result grid.", "sum[r][c] = a[r][c] + b[r][c]; inside both loops."],
     tests: [{ expect: "6 8\n10 12" }],
@@ -157,7 +157,7 @@ export const EXERCISES = {
   },
   sub: {
     id: "sub", kind: "make", title: "Make: matrix subtraction",
-    task: <>Subtract <code>b</code> from <code>a</code> (both 2×3). Make the result grid with <code>new int[a.length][a[0].length]</code>, fill it, and print it row by row. Expected: <code>8 6 4</code> then <code>2 0 -2</code>.</>,
+    task: <><strong>The question:</strong> subtract one matrix from another, cell by cell, and print the result. Subtract <code>b</code> from <code>a</code> (both 2 x 3). Make the result grid with <code>new int[a.length][a[0].length]</code>, fill it, and print it row by row. Expected: <code>8 6 4</code> then <code>2 0 -2</code>.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[][] a = {{9, 8, 7}, {6, 5, 4}};
@@ -186,13 +186,13 @@ export const EXERCISES = {
   },
   pred: {
     id: "pred", kind: "predict", title: "Predict: both diagonals at once",
-    task: <>Each line prints one cell from the main diagonal and one from the secondary diagonal, same row.</>,
+    task: <><strong>The question:</strong> for each row of a 3 x 3 matrix, the program prints the cell on the main diagonal and the cell on the secondary diagonal. What are the three lines?</>,
     code: PRED, solution: "2 1\n4 4\n5 3",
     hints: ["i = 0: m[0][0] and m[0][2].", "i = 1: m[1][1] and m[1][1]: the centre sits on both diagonals."],
   },
   fixDiag: {
     id: "fixDiag", kind: "fix", title: "Bug: diagonal sums",
-    task: <>It should print <code>Main: 11</code> and <code>Other: 8</code>. javac stops first; then the secondary sum is wrong.</>,
+    task: <><strong>The question:</strong> add up the main diagonal and the secondary diagonal of a square matrix. It should print <code>Main: 11</code> and <code>Other: 8</code>. javac stops first; then the secondary sum is wrong.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[][] m = {

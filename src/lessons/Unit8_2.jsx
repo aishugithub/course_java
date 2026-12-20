@@ -74,8 +74,8 @@ const LIFE = [
   { code: "Report r = new Report();", stack: [["main", [["r", "→ #1"]]]], heap: "live", say: "The object is born on the heap with marks = 70. r holds an arrow to it." },
   { code: "r.print(5);", stack: [["main", [["r", "→ #1"]]], ["print", [["bonus", 5]]]], heap: "live", say: "A new frame for print(): the parameter bonus is born." },
   { code: "int total = marks + bonus;", stack: [["main", [["r", "→ #1"]]], ["print", [["bonus", 5], ["total", 75]]]], heap: "live", say: "total is born. It reads marks from the object." },
-  { code: "for (int i = 1; …)  String msg = \"Copy 1\";", stack: [["main", [["r", "→ #1"]]], ["print", [["bonus", 5], ["total", 75], ["i", 1], ["msg", "\"Copy 1\""]]]], heap: "live", say: "i is born with the loop; msg is born inside the body." },
-  { code: "i++  String msg = \"Copy 2\";", stack: [["main", [["r", "→ #1"]]], ["print", [["bonus", 5], ["total", 75], ["i", 2], ["msg", "\"Copy 2\""]]]], heap: "live", say: "The first msg died at the end of round 1. This is a brand-new msg." },
+  { code: "String msg = \"Copy \" + i;   // i = 1", stack: [["main", [["r", "→ #1"]]], ["print", [["bonus", 5], ["total", 75], ["i", 1], ["msg", "\"Copy 1\""]]]], heap: "live", say: "i is born with the loop; msg is born inside the body." },
+  { code: "String msg = \"Copy \" + i;   // i = 2", stack: [["main", [["r", "→ #1"]]], ["print", [["bonus", 5], ["total", 75], ["i", 2], ["msg", "\"Copy 2\""]]]], heap: "live", say: "The first msg died at the end of round 1. This is a brand-new msg." },
   { code: "loop ends", stack: [["main", [["r", "→ #1"]]], ["print", [["bonus", 5], ["total", 75]]]], heap: "live", say: "i and msg are gone: their blocks closed." },
   { code: "print() returns", stack: [["main", [["r", "→ #1"]]]], heap: "live", say: "print's whole frame is gone: bonus and total died. The object (and marks) lives on." },
   { code: "r = null;", stack: [["main", [["r", "null"]]]], heap: "garbage", say: "No arrow points at the object any more. The garbage collector will reclaim it (Lesson 2.3)." },
@@ -138,9 +138,13 @@ function Shadow() {
     }
 }
 
-Student s = new Student();
-s.setName("Asha");
-System.out.println(s.name);`}</div>
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student();
+        s.setName("Asha");
+        System.out.println(s.name);
+    }
+}`}</div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", fontFamily: CODE_FONT, fontSize: 14 }}>
         <div style={{ border: `2px solid ${T.blue}`, borderRadius: 10, padding: "6px 10px" }}>parameter name<br /><strong>"Asha"</strong></div>
         <div style={{ fontSize: 22, color: fixed ? T.green : T.red }}>{fixed ? "→" : "↺"}</div>
@@ -218,26 +222,26 @@ public class Main {
 export const EXERCISES = {
   counter: {
     id: "counter", kind: "type", title: "A field that remembers",
-    task: <><code>count</code> is a field: it lives as long as the object. <code>step</code> is a local: born and gone on every call. Type the highlighted lines.</>,
+    task: <><strong>The question:</strong> count how many times <code>tick()</code> is called on a <code>Counter</code>. <code>count</code> is a field: it lives as long as the object. <code>step</code> is a local: born and gone on every call.</>,
     show: COUNTER, typeLines: [2, 5, 6, 11], solution: COUNTER,
     hints: ["Line 2 is the field: int count = 0;", "Line 5 is the local: int step = 1;", "Line 11: public static void main(String[] args) {"],
     tests: [{ expect: "Count: 3" }],
   },
   visits: {
     id: "visits", kind: "predict", title: "Predict: local vs field",
-    task: <>Three calls. Each line prints the local, then the field.</>,
+    task: <><strong>The question:</strong> <code>visit()</code> adds 1 to a local variable and to a field, then prints both. It is called three times. What are the three lines? Each line prints the local, then the field.</>,
     code: VISITS, solution: "1 1\n1 2\n1 3",
     hints: ["local is created fresh (0) on every call, then becomes 1.", "field belongs to the object, so it keeps counting: 1, 2, 3."],
   },
   shadow: {
     id: "shadow", kind: "predict", title: "Predict: name = name",
-    task: <>Two methods, one tiny difference.</>,
+    task: <><strong>The question:</strong> two methods try to change a student's name: <code>rename</code> writes <code>name = name</code>, <code>rename2</code> writes <code>this.name = name</code>. What does each <code>println</code> show?</>,
     code: SHADOW, solution: "Unknown\nRavi",
     hints: ["In rename, name = name copies the parameter to itself.", "rename2 uses this.name, the field."],
   },
   fixBest: {
     id: "fixBest", kind: "fix", title: "Bug: best is out of sight",
-    task: <>It should print <code>Best: 78</code>. One line is in the wrong place, which causes both the compile error and (once that's fixed) a wrong answer.</>,
+    task: <><strong>The question:</strong> find the best mark in an array and print it after the loop. It should print <code>Best: 78</code>. One line is in the wrong place, which causes both the compile error and (once that's fixed) a wrong answer.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[] marks = {45, 78, 62};
@@ -269,7 +273,7 @@ export const EXERCISES = {
   },
   phone: {
     id: "phone", kind: "make", title: "Make: this to the rescue",
-    task: <>The parameters have the same names as the fields. Fill in <code>set</code> so that it prints <code>Phone: Nokia 1999</code>.</>,
+    task: <><strong>The question:</strong> a method <code>set</code> stores a phone's brand and price in the object's fields. The parameters have the same names as the fields. Fill in <code>set</code> so that it prints <code>Phone: Nokia 1999</code>.</>,
     starter: `class Phone {
     String brand;
     int price;

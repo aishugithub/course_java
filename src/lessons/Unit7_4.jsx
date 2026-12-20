@@ -148,7 +148,7 @@ const PRED = `public class Main {
 export const EXERCISES = {
   grid: {
     id: "grid", kind: "type", title: "Print a matrix",
-    task: <>Type it and run. Then add a row <code>{"{"}10, 11, 12{"}"}</code>: the loops adjust by themselves because they use <code>m.length</code>.</>,
+    task: <><strong>The question:</strong> print a 3 x 3 matrix row by row, with nested loops. Once it runs, add a row <code>{"{"}10, 11, 12{"}"}</code>: the loops adjust by themselves because they use <code>m.length</code>.</>,
     show: GRID, typeLines: [3, 8, 9, 10, 12], solution: GRID,
     hints: ["Each row is {…} inside the outer {…}, separated by commas.", "print (no ln) inside the inner loop; println after it."],
     tests: [{ expect: "1 2 3\n4 5 6\n7 8 9" }],
@@ -156,13 +156,13 @@ export const EXERCISES = {
   },
   pred: {
     id: "pred", kind: "predict", title: "Predict: rows, columns, cells",
-    task: <>Four lines. Row first, then column, and count from 0.</>,
+    task: <><strong>The question:</strong> for a 2 x 3 grid, what are the number of rows, the number of columns, one cell, and a cell after it is changed? Four lines. Row first, then column, and count from 0.</>,
     code: PRED, solution: "2\n3\n60\n41",
     hints: ["m.length counts rows; m[0].length counts the boxes in row 0.", "m[1][2] is row 1 (second row), column 2 (third box).", "m[1][0] is 40."],
   },
   fixRows: {
     id: "fixRows", kind: "fix", title: "Bug: row totals",
-    task: <>It should print <code>Row 1: 10</code> and <code>Row 2: 26</code>. It crashes first; after that, row 2's total is too big.</>,
+    task: <><strong>The question:</strong> add up each row of a matrix and print the row totals. It should print <code>Row 1: 10</code> and <code>Row 2: 26</code>. It crashes first; after that, row 2's total is too big.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[][] m = {
@@ -199,7 +199,7 @@ export const EXERCISES = {
   },
   maxCell: {
     id: "maxCell", kind: "make", title: "Make: the hottest cell",
-    task: <>Daily sales grid (3 shops × 3 days): <code>{"{"}{"{"}12, 45, 7{"}"}, {"{"}33, 9, 61{"}"}, {"{"}28, 50, 14{"}"}{"}"}</code>. Find the largest and where it is. Print <code>Largest: 61 at row 2, column 3</code> (counting from 1 for people).</>,
+    task: <><strong>The question:</strong> find the largest value in a 2D array, and the row and column where it is. Daily sales grid (3 shops x 3 days): <code>{"{"}{"{"}12, 45, 7{"}"}, {"{"}33, 9, 61{"}"}, {"{"}28, 50, 14{"}"}{"}"}</code>. Print <code>Largest: 61 at row 2, column 3</code> (counting from 1 for people).</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[][] s = {

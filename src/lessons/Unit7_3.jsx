@@ -189,7 +189,7 @@ const PRED = `public class Main {
 export const EXERCISES = {
   search: {
     id: "search", kind: "make", title: "Make: find a roll number",
-    task: <>With <code>int[] rolls = {"{"}101, 105, 112, 118, 123{"}"};</code> and <code>int key = 112;</code>, search with a loop and <code>break</code> (Lesson 6.5). Print <code>112 found at position 3</code> (positions count from 1), or <code>112 not found</code> if it isn't there.</>,
+    task: <><strong>The question:</strong> search an array of roll numbers for one roll number and say where it is (linear search). With <code>int[] rolls = {"{"}101, 105, 112, 118, 123{"}"};</code> and <code>int key = 112;</code>, search with a loop and <code>break</code> (Lesson 6.5). Print <code>112 found at position 3</code> (positions count from 1), or <code>112 not found</code> if it isn't there.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[] rolls = {101, 105, 112, 118, 123};
@@ -223,7 +223,7 @@ export const EXERCISES = {
   },
   rev: {
     id: "rev", kind: "type", title: "Reverse in place",
-    task: <>The question-bank program, done properly: the array itself is reversed, not just printed backwards. Type it and run.</>,
+    task: <><strong>The question:</strong> reverse an array in place, so that the array itself is turned round, not just printed backwards (the question-bank program), then print it.</>,
     show: REV, typeLines: [6, 7, 8, 12, 13], solution: REV,
     hints: ["i starts at 0, j at a.length - 1; loop while (i < j).", "Three-line swap with temp, then i++ and j--."],
     tests: [{ expect: "50 40 30 20 10" }],
@@ -231,13 +231,13 @@ export const EXERCISES = {
   },
   pred: {
     id: "pred", kind: "predict", title: "Predict: a bad swap and one pass",
-    task: <>First a swap without temp, then ONE pass of bubble sort (not the whole sort).</>,
+    task: <><strong>The question:</strong> the program first tries to swap two values without a <code>temp</code>, then does ONE pass of bubble sort (not the whole sort). What do the two lines print?</>,
     code: PRED, solution: "9 9\n1 3 5",
     hints: ["a[0] = a[1] makes both 9; the 4 is gone.", "One pass: 5 > 1 swap → 1 5 3; 5 > 3 swap → 1 3 5."],
   },
   fixSort: {
     id: "fixSort", kind: "fix", title: "Bug: bubble sort",
-    task: <>It should print <code>12 25 34 64 90</code>. It crashes first, then gives wrong numbers. Fix the inner loop's limit and the swap.</>,
+    task: <><strong>The question:</strong> sort five numbers into ascending order with bubble sort and print them. It should print <code>12 25 34 64 90</code>. It crashes first, then gives wrong numbers. Fix the inner loop's limit and the swap.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[] a = {64, 34, 25, 12, 90};
@@ -281,7 +281,7 @@ export const EXERCISES = {
   },
   arraysSort: {
     id: "arraysSort", kind: "make", title: "Make: the one-line sort",
-    task: <>Java's library already sorts. Add <code>import java.util.Arrays;</code> above the class, call <code>Arrays.sort(a);</code> on <code>{"{"}64, 34, 25, 12, 90{"}"}</code>, and print it with <code>System.out.println(Arrays.toString(a));</code>. Expected: <code>[12, 25, 34, 64, 90]</code>.</>,
+    task: <><strong>The question:</strong> sort an array with Java's library instead of your own loops, and print it in one line. Add <code>import java.util.Arrays;</code> above the class, call <code>Arrays.sort(a);</code> on <code>{"{"}64, 34, 25, 12, 90{"}"}</code>, and print it with <code>System.out.println(Arrays.toString(a));</code>. Expected: <code>[12, 25, 34, 64, 90]</code>.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[] a = {64, 34, 25, 12, 90};

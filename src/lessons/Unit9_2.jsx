@@ -245,7 +245,7 @@ public class Main {
 export const EXERCISES = {
   superTyped: {
     id: "superTyped", kind: "type", title: "super in a constructor and a method",
-    task: <>Type the two <code>super</code> lines, the child's constructor header and <code>main</code>'s header.</>,
+    task: <><strong>The question:</strong> a <code>Student</code> gets its name set by the parent's constructor, and its <code>show()</code> prints the parent's lines first, then the roll number. Type the two <code>super</code> lines, the child's constructor header and <code>main</code>'s header.</>,
     show: SUPER, typeLines: [16, 17, 23, 29], solution: SUPER,
     hints: ["Student(String name, int roll) {", "super(name);  must be the first line", "super.show();  runs Person's version", "public static void main(String[] args) {"],
     tests: [{ expect: "Name: Asha\nRoll: 12" }],
@@ -253,13 +253,13 @@ export const EXERCISES = {
   },
   order: {
     id: "order", kind: "predict", title: "Predict: three generations",
-    task: <>C extends B extends A. Only <code>new C()</code> is written. What prints, and in which order?</>,
+    task: <><strong>The question:</strong> C extends B extends A, and each constructor prints its own letter. Only <code>new C()</code> is written. What prints, and in which order?</>,
     code: ORDER, solution: "A\nB\nC",
     hints: ["Each constructor secretly starts with super();", "So C's constructor calls B's, which calls A's, before printing anything."],
   },
   fixTeacher: {
     id: "fixTeacher", kind: "fix", title: "Bug: the teacher who won't be born",
-    task: <>It should print <code>Meena teaches Java</code>. The constructor has two problems.</>,
+    task: <><strong>The question:</strong> a <code>Teacher</code> is a <code>Person</code> with a subject; create one and print who teaches what. It should print <code>Meena teaches Java</code>. The constructor has two problems.</>,
     starter: `class Person {
     String name;
 
@@ -311,7 +311,7 @@ public class Main {
   },
   phone: {
     id: "phone", kind: "make", title: "Make: a smarter phone",
-    task: <>Override <code>info()</code> in <code>SmartPhone</code> so it first runs the parent's <code>info()</code>, then prints <code>Camera: 50 MP</code>. Expected: <code>Brand: Nokia</code> then <code>Camera: 50 MP</code>.</>,
+    task: <><strong>The question:</strong> a smartphone shows everything a phone shows, plus its camera. Override <code>info()</code> in <code>SmartPhone</code> so it first runs the parent's <code>info()</code>, then prints <code>Camera: 50 MP</code>. Expected: <code>Brand: Nokia</code> then <code>Camera: 50 MP</code>.</>,
     starter: `class Phone {
     String brand;
 

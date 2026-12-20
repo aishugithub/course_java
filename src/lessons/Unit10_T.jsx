@@ -12,7 +12,7 @@ const pill = (on, col = T.navy) => ({
 const CARDS = [
   ["Polymorphism", T.blue, "The ability of one method call or name to take many forms, behaving differently depending on the arguments or the object it is called on.", "One remote button, many TVs", "a.sound() prints Woof or Meow"],
   ["Method overloading", T.blue, "Two or more methods in the same class with the same name but different parameter lists (number, type or order of parameters).", "\"Call\" a friend, \"call\" a taxi", "add(int, int) and add(double, double)"],
-  ["Method overriding", T.purple, "A subclass provides its own implementation of an inherited method with the same name, parameters and return type.", "Same recipe name, your own way of cooking", "@Override void sound() { … }"],
+  ["Method overriding", T.purple, "A subclass provides its own implementation of an inherited method with the same name, parameters and return type.", "Same recipe name, your own way of cooking", "@Override void sound() { System.out.println(\"Woof\"); }"],
   ["Dynamic method dispatch", T.purple, "The mechanism by which a call to an overridden method is resolved at run time, using the type of the object rather than the reference.", "The JVM asks the object, not the label", "Animal a = new Dog(); a.sound();"],
   ["Exception", T.red, "An object representing an abnormal condition that occurs during program execution and disrupts the normal flow of instructions.", "A ball thrown to the boundary", "ArithmeticException: / by zero"],
   ["Checked exception", T.orange, "An exception checked at compile time; the method must catch it or declare it with throws. Subclasses of Exception except RuntimeException.", "A form the compiler won't let you skip", "IOException, FileNotFoundException"],

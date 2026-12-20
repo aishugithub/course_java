@@ -400,7 +400,7 @@ public class Main {
 export const EXERCISES = {
   college: {
     id: "college", kind: "type", title: "The full college program",
-    task: <>The whole module in one file. Type the six key lines: the abstract parts, <code>super</code>, the <code>extends … implements</code> header, <code>main</code>'s header and the call inside the loop.</>,
+    task: <><strong>The question:</strong> model a college: show every person with their role (students with their roll number), and add up the salary bill of the staff. The whole module in one file. Type the six key lines: the abstract parts, <code>super</code>, the <code>extends ... implements</code> header, <code>main</code>'s header and the call inside the loop.</>,
     show: COLLEGE, typeLines: [5, 12, 23, 32, 50, 55], solution: COLLEGE,
     hints: ["abstract class Person {", "abstract String role();", "super(name);", "class Staff extends Person implements Payable {", "public static void main(String[] args) {", "p.show();"],
     tests: [{ expect: "Asha: Student, roll 12\nMeena: Staff\nRavi: Student, roll 15\nArun: Staff\nSalary bill: 75000" }],
@@ -408,7 +408,7 @@ export const EXERCISES = {
   },
   fixCollege: {
     id: "fixCollege", kind: "fix", title: "Bug hunt: three broken rules",
-    task: <>Expected: <code>Asha: Student</code>, <code>Meena: Staff</code>, <code>Ravi: Student</code>. Three bugs: one from Lesson 9.2, two from Lesson 9.4.</>,
+    task: <><strong>The question:</strong> the college again: show each person's name and role. Expected: <code>Asha: Student</code>, <code>Meena: Staff</code>, <code>Ravi: Student</code>. Three bugs: one from Lesson 9.2, two from Lesson 9.4.</>,
     starter: FIX_START, solution: FIX_SOL,
     hints: ["Student's constructor must hand the name up: super(name);", "Staff doesn't write role(), which Person says every child must.", "Person is abstract: new Person(\"Ravi\") is not allowed. Ravi is a Student."],
     tests: [{ expect: "Asha: Student\nMeena: Staff\nRavi: Student" }],
@@ -416,7 +416,7 @@ export const EXERCISES = {
   },
   guest: {
     id: "guest", kind: "make", title: "Make: the guest lecturer",
-    task: <>Write <code>class Guest extends Person</code> with a <code>topic</code> field, a constructor <code>Guest(String name, String topic)</code> and <code>role()</code> returning <code>"Guest, talk on " + topic</code>. Expected: <code>Asha: Student</code> then <code>Dr. Iyer: Guest, talk on AI</code>.</>,
+    task: <><strong>The question:</strong> a guest lecturer visits the college: add a new kind of person who shows the topic of their talk. Write <code>class Guest extends Person</code> with a <code>topic</code> field, a constructor <code>Guest(String name, String topic)</code> and <code>role()</code> returning <code>"Guest, talk on " + topic</code>. Expected: <code>Asha: Student</code> then <code>Dr. Iyer: Guest, talk on AI</code>.</>,
     starter: GUEST_START, solution: GUEST_SOL,
     hints: ["class Guest extends Person { String topic; … }", "Guest(String name, String topic) { super(name); this.topic = topic; }", "String role() { return \"Guest, talk on \" + topic; }"],
     tests: [{ expect: "Asha: Student\nDr. Iyer: Guest, talk on AI" }],

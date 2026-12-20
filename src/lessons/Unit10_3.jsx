@@ -292,7 +292,7 @@ public class Main {
 export const EXERCISES = {
   zooTyped: {
     id: "zooTyped", kind: "type", title: "One loop, many sounds",
-    task: <>Type an override header, a <code>println</code>, the mixed array and the one call that does it all.</>,
+    task: <><strong>The question:</strong> keep a dog, a cat and a plain animal in one array and make each one give its own sound with one loop. Type an override header, a <code>println</code>, the mixed array and the one call that does it all.</>,
     show: ZOO_CODE, typeLines: [9, 17, 23, 25], solution: ZOO_CODE,
     hints: ["void sound() {", "System.out.println(\"Meow\");", "Animal[] pets = { new Dog(), new Cat(), new Animal() };", "a.sound();"],
     tests: [{ expect: "Woof\nMeow\nSome sound" }],
@@ -300,13 +300,13 @@ export const EXERCISES = {
   },
   parent: {
     id: "parent", kind: "predict", title: "Predict: the variable or the object?",
-    task: <>The same variable <code>p</code> points at two different objects. What prints?</>,
+    task: <><strong>The question:</strong> <code>Child</code> overrides <code>Parent</code>'s <code>hello()</code>. The same variable <code>p</code> points first at a Child, then at a Parent, and then a Child variable calls it too. Which <code>hello()</code> runs each time? Three lines.</>,
     code: PARENT, solution: "Child hello\nParent hello\nChild hello",
     hints: ["For an overridden method, ignore the variable's type. Ask: what object is it pointing at right now?", "First a Child object, then a Parent object, then c is a Child."],
   },
   fixAccess: {
     id: "fixAccess", kind: "fix", title: "Bug: the shy override",
-    task: <>It should print <code>Savings account</code>. The override won't compile. Fix it with one word.</>,
+    task: <><strong>The question:</strong> a savings account overrides <code>show()</code> so that it describes itself. It should print <code>Savings account</code>. The override won't compile. Fix it with one word.</>,
     starter: `class Account {
     public void show() {
         System.out.println("Account");
@@ -350,7 +350,7 @@ public class Main {
   },
   shapes: {
     id: "shapes", kind: "make", title: "Make: the right area for every shape",
-    task: <>Right now every shape says area 0. Override <code>area()</code> in <code>Square</code> (side × side) and <code>Rect</code> (w × h). Expected: <code>Total area: 19.0</code>.</>,
+    task: <><strong>The question:</strong> add up the areas of a mixed list of shapes, where each shape works out its own area. Right now every shape says area 0. Override <code>area()</code> in <code>Square</code> (side x side) and <code>Rect</code> (w x h). Expected: <code>Total area: 19.0</code>.</>,
     starter: SHAPES_START,
     solution: SHAPES_START.replace("    // override area() here\n}\n\nclass Rect", "    @Override\n    double area() {\n        return side * side;\n    }\n}\n\nclass Rect").replace("    // override area() here\n}", "    @Override\n    double area() {\n        return w * h;\n    }\n}"),
     hints: ["In Square: @Override double area() { return side * side; }", "In Rect: @Override double area() { return w * h; }", "Leave main alone: s.area() already picks the right version."],

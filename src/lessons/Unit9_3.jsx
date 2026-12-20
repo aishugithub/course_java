@@ -234,7 +234,7 @@ public class Main {
 export const EXERCISES = {
   multi: {
     id: "multi", kind: "type", title: "Multilevel: three generations",
-    task: <>Type both <code>extends</code> lines, a <code>println</code> and the calls. <code>e</code> reaches methods two levels up.</>,
+    task: <><strong>The question:</strong> an electric car is a car, and a car is a vehicle (multilevel inheritance): make an <code>ECar</code> start, drive and charge. Type both <code>extends</code> lines, a <code>println</code> and the calls. <code>e</code> reaches methods two levels up.</>,
     show: MULTI, typeLines: [3, 7, 13, 22], solution: MULTI,
     hints: ["System.out.println(\"Engine on\");", "class Car extends Vehicle {", "class ECar extends Car {", "e.start();"],
     tests: [{ expect: "Engine on\nDriving\nCharging" }],
@@ -242,13 +242,13 @@ export const EXERCISES = {
   },
   hier: {
     id: "hier", kind: "predict", title: "Predict: siblings",
-    task: <>Person → Student and Person → Staff (the course plan's example). Predict all four lines.</>,
+    task: <><strong>The question:</strong> Person → Student and Person → Staff (the course plan's example): two children share one parent. A student and a staff member each say hello, then do their own job. Predict all four lines.</>,
     code: HIER, solution: "Hello, Asha\nHello, Meena\nAsha is studying\nMeena is teaching",
     hints: ["Both children inherit hello() from Person.", "Each child also has its own method."],
   },
   fixMultiple: {
     id: "fixMultiple", kind: "fix", title: "Bug: two parents",
-    task: <>Someone tried multiple inheritance. Make <code>Topper</code> extend <code>Student</code> only (Student already extends Person, so Topper still gets <code>name</code>). Expected: <code>Kavya</code> then <code>Rank 1</code>.</>,
+    task: <><strong>The question:</strong> a <code>Topper</code> is a student with a rank: print the topper's name and rank. Someone tried multiple inheritance. Make <code>Topper</code> extend <code>Student</code> only (Student already extends Person, so Topper still gets <code>name</code>). Expected: <code>Kavya</code> then <code>Rank 1</code>.</>,
     starter: `class Person {
     String name = "Kavya";
 }
@@ -295,7 +295,7 @@ public class Main {
   },
   puppy: {
     id: "puppy", kind: "make", title: "Make: a multilevel pet",
-    task: <>Write <code>Dog extends Animal</code> with <code>bark()</code> printing <code>Woof</code>, and <code>Puppy extends Dog</code> with <code>weep()</code> printing <code>Whimper</code>. Expected: <code>Eating</code>, <code>Woof</code>, <code>Whimper</code>.</>,
+    task: <><strong>The question:</strong> build a three-level family: Animal → Dog → Puppy, where a puppy can eat, bark and whimper. Write <code>Dog extends Animal</code> with <code>bark()</code> printing <code>Woof</code>, and <code>Puppy extends Dog</code> with <code>weep()</code> printing <code>Whimper</code>. Expected: <code>Eating</code>, <code>Woof</code>, <code>Whimper</code>.</>,
     starter: `class Animal {
     void eat() {
         System.out.println("Eating");
@@ -338,7 +338,7 @@ public class Main {
         p.weep();
     }
 }`,
-    hints: ["class Dog extends Animal { void bark() {...} }", "class Puppy extends Dog { void weep() {...} }"],
+    hints: ["class Dog extends Animal { void bark() { System.out.println(\"Woof\"); } }", "class Puppy extends Dog { void weep() { System.out.println(\"Whimper\"); } }"],
     tests: [{ expect: "Eating\nWoof\nWhimper" }],
     requires: [{ re: /class\s+Puppy\s+extends\s+Dog/, msg: "Puppy should extend Dog (multilevel)." }, { re: /class\s+Dog\s+extends\s+Animal/, msg: "Dog should extend Animal." }],
   },

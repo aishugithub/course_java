@@ -232,7 +232,7 @@ public class Main {
 export const EXERCISES = {
   bankTyped: {
     id: "bankTyped", kind: "type", title: "Your own exception, thrown and caught",
-    task: <>Type the new exception class's header, the <code>throws</code> header, the <code>throw</code>, the <code>catch</code>, and the <code>Main</code> class header.</>,
+    task: <><strong>The question:</strong> refuse a withdrawal larger than the balance by throwing your own exception, <code>LowBalanceException</code>, and catch it in <code>main</code>. Type the new exception class's header, the <code>throws</code> header, the <code>throw</code>, the <code>catch</code>, and the <code>Main</code> class header.</>,
     show: BANK, typeLines: [1, 10, 12, 19, 25], solution: BANK,
     hints: ["class LowBalanceException extends Exception {", "void withdraw(int amount) throws LowBalanceException {", "throw new LowBalanceException(\"Only \" + balance + \" left\");", "public class Main {", "} catch (LowBalanceException e) {"],
     tests: [{ expect: "Withdrew 200\nRefused: Only 300 left" }],
@@ -240,13 +240,13 @@ export const EXERCISES = {
   },
   unwind: {
     id: "unwind", kind: "predict", title: "Predict: who catches it?",
-    task: <>The exception happens two calls deep, but only <code>main</code> has a catch. What prints?</>,
+    task: <><strong>The question:</strong> <code>main</code> calls <code>outer()</code>, which calls <code>inner()</code>, which divides by zero. Only <code>main</code> has a catch. Which lines print, and which are skipped?</>,
     code: UNW, solution: "outer start\ninner start\ncaught in main\ndone",
     hints: ["inner has no catch, outer has no catch: both frames are thrown away.", "So \"inner end\" and \"outer end\" never print."],
   },
   fixVote: {
     id: "fixVote", kind: "fix", title: "Bug: the unannounced exception",
-    task: <>It should print <code>Can vote</code> then <code>Too young to vote</code>. Java says the exception is unhandled inside <code>check</code>. Announce it in the header.</>,
+    task: <><strong>The question:</strong> check whether a person may vote (18 or older), and throw an <code>AgeException</code> for someone younger. It should print <code>Can vote</code> then <code>Too young to vote</code>. Java says the exception is unhandled inside <code>check</code>. Announce it in the header.</>,
     starter: `class AgeException extends Exception {
     AgeException(String msg) {
         super(msg);
@@ -299,7 +299,7 @@ public class Main {
   },
   marks: {
     id: "marks", kind: "make", title: "Make: marks that refuse nonsense",
-    task: <>Make <code>setMarks</code> throw an <code>IllegalArgumentException</code> with the message <code>Marks must be 0 to 100</code> for a bad value. Expected: <code>Saved 85</code>, <code>120: Marks must be 0 to 100</code>, <code>-4: Marks must be 0 to 100</code>, <code>Saved 60</code>.</>,
+    task: <><strong>The question:</strong> save a student's marks only when they are 0 to 100, and refuse anything else with an exception. Make <code>setMarks</code> throw an <code>IllegalArgumentException</code> with the message <code>Marks must be 0 to 100</code> for a bad value. Expected: <code>Saved 85</code>, <code>120: Marks must be 0 to 100</code>, <code>-4: Marks must be 0 to 100</code>, <code>Saved 60</code>.</>,
     starter: MARKS_START,
     solution: MARKS_START.replace(`        // if m is below 0 or above 100, throw an IllegalArgumentException
         // with the message "Marks must be 0 to 100"

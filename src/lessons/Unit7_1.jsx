@@ -181,7 +181,7 @@ const ALIAS = `public class Main {
 export const EXERCISES = {
   first: {
     id: "first", kind: "type", title: "Your first array",
-    task: <>Type it and run. Then change <code>marks[4]</code> to <code>marks[5]</code> and run again to meet the exception.</>,
+    task: <><strong>The question:</strong> keep five marks in one array, then print the first mark, the last mark and how many marks there are. Once it runs, change <code>marks[4]</code> to <code>marks[5]</code> and run again to meet the exception.</>,
     show: FIRST, typeLines: [1, 3, 4, 6], solution: FIRST,
     hints: ["int[] marks = {72, 85, 90, 64, 99};  (curly braces, commas)", "The first box is marks[0]; .length has no brackets."],
     tests: [{ expect: "First: 72\nLast: 99\nLength: 5" }],
@@ -189,13 +189,13 @@ export const EXERCISES = {
   },
   alias: {
     id: "alias", kind: "predict", title: "Predict: two names, one array",
-    task: <>Draw the stack and heap on paper. Which lines change the array, and which only change a copy?</>,
+    task: <><strong>The question:</strong> <code>b = a</code> gives the array a second name, and <code>x</code> takes one value out of it. After the changes, what do <code>a[0]</code>, <code>a[1]</code> and <code>b.length</code> print? Draw the stack and heap on paper: which lines change the array, and which only change a copy?</>,
     code: ALIAS, solution: "50\n2\n3",
     hints: ["b = a copies the arrow, so b[0] = 50 changes a[0].", "x = a[1] copies the VALUE 2 into x. Changing x doesn't touch the array."],
   },
   fixArr: {
     id: "fixArr", kind: "fix", title: "Bug: C habits",
-    task: <>A C programmer wrote this. It should print <code>Day 1: 31</code> then <code>Days in a year: 365</code>. Fix the declaration, the first index and the length.</>,
+    task: <><strong>The question:</strong> keep the days in each month of a year in an array, print the days in month 1, and add them all up. It should print <code>Day 1: 31</code> then <code>Days in a year: 365</code>. A C programmer wrote it: fix the declaration, the first index and the length.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int days[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -224,7 +224,7 @@ export const EXERCISES = {
   },
   makeWeek: {
     id: "makeWeek", kind: "make", title: "Make: a week of steps",
-    task: <>Create <code>int[] steps = new int[7];</code> (all zeros). Store <code>4000</code> in the first day and <code>9000</code> in the last day, using <code>steps.length - 1</code> for the last index. Print <code>Mon: 4000</code>, <code>Wed: 0</code> and <code>Sun: 9000</code>, reading each from the array.</>,
+    task: <><strong>The question:</strong> keep a week of step counts in an array that starts as all zeros, record two days, and read three days back. Create <code>int[] steps = new int[7];</code>. Store <code>4000</code> in the first day and <code>9000</code> in the last day, using <code>steps.length - 1</code> for the last index. Print <code>Mon: 4000</code>, <code>Wed: 0</code> and <code>Sun: 9000</code>, reading each from the array.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[] steps = new int[7];

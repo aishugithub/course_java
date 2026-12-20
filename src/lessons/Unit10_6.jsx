@@ -279,7 +279,7 @@ public class Main {
 export const EXERCISES = {
   counterTyped: {
     id: "counterTyped", kind: "type", title: "The Ticket Counter",
-    task: <>Most of the counter is written. Type the five lines that make it work: an override, the overload that calls its twin, the <code>throw</code>, <code>main</code>'s header and the <code>catch</code>.</>,
+    task: <><strong>The question:</strong> run a ticket counter with 5 seats: book adult, student and child tickets at their own prices, refuse a booking when there are not enough seats left, and print what was earned. Most of the counter is written. Type the five lines that make it work: an override, the overload that calls its twin, the <code>throw</code>, <code>main</code>'s header and the <code>catch</code>.</>,
     show: COUNTER, typeLines: [19, 46, 51, 60, 66], solution: COUNTER,
     hints: ["int price() {   (StudentTicket's override)", "book(t, 1);", "throw new SoldOutException(\"Only \" + seats + \" seats left\");", "public static void main(String[] args) {", "} catch (SoldOutException e) {"],
     tests: [{ expect: "2 Adult: 400\n1 Student: 120\nSorry: Only 2 seats left\nEarned: 520" }],
@@ -287,7 +287,7 @@ export const EXERCISES = {
   },
   senior: {
     id: "senior", kind: "make", title: "Make: a senior citizen ticket",
-    task: <>Write <code>class SeniorTicket</code> that extends <code>Ticket</code> and overrides both methods: price <code>100</code>, kind <code>Senior</code>. Don't touch <code>main</code>. Expected: <code>Adult 200</code>, <code>Senior 100</code>, <code>Adult 200</code>, <code>Total: 500</code>.</>,
+    task: <><strong>The question:</strong> add a senior citizen ticket to the counter: it costs 100 and says <code>Senior</code>, and the counter must work with it without any change. Write <code>class SeniorTicket</code> that extends <code>Ticket</code> and overrides both methods: price <code>100</code>, kind <code>Senior</code>. Don't touch <code>main</code>. Expected: <code>Adult 200</code>, <code>Senior 100</code>, <code>Adult 200</code>, <code>Total: 500</code>.</>,
     starter: SENIOR_START,
     solution: SENIOR_START.replace("// write class SeniorTicket here", `class SeniorTicket extends Ticket {
     @Override

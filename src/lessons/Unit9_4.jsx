@@ -58,12 +58,12 @@ function Forgot() {
 
 // ── Rules + error identification ──
 const SNIPS = [
-  { code: `abstract class Shape {\n    abstract int area();\n}\nShape s = new Shape();`, ok: false, why: "Cannot instantiate the type Shape. An abstract class is a plan, not a thing: you can't new it." },
+  { code: `abstract class Shape {\n    abstract int area();\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Shape s = new Shape();\n    }\n}`, ok: false, why: "Cannot instantiate the type Shape. An abstract class is a plan, not a thing: you can't new it." },
   { code: `abstract class Shape {\n    abstract int area() {\n        return 0;\n    }\n}`, ok: false, why: "An abstract method has NO body: end it with a semicolon. abstract int area();" },
   { code: `class Shape {\n    abstract int area();\n}`, ok: false, why: "A class with an abstract method must itself be marked abstract." },
   { code: `abstract class Shape {\n    String name = "shape";\n    abstract int area();\n    void hello() {\n        System.out.println("I am a " + name);\n    }\n}`, ok: true, why: "Fine. An abstract class can have fields, constructors and normal methods too, alongside abstract ones." },
   { code: `abstract class Shape {\n    abstract int area();\n}\nclass Circle extends Shape {\n}`, ok: false, why: "Circle must implement area(), or be declared abstract itself." },
-  { code: `abstract class Shape {\n    abstract int area();\n}\nShape s = new Square();`, ok: true, why: "Fine. A Shape reference can point to a Square object (Square extends Shape and has area())." },
+  { code: `abstract class Shape {\n    abstract int area();\n}\nclass Square extends Shape {\n    int area() {\n        return 16;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Shape s = new Square();\n    }\n}`, ok: true, why: "Fine. A Shape reference can point to a Square object (Square extends Shape and has area())." },
 ];
 function Spot() {
   const [ans, setAns] = useState({});
@@ -93,8 +93,8 @@ function Spot() {
 // ── final, three ways ──
 const FINALS = {
   v: { label: "final variable", code: `final int MAX_SEATS = 60;\nMAX_SEATS = 70;`, err: "The final local variable MAX_SEATS cannot be assigned", say: "A constant: set once, never changed. You met this in Lesson 4.5." },
-  m: { label: "final method", code: `class Account {\n    final void showRules() { ... }\n}\nclass Savings extends Account {\n    void showRules() { ... }   // try to override\n}`, err: "Cannot override the final method from Account", say: "Children inherit it and can call it, but can't replace it. Use it for rules that must never change." },
-  c: { label: "final class", code: `final class Aadhaar { ... }\nclass FakeAadhaar extends Aadhaar { }`, err: "The type FakeAadhaar cannot subclass the final class Aadhaar", say: "No one can extend it. Java's own String class is final, so nobody can make a sneaky String that behaves differently." },
+  m: { label: "final method", code: `class Account {\n    final void showRules() {\n        System.out.println("Minimum balance 1000");\n    }\n}\n\nclass Savings extends Account {\n    void showRules() {   // try to override\n        System.out.println("No minimum balance");\n    }\n}`, err: "Cannot override the final method from Account", say: "Children inherit it and can call it, but can't replace it. Use it for rules that must never change." },
+  c: { label: "final class", code: `final class Aadhaar {\n    String number;\n}\n\nclass FakeAadhaar extends Aadhaar { }`, err: "The type FakeAadhaar cannot subclass the final class Aadhaar", say: "No one can extend it. Java's own String class is final, so nobody can make a sneaky String that behaves differently." },
 };
 function Finals() {
   const [k, setK] = useState("v");
@@ -185,7 +185,7 @@ public class Main {
 export const EXERCISES = {
   shapes: {
     id: "shapes", kind: "type", title: "An abstract Shape",
-    task: <>Type the abstract class header, the abstract method, one override and a closing brace. <code>show()</code> in Shape calls an <code>area()</code> that only the children write.</>,
+    task: <><strong>The question:</strong> every shape can show its area, but each kind works it out its own way: print the area of a square and of a rectangle. Type the abstract class header, the abstract method, one override and a closing brace. <code>show()</code> in Shape calls an <code>area()</code> that only the children write.</>,
     show: SHAPES, typeLines: [1, 2, 12, 15], solution: SHAPES,
     hints: ["abstract class Shape {", "abstract int area();   (no body, just a semicolon)", "int area() {", "}  closes class Square"],
     tests: [{ expect: "Area: 16\nArea: 15" }],
@@ -193,13 +193,13 @@ export const EXERCISES = {
   },
   cat: {
     id: "cat", kind: "predict", title: "Predict: who makes the sound?",
-    task: <>Animal's <code>speak()</code> calls <code>sound()</code>, which Animal never writes.</>,
+    task: <><strong>The question:</strong> Animal's <code>speak()</code> calls <code>sound()</code>, which Animal never writes; only <code>Cat</code> does. What does <code>a.speak()</code> print?</>,
     code: PREDICT, solution: "Cat says Meow",
     hints: ["super(\"Cat\") sets name.", "sound() runs Cat's version: Meow."],
   },
   fixShape: {
     id: "fixShape", kind: "fix", title: "Bug: two abstract mistakes",
-    task: <>It should print <code>Area: 12</code>. One bug is in Shape, one in <code>main</code>.</>,
+    task: <><strong>The question:</strong> work out the area of a triangle (base 6, height 4) through an abstract <code>Shape</code>. It should print <code>Area: 12</code>. One bug is in Shape, one in <code>main</code>.</>,
     starter: `abstract class Shape {
     abstract int area() {
         return 0;
@@ -247,7 +247,7 @@ public class Main {
   },
   employee: {
     id: "employee", kind: "make", title: "Make: abstract Employee",
-    task: <>Make <code>Employee</code> abstract with <code>abstract int pay();</code>. Write <code>Clerk extends Employee</code> whose <code>pay()</code> returns <code>20000</code>, and <code>Manager extends Employee</code> returning <code>50000</code>. Expected: <code>20000</code> then <code>50000</code>.</>,
+    task: <><strong>The question:</strong> every employee gets paid, but a clerk and a manager are paid differently, and there is no such thing as a plain employee. Make <code>Employee</code> abstract with <code>abstract int pay();</code>. Write <code>Clerk extends Employee</code> whose <code>pay()</code> returns <code>20000</code>, and <code>Manager extends Employee</code> returning <code>50000</code>. Expected: <code>20000</code> then <code>50000</code>.</>,
     starter: `class Employee {
     // make this class abstract, add abstract int pay();
 }
@@ -290,6 +290,79 @@ public class Main {
     tests: [{ expect: "20000\n50000" }],
     requires: [{ re: /abstract\s+class\s+Employee/, msg: "Make Employee abstract." }, { re: /abstract\s+int\s+pay\s*\(\s*\)\s*;/, msg: "Declare abstract int pay();" }],
   },
+  fixFinal: {
+    id: "fixFinal", kind: "fix", title: "Bug: three final rules broken",
+    task: <><strong>The question:</strong> print the exam rules, the lab venue and a student's seat, in a program that uses <code>final</code> three ways. It should print <code>Pass mark: 40 of 100</code>, <code>Venue: Lab 3</code>, <code>Roll 12: Hall A</code>. It has three compile errors: a final variable is changed, a final method is overridden, a final class is extended. Find each one and remove what breaks the rule. Keep every <code>final</code>.</>,
+    starter: `class Exam {
+    final int MAX_MARKS = 100;
+
+    final void rules() {
+        System.out.println("Pass mark: 40 of " + MAX_MARKS);
+    }
+}
+
+class LabExam extends Exam {
+    void rules() {
+        System.out.println("Pass mark: 20 of " + MAX_MARKS);
+    }
+
+    void venue() {
+        System.out.println("Venue: Lab 3");
+    }
+}
+
+final class Hall {
+    void seat(int roll) {
+        System.out.println("Roll " + roll + ": Hall A");
+    }
+}
+
+class BigHall extends Hall {
+}
+
+public class Main {
+    public static void main(String[] args) {
+        LabExam lab = new LabExam();
+        lab.MAX_MARKS = 50;
+        lab.rules();
+        lab.venue();
+        Hall h = new Hall();
+        h.seat(12);
+    }
+}`,
+    solution: `class Exam {
+    final int MAX_MARKS = 100;
+
+    final void rules() {
+        System.out.println("Pass mark: 40 of " + MAX_MARKS);
+    }
+}
+
+class LabExam extends Exam {
+    void venue() {
+        System.out.println("Venue: Lab 3");
+    }
+}
+
+final class Hall {
+    void seat(int roll) {
+        System.out.println("Roll " + roll + ": Hall A");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        LabExam lab = new LabExam();
+        lab.rules();
+        lab.venue();
+        Hall h = new Hall();
+        h.seat(12);
+    }
+}`,
+    hints: ["The final variable cannot be assigned: MAX_MARKS is 100 for ever, so delete lab.MAX_MARKS = 50;", "Cannot override the final method from Exam: delete the rules() method inside LabExam. lab.rules() then runs Exam's version.", "The type BigHall cannot subclass the final class Hall: delete class BigHall (nothing uses it)."],
+    tests: [{ expect: "Pass mark: 40 of 100\nVenue: Lab 3\nRoll 12: Hall A" }],
+    requires: [{ re: /final\s+int\s+MAX_MARKS\s*=\s*100/, msg: "Keep MAX_MARKS final." }, { re: /final\s+void\s+rules\s*\(/, msg: "Keep rules() final." }, { re: /final\s+class\s+Hall/, msg: "Keep Hall final." }],
+  },
 };
 const E = EXERCISES;
 
@@ -321,13 +394,14 @@ const sections = [
     ],
   },
   {
-    label: "Code It", kicker: "HANDS ON", title: "Write abstract classes",
+    label: "Code It", kicker: "HANDS ON", title: "Write abstract classes, respect final",
     blocks: [
-      <P>Type an abstract Shape, predict a call into the child, fix two abstract mistakes, then design an Employee family.</P>,
+      <P>Type an abstract Shape, predict a call into the child, fix two abstract mistakes, design an Employee family, then find three broken <code>final</code> rules.</P>,
       E.shapes,
       E.cat,
       E.fixShape,
       E.employee,
+      E.fixFinal,
       <KeyIdea>Shape was a parent with nothing but abstract methods. When a class is <em>only</em> a promise, Java has a cleaner tool: the interface, in Lesson 9.5.</KeyIdea>,
     ],
   },

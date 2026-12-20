@@ -26,8 +26,10 @@ function Checkout() {
     void pay(int amount);
 }
 
-static void checkout(Payable p) {
-    p.pay(${amt});
+class Shop {
+    static void checkout(Payable p) {
+        p.pay(${amt});
+    }
 }`}</div>
         <div style={{ flex: "1 1 240px" }}>
           <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
@@ -95,7 +97,7 @@ function Many() {
       </div>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
         <div style={{ ...pre, flex: "1 1 300px" }}>{`class Phone${list.length ? " implements " + list.join(", ") : ""} {
-${list.map((k) => `    public ${CAPS[k].m.replace(";", " { ... }")}`).join("\n") || "    // a plain phone"}
+${list.map((k) => `    public ${CAPS[k].m.replace(";", " {")}\n        System.out.println("${CAPS[k].out}");\n    }`).join("\n\n") || "    // a plain phone"}
 }`}</div>
         <div style={{ flex: "0 1 200px", marginTop: 8, background: T.termBg, color: T.termText, fontFamily: CODE_FONT, fontSize: 13, borderRadius: 8, padding: "8px 12px", alignSelf: "flex-start" }}>
           {list.length ? list.map((k) => <div key={k}>{CAPS[k].out}</div>) : "Calls only"}
@@ -199,7 +201,7 @@ public class Main {
 export const EXERCISES = {
   pay: {
     id: "pay", kind: "type", title: "A Payable contract",
-    task: <>Type the interface's method, an <code>implements</code> line, its <code>public</code> method header and the <code>Main</code> header.</>,
+    task: <><strong>The question:</strong> a shop takes payment by UPI or by card. Both promise one thing, <code>pay(amount)</code>, through a <code>Payable</code> interface. Type the interface's method, an <code>implements</code> line, its <code>public</code> method header and the <code>Main</code> header.</>,
     show: PAY, typeLines: [2, 5, 6, 17], solution: PAY,
     hints: ["void pay(int amount);", "class Upi implements Payable {", "public void pay(int amount) {", "public class Main {"],
     tests: [{ expect: "Paid 250 by UPI\nPaid 999 by card" }],
@@ -207,13 +209,13 @@ export const EXERCISES = {
   },
   many: {
     id: "many", kind: "predict", title: "Predict: one phone, two contracts",
-    task: <>Phone implements two interfaces. Watch the order of the calls.</>,
+    task: <><strong>The question:</strong> Phone implements two interfaces, Camera and MusicPlayer. <code>main</code> plays a song, takes a photo, then takes a photo again through a <code>Camera</code> variable. Watch the order of the calls: what are the three lines?</>,
     code: MANY, solution: "Playing song\nPhoto taken\nPhoto taken",
     hints: ["p.play() first, then p.click().", "Camera c = p; points at the same phone, so c.click() is Phone's click()."],
   },
   fixFan: {
     id: "fixFan", kind: "fix", title: "Bug: the switch that won't compile",
-    task: <>It should print <code>Fan on</code> then <code>Fan off</code>. Two bugs: one keyword, one missing word.</>,
+    task: <><strong>The question:</strong> a fan can be switched on and off through a <code>Switchable</code> interface. It should print <code>Fan on</code> then <code>Fan off</code>. Two bugs: one keyword, one missing word.</>,
     starter: `interface Switchable {
     void on();
     void off();
@@ -264,7 +266,7 @@ public class Main {
   },
   shape: {
     id: "shape", kind: "make", title: "Make: two shapes, one interface",
-    task: <>Write <code>interface Shape</code> with <code>int area();</code>, then <code>Square</code> (side 3) and <code>Rect</code> (4 by 5) that implement it. Expected: <code>9</code> then <code>20</code>.</>,
+    task: <><strong>The question:</strong> two shapes promise the same thing, <code>area()</code>, through one interface: print the area of a square and of a rectangle. Write <code>interface Shape</code> with <code>int area();</code>, then <code>Square</code> (side 3) and <code>Rect</code> (4 by 5) that implement it. Expected: <code>9</code> then <code>20</code>.</>,
     starter: `// interface Shape here
 
 // class Square implements Shape (side = 3)

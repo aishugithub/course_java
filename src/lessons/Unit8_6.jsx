@@ -219,7 +219,7 @@ public class Main {
 export const EXERCISES = {
   bank: {
     id: "bank", kind: "type", title: "The bank, full program",
-    task: <>Most of the program is here. Type the key lines: the shared counter, the private constructor, the factory, and the withdraw check.</>,
+    task: <><strong>The question:</strong> a small bank: every account gets the next account number automatically, accounts are opened only through a factory method, and a withdrawal larger than the balance is refused. Most of the program is here. Type the key lines: the shared counter, the private constructor, the factory, and the withdraw check.</>,
     show: BANK, typeLines: [2, 7, 14, 15, 19, 38], solution: BANK,
     hints: ["private static int nextNo = 1001;", "private Account(String owner, int balance) {", "static Account open(String owner) {  then  return new Account(owner, 0);", "if (amount > 0 && amount <= balance) {"],
     tests: [{ expect: "Ravi withdraw 500: false\n1001 Asha 750\n1002 Ravi 300" }],
@@ -227,7 +227,7 @@ export const EXERCISES = {
   },
   fixBank: {
     id: "fixBank", kind: "fix", title: "Bug hunt: three bugs in the bank",
-    task: <>Expected: <code>Arjun withdraw 100: false</code>, <code>1001 Meena 200</code>, <code>1002 Arjun 0</code>. Run it, read the output, fix one bug at a time.</>,
+    task: <><strong>The question:</strong> the same bank: numbered accounts, deposits, and a withdrawal that is refused when the balance is too low. Expected: <code>Arjun withdraw 100: false</code>, <code>1001 Meena 200</code>, <code>1002 Arjun 0</code>. Run it, read the output, fix one bug at a time.</>,
     starter: `class Account {
     private int nextNo = 1001;
     private int number;
@@ -315,7 +315,7 @@ public class Main {
   },
   library: {
     id: "library", kind: "make", title: "Make: the library book",
-    task: <>Write class <code>Book</code> so main works: private <code>title</code> and <code>issued</code> (boolean) fields; a constructor taking the title; <code>boolean issue()</code> that returns false if already issued, else marks it issued and returns true; <code>void giveBack()</code>; getters <code>getTitle()</code> and <code>isIssued()</code>; and a static count of books made, read by <code>static int getCount()</code>.</>,
+    task: <><strong>The question:</strong> model a library book that can be issued and given back, and count how many books were made. Write class <code>Book</code> so main works: private <code>title</code> and <code>issued</code> (boolean) fields; a constructor taking the title; <code>boolean issue()</code> that returns false if already issued, else marks it issued and returns true; <code>void giveBack()</code>; getters <code>getTitle()</code> and <code>isIssued()</code>; and a static count of books made, read by <code>static int getCount()</code>.</>,
     starter: `class Book {
     // fields, constructor, issue, giveBack, getters, static count
 }
