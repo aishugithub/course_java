@@ -316,6 +316,12 @@ these `.gs` files into Apps Script and deploys ONE new version:
   (sessions 15-24). **Built 2026-12-20: 47 slides**, in Foothold order, speaker notes on every slide.
   Slide 46 lists the question bank's 12 Unit II questions: change it when the bank changes. It was built with
   pptxgenjs scripts that are not in the repo, so a later edit means changing the .pptx directly.
+- **Two versions of each deck (Aishu, 2026-12-20).** The deck above is Aishu's own (it points to Foothold
+  lessons and the site); never overwrite it. Other teachers get `..._for_teachers.pptx` beside it, with no
+  mention of Foothold: lesson/module numbers became session numbers (S15...), "8.T/9.T" tags became sessions,
+  hands-on tasks say "in the lab", the site link is gone. Built by `python tools/deck-unit2-for-teachers.py
+  <original> <copy>` (python-pptx; replaces exact slide labels and the whole notes of the slides it lists).
+  After changing the original, re-run it, then scan the copy for `foothold|lesson|module|github|[0-9].T`.
 
 ## Solution books for Modules 1-7 (Aishu, 2026-12-20)
 
