@@ -123,6 +123,9 @@ export const ANSWERS = [
   },
 ];
 
+// How the Theory Corner PDF (src/shell/theoryPdf.js) prints the interactive blocks.
+Flashcards.print = () => ({ cards: FEATURES });
+
 const sections = [
   {
     label: "Flashcards", kicker: "FEATURES OF JAVA", title: "Twelve features, one line each",

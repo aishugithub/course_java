@@ -229,6 +229,10 @@ export const ANSWERS = [
   },
 ];
 
+// How the Theory Corner PDF (src/shell/theoryPdf.js) prints the interactive blocks.
+Flashcards.print = () => ({ cards: CARDS });
+DiffTable.print = () => ({ diffs: DIFFS });
+
 const sections = [
   {
     label: "Flashcards", kicker: "DEFINITIONS", title: "Six terms, one line each",
