@@ -232,8 +232,10 @@ const COURSE_CONFIG = {
       moduleId:    "M7",
       moduleTitle: "Arrays: One Name, a Hundred Values",
       icon:        "",
-      blurb: "Sixty students' marks in sixty variables? Never. Line them up in one array, walk the row, then step up to rows and columns and crack every matrix program.",
+      blurb: "Let the user type the values, then ask: sixty students' marks in sixty variables? Never. Line them up in one array, walk the row, then step up to rows and columns and crack every matrix program.",
       units: [
+        { unitId: "Unit7_0", title: "Ask the User: Keyboard Input with Scanner",
+          blurb: "Stop writing values into the code. import, new Scanner(System.in), nextInt and nextLine, and the leftover Enter that eats your next line." },
         { unitId: "Unit7_1", title: "One Name, Many Boxes: Arrays",
           blurb: "Declare, create, fill. Watch the boxes appear on the heap, then ask for box 5 of 5 and meet Java's loudest exception." },
         { unitId: "Unit7_2", title: "Walking the Row: Sum, Average, Largest",

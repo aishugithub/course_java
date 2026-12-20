@@ -261,6 +261,7 @@ const sections = [
       <Anatomy />,
       <Note color={T.orange} icon="🔧">In C, <code>int x;</code> inside a function holds whatever garbage was in that memory before, and the program happily prints it. Java refuses: a local variable must get a value before you read it, or javac stops with "variable might not have been initialized".</Note>,
       <KeyIdea>Write the type <strong>once</strong>, when you create the box. After that, use just the name. <code>=</code> means "store", and the right side is worked out first.</KeyIdea>,
+      <Note color={T.blue} icon="⌨️">Here every value is written into the code. Want the user to type it instead, as in <code>int age = sc.nextInt();</code>? That is keyboard input with a Scanner, in Lesson 7.0. You can jump there any time; it needs only what you know by the end of Module 6.</Note>,
     ],
   },
   {

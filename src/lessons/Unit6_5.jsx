@@ -241,7 +241,7 @@ const sections = [
     blocks: [
       <P><code>continue</code> skips the <strong>rest of this round only</strong> and goes on with the next one. Pick what to skip:</P>,
       <Skip />,
-      <Note color={T.orange} icon="🔁">Same as C. Java adds one thing: a <strong>labelled break</strong>. Put <code>outer:</code> before an outer loop, and <code>break outer;</code> inside an inner loop jumps out of both at once. C needs a <code>goto</code> for that, and Java has no goto.</Note>,
+      <Note color={T.orange} icon="🔁">Same as C. Java adds one thing: a <strong>labelled break</strong>. Put <code>outer:</code> before an outer loop, and <code>break outer;</code> inside an inner loop jumps out of both at once. C needs a <code>goto</code> for that, and Java has no goto. You will use it in Lesson 7.4 to stop a search through rows and columns.</Note>,
       <KeyIdea><code>break</code> = leave the loop. <code>continue</code> = skip to the next round. In a <code>for</code>, continue still runs the <code>i++</code>.</KeyIdea>,
     ],
   },
