@@ -142,7 +142,7 @@ const NO_TYPED = [{ re: /"(Anu|Ravi|Meera|Kabir|Java|Maths|Physics):? ?\d/, msg:
 export const EXERCISES = {
   totals: {
     id: "totals", kind: "make", title: "Step 1: totals and averages",
-    task: <>For each student print <code>Anu: 255 (85.0)</code>: name, total, and average in brackets. Four lines.</>,
+    task: <><strong>The question:</strong> from a table of marks (one row per student, one column per subject), work out each student's total and average. For each student print <code>Anu: 255 (85.0)</code>: name, total, and average in brackets. Four lines.</>,
     starter: wrap("        // one line per student"),
     solution: wrap(`        for (int s = 0; s < marks.length; s++) {
             int total = 0;
@@ -159,7 +159,7 @@ export const EXERCISES = {
   },
   topper: {
     id: "topper", kind: "make", title: "Step 2: the topper",
-    task: <>Find the student with the largest total. Print <code>Topper: Meera with 273</code>.</>,
+    task: <><strong>The question:</strong> find the student with the largest total in the marks table. Print <code>Topper: Meera with 273</code>.</>,
     starter: wrap(`        int best = 0, bestTotal = -1;
         // find the largest total and remember who`),
     solution: wrap(`        int best = 0, bestTotal = -1;
@@ -181,7 +181,7 @@ export const EXERCISES = {
   },
   subjBest: {
     id: "subjBest", kind: "make", title: "Step 3: best in each subject",
-    task: <>Walk <strong>down</strong> each column. For each subject print <code>Java: 95 by Ravi</code>, then Maths, then Physics.</>,
+    task: <><strong>The question:</strong> find the best mark in each subject and who scored it. Walk <strong>down</strong> each column. For each subject print <code>Java: 95 by Ravi</code>, then Maths, then Physics.</>,
     starter: wrap("        // outer loop: subjects; inner loop: students"),
     solution: wrap(`        for (int j = 0; j < subjects.length; j++) {
             int who = 0;
@@ -199,7 +199,7 @@ export const EXERCISES = {
   },
   fixAvg: {
     id: "fixAvg", kind: "fix", title: "Bug: subject averages",
-    task: <>It should print <code>Java average: 77.25</code>, <code>Maths average: 78.5</code>, <code>Physics average: 77.5</code>. It crashes, and after that the decimals vanish.</>,
+    task: <><strong>The question:</strong> find the class average of each subject (an average down each column). It should print <code>Java average: 77.25</code>, <code>Maths average: 78.5</code>, <code>Physics average: 77.5</code>. It crashes, and after that the decimals vanish.</>,
     starter: wrap(`        for (int j = 0; j < marks.length; j++) {
             int sum = 0;
             for (int s = 0; s < marks.length; s++) {
@@ -222,7 +222,7 @@ export const EXERCISES = {
   },
   passFail: {
     id: "passFail", kind: "make", title: "Challenge: pass or fail",
-    task: <>Change Kabir's Java mark to <code>35</code> in the array. Then, for each student, print <code>Anu: PASS</code> or <code>Kabir: FAIL</code>: FAIL if <strong>any</strong> subject is below 40. Use a <code>boolean</code> flag and <code>break</code>.</>,
+    task: <><strong>The question:</strong> decide for each student whether they passed: a student fails if <strong>any</strong> subject is below 40. Change Kabir's Java mark to <code>35</code> in the array. Then, for each student, print <code>Anu: PASS</code> or <code>Kabir: FAIL</code>. Use a <code>boolean</code> flag and <code>break</code>.</>,
     starter: wrap("        // set marks[3][0] = 35; then a flag per student"),
     solution: wrap(`        marks[3][0] = 35;
         for (int s = 0; s < marks.length; s++) {

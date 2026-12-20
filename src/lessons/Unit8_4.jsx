@@ -196,7 +196,7 @@ public class Main {
 export const EXERCISES = {
   account: {
     id: "account", kind: "type", title: "A guarded balance",
-    task: <>The field is <code>private</code>; the only ways in are <code>deposit</code> (which refuses negatives) and <code>getBalance</code>. Type the highlighted lines.</>,
+    task: <><strong>The question:</strong> keep a bank balance safe: deposits of a negative amount are refused, and the balance can only be read through a method. The field is <code>private</code>; the only ways in are <code>deposit</code> (which refuses negatives) and <code>getBalance</code>.</>,
     show: ACCOUNT, typeLines: [2, 5, 10, 11, 22], solution: ACCOUNT,
     hints: ["private int balance;", "if (amount > 0) {", "public int getBalance() {  then  return balance;"],
     tests: [{ expect: "Balance: 500" }],
@@ -204,13 +204,13 @@ export const EXERCISES = {
   },
   thermo: {
     id: "thermo", kind: "predict", title: "Predict: the setter says no",
-    task: <>The thermostat only accepts 16 to 30 degrees.</>,
+    task: <><strong>The question:</strong> a thermostat starts at 24 and only accepts 16 to 30 degrees. <code>main</code> asks for 10, then 18, then 45, and prints the temperature after each. What are the three lines?</>,
     code: THERMO, solution: "24\n18\n18",
     hints: ["10 is refused, so temp stays 24.", "18 is accepted. 45 is refused, so it stays 18."],
   },
   fixGet: {
     id: "fixGet", kind: "fix", title: "Bug: reaching into private fields",
-    task: <>It should print <code>Kavya scored 88</code>, without making the fields public. Add what's missing and use getters.</>,
+    task: <><strong>The question:</strong> print a student's name and mark from a class whose fields are private. It should print <code>Kavya scored 88</code>, without making the fields public. Add what's missing and use getters.</>,
     starter: `class Student {
     private String name;
     private int marks;
@@ -261,7 +261,7 @@ public class Main {
   },
   player: {
     id: "player", kind: "make", title: "Make: a setter that checks",
-    task: <>Write <code>setAge(int a)</code> and <code>getAge()</code> for <code>Player</code>. Ages 10 to 60 are accepted; anything else prints <code>Invalid age: </code> and the value, and leaves age unchanged. Expected output: <code>Invalid age: 5</code> then <code>Age: 25</code>.</>,
+    task: <><strong>The question:</strong> keep a player's age sensible: only ages 10 to 60 may be stored. Write <code>setAge(int a)</code> and <code>getAge()</code> for <code>Player</code>. Ages 10 to 60 are accepted; anything else prints <code>Invalid age: </code> and the value, and leaves age unchanged. Expected output: <code>Invalid age: 5</code> then <code>Age: 25</code>.</>,
     starter: `class Player {
     private int age;
 

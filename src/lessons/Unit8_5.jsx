@@ -173,7 +173,7 @@ public class Main {
 export const EXERCISES = {
   util: {
     id: "util", kind: "type", title: "A utility class",
-    task: <>Static methods called on the <strong>class name</strong>, no object anywhere. Type the highlighted lines.</>,
+    task: <><strong>The question:</strong> write a small toolbox class with a method that cubes a number and one that says whether a number is even, and use them without making any object. Static methods are called on the <strong>class name</strong>.</>,
     show: UTIL, typeLines: [2, 6, 11, 13], solution: UTIL,
     hints: ["static int cube(int n) {", "static boolean isEven(int n) {", "Line 11: public class Main {", "System.out.println(MathUtil.cube(3));"],
     tests: [{ expect: "27\nfalse" }],
@@ -181,13 +181,13 @@ export const EXERCISES = {
   },
   count: {
     id: "count", kind: "predict", title: "Predict: one counter for all",
-    task: <><code>count</code> is static. It is checked once before any object exists.</>,
+    task: <><strong>The question:</strong> a static counter goes up by 1 each time a <code>Student</code> is created. What does it show before any student exists, and after two? <code>count</code> is static: one copy for the whole class.</>,
     code: COUNT, solution: "0\n2\nAsha Ravi",
     hints: ["Before any new, count is 0, and getCount() works anyway: it's static.", "Each constructor call adds 1 to the ONE shared count."],
   },
   fixStatic: {
     id: "fixStatic", kind: "fix", title: "Bug: static context",
-    task: <>It should print <code>Square: 81</code> without creating any object. One word is missing.</>,
+    task: <><strong>The question:</strong> square a number with a method called straight from <code>main</code>. It should print <code>Square: 81</code> without creating any object. One word is missing.</>,
     starter: `public class Main {
     int square(int n) {
         return n * n;
@@ -213,7 +213,7 @@ export const EXERCISES = {
   },
   pizza: {
     id: "pizza", kind: "make", title: "Make: a second factory method",
-    task: <>The constructor is <code>private</code>, so the only way to get a pizza is a factory method. Add <code>static Pizza farmhouse()</code> that makes a <code>"Farmhouse"</code> of size <code>12</code>. Expected: <code>Margherita 10</code> then <code>Farmhouse 12</code>.</>,
+    task: <><strong>The question:</strong> make pizzas only through named factory methods, never with <code>new</code> from outside. The constructor is <code>private</code>. Add <code>static Pizza farmhouse()</code> that makes a <code>"Farmhouse"</code> of size <code>12</code>. Expected: <code>Margherita 10</code> then <code>Farmhouse 12</code>.</>,
     starter: `class Pizza {
     private String name;
     private int size;
@@ -323,7 +323,7 @@ const quiz = [
   { q: "How do you call a static method total() of class Bill?", options: ["new total()", "Bill.total()", "this.total()", "static.total()"], answer: 1, explain: "Static methods belong to the class: ClassName.method()." },
   { q: "A static method tries to print the instance field name. What happens?", options: ["Prints null", "Compile error: no object, so no name", "Prints the last object's name", "Run-time error"], answer: 1, explain: "A static method has no this, so it can't reach instance fields directly." },
   { q: "Why is main static?", options: ["To make it faster", "So the JVM can call it before any object exists", "Because it's public", "So it can return a value"], answer: 1, explain: "When the program starts there are no objects yet; the JVM calls Main.main(args) on the class." },
-  { q: "Which is a factory method?", options: ["Pizza(String n) { … }", "static Pizza margherita() { return new Pizza(\"Margherita\", 10); }", "void show() { … }", "private int size;"], answer: 1, explain: "A static method that creates and returns an object of the class." },
+  { q: "Which is a factory method?", options: ["Pizza(String n) { name = n; }", "static Pizza margherita() { return new Pizza(\"Margherita\", 10); }", "void show() { System.out.println(name); }", "private int size;"], answer: 1, explain: "A static method that creates and returns an object of the class." },
 ];
 
 export default function Unit8_5(props) {

@@ -146,7 +146,7 @@ const PRED = `public class Main {
 export const EXERCISES = {
   sumAvg: {
     id: "sumAvg", kind: "type", title: "Sum and average",
-    task: <>The question-bank program. Type and run it, then delete <code>(double)</code> and see what happens to the average.</>,
+    task: <><strong>The question:</strong> find the sum and the average of five marks kept in an array (the question-bank program). Once it runs, delete <code>(double)</code> and see what happens to the average.</>,
     show: SUMAVG, typeLines: [2, 5, 6, 8], solution: SUMAVG,
     hints: ["Loop condition: i < marks.length (not <=).", "double avg = (double) sum / marks.length;"],
     tests: [{ expect: "Sum: 409\nAverage: 81.8" }],
@@ -154,13 +154,13 @@ export const EXERCISES = {
   },
   pred: {
     id: "pred", kind: "predict", title: "Predict: copy or box?",
-    task: <>Two loops try to change the array. Only one of them really does.</>,
+    task: <><strong>The question:</strong> one loop multiplies each value by 10, the next adds its index to it, and the last prints the array. What does it print? Only one of the first two loops really changes the array.</>,
     code: PRED, solution: "3 9 3",
     hints: ["In a for-each, x is a copy. x = x * 10 changes the copy only.", "The index loop adds i: 3 + 0, 8 + 1, 1 + 2."],
   },
   fixMin: {
     id: "fixMin", kind: "fix", title: "Bug: the coldest day",
-    task: <>It should print <code>Coldest: 28</code>. First it crashes. Then it prints 0. Two bugs, two lines.</>,
+    task: <><strong>The question:</strong> find the lowest temperature of the week in an array. It should print <code>Coldest: 28</code>. First it crashes. Then it prints 0. Two bugs, two lines.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[] temps = {31, 28, 35, 29, 33};
@@ -191,7 +191,7 @@ export const EXERCISES = {
   },
   topOver: {
     id: "topOver", kind: "make", title: "Make: the best over",
-    task: <>Runs per over: <code>int[] runs = {"{"}45, 12, 78, 33, 78, 9{"}"};</code> (OK, it's a T20 batting party). Find the largest and the position where it <strong>first</strong> appears. Print <code>Highest: 78 in over 3</code> (overs count from 1, indexes from 0).</>,
+    task: <><strong>The question:</strong> find the highest score in an array of runs per over, and the over in which it first came. Use <code>int[] runs = {"{"}45, 12, 78, 33, 78, 9{"}"};</code> (OK, it's a T20 batting party). Print <code>Highest: 78 in over 3</code> (overs count from 1, indexes from 0).</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[] runs = {45, 12, 78, 33, 78, 9};
@@ -221,7 +221,7 @@ export const EXERCISES = {
   },
   passCount: {
     id: "passCount", kind: "make", title: "Make: how many passed?",
-    task: <>With <code>int[] marks = {"{"}35, 82, 40, 19, 67, 90{"}"};</code>, use a <strong>for-each</strong> loop to count marks of 40 or more. Print <code>Passed: 4 of 6</code>, with 6 coming from <code>marks.length</code>.</>,
+    task: <><strong>The question:</strong> count how many students passed (40 or more) in an array of marks. With <code>int[] marks = {"{"}35, 82, 40, 19, 67, 90{"}"};</code>, use a <strong>for-each</strong> loop to count them. Print <code>Passed: 4 of 6</code>, with 6 coming from <code>marks.length</code>.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         int[] marks = {35, 82, 40, 19, 67, 90};
@@ -241,7 +241,7 @@ export const EXERCISES = {
         System.out.println("Passed: " + passed + " of " + marks.length);
     }
 }`,
-    hints: ["for (int m : marks) { … }", "if (m >= 40) passed++;", "\"Passed: \" + passed + \" of \" + marks.length"],
+    hints: ["for (int m : marks) {", "if (m >= 40) passed++;", "\"Passed: \" + passed + \" of \" + marks.length"],
     tests: [{ expect: "Passed: 4 of 6" }],
     requires: [{ re: /for\s*\(\s*int\s+\w+\s*:\s*marks\s*\)/, msg: "Use a for-each loop: for (int m : marks)." }, { re: /marks\.length/, msg: "Take the 6 from marks.length." }],
     forbids: [{ re: /"Passed: 4/, msg: "Print the counter, not a typed number." }],

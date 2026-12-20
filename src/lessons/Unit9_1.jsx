@@ -211,7 +211,7 @@ public class Main {
 export const EXERCISES = {
   person: {
     id: "person", kind: "type", title: "Your first subclass",
-    task: <>Type the <code>extends</code> line, the class header and the calls. <code>Student</code> never declares <code>name</code> or <code>greet()</code>, yet it can use both.</>,
+    task: <><strong>The question:</strong> a <code>Student</code> is a <code>Person</code> with a roll number. Make <code>Student</code> inherit the name and <code>greet()</code> from <code>Person</code>, then show a student. Type the <code>extends</code> line, the class header and the calls. <code>Student</code> never declares <code>name</code> or <code>greet()</code>, yet it can use both.</>,
     show: PERSON, typeLines: [9, 13, 16, 18], solution: PERSON,
     hints: ["class Student extends Person {", "public class Main {", "s.name = \"Asha\";  then  s.greet();"],
     tests: [{ expect: "Hi, I am Asha\nRoll: 12" }],
@@ -219,13 +219,13 @@ export const EXERCISES = {
   },
   bike: {
     id: "bike", kind: "predict", title: "Predict: what the bike can do",
-    task: <>Bike adds one method. What does it inherit?</>,
+    task: <><strong>The question:</strong> <code>Bike</code> extends <code>Vehicle</code> and adds only <code>ring()</code>. <code>main</code> sets the bike's wheels, starts it and rings it. What are the three lines? What does Bike inherit?</>,
     code: PREDICT, solution: "Engine on\nTring tring\n2",
     hints: ["start() and wheels come from Vehicle.", "b.wheels = 2 changes this bike's own copy of the field."],
   },
   fixStaff: {
     id: "fixStaff", kind: "fix", title: "Bug: the family that won't compile",
-    task: <>It should print <code>Ravi earns 30000</code>. Two bugs: one in the class header, one in <code>main</code>.</>,
+    task: <><strong>The question:</strong> a <code>Staff</code> member is a <code>Person</code> with a salary: print a staff member's name and salary. It should print <code>Ravi earns 30000</code>. Two bugs: one in the class header, one in <code>main</code>.</>,
     starter: `class Person {
     String name;
 }
@@ -264,7 +264,7 @@ public class Main {
   },
   dog: {
     id: "dog", kind: "make", title: "Make: Animal and Dog",
-    task: <>Write <code>class Dog extends Animal</code> with a method <code>bark()</code> that prints <code>Woof</code>. Expected: <code>Eating</code> then <code>Woof</code>.</>,
+    task: <><strong>The question:</strong> a dog is an animal that can also bark: it should eat (inherited) and bark (its own). Write <code>class Dog extends Animal</code> with a method <code>bark()</code> that prints <code>Woof</code>. Expected: <code>Eating</code> then <code>Woof</code>.</>,
     starter: `class Animal {
     void eat() {
         System.out.println("Eating");

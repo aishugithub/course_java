@@ -196,9 +196,9 @@ const GOTCHAS = [
   { code: `try {
     int n = Integer.parseInt(s);
 } catch (Exception e) {
-    ...
+    System.out.println("Something went wrong");
 } catch (NumberFormatException e) {
-    ...
+    System.out.println("Not a number");
 }`, err: "Unreachable catch block for NumberFormatException. It is already handled by the catch block for Exception", fix: "Exception catches everything below it. Put the specific catch first, the general one last." },
   { code: `try {
     int avg = 450 / 5;
@@ -275,7 +275,7 @@ const TICKETS_START = `public class Main {
 export const EXERCISES = {
   avgTyped: {
     id: "avgTyped", kind: "type", title: "try, catch, finally",
-    task: <>Type the <code>try</code>, the <code>catch</code>, the <code>finally</code> and the brace that closes <code>main</code>.</>,
+    task: <><strong>The question:</strong> work out an average mark when the number of subjects is 0, without the program crashing: say what went wrong, always print "Report done", and carry on. Type the <code>try</code>, the <code>catch</code>, the <code>finally</code> and the brace that closes <code>main</code>.</>,
     show: AVG, typeLines: [5, 8, 10, 14], solution: AVG,
     hints: ["try {", "} catch (ArithmeticException e) {", "} finally {", "}  (four spaces, then the brace that closes main)"],
     tests: [{ expect: "Cannot divide by zero\nReport done\nProgram continues" }],
@@ -283,13 +283,13 @@ export const EXERCISES = {
   },
   box: {
     id: "box", kind: "predict", title: "Predict: what gets skipped?",
-    task: <>The array has boxes 0 to 2. Trace carefully: which lines print?</>,
+    task: <><strong>The question:</strong> the array has boxes 0 to 2, and the program tries to print box 3 inside a <code>try</code> with a <code>catch</code> and a <code>finally</code>. Trace carefully: which lines print?</>,
     code: BOX, solution: "Start\nNo such box\nFinally\nEnd",
     hints: ["marks[3] throws. Does \"After\" still print?", "After the throw: the matching catch, then finally, then the line after the whole try."],
   },
   fixOrder: {
     id: "fixOrder", kind: "fix", title: "Bug: the catch that can never run",
-    task: <>It should print <code>Not a number: 12a</code>. Java says one catch block is unreachable. Fix the order.</>,
+    task: <><strong>The question:</strong> turn the text <code>"12a"</code> into a number, and if it is not a number, say so. It should print <code>Not a number: 12a</code>. Java says one catch block is unreachable. Fix the order.</>,
     starter: `public class Main {
     public static void main(String[] args) {
         String text = "12a";
@@ -321,7 +321,7 @@ export const EXERCISES = {
   },
   tickets: {
     id: "tickets", kind: "make", title: "Make: a ticket counter that survives typos",
-    task: <>Tickets cost 150. One customer typed <code>four</code> and the program crashes. Wrap the parse in try-catch: on a <code>NumberFormatException</code> print <code>Please type digits: four</code> and carry on. Expected: <code>Total: 600</code>, <code>Please type digits: four</code>, <code>Total: 300</code>.</>,
+    task: <><strong>The question:</strong> work out the cost of each customer's tickets (150 each) from what they typed, and keep going when one customer types a word instead of digits. One customer typed <code>four</code> and the program crashes. Wrap the parse in try-catch: on a <code>NumberFormatException</code> print <code>Please type digits: four</code> and carry on. Expected: <code>Total: 600</code>, <code>Please type digits: four</code>, <code>Total: 300</code>.</>,
     starter: TICKETS_START,
     solution: `public class Main {
     public static void main(String[] args) {

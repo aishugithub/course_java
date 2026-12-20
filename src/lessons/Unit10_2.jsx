@@ -190,7 +190,7 @@ const WIDEN = `public class Main {
 export const EXERCISES = {
   studentTyped: {
     id: "studentTyped", kind: "type", title: "Three constructors, one does the work",
-    task: <>Type the two <code>this(...)</code> calls, the full constructor's header, and <code>main</code>'s header.</>,
+    task: <><strong>The question:</strong> a <code>Student</code> can be made with no details, with a name only, or with a name and roll number, and only one constructor does the real work. Type the two <code>this(...)</code> calls, the full constructor's header, and <code>main</code>'s header.</>,
     show: STUDENT, typeLines: [6, 10, 13, 24], solution: STUDENT,
     hints: ["this(\"Unknown\", 0);", "this(name, 0);", "Student(String name, int roll) {", "public static void main(String[] args) {"],
     tests: [{ expect: "Unknown 0\nAsha 0\nRavi 15" }],
@@ -198,13 +198,13 @@ export const EXERCISES = {
   },
   widen: {
     id: "widen", kind: "predict", title: "Predict: climb the ladder",
-    task: <>Only <code>f(int)</code> and <code>f(double)</code> exist. Four calls with four different types. What prints?</>,
+    task: <><strong>The question:</strong> only <code>f(int)</code> and <code>f(double)</code> exist. <code>main</code> calls <code>f</code> with an <code>int</code>, a <code>char</code>, a <code>long</code> and a <code>float</code>. Which version runs each time? Four lines.</>,
     code: WIDEN, solution: "int\nint\ndouble\ndouble",
     hints: ["'A' is a char: it climbs in at int.", "5L is a long: there is no f(long), and a long can't go down to int. Climb up."],
   },
   fixPay: {
     id: "fixPay", kind: "fix", title: "Bug: Java can't decide",
-    task: <>It should print <code>Bill 250, tip 20.0</code>. Java says the call is <em>ambiguous</em>. Change the call (not the methods) so only one version fits exactly.</>,
+    task: <><strong>The question:</strong> pay a bill of 250 with a tip of 20 by calling the right <code>pay</code> method. It should print <code>Bill 250, tip 20.0</code>. Java says the call is <em>ambiguous</em>. Change the call (not the methods) so only one version fits exactly.</>,
     starter: `public class Main {
     static void pay(int bill, double tip) {
         System.out.println("Bill " + bill + ", tip " + tip);
@@ -236,7 +236,7 @@ export const EXERCISES = {
   },
   rect: {
     id: "rect", kind: "make", title: "Make: a square is a rectangle",
-    task: <>Add a constructor <code>Rect(int side)</code> that uses <code>this(...)</code> to call the two-number constructor. Expected: <code>25</code> then <code>12</code>.</>,
+    task: <><strong>The question:</strong> a square is a rectangle whose sides are equal: make a <code>Rect</code> from one number as well as from two. Add a constructor <code>Rect(int side)</code> that uses <code>this(...)</code> to call the two-number constructor. Expected: <code>25</code> then <code>12</code>.</>,
     starter: `class Rect {
     int w;
     int h;
