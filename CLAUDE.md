@@ -312,3 +312,16 @@ these `.gs` files into Apps Script and deploys ONE new version:
   (activities from the course plan's teaching notes). Light palette like the Unit 1 decks.
 - Unit II deck: `javacoursedocument/Unit 2/Unit_2_Java_Encapsulation_Inheritance_Abstraction.pptx`
   (sessions 15-24; approved outline of ~43 slides, 2026-12-20).
+
+## Solution books for Modules 1-7 (Aishu, 2026-12-20)
+
+- Students solved many programs before saved programs went live, so each module gets a **solution book**
+  PDF to hand out later (Aishu decides when). Modules 1-7 and Thinking I (arrays = Module 7 is the last;
+  Modules 8-10 are syllabus Unit II and are saved per student). No CA3 tests, no lab, no quizzes.
+- `node tools/solution-book.mjs [--run] [--modules M4,M5] [outDir]` (default outDir
+  `javacoursedocument/Solution Books/`, kept out of git like the Theory Corner PDFs). Per program: kind,
+  task, solution with the typed/changed lines highlighted (diff against `starterOf`), FIX IT was/now,
+  TRACE IT answer, output, hints as "How to think about it". Each lesson starts a page; cover has contents.
+- `--run` (preview config `solution-book-run`, then open `http://localhost:5180/__solution-book`) runs
+  every solution in the real CheerpJ engine, checks it against its test (all 153 passed 2026-12-20) and
+  keeps the outputs in `<outDir>/outputs.json`. Re-run it after changing a lesson's program.
