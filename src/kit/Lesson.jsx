@@ -148,7 +148,7 @@ const doneName = (crumb, title) => {
 };
 
 // "Download PDF to print" on a Theory Corner: the whole corner as notes, every
-// answer at every level (3, 5 and 12 marks), with how to present a long answer.
+// answer at every level (3, 5 and 14 marks), with how to present a long answer.
 // The PDF writer is loaded only on click (its own chunk).
 function TheoryPdfButton({ crumb, title, sections, quiz, student }) {
   const [st, setSt] = useState({ busy: false, msg: "" });
@@ -166,7 +166,7 @@ function TheoryPdfButton({ crumb, title, sections, quiz, student }) {
   return (
     <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
       {st.msg && <span className="fh-pdf-msg" style={{ maxWidth: 240, fontSize: 12, color: T.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.msg}</span>}
-      <button onClick={make} disabled={st.busy} title="This whole Theory Corner as notes to print and study offline: definitions, differences, every long answer in its 3, 5 and 12-mark versions, and how to present a long answer."
+      <button onClick={make} disabled={st.busy} title="This whole Theory Corner as notes to print and study offline: definitions, differences, every long answer in its 3, 5 and 14-mark versions, and how to present a long answer."
         aria-label="Download this Theory Corner as a PDF to print" style={{ ...btnStyle(T.navy, "#fff", st.busy), padding: "8px 14px", fontSize: 13.5, whiteSpace: "nowrap", flex: "0 0 auto" }}>
         {st.busy ? <><span className="fh-pdf-long">Making the PDF…</span><span className="fh-pdf-short">…</span></> : <>🖨 <span className="fh-pdf-long">Download PDF to print</span><span className="fh-pdf-short">PDF</span></>}
       </button>
