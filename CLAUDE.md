@@ -277,3 +277,17 @@ these `.gs` files into Apps Script and deploys ONE new version:
 - **LabModelPrograms.gs** (new file, name `LabModelPrograms`) and **LabSolutions.gs** (new file, name
   `LabSolutions`; generated, re-paste after `node src/lab/tools/buildLabSolutionsGs.mjs`): the lab
   Model program tab for teacher accounts. Without them a teacher simply has no Model program tab.
+
+## Course sources and unit decks for other teachers (Aishu, 2026-12-20)
+
+- **Sources** are in `javacoursedocument/` (syllabus PDF, `4. Course_plan_JAVA.docx` with the session plan,
+  `Unit 1/` decks, `Unit 1/CSE23CT105 JAVA QB.docx` = the shared question bank, whose "Module N" means
+  syllabus Unit N). Not read from Google Drive.
+- **Foothold comes first; decks follow it.** Aishu teaches from Foothold; the unit decks are for the other
+  teachers. A deck takes its order, examples (Student, BankAccount, Bank, Person-Student-Staff, College
+  People, Payable, Shape) and activities from the lessons of that unit (Unit II = `src/lessons/Unit8_*`,
+  `Unit9_*`). Every deck topic must be in Foothold; Foothold may have more.
+- Each deck topic: a real-life analogy slide, a code slide, and a predict-the-output or activity slide
+  (activities from the course plan's teaching notes). Light palette like the Unit 1 decks.
+- Unit II deck: `javacoursedocument/Unit 2/Unit_2_Java_Encapsulation_Inheritance_Abstraction.pptx`
+  (sessions 15-24; approved outline of ~43 slides, 2026-12-20).
