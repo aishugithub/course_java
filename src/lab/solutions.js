@@ -13,7 +13,7 @@
 
 export const SOLUTIONS = {
   LabExp1: [String.raw`import java.math.BigDecimal;
-import java.util.Scanner;
+import java.util.Scanner; // Scanner reads what the user types (it lives in java.util)
 
 public class FractionConverter { //@ the class line: public class FractionConverter, then {
 
@@ -26,6 +26,10 @@ public class FractionConverter { //@ the class line: public class FractionConver
     }
 
     public static void main(String[] args) {
+        // System.in is the keyboard, as System.out is the screen. Make one Scanner, use it for every read:
+
+        // sc.nextInt() a whole number, sc.nextDouble() a decimal, sc.next() one word, sc.nextLine() a whole line.
+
         Scanner sc = new Scanner(System.in);
         while (true) {
             // Step 1: ask for a number and read it as text
@@ -63,7 +67,7 @@ public class FractionConverter { //@ the class line: public class FractionConver
     }
 }`],
 
-  LabExp2: [String.raw`import java.util.Scanner;
+  LabExp2: [String.raw`import java.util.Scanner; // Scanner reads what the user types (it lives in java.util)
 
 class MyStack {
     private int[] data;
@@ -112,6 +116,10 @@ class MyStack {
 
 public class StackDemo {
     public static void main(String[] args) { //@ the main method line
+        // System.in is the keyboard, as System.out is the screen. Make one Scanner, use it for every read:
+
+        // sc.nextInt() a whole number, sc.nextDouble() a decimal, sc.next() one word, sc.nextLine() a whole line.
+
         Scanner sc = new Scanner(System.in);
         MyStack stack = new MyStack(5); //@ Step 1: a MyStack called stack with capacity 5
         int choice;
@@ -144,7 +152,7 @@ public class StackDemo {
 }`],
 
   LabExp3: [String.raw`import java.util.ArrayList;
-import java.util.Scanner;
+import java.util.Scanner; // Scanner reads what the user types (it lives in java.util)
 
 class IntegerList {
     // the numbers are kept in an ArrayList
@@ -209,6 +217,10 @@ class IntegerList {
 
 public class IntegerListDemo {
     public static void main(String[] args) {
+        // System.in is the keyboard, as System.out is the screen. Make one Scanner, use it for every read:
+
+        // sc.nextInt() a whole number, sc.nextDouble() a decimal, sc.next() one word, sc.nextLine() a whole line.
+
         Scanner sc = new Scanner(System.in);
         // Step 1: an empty list
         IntegerList numbers = new IntegerList();
@@ -339,7 +351,7 @@ public class ThreadDemo { //@ the class line: public class ThreadDemo, then {
     String.raw`import java.io.FileOutputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
-import java.util.Scanner;
+import java.util.Scanner; // Scanner reads what the user types (it lives in java.util)
 
 // Step 1: a Student that Java can turn into bytes (Serializable)
 class Student implements Serializable { //@ Step 1: class Student that implements Serializable
@@ -366,6 +378,10 @@ class Student implements Serializable { //@ Step 1: class Student that implement
 
 public class WriteStudent {
     public static void main(String[] args) { //@ the main method line
+        // System.in is the keyboard, as System.out is the screen. Make one Scanner, use it for every read:
+
+        // sc.nextInt() a whole number, sc.nextDouble() a decimal, sc.next() one word, sc.nextLine() a whole line.
+
         Scanner sc = new Scanner(System.in);
         // Step 2: read the four details and make the object
         System.out.print("Enter roll number: ");
