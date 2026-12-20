@@ -150,7 +150,7 @@ public class Main {
 
 export const ANSWERS = [
   {
-    id: "types", tab: "Data types", source: SRC, marks: "5 or 12 marks",
+    id: "types", tab: "Data types", source: SRC, marks: "5 or 14 marks",
     q: "List and explain the data types with an example.",
     three: "A data type tells what kind of value a variable holds and how much memory it uses. Java has 8 primitive types (`byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`) and non-primitive types (`String`, arrays, classes, interfaces).",
     parts: [
@@ -192,7 +192,7 @@ export const ANSWERS = [
     check: { short: "definition, classification tree, each primitive with size and an example, non-primitive types, the size table.", full: "real-life box idea, common literal mistakes (L, f), primitive vs non-primitive table, a program with output, type conversion." },
   },
   {
-    id: "vars", tab: "Types of variables", source: SRC, marks: "5 or 12 marks",
+    id: "vars", tab: "Types of variables", source: SRC, marks: "5 or 14 marks",
     q: "Explain the types of variables in Java.",
     three: "A variable is a named memory location whose value can change. Java has three types: local (inside a method), instance (inside a class, one copy per object) and static (with `static`, one copy shared by all objects).",
     parts: [

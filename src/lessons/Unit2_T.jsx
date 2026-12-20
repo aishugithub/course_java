@@ -142,7 +142,7 @@ function LongAnswer() {
 // How the Theory Corner PDF (src/shell/theoryPdf.js) prints the interactive blocks.
 Flashcards.print = () => ({ cards: CARDS });
 DiffTable.print = () => ({ diffs: DIFFS });
-LongAnswer.print = () => ({ answers: [{ q: "Explain how a Java program is compiled and executed, with the role of the JVM.", source: "VIVA AND EXAM QUESTION", marks: "5 or 12 marks", parts: PARTS.map(([h, t]) => ({ h, core: [t] })) }] });
+LongAnswer.print = () => ({ answers: [{ q: "Explain how a Java program is compiled and executed, with the role of the JVM.", source: "VIVA AND EXAM QUESTION", marks: "5 or 14 marks", parts: PARTS.map(([h, t]) => ({ h, core: [t] })) }] });
 
 const sections = [
   {

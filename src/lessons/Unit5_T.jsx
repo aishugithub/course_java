@@ -121,7 +121,7 @@ const OPS_PROGRAM = `public class Operators {
 
 export const ANSWERS = [
   {
-    id: "operators", tab: "Types of operators", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 12 marks",
+    id: "operators", tab: "Types of operators", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 14 marks",
     q: "List and explain the various types of operators with an example.",
     three: "An operator is a symbol that performs an operation on operands. Java's operators are arithmetic, unary, assignment, relational, logical, bitwise, shift and ternary (`?:`).",
     parts: [

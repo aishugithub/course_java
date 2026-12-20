@@ -145,7 +145,7 @@ public class Main {
 
 export const ANSWERS = [
   {
-    id: "poly", tab: "Polymorphism", source: SRC, marks: "5 or 12 marks",
+    id: "poly", tab: "Polymorphism", source: SRC, marks: "5 or 14 marks",
     q: "What is polymorphism? Explain compile-time and runtime polymorphism with examples.",
     three: "Polymorphism means one name, many forms. Compile-time polymorphism is method overloading, decided by the compiler from the arguments; runtime polymorphism is method overriding, decided by the JVM from the actual object (dynamic method dispatch).",
     parts: [
@@ -178,7 +178,7 @@ export const ANSWERS = [
     check: { short: "definition, the two types, overloading with a program, overriding with dynamic method dispatch, the comparison table.", full: "real-life examples, the types diagram, overloading rules, the Animal array program, rules of overriding, advantages." },
   },
   {
-    id: "exc", tab: "Exception handling", source: SRC, marks: "5 or 12 marks",
+    id: "exc", tab: "Exception handling", source: SRC, marks: "5 or 14 marks",
     q: "What is exception handling? Explain try, catch, finally, throw and throws with an example.",
     three: "An exception is an abnormal event at run time that disrupts the normal flow. Exception handling uses `try` (risky code), `catch` (handle it), `finally` (always runs), `throw` (raise one) and `throws` (declare one), so the program continues instead of crashing.",
     parts: [
@@ -213,7 +213,7 @@ export const ANSWERS = [
     check: { short: "definition, hierarchy, each of the five keywords with a short example and output, checked vs unchecked.", full: "the crash without handling, multiple catch blocks, the throw vs throws table, real-life example." },
   },
   {
-    id: "user", tab: "User-defined exception", source: SRC, marks: "5 or 12 marks",
+    id: "user", tab: "User-defined exception", source: SRC, marks: "5 or 14 marks",
     q: "How do you create a user-defined exception in Java? Explain with a program.",
     three: "A user-defined exception is our own exception class made by extending `Exception` (checked) or `RuntimeException` (unchecked). It is raised with `throw`, declared with `throws` and handled with `try`-`catch`.",
     parts: [

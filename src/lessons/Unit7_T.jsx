@@ -106,7 +106,7 @@ function DiffTable() {
 // ── Long answer ──
 export const ANSWERS = [
   {
-    id: "arrays", tab: "Arrays and their types", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 12 marks",
+    id: "arrays", tab: "Arrays and their types", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 14 marks",
     q: "Describe arrays and their types.",
     three: "An array is a fixed-size collection of elements of the same data type, stored under one name and reached by an index that starts at 0. Types: one-dimensional, two-dimensional and multidimensional (including jagged) arrays.",
     parts: [

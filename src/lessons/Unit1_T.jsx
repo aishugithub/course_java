@@ -51,7 +51,7 @@ function Flashcards() {
 // ── Long answers ──
 export const ANSWERS = [
   {
-    id: "features", tab: "Features of Java", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 12 marks",
+    id: "features", tab: "Features of Java", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 14 marks",
     q: "List and explain the features of Java.",
     three: "Java is simple, object-oriented, platform independent, portable, robust, secure, multithreaded, high-performance, distributed and dynamic. Its best-known feature is \"Write Once, Run Anywhere\": bytecode runs on any machine that has a JVM.",
     parts: [

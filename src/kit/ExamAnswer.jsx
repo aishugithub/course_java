@@ -1,7 +1,7 @@
 // ── Two-level exam answer (Theory Corners) ──
 // One answer serves two kinds of student. Green-bar "core" lines are the
 // to-the-point answer (5 marks); blue-bar "more" lines are added for the full
-// answer (12 marks). A 3-mark box on top gives the two-line version.
+// answer (14 marks in the final exam, 12 in the CA test). A 3-mark box on top gives the two-line version.
 //
 // Answer spec:
 //   { id, tab, source, q, marks, three,
@@ -79,11 +79,11 @@ export function ExamAnswer({ a, mode, setMode }) {
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 8 }}>
         {modeBtn("short", "⚡ Key points only (5 marks, about 1 page)", T.green)}
-        {modeBtn("full", "📖 Full answer (12 marks, 3 to 4 pages)", T.blue)}
+        {modeBtn("full", "📖 Full answer (14 marks, 3 to 4 pages)", T.blue)}
       </div>
       <div style={{ fontSize: 12.5, color: T.muted, marginBottom: 10 }}>
         <span style={{ color: T.green, fontWeight: 700 }}>▎green bar</span> must write, always ·{" "}
-        <span style={{ color: T.blue, fontWeight: 700 }}>▎blue bar</span> add for the full answer · tick a part when your answer on paper had it
+        <span style={{ color: T.blue, fontWeight: 700 }}>▎blue bar</span> add for the full answer (14 marks; 12 in the CA test) · tick a part when your answer on paper had it
       </div>
 
       {a.three && (

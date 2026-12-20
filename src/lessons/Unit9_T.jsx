@@ -180,7 +180,7 @@ public class Main {
 }`;
 
 const IFACE_ANSWER = {
-    id: "iface", tab: "Interfaces", source: SRC, marks: "5 or 12 marks",
+    id: "iface", tab: "Interfaces", source: SRC, marks: "5 or 14 marks",
     q: "What is an interface? Explain with an example.",
     three: "An interface is a contract: a reference type that lists methods a class promises to provide. Its methods are public abstract and its fields public static final. A class implements it with `implements`, and one class can implement many interfaces.",
     parts: [
@@ -214,7 +214,7 @@ const IFACE_ANSWER = {
 
 export const ANSWERS = [
   {
-    id: "inh", tab: "Inheritance and its types", source: SRC, marks: "5 or 12 marks",
+    id: "inh", tab: "Inheritance and its types", source: SRC, marks: "5 or 14 marks",
     q: "What is inheritance? Explain its types with examples.",
     three: "Inheritance is the mechanism by which a subclass acquires the fields and methods of a superclass using `extends` (an IS-A relationship). Types: single, multilevel and hierarchical; multiple and hybrid only through interfaces.",
     parts: [
@@ -258,7 +258,7 @@ export const ANSWERS = [
   },
   IFACE_ANSWER,
   {
-    id: "absint", tab: "Abstract class vs interface", source: SRC, marks: "5 or 12 marks",
+    id: "absint", tab: "Abstract class vs interface", source: SRC, marks: "5 or 14 marks",
     q: "Differentiate between an abstract class and an interface with an example.",
     three: "An abstract class (declared `abstract`) can have abstract and normal methods, fields and constructors; a class extends only one. An interface is a contract of public abstract methods and constants; a class can implement many interfaces.",
     parts: [
