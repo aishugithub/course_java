@@ -26,6 +26,7 @@ import { useTeacher } from "../shell/role.js";
 import { TeacherTag } from "../shell/TeacherBanner.jsx";
 import { useSavedProgram } from "../shell/programs.js";
 import ResumeLater, { SavedNote } from "./ResumeLater.jsx";
+import { copyText } from "./copyText.js";
 
 const KIND = {
   type: { label: "TYPE IT", color: T.blue, verb: "Type this program yourself, then run it." },
@@ -130,6 +131,12 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   const [hintsShown, setHintsShown] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
   const teacher = useTeacher();
+  const [copied, setCopied] = useState("");
+  const copySolution = async () => {
+    const ok = await copyText(spec.solution);
+    setCopied(ok ? "Copied ✓" : "Copy did not work: select the code and press Ctrl+C");
+    setTimeout(() => setCopied(""), 2500);
+  };
   const [passed, setPassed] = useState(solved);
   const errorsSeen = useRef([]);
   const runs = useRef(0);
@@ -279,8 +286,15 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
               ) : (
                 <div>
                   {teacher && <TeacherTag style={{ marginTop: 4 }} />}
-                  <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, margin: "6px 0 4px" }}>{predict ? "WHAT JAVA PRINTS — FIND WHERE YOUR TRACE WENT WRONG, THEN TYPE IT" : "ONE CORRECT SOLUTION — STUDY IT, THEN TYPE IT"}</div>
-                  <pre style={{ margin: 0, fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.6, background: T.surface, border: `1px dashed ${T.borderStrong}`, borderRadius: 8, padding: "10px 12px", userSelect: "none", whiteSpace: "pre-wrap", color: T.text }}>{spec.solution}</pre>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", margin: "6px 0 4px" }}>
+                    <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze }}>{predict ? "WHAT JAVA PRINTS — FIND WHERE YOUR TRACE WENT WRONG, THEN TYPE IT" : "ONE CORRECT SOLUTION — STUDY IT, THEN TYPE IT"}</div>
+                    {/* A teacher can select and copy the solution; a student still types it. */}
+                    {teacher && (
+                      <button onClick={copySolution} data-copy-solution style={{ marginLeft: "auto", padding: "4px 10px", borderRadius: 7, border: `1.5px solid ${T.green}`, background: T.green, color: "#fff", fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>📋 Copy</button>
+                    )}
+                  </div>
+                  {copied && <div role="status" style={{ fontSize: 12.5, fontWeight: 700, color: copied.startsWith("Copied") ? T.green : T.red, marginBottom: 4 }}>{copied}</div>}
+                  <pre data-solution style={{ margin: 0, fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.6, background: T.surface, border: `1px dashed ${T.borderStrong}`, borderRadius: 8, padding: "10px 12px", userSelect: teacher ? "text" : "none", cursor: teacher ? "text" : "default", whiteSpace: "pre-wrap", color: T.text }}>{spec.solution}</pre>
                 </div>
               )}
             </div>
