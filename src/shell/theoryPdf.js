@@ -4,7 +4,7 @@
 //
 //  The whole Theory Corner as notes to print and study offline: definitions,
 //  differences tables, every long answer with its three levels (3 marks,
-//  key points for 5 marks, the full answer for 12 marks), programs and the
+//  key points for 5 marks, the full answer for 14 marks), programs and the
 //  quiz with its answers. A front page teaches how to present a long answer:
 //  numbered headings, definition first, real-life example, diagram or table,
 //  program with output, conclusion, and the keywords underlined.
@@ -33,10 +33,14 @@ const { text: F1, bold: F2, code: F3, italic: F4, codeBold: F5 } = FONTS;
 
 // ── Rich text: runs of { s, f, u } (string, font, underline) ──
 
+// The site says "12 marks" (the continuous assessment test); the printed notes
+// prepare for the final exam, where the long answer carries 14 marks (Aishu, 2026-12-20).
+const to14 = (s) => String(s).replace(/\b12(?=[ -]marks?\b)/g, '14');
+
 // `code` and **bold** inside answer strings. Bold words are the keywords:
 // underlined, as the student should underline them on paper.
 function md(str, { under = true } = {}) {
-  return String(str).split(/(`[^`]+`|\*\*[^*]+\*\*)/).filter(Boolean).map((s) =>
+  return to14(str).split(/(`[^`]+`|\*\*[^*]+\*\*)/).filter(Boolean).map((s) =>
     s.startsWith('`') && s.endsWith('`') && s.length > 1 ? { s: s.slice(1, -1), f: F3 }
       : s.startsWith('**') && s.endsWith('**') && s.length > 3 ? { s: s.slice(2, -2), f: F2, u: under }
         : { s, f: F1 });
@@ -403,7 +407,7 @@ function printAnswer(w, a, num, state) {
   if (w.y < TOP - 230) w.newPage();     // each long answer starts on a fresh page (unless only a section heading is above)
   else if (!w.atTop()) w.gap(8);
   const parts = a.parts || [];
-  w.rich([{ s: `LONG ANSWER ${num}${a.source ? '  ·  ' + a.source : ''}${a.marks ? '  ·  ' + a.marks : ''}`, f: F2 }], { size: 7.5, color: C.bronze });
+  w.rich([{ s: `LONG ANSWER ${num}${a.source ? '  ·  ' + a.source : ''}${a.marks ? '  ·  ' + to14(a.marks) : ''}`, f: F2 }], { size: 7.5, color: C.bronze });
   w.gap(2);
   w.box([{ s: a.q, f: F2 }], { size: 12.5, bg: C.box, edge: C.amber, pad: 8, color: C.ink, lead: 1.3 });
   const adv = commandAdvice(a.q);
@@ -417,10 +421,10 @@ function printAnswer(w, a, num, state) {
     w.rich([
       { s: `${i + 1}. ${p.h}`, f: F1 },
       ...(tags.length ? [{ s: `   [${tags.join(', ')}]`, f: F1 }] : []),
-      ...(p.full ? [{ s: '   12 marks only', f: F4 }] : []),
+      ...(p.full ? [{ s: '   14 marks only', f: F4 }] : []),
     ], { size: 9, indent: 10, color: C.text, lead: 1.35 });
   });
-  w.rich('For 5 marks (about 1 page): the KEY lines of every part. For 12 marks (3 to 4 pages): every part, KEY and FULL lines, with the diagram or table and the program with its output.', { size: 8.5, color: C.slate, indent: 10 });
+  w.rich('For 5 marks (about 1 page): the KEY lines of every part. For 14 marks (3 to 4 pages): every part, KEY and FULL lines, with the diagram or table and the program with its output.', { size: 8.5, color: C.slate, indent: 10 });
 
   const kw = keywordsOf(a);
   if (state) state.keywords += kw.length;
@@ -437,7 +441,7 @@ function printAnswer(w, a, num, state) {
   parts.forEach((p, i) => {
     w.gap(i ? 7 : 9);
     const tags = partTags(p, i, parts.length);
-    w.heading(`${i + 1}. ${p.h}`, { size: 11, tag: [p.full ? '12 MARKS ONLY' : '', ...tags].filter(Boolean).join('  ·  ') });
+    w.heading(`${i + 1}. ${p.h}`, { size: 11, tag: [p.full ? '14 MARKS ONLY' : '', ...tags].filter(Boolean).join('  ·  ') });
     if (p.core && p.core.length) {
       w.setBar(p.full ? { color: C.full, dash: true, label: 'FULL' } : { color: C.key, label: 'KEY' });
       p.core.forEach((it) => printItem(w, it, IN));
@@ -516,21 +520,21 @@ function guide(w) {
     w.gap(4);
   };
   legend('KEY', C.key, false, [{ s: 'Solid bar, KEY: ', f: F2 }, { s: 'the key points. Always write these. For a 5-mark question (about 1 page) these lines are the whole answer.', f: F1 }]);
-  legend('FULL', C.full, true, [{ s: 'Broken bar, FULL: ', f: F2 }, { s: 'add these for a 12-mark question (3 to 4 pages): the extra examples, diagrams, tables and programs.', f: F1 }]);
+  legend('FULL', C.full, true, [{ s: 'Broken bar, FULL: ', f: F2 }, { s: 'add these for a 14-mark question (3 to 4 pages): the extra examples, diagrams, tables and programs.', f: F1 }]);
   w.rich([{ s: '3-mark box: ', f: F2 }, { s: 'the two or three lines to write when the question carries 3 marks.', f: F1 }], { size: 9.6, indent: IN });
   w.rich([{ s: 'Underlined bold words ', f: F2 }, { s: 'are the ', f: F1 }, { s: 'keywords', f: F2, u: true }, { s: '. Examiners look for them first: underline the same words in your answer.', f: F1 }], { size: 9.6, indent: IN });
   w.rich([{ s: 'Tags on the right of a heading ', f: F2 }, { s: '(DEFINITION, EXAMPLE, DIAGRAM, TABLE, PROGRAM + OUTPUT, CONCLUSION) say what that part of the answer is doing for your marks.', f: F1 }], { size: 9.6, indent: IN });
 
   w.newPage();
-  w.heading('How to present a long answer (12 marks)', { size: 14.5 });
+  w.heading('How to present a long answer (14 marks)', { size: 14.5 });
   w.rule(C.bronze);
   w.gap(2);
-  w.rich('The same question can come for 3, 5 or 12 marks. Write as much as the marks ask for:', { size: 9.6, color: C.slate });
+  w.rich('The same question can come for 3, 5 or 14 marks. Write as much as the marks ask for. (In the continuous assessment test the long answer carries 12 marks: write it the same way.)', { size: 9.6, color: C.slate });
   w.table([
     [[{ s: 'Marks', f: F1 }], [{ s: 'How much', f: F1 }], [{ s: 'What to write', f: F1 }]],
     [[{ s: '3 marks', f: F2 }], [{ s: '2 to 3 lines', f: F1 }], [{ s: 'The 3-mark box: the definition with its keywords, and one example or one fact.', f: F1 }]],
     [[{ s: '5 marks', f: F2 }], [{ s: 'about 1 page', f: F1 }], [{ s: 'The definition, then the KEY lines of every part under numbered headings, and one short example or program.', f: F1 }]],
-    [[{ s: '12 marks', f: F2 }], [{ s: '3 to 4 pages', f: F1 }], [{ s: 'Every part with its KEY and FULL lines: real-life example, diagram or table, a program with its output, advantages or rules, and a conclusion.', f: F1 }]],
+    [[{ s: '14 marks', f: F2 }], [{ s: '3 to 4 pages', f: F1 }], [{ s: 'Every part with its KEY and FULL lines: real-life example, diagram or table, a program with its output, advantages or rules, and a conclusion.', f: F1 }]],
   ]);
   w.gap(6);
   w.rich([{ s: 'Step by step', f: F2 }], { size: 10.5, color: C.ink });
@@ -599,7 +603,7 @@ export async function downloadTheoryPdf({ crumb = '', title = 'Theory Corner', s
   w.rich([{ s: `FOOTHOLD JAVA · ${moduleName.toUpperCase()} · THEORY CORNER`, f: F2 }], { size: 8.5, color: C.bronze });
   w.gap(3);
   w.rich([{ s: title.replace(/^Theory Corner:\s*/, ''), f: F2 }], { size: 19, color: C.ink, lead: 1.25 });
-  w.rich('Notes to print and study offline: definitions, differences, long answers with their 3, 5 and 12-mark versions, and the programs to practise.', { size: 9.8, color: C.slate });
+  w.rich('Notes to print and study offline: definitions, differences, long answers with their 3, 5 and 14-mark versions, and the programs to practise.', { size: 9.8, color: C.slate });
   w.gap(24);
   w.rich([{ s: 'In these notes', f: F2 }], { size: 10, color: C.ink });
   sections.forEach((s, i) => w.rich([{ s: `${i + 1}. ${s.label}`, f: F2 }, { s: s.title ? `  ${s.title}` : '', f: F1 }], { size: 9.6, indent: 8, lead: 1.4 }));
