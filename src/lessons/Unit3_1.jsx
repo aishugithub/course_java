@@ -193,7 +193,7 @@ function HasDoes() {
       </div>
       {done ? (
         <div className="fh-two" style={{ marginTop: 12 }}>
-          <CodeBlock title={`${t.cls}.java (the shape)`} code={`class ${t.cls} {\n${t.has.map((h) => `    String ${h};`).join("\n")}\n\n${t.does.map((d) => `    void ${d}() { ... }`).join("\n")}\n}`} />
+          <CodeBlock title={`${t.cls}.java (the shape)`} code={`class ${t.cls} {\n${t.has.map((h) => `    String ${h};`).join("\n")}\n\n${t.does.map((d) => `    void ${d}() {\n        // the steps of ${d} go here\n    }`).join("\n")}\n}`} />
           <div style={{ fontSize: 14, color: T.slate, lineHeight: 1.65, alignSelf: "center" }}>
             What it <strong style={{ color: T.teal }}>HAS</strong> becomes <strong>fields</strong> (variables inside the class).<br />
             What it <strong style={{ color: T.green }}>DOES</strong> becomes <strong>methods</strong> (actions, with <code>()</code>).
@@ -205,7 +205,9 @@ function HasDoes() {
 }
 
 // ── C contrast: struct vs class ──
-const C_CODE = `struct Student {
+const C_CODE = `#include <stdio.h>
+
+struct Student {
     char name[20];
     char dept[10];
 };
@@ -216,7 +218,11 @@ void introduce(struct Student s) {
            s.name, s.dept);
 }
 
-introduce(a);`;
+int main() {
+    struct Student a = {"Asha", "CSE"};
+    introduce(a);
+    return 0;
+}`;
 const J_CODE = `class Student {
     String name;
     String dept;
@@ -228,7 +234,14 @@ const J_CODE = `class Student {
     }
 }
 
-a.introduce();`;
+public class Main {
+    public static void main(String[] args) {
+        Student a = new Student();
+        a.name = "Asha";
+        a.dept = "CSE";
+        a.introduce();
+    }
+}`;
 
 // ── Exercises ──
 const TWO = `class Student {

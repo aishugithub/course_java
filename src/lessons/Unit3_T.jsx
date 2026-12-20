@@ -10,11 +10,11 @@ const pill = (on, col = T.navy) => ({
 
 // ── Flashcards ──
 const CARDS = [
-  ["Class", T.purple, "A blueprint that defines the fields (data) and methods (behaviour) its objects will have.", "Student: every student has a name and can introduce()", "class Student { … }"],
+  ["Class", T.purple, "A blueprint that defines the fields (data) and methods (behaviour) its objects will have.", "Student: every student has a name and can introduce()", "class Student { String name; }"],
   ["Object", T.teal, "An instance of a class: a real thing in memory with its own values for the fields.", "Asha, CSE, roll no. 21", "Student a = new Student();"],
   ["Encapsulation", T.green, "Wrapping data and the methods that use it into one unit, and hiding the data from outside access.", "ATM: you can't touch the balance, only withdraw() through checks", "private int balance;"],
   ["Abstraction", T.blue, "Showing only the essential features and hiding the implementation details.", "Car: steering and pedals, not the fuel-injection system", "abstract class / interface (syllabus Unit II)"],
-  ["Inheritance", T.orange, "One class acquiring the fields and methods of another (IS-A relationship); promotes reuse.", "Dog IS AN Animal: gets eat() and sleep() free", "class Dog extends Animal"],
+  ["Inheritance", T.orange, "One class acquiring the fields and methods of another (IS-A relationship); promotes reuse.", "Dog IS AN Animal: gets eat() and sleep() free", "class Dog extends Animal { }"],
   ["Polymorphism", T.red, "One name, many forms: the same method call behaves differently depending on the object.", "makeSound(): Woof, Meow, Moo", "overriding, overloading (syllabus Unit III)"],
 ];
 
@@ -146,7 +146,7 @@ export const ANSWERS = [
           { table: [["Procedural (C)", "Object-oriented (Java)"], ["Program = functions", "Program = objects"], ["Data and functions are separate", "Data and methods are bundled in a class"], ["Data is open to every function", "Data can be hidden with `private`"], ["Hard to reuse and extend", "Reuse through inheritance"]] }] },
       { h: "Class and object",
         core: ["A **class** is a blueprint (template) that defines fields and methods. An **object** is an instance of a class, created with `new`; it has its own copy of the fields.",
-          { code: "class Student {\n    String name;\n    int marks;\n}\nStudent s1 = new Student();   // s1 is an object" }],
+          { code: "class Student {\n    String name;\n    int marks;\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Student s1 = new Student();   // s1 is an object\n    }\n}" }],
         more: ["Real-life example: a house plan is the class; each house built from it is an object. One class can make any number of objects.",
           { code: "class Student {\n    String name;\n    int marks;\n    void show() {\n        System.out.println(name + \" scored \" + marks);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Student s1 = new Student();\n        s1.name = \"Asha\";\n        s1.marks = 92;\n        Student s2 = new Student();\n        s2.name = \"Ravi\";\n        s2.marks = 85;\n        s1.show();\n        s2.show();\n    }\n}", out: "Asha scored 92\nRavi scored 85" }] },
       { h: "Encapsulation",
@@ -162,7 +162,7 @@ export const ANSWERS = [
           "Encapsulation vs abstraction: encapsulation hides the **data**; abstraction hides the **complexity**."] },
       { h: "Inheritance",
         core: ["Inheritance lets a **child class acquire the fields and methods of a parent class** using `extends`. It models an **IS-A** relationship (a Dog is an Animal). Advantage: code reusability.",
-          { code: "class Dog extends Animal { ... }" }],
+          { code: "class Animal {\n    void eat() {\n        System.out.println(\"Animal eats\");\n    }\n}\n\nclass Dog extends Animal {   // Dog gets eat() from Animal\n}" }],
         more: [{ code: "class Animal {\n    void eat() {\n        System.out.println(\"Animal eats\");\n    }\n}\n\nclass Dog extends Animal {\n    void bark() {\n        System.out.println(\"Dog barks\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Dog d = new Dog();\n        d.eat();\n        d.bark();\n    }\n}", out: "Animal eats\nDog barks" },
           { pre: "        Animal\n       /      \\\n     Dog      Cat", title: "Draw the family tree" },
           "Real-life example: a child inherits features from the parents and also has features of its own. Types: single, multilevel, hierarchical (and multiple through interfaces)."] },
