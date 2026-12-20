@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { T, MONO, CODE_FONT, tint } from "../kit/theme.js";
 import { TeacherTag } from "../shell/TeacherBanner.jsx";
+import { copyText } from "../kit/copyText.js";
 
 const SIZES = [15, 17, 19, 22, 26, 30];
 const SIZE_KEY = "fh-lab-model-size";
@@ -32,18 +33,6 @@ function highlight(line) {
     out.push(<span key={k++} style={style}>{t}</span>);
   }
   return out;
-}
-
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch { /* older browser or no permission */ }
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand("copy");
-    ta.remove();
-    return ok;
-  } catch { return false; }
 }
 
 const btn = (bg, fg, border) => ({
