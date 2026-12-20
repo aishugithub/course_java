@@ -143,7 +143,218 @@ public class Main {
     }
 }`;
 
+const METHOD_PROGRAM = `class Student {
+    String name;
+    int marks;
+
+    void display() {
+        System.out.println(name + " scored " + marks);
+    }
+
+    char grade() {
+        if (marks >= 90) {
+            return 'A';
+        } else if (marks >= 75) {
+            return 'B';
+        } else {
+            return 'C';
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student();
+        s.name = "Asha";
+        s.marks = 82;
+        s.display();
+        System.out.println("Grade: " + s.grade());
+    }
+}`;
+
+const SCOPE_PROGRAM = `class Visits {
+    int field = 0;
+
+    void visit() {
+        int local = 0;
+        local++;
+        field++;
+        System.out.println(local + " " + field);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Visits v = new Visits();
+        v.visit();
+        v.visit();
+        v.visit();
+    }
+}`;
+
+const STATIC_PROGRAM = `class Student {
+    static int count = 0;
+    String name;
+
+    Student(String name) {
+        this.name = name;
+        count++;
+    }
+
+    static int getCount() {
+        return count;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Student.getCount());
+        Student a = new Student("Asha");
+        Student b = new Student("Ravi");
+        System.out.println(Student.getCount());
+        System.out.println(a.name + " " + b.name);
+    }
+}`;
+
+const FACTORY_PROGRAM = `class Pizza {
+    private static int nextNo = 101;
+    private int no;
+    private String name;
+    private int size;
+
+    private Pizza(String name, int size) {
+        this.no = nextNo++;
+        this.name = name;
+        this.size = size;
+    }
+
+    static Pizza margherita() {
+        return new Pizza("Margherita", 10);
+    }
+
+    static Pizza farmhouse() {
+        return new Pizza("Farmhouse", 12);
+    }
+
+    void show() {
+        System.out.println(no + " " + name + " " + size);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Pizza a = Pizza.margherita();
+        Pizza b = Pizza.farmhouse();
+        a.show();
+        b.show();
+    }
+}`;
+
+const ANSWERS_BEFORE = [
+  {
+    id: "methods", tab: "Classes and methods", source: SRC, marks: "5 or 12 marks",
+    q: "Explain classes and methods in Java with an example.",
+    three: "A class is a blueprint that groups data (fields) and behaviour (methods); an object is made from it with `new`. A method is a named block of code inside a class that does a task; it has a return type, a name, parameters and a body.",
+    parts: [
+      { h: "Class",
+        core: ["A **class** is a **blueprint** (template) that describes what its objects **have** (fields, also called instance variables) and what they **do** (methods). An **object** is a real instance of the class, created with `new`.",
+          { code: "class Student {\n    String name;          // field\n    int marks;            // field\n\n    void display() {      // method\n        System.out.println(name + \" scored \" + marks);\n    }\n}" }],
+        more: ["Real-life example: the architect's plan of a house is the class; every house built from it is an object. One plan, many houses, each with its own colour and owner.",
+          "Creating and using an object: `Student s = new Student();` makes the object on the heap; `s` holds its reference; `s.name` and `s.display()` reach its field and method with the dot operator."] },
+      { h: "Method",
+        core: ["A **method** is a named block of code inside a class that performs **one task**. It is written once and can be **called many times**.",
+          "Five parts: **access modifier** (optional), **return type**, **name**, **parameter list**, **body**.",
+          { code: "public int square(int n) {\n    return n * n;\n}" }],
+        more: ["Here `public` is the access modifier, `int` the return type, `square` the name, `(int n)` the parameter list and the part in braces the body."] },
+      { h: "Kinds of method",
+        core: ["**void method**: does a job and returns nothing, e.g. `void display()`.",
+          "**Returning method**: sends one value back with `return`, e.g. `char grade()`; the caller stores or prints it.",
+          "**Parameterised method**: receives values through parameters, e.g. `int square(int n)`.",
+          "**Instance method** is called on an object (`s.display()`); a **static method** is called on the class (`Math.sqrt(16)`)."] },
+      { h: "Calling a method: arguments are copied",
+        core: ["The values given in the call are **arguments**; they are **copied** into the parameters (pass by value). Changing a parameter inside the method does not change the caller's variable."],
+        more: [{ code: "class Box {\n    void addTen(int x) {\n        x = x + 10;\n        System.out.println(\"inside: \" + x);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Box b = new Box();\n        int n = 5;\n        b.addTen(n);\n        System.out.println(\"outside: \" + n);\n    }\n}", out: "inside: 15\noutside: 5" },
+          "Each call gets its own **stack frame** for its parameters and locals; when the method returns, the frame is removed and control goes back to the line after the call."] },
+      { h: "Example program with output",
+        core: [{ code: METHOD_PROGRAM, out: "Asha scored 82\nGrade: B" }] },
+      { h: "Advantages of methods", full: true,
+        core: ["**Reuse** (write once, call many times), **modularity** (a big program split into small tasks), **readability** (a good name explains the code), **easy testing and correction** (a fix in one method fixes every call)."],
+        more: ["Common mistakes: a non-void method with no `return` (\"missing return statement\"), a call whose arguments do not match the parameters, and ignoring a returned value."] },
+      { h: "Conclusion",
+        core: ["A class bundles data and the methods that work on it; objects made from the class carry their own data, and methods give them behaviour."] },
+    ],
+    check: { short: "class and object defined, the five parts of a method, void vs returning, one program with output.", full: "the house-plan analogy, pass by value with the Box program, stack frames, advantages and common mistakes." },
+  },
+  {
+    id: "scope", tab: "Scope and lifetime", source: SRC, marks: "5 or 12 marks",
+    q: "Explain the scope and lifetime of variables in Java with an example.",
+    three: "Scope is the part of the program where a variable can be used; lifetime is how long it stays in memory. Locals live for one method call, instance variables as long as their object, static variables for the whole run.",
+    parts: [
+      { h: "Definitions",
+        core: ["**Scope**: the region of the program where a variable **can be used**, from its declaration to the end of the block `{ }` it is declared in.",
+          "**Lifetime**: how **long** the variable **exists in memory**."],
+        more: ["Real-life example: a hotel guest's room key works only on their own floor (scope) and only until check-out (lifetime)."] },
+      { h: "Local variables",
+        core: ["Declared **inside a method or block** (parameters too). Scope: that method or block only. Lifetime: **one method call**; created when the call starts and destroyed when it returns. Stored on the **stack**. **No default value**: must be given a value before use."] },
+      { h: "Instance variables",
+        core: ["Declared **inside the class, outside every method**, without `static`. Scope: every instance method of the class. Lifetime: **as long as the object** exists. Stored in the object on the **heap**. Get **default values** (0, false, null)."] },
+      { h: "Static (class) variables",
+        core: ["Declared with **`static`** inside the class. **One copy** shared by every object. Lifetime: from when the class is loaded until the program ends. Used as `ClassName.variable`."] },
+      { h: "Block scope",
+        core: ["A variable declared in a loop or `if` block cannot be used after the block ends.",
+          { code: "for (int i = 0; i < 3; i++) {\n    System.out.println(i);\n}\nSystem.out.println(i);   // i is out of scope", out: "error: cannot find symbol", noRun: true }] },
+      { h: "Summary table",
+        core: [{ table: [["Variable", "Declared", "Scope", "Lifetime", "Memory", "Default value"], ["Local", "Inside a method or block", "That block", "One method call", "Stack", "None"], ["Instance", "In the class, no static", "Whole class (instance methods)", "As long as the object", "Heap (in the object)", "Yes"], ["Static", "In the class, with static", "Whole class", "Whole program run", "Class area", "Yes"]] }] },
+      { h: "Example program with output",
+        core: [{ code: SCOPE_PROGRAM, out: "1 1\n1 2\n1 3" },
+          "`local` is created fresh on every call, so it is always 1; `field` lives in the object, so it keeps counting."] },
+      { h: "Shadowing and this", full: true,
+        core: ["When a parameter has the same name as a field, the parameter **hides** (shadows) the field inside the method. `this.name` means the object's field.",
+          { code: "class Student {\n    String name = \"Unknown\";\n\n    void rename(String name) {\n        name = name;\n    }\n\n    void rename2(String name) {\n        this.name = name;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Student s = new Student();\n        s.rename(\"Asha\");\n        System.out.println(s.name);\n        s.rename2(\"Ravi\");\n        System.out.println(s.name);\n    }\n}", out: "Unknown\nRavi" }],
+        more: ["`name = name;` only copies the parameter onto itself, so the field stays \"Unknown\". This is a favourite predict-the-output question."] },
+      { h: "Conclusion",
+        core: ["Declare a variable in the smallest scope that needs it: locals for temporary work, instance variables for an object's data, static variables for data shared by the whole class."] },
+    ],
+    check: { short: "scope and lifetime defined, local / instance / static each with scope and lifetime, the table, one program with output.", full: "the hotel-key analogy, block scope error, stack vs heap, shadowing and this with output." },
+  },
+];
+
+const ANSWERS_AFTER = [
+  {
+    id: "static", tab: "Static and factory methods", source: SRC, marks: "5 or 12 marks",
+    q: "Explain static methods and factory methods with an example.",
+    three: "A static method belongs to the class, not to an object, and is called as `ClassName.method()`; it cannot use instance fields or `this` directly. A factory method is a static method that creates and returns an object of its class, often with a private constructor.",
+    parts: [
+      { h: "Static members",
+        core: ["A member declared with **`static`** belongs to the **class**, not to any one object. A static variable has **one copy shared by all objects**; a static method is called **without an object**: `ClassName.method()`."],
+        more: ["Real-life example: the classroom wall clock is shared by every student (static); each student's own watch is an instance member."] },
+      { h: "Rules of a static method",
+        core: ["Called using the **class name**, no object needed. Can use **static fields and static methods** directly. **Cannot** use instance fields, instance methods or **`this`** directly, because no object is involved. `main` is static so that the JVM can call it before any object exists."],
+        more: [{ code: "public class Main {\n    int square(int n) {\n        return n * n;\n    }\n    public static void main(String[] args) {\n        System.out.println(square(9));\n    }\n}", out: "error: non-static method square(int) cannot be referenced from a static context", noRun: true }] },
+      { h: "Example: counting objects",
+        core: [{ code: STATIC_PROGRAM, out: "0\n2\nAsha Ravi" },
+          "`count` is shared, so every constructor call adds to the same copy; `getCount()` is called on the class."] },
+      { h: "Utility classes", full: true,
+        core: ["A class of only static methods is a **utility class**: `Math.sqrt()`, `Math.max()`, `Arrays.sort()`.",
+          { code: "class MathUtil {\n    static int cube(int n) {\n        return n * n * n;\n    }\n\n    static boolean isEven(int n) {\n        return n % 2 == 0;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(MathUtil.cube(3));\n        System.out.println(MathUtil.isEven(7));\n    }\n}", out: "27\nfalse" }] },
+      { h: "Static vs instance method",
+        core: [{ table: [["Point", "Static method", "Instance method"], ["Belongs to", "The class", "An object"], ["Called as", "`ClassName.m()`", "`obj.m()`"], ["Uses `this`", "No", "Yes"], ["Instance fields", "Not directly", "Yes"], ["Example", "`Math.sqrt(16)`", "`s.display()`"]] }] },
+      { h: "Factory method",
+        core: ["A **factory method** is a **static method that creates and returns an object** of its class. The constructor is often made **private**, so the factory method is the only way to get an object.",
+          { code: FACTORY_PROGRAM, out: "101 Margherita 10\n102 Farmhouse 12" }],
+        more: ["Real-life example: ordering \"one Margherita\" by its menu name instead of listing every ingredient yourself."] },
+      { h: "Why use factory methods",
+        core: ["**Meaningful names** (`Pizza.margherita()` says more than `new Pizza(\"Margherita\", 10)`); **control over creation** (check values, number objects, refuse bad requests); the class can **hide its constructor**."],
+        more: ["Factory methods in Java's own library: `Integer.valueOf(5)`, `List.of(1, 2, 3)`, `LocalDate.of(2026, 12, 20)`."] },
+      { h: "Conclusion",
+        core: ["Use static members for data and work that belong to the whole class, and factory methods when object creation needs a name or needs control."] },
+    ],
+    check: { short: "static defined, rules of a static method, counter program with output, static vs instance table, factory method defined with an example.", full: "the wall-clock analogy, the static-context error, a utility class, why factory methods are used and library examples." },
+  },
+];
+
 export const ANSWERS = [
+  ...ANSWERS_BEFORE,
   {
     id: "ctor", tab: "Constructors", source: SRC, marks: "5 or 12 marks",
     q: "Explain constructors and their types with an example.",
@@ -220,6 +431,7 @@ export const ANSWERS = [
     ],
     check: { short: "definition, the four specifiers each with its scope and a code line, the access table, one program with output.", full: "the house analogy, the private-access compile error, encapsulation link, the rules for classes and files." },
   },
+  ...ANSWERS_AFTER,
 ];
 
 // ── Program finder ──
@@ -266,9 +478,9 @@ const sections = [
     ],
   },
   {
-    label: "Long Answer", kicker: "LONG ANSWER", title: "Constructors · Access specifiers",
+    label: "Long Answer", kicker: "LONG ANSWER", title: "Methods · Scope · Constructors · Access · Static",
     blocks: [
-      <P>The two long-answer questions on building classes (syllabus Unit II). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds the extra programs and rules.</P>,
+      <P>The five long-answer questions on building classes (syllabus Unit II). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds the extra programs and rules.</P>,
       <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">Memory trick for constructors: <strong>"Same name, No type, Runs on new"</strong>. For access specifiers, the count of ✓ grows <strong>1, 2, 3, 4</strong> from private to public.</Note>,
       <KeyIdea>Definition + rules + types with examples + a program with output = a complete answer.</KeyIdea>,
