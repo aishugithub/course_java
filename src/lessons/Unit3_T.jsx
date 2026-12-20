@@ -136,7 +136,7 @@ public class Main {
 
 export const ANSWERS = [
   {
-    id: "oop", tab: "OOP concepts", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 12 marks",
+    id: "oop", tab: "OOP concepts", source: "QUESTION BANK · SYLLABUS UNIT I", marks: "5 or 14 marks",
     q: "Explain in detail about the various object-oriented programming concepts with an example.",
     three: "OOP builds programs from objects that hold data and methods together. Its concepts are class, object, encapsulation (hiding data), abstraction (hiding complexity), inheritance (reusing a parent class) and polymorphism (one name, many forms).",
     parts: [

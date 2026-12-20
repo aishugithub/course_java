@@ -252,7 +252,7 @@ public class Main {
 
 const ANSWERS_BEFORE = [
   {
-    id: "methods", tab: "Classes and methods", source: SRC, marks: "5 or 12 marks",
+    id: "methods", tab: "Classes and methods", source: SRC, marks: "5 or 14 marks",
     q: "Explain classes and methods in Java with an example.",
     three: "A class is a blueprint that groups data (fields) and behaviour (methods); an object is made from it with `new`. A method is a named block of code inside a class that does a task; it has a return type, a name, parameters and a body.",
     parts: [
@@ -286,7 +286,7 @@ const ANSWERS_BEFORE = [
     check: { short: "class and object defined, the five parts of a method, void vs returning, one program with output.", full: "the house-plan analogy, pass by value with the Box program, stack frames, advantages and common mistakes." },
   },
   {
-    id: "scope", tab: "Scope and lifetime", source: SRC, marks: "5 or 12 marks",
+    id: "scope", tab: "Scope and lifetime", source: SRC, marks: "5 or 14 marks",
     q: "Explain the scope and lifetime of variables in Java with an example.",
     three: "Scope is the part of the program where a variable can be used; lifetime is how long it stays in memory. Locals live for one method call, instance variables as long as their object, static variables for the whole run.",
     parts: [
@@ -321,7 +321,7 @@ const ANSWERS_BEFORE = [
 
 const ANSWERS_AFTER = [
   {
-    id: "static", tab: "Static and factory methods", source: SRC, marks: "5 or 12 marks",
+    id: "static", tab: "Static and factory methods", source: SRC, marks: "5 or 14 marks",
     q: "Explain static methods and factory methods with an example.",
     three: "A static method belongs to the class, not to an object, and is called as `ClassName.method()`; it cannot use instance fields or `this` directly. A factory method is a static method that creates and returns an object of its class, often with a private constructor.",
     parts: [
@@ -356,7 +356,7 @@ const ANSWERS_AFTER = [
 export const ANSWERS = [
   ...ANSWERS_BEFORE,
   {
-    id: "ctor", tab: "Constructors", source: SRC, marks: "5 or 12 marks",
+    id: "ctor", tab: "Constructors", source: SRC, marks: "5 or 14 marks",
     q: "Explain constructors and their types with an example.",
     three: "A constructor is a special member with the same name as the class and no return type. It runs automatically when an object is created with `new` and initialises the object. Types: default (no-argument), parameterised and copy constructors.",
     parts: [
@@ -395,7 +395,7 @@ export const ANSWERS = [
     check: { short: "definition, rules, the three types each with code, one program with output, constructor vs method table.", full: "real-life examples, the compiler's default constructor, the role of `this`, the independent-copy program, constructor overloading." },
   },
   {
-    id: "access", tab: "Access specifiers", source: SRC, marks: "5 or 12 marks",
+    id: "access", tab: "Access specifiers", source: SRC, marks: "5 or 14 marks",
     q: "Explain access specifiers in Java.",
     three: "Access specifiers set which code can use a class member: `private` (same class only), default (same package), `protected` (same package and subclasses) and `public` (everywhere).",
     parts: [

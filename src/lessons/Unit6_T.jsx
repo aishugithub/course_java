@@ -157,7 +157,7 @@ const SRC = "QUESTION BANK · SYLLABUS UNIT I";
 
 export const ANSWERS = [
   {
-    id: "decision", tab: "Decision-making statements", source: SRC, marks: "5 or 12 marks",
+    id: "decision", tab: "Decision-making statements", source: SRC, marks: "5 or 14 marks",
     q: "Explain in detail decision-making statements with an example.",
     three: "Decision-making (selection) statements test a condition and choose which block of code runs. Java has `if`, `if-else`, the `else-if` ladder, nested `if`, and `switch`.",
     parts: [
@@ -196,7 +196,7 @@ export const ANSWERS = [
           "Rules: case values must be constants and must not repeat; `default` is optional. Since Java 14 the arrow form `case 1 -> System.out.println(\"Monday\");` needs no `break`.",
           "Question bank use: the menu-driven calculator, with `case 1` add, `case 2` subtract and so on."] },
       { h: "Flowchart of if-else", full: true,
-        core: [<Flow kind="ifelse" />, "Diamond = condition, rectangle = statements, arrows = the flow of control. Draw this for a 12-mark answer."] },
+        core: [<Flow kind="ifelse" />, "Diamond = condition, rectangle = statements, arrows = the flow of control. Draw this for a 14-mark answer."] },
       { h: "When to use which",
         core: [{ table: [["Situation", "Use"], ["One condition, act only when true", "simple `if`"], ["Two possible actions", "`if-else`"], ["Ranges of values (marks to grade)", "`else-if` ladder"], ["A decision inside another decision", "nested `if`"], ["One variable matched against fixed values (menu)", "`switch`"]] }] },
       { h: "Conclusion",
@@ -206,7 +206,7 @@ export const ANSWERS = [
   },
 
   {
-    id: "loops", tab: "Looping statements", source: SRC, marks: "5 or 12 marks",
+    id: "loops", tab: "Looping statements", source: SRC, marks: "5 or 14 marks",
     q: "Explain in detail about looping statements with an example.",
     three: "A looping statement repeats a block of code as long as a condition is true. Java has three loops: `while` and `for` (entry-controlled) and `do-while` (exit-controlled).",
     parts: [
@@ -231,7 +231,7 @@ export const ANSWERS = [
           "Real-life example: an ATM menu. It is shown once, and then you are asked \"Do you want another transaction?\"",
           "Best use: menu-driven programs, and input checking (\"enter the marks again until they are between 0 and 100\")."] },
       { h: "Flowcharts", full: true,
-        core: [<Flow kind="loops" />, "Draw both for a 12-mark answer: in `while` the diamond comes first; in `do-while` the body comes first."] },
+        core: [<Flow kind="loops" />, "Draw both for a 14-mark answer: in `while` the diamond comes first; in `do-while` the body comes first."] },
       { h: "for loop",
         core: ["Entry-controlled: initialization, condition and update are written in one line. Used when the number of repetitions is known.",
           { code: "for (initialization; condition; update) {\n    // body\n}" },

@@ -277,8 +277,10 @@ The approved design:
   word advice, an ANSWER PLAN (headings tagged DEFINITION / EXAMPLE / DIAGRAM / TABLE / PROGRAM + OUTPUT /
   CONCLUSION), "Keywords to underline" (the `**bold**` words, underlined in the text too), the 3-mark box,
   KEY lines (solid bar) and FULL lines (broken bar, readable in black and white), examiner's checklist;
-  then the quiz with answers. The PDF says **14 marks** for the long answer (final exam; Aishu 2026-12-20),
-  with a note that the CA test gives 12; `to14()` turns the site's "12 marks" into 14 in printed answers.
+  then the quiz with answers.
+- **Long answers are 14 marks** (final exam; 12 in the CA test; Aishu 2026-12-20). The site's Theory Corners
+  (`marks: "5 or 14 marks"`, ExamAnswer.jsx "Full answer (14 marks...)") and the PDF both say 14, with a
+  note that the CA test gives 12. Write 14 in every new Theory Corner answer.
 - Test: `node tools/test-theory-pdf.mjs [outDir]` builds all ten PDFs through Vite (every long answer
   printed, no character printed as "?"). No backend change.
 

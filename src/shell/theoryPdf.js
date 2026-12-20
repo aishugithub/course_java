@@ -33,8 +33,8 @@ const { text: F1, bold: F2, code: F3, italic: F4, codeBold: F5 } = FONTS;
 
 // ── Rich text: runs of { s, f, u } (string, font, underline) ──
 
-// The site says "12 marks" (the continuous assessment test); the printed notes
-// prepare for the final exam, where the long answer carries 14 marks (Aishu, 2026-12-20).
+// Long answers are 14 marks (final exam; 12 in the CA test, Aishu 2026-12-20). The site says 14
+// too; this only catches an older "12 marks" left in a Theory Corner's text.
 const to14 = (s) => String(s).replace(/\b12(?=[ -]marks?\b)/g, '14');
 
 // `code` and **bold** inside answer strings. Bold words are the keywords:
