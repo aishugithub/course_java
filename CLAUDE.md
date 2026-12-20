@@ -283,6 +283,9 @@ these `.gs` files into Apps Script and deploys ONE new version:
 - **Sources** are in `javacoursedocument/` (syllabus PDF, `4. Course_plan_JAVA.docx` with the session plan,
   `Unit 1/` decks, `Unit 1/CSE23CT105 JAVA QB.docx` = the shared question bank, whose "Module N" means
   syllabus Unit N). Not read from Google Drive.
+- **Question bank Module 2 (= syllabus Unit II) filled 2026-12-20** in the same layout as Module 1: programs by
+  topic + 12 theory questions. Every theory question has a long answer in Theory Corner 8.T or 9.T (or a
+  Differences sort there), and every program is a Foothold exercise. Keep the bank and Theory Corners in step.
 - **Foothold comes first; decks follow it.** Aishu teaches from Foothold; the unit decks are for the other
   teachers. A deck takes its order, examples (Student, BankAccount, Bank, Person-Student-Staff, College
   People, Payable, Shape) and activities from the lessons of that unit (Unit II = `src/lessons/Unit8_*`,

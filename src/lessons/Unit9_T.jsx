@@ -154,6 +154,64 @@ public class Main {
     }
 }`;
 
+const IFACE_PROGRAM = `interface Payable {
+    void pay(int amount);
+}
+
+class Upi implements Payable {
+    public void pay(int amount) {
+        System.out.println("Paid " + amount + " by UPI");
+    }
+}
+
+class Card implements Payable {
+    public void pay(int amount) {
+        System.out.println("Paid " + amount + " by card");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Payable a = new Upi();
+        Payable b = new Card();
+        a.pay(250);
+        b.pay(999);
+    }
+}`;
+
+const IFACE_ANSWER = {
+    id: "iface", tab: "Interfaces", source: SRC, marks: "5 or 12 marks",
+    q: "What is an interface? Explain with an example.",
+    three: "An interface is a contract: a reference type that lists methods a class promises to provide. Its methods are public abstract and its fields public static final. A class implements it with `implements`, and one class can implement many interfaces.",
+    parts: [
+      { h: "Definition",
+        core: ["An **interface** is a **contract**: a reference type, declared with **`interface`**, that lists the methods a class **must** provide, without saying how. A class **signs** the contract with **`implements`** and gives every method a body."],
+        more: ["Real-life example: a phone charger socket. Any plug of the right shape fits, whatever company made it. The checkout counter does not care whether you pay by UPI or card; it only needs something that can `pay`."] },
+      { h: "Syntax",
+        core: [{ code: "interface Payable {\n    void pay(int amount);\n}\n\nclass Upi implements Payable {\n    public void pay(int amount) {\n        System.out.println(\"Paid \" + amount + \" by UPI\");\n    }\n}" }] },
+      { h: "Rules of an interface",
+        core: ["Methods are **`public abstract`** by default. Fields are **`public static final`** (constants). **No constructors**, and **no object** of an interface can be created. A class that implements it must give a **`public`** body to **every** method, or be declared `abstract`. A class can implement **many** interfaces; an interface can **extend** other interfaces."] },
+      { h: "Example program with output",
+        core: [{ code: IFACE_PROGRAM, out: "Paid 250 by UPI\nPaid 999 by card" },
+          "An interface **reference** (`Payable a`) can hold an object of any class that implements it; the call `a.pay(250)` runs that object's own version."] },
+      { h: "Multiple inheritance through interfaces",
+        core: ["A class can extend only one class, but it can implement **several interfaces**, so Java gets multiple inheritance of type without the diamond problem.",
+          { code: "interface Camera {\n    void click();\n}\n\ninterface MusicPlayer {\n    void play();\n}\n\nclass Phone implements Camera, MusicPlayer {\n    public void click() {\n        System.out.println(\"Photo taken\");\n    }\n    public void play() {\n        System.out.println(\"Song playing\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Phone p = new Phone();\n        p.click();\n        p.play();\n    }\n}", out: "Photo taken\nSong playing" }] },
+      { h: "default and static methods (Java 8)", full: true,
+        core: ["Since Java 8 an interface may also have **`default`** methods (with a body, inherited by every implementing class) and **`static`** methods (called on the interface name).",
+          { code: "interface Greeter {\n    void hello();\n\n    default void bye() {\n        System.out.println(\"Bye\");\n    }\n\n    static void info() {\n        System.out.println(\"Greeter v1\");\n    }\n}\n\nclass Desk implements Greeter {\n    public void hello() {\n        System.out.println(\"Hello\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Desk d = new Desk();\n        d.hello();\n        d.bye();\n        Greeter.info();\n    }\n}", out: "Hello\nBye\nGreeter v1" }] },
+      { h: "Common errors", full: true,
+        core: ["Leaving out `public` on the implementing method:",
+          { code: "class Upi implements Payable {\n    void pay(int amount) { }\n}", out: "error: pay(int) in Upi cannot implement pay(int) in Payable\n  attempting to assign weaker access privileges; was public", noRun: true },
+          "Writing `new Payable()` fails too: an interface is abstract and cannot be instantiated."] },
+      { h: "Uses",
+        core: ["Define a **common ability** for unrelated classes (Payable, Comparable, Runnable); achieve **multiple inheritance**; write code that works with **any** implementing class (**loose coupling**); full **abstraction**: what, not how."] },
+      { h: "Conclusion",
+        core: ["An interface says what a class must do; each implementing class decides how. It is Java's way to share a contract among unrelated classes and to inherit from more than one type."] },
+    ],
+    check: { short: "definition, syntax, rules (public abstract methods, constants, no constructor), one program with output, multiple inheritance with interfaces.", full: "the plug analogy, interface references, default and static methods, the weaker-access error, uses." },
+};
+
 export const ANSWERS = [
   {
     id: "inh", tab: "Inheritance and its types", source: SRC, marks: "5 or 12 marks",
@@ -198,6 +256,7 @@ export const ANSWERS = [
     ],
     check: { short: "definition, terms and syntax, each type with a diagram, why multiple inheritance needs interfaces (diamond problem), advantages.", full: "a program with output for each type, the super keyword and constructor order, real-life examples, one program showing three types." },
   },
+  IFACE_ANSWER,
   {
     id: "absint", tab: "Abstract class vs interface", source: SRC, marks: "5 or 12 marks",
     q: "Differentiate between an abstract class and an interface with an example.",
@@ -299,9 +358,9 @@ const sections = [
     ],
   },
   {
-    label: "Long Answer", kicker: "LONG ANSWER", title: "Inheritance · Abstract vs interface · final",
+    label: "Long Answer", kicker: "LONG ANSWER", title: "Inheritance · Interfaces · Abstract vs interface · final",
     blocks: [
-      <P>The three long-answer questions on inheritance (syllabus Unit II). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds a program for every type and the compile errors examiners ask about.</P>,
+      <P>The four long-answer questions on inheritance and interfaces (syllabus Unit II). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds a program for every type and the compile errors examiners ask about.</P>,
       <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">Memory trick for the types: <strong>"S-M-H work, M-H need help"</strong>: Single, Multilevel, Hierarchical work with classes; Multiple and Hybrid need interfaces.</Note>,
       <KeyIdea>Definition + syntax + each type with a diagram and a line of code + a program with output = a complete answer.</KeyIdea>,
