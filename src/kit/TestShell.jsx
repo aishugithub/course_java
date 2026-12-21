@@ -24,7 +24,10 @@
 //   - a teacher account sees the answer key (tagged) and can try the test;
 //     a teacher's try is not recorded;
 //   - proctored (proctor.js, 2026-12-21): full screen; leaving the page gives
-//     a warning, 3 warnings, the 4th leave submits the answers so far.
+//     a warning, 3 warnings, the 4th leave submits the answers so far;
+//   - a question may name its part (part: "Syntax" / "Logic", the Unit I
+//     retest, 2026-12-21): each question shows its part, and the result gives
+//     the score of each part (also in the quiz_result event as `parts`).
 // The module that holds a test is defaultOff in course.config.js: the
 // teacher opens it from the admin console when the class sits the test.
 
@@ -47,6 +50,39 @@ function shuffled(n, rand) { const a = [...Array(n).keys()]; for (let i = n - 1;
 
 const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
+// The score of each part, in the order the parts first appear: [{ part, score, total }].
+// `right(i)`: was question i answered right? [] when the questions name no part.
+function partScores(questions, right) {
+  if (!questions.some((q) => q.part)) return [];
+  const out = [];
+  questions.forEach((q, i) => {
+    const name = q.part || "Other";
+    let p = out.find((x) => x.part === name);
+    if (!p) out.push(p = { part: name, score: 0, total: 0 });
+    p.total += 1;
+    if (right(i)) p.score += 1;
+  });
+  return out;
+}
+const PART_COLOR = { Syntax: T.blue, Logic: T.purple };
+function PartTag({ part }) {
+  if (!part) return null;
+  const c = PART_COLOR[part] || T.bronze;
+  return <span style={{ fontFamily: MONO, fontSize: 11, fontWeight: 700, letterSpacing: 1.2, color: c, background: tint(c, "12"), border: `1px solid ${tint(c, "55")}`, borderRadius: 999, padding: "2px 9px", whiteSpace: "nowrap" }}>{part.toUpperCase()}</span>;
+}
+function PartLine({ parts, style }) {
+  if (!parts || !parts.length) return null;
+  return (
+    <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", margin: "0 0 10px", ...style }}>
+      {parts.map((p) => (
+        <span key={p.part} style={{ display: "inline-flex", gap: 8, alignItems: "center", fontSize: 16, fontWeight: 700 }}>
+          <PartTag part={p.part} /> {p.score} / {p.total}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
 function Card({ children, color = T.border, bg = T.card, style }) {
@@ -60,7 +96,7 @@ function AnswerKey({ questions }) {
       <div style={{ marginBottom: 12 }}><TeacherTag /></div>
       {questions.map((q, i) => (
         <div key={i} style={{ borderTop: `1px solid ${T.border}`, padding: "14px 0" }}>
-          <div style={{ fontWeight: 700, fontSize: 15.5, marginBottom: 8 }}>Q{i + 1}. {q.q}</div>
+          <div style={{ fontWeight: 700, fontSize: 15.5, marginBottom: 8 }}>Q{i + 1}. {q.q} <PartTag part={q.part} /></div>
           {q.code && <div style={{ marginBottom: 8 }}><CodeBlock code={q.code} /></div>}
           {q.options.map((o, j) => (
             <div key={j} style={{ fontSize: 14, padding: "3px 0", color: j === q.answer ? T.green : T.slate, fontWeight: j === q.answer ? 700 : 400, fontFamily: /[;{}=]/.test(o) ? MONO : "inherit" }}>
@@ -87,6 +123,7 @@ function Review({ questions, ans }) {
     return { q, i, picked, right, state };
   });
   const nRight = rows.filter((r) => r.right).length;
+  const parts = ans ? partScores(questions, (i) => rows[i].right) : [];
   const shown = onlyWrong ? rows.filter((r) => !r.right) : rows;
   const chip = (r) => {
     const [txt, c] = r.right ? ["✓ Correct", T.green]
@@ -107,10 +144,11 @@ function Review({ questions, ans }) {
           </span>
         )}
       </div>
+      <PartLine parts={parts} />
       {shown.map(({ q, i, picked, right, state }) => (
         <div key={i} style={{ borderTop: `1px solid ${T.border}`, padding: "14px 0" }}>
           <div style={{ display: "flex", gap: 10, alignItems: "baseline", marginBottom: 8 }}>
-            <div style={{ fontWeight: 700, fontSize: 15.5, flex: 1 }}>Q{i + 1}. {q.q}</div>
+            <div style={{ fontWeight: 700, fontSize: 15.5, flex: 1 }}>Q{i + 1}. {q.q} <PartTag part={q.part} /></div>
             {ans && chip({ right, state })}
           </div>
           {q.code && <div style={{ marginBottom: 8 }}><CodeBlock code={q.code} /></div>}
@@ -201,12 +239,14 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
     const secs = Math.round((Math.min(Date.now(), saved.startedAt + minutes * 60000) - saved.startedAt) / 1000);
     const ans = encodeAnswers(answers, total);
     const warn = warnNow ?? proctor.warnings;
-    const res = { score, total, wrong, ans, attempt, answered: Object.keys(answers).length, secs, auto, closed, warn, at: new Date().toISOString() };
+    const split = partScores(questions, (i) => answers[i] === questions[i].answer);
+    const parts = split.length ? Object.fromEntries(split.map((p) => [p.part, [p.score, p.total]])) : null;
+    const res = { score, total, wrong, ans, attempt, answered: Object.keys(answers).length, secs, auto, closed, warn, ...(parts ? { parts } : {}), at: new Date().toISOString() };
     store({ ...saved, result: res });
     setConfirming(false);
     window.scrollTo({ top: 0 });
     if (!teacher && student) {
-      logEvent("quiz_result", { unitId, userId: login, detail: JSON.stringify({ score, total, wrong, ans, attempt, ...(warn ? { warn } : {}), ...(closed ? { closed: 1 } : {}) }) });
+      logEvent("quiz_result", { unitId, userId: login, detail: JSON.stringify({ score, total, wrong, ans, attempt, ...(parts ? { parts } : {}), ...(warn ? { warn } : {}), ...(closed ? { closed: 1 } : {}) }) });
       send(res);
     }
   };
@@ -245,6 +285,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
   }, [teacher, student, localOk, accountMark, accountAns, sending]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answeredCount = Object.keys(answers).length;
+  const partList = partScores(questions, () => false);
   const low = started && left < 5 * 60000;
 
   // ── Header ──
@@ -291,6 +332,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
         <div style={{ fontWeight: 700, fontSize: 22, margin: "4px 0 6px" }}>Test submitted{result.closed ? "" : result.auto ? " (time ran out)" : ""}</div>
         {result.closed && <Note color={T.red} icon="⚠️">You left the test page again after {WARNINGS} warnings, so your test was submitted with the answers you had given.</Note>}
         <div style={{ fontSize: 30, fontWeight: 700, margin: "4px 0 10px" }}>Your score: {result.score} / {result.total}</div>
+        <PartLine parts={result.parts ? Object.entries(result.parts).map(([part, [score, total]]) => ({ part, score, total })) : partScores(questions, (i) => localAns && localAns.charAt(i) === String(questions[i].answer))} />
         <P>You answered {result.answered} of {result.total} questions.{review ? "" : " The review (the right answers, and which of yours were right) opens here once your teacher publishes it, after everyone in your class has taken the test."}</P>
         {teacher ? (
           <Note color={T.blue} icon="🎓">Teacher account: this try is not recorded. <button onClick={() => { submittedRef.current = false; proctor.reset(); store(null); }} style={{ background: "none", border: "none", color: T.blue, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 14.5, padding: 0 }}>Take it again</button></Note>
@@ -319,6 +361,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
         <Card color={T.green}>
           <div style={{ fontWeight: 700, fontSize: 19, marginBottom: 6 }}>✅ You have already taken this test</div>
           <div style={{ fontSize: 22, fontWeight: 700, margin: "4px 0 10px" }}>Your score: {accountMark.score} / {accountMark.total}</div>
+          {reviewAns && <PartLine parts={partScores(questions, (i) => reviewAns.charAt(i) === "c" || reviewAns.charAt(i) === String(questions[i].answer))} />}
           <P>{review ? "Your teacher has published the review: it is below." : "A test can be taken once. The review (the right answers, and which of yours were right) opens here once your teacher publishes it, after everyone in your class has taken the test."}</P>
           <button onClick={() => onUnitComplete?.({ test: true })} style={btnStyle(T.green)}>Back to the dashboard</button>
         </Card>
@@ -349,6 +392,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
           <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Before you start</div>
           <ul style={{ margin: 0, paddingLeft: 20, color: T.slate, fontSize: 14.5, lineHeight: 1.8 }}>
             <li><strong>{total} questions</strong>, one mark each, no negative marks.</li>
+            {partList.length > 0 && <li><strong>{partList.map((p) => `${p.total} ${p.part}`).join(" and ")}</strong> questions, mixed together. Each question shows its part, and at the end you see your score in each part.</li>}
             <li><strong>{minutes} minutes.</strong> The clock starts when you press Start and keeps running if you close the page. At 0:00 the test submits itself.</li>
             <li>Move between questions freely and change any answer until you press <strong>Submit test</strong>.</li>
             <li><strong>One attempt only.</strong> Do not run any code: work it out in your head or on paper.</li>
@@ -378,7 +422,10 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
           })}
         </div>
 
-        <div style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.4, marginBottom: 8 }}>QUESTION {cur + 1} OF {total}</div>
+        <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8 }}>
+          <span style={{ fontFamily: MONO, fontSize: 11, color: T.bronze, letterSpacing: 1.4 }}>QUESTION {cur + 1} OF {total}</span>
+          <PartTag part={q.part} />
+        </div>
         <div style={{ color: T.text, fontWeight: 700, fontSize: 17, marginBottom: 12, lineHeight: 1.5 }}>{q.q}</div>
         {q.code && <div style={{ marginBottom: 12 }}><CodeBlock code={q.code} /></div>}
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }} role="radiogroup">

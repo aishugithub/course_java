@@ -59,6 +59,15 @@ function quizQuestions(src) {
   return m ? [...m[1].matchAll(/\bq:\s*"((?:[^"\\]|\\.)*)"/g)].map(x => x[1].replace(/\\(.)/g, '$1')) : []
 }
 
+// The part of each quiz question ("Syntax", "Logic"), written as part: "..."
+// right before its q: (the Unit I retest, 2026-12-21). [] when the quiz has none.
+function quizParts(src) {
+  const m = src.match(/\bconst quiz\s*=\s*\[([\s\S]*?)\n\];/)
+  if (!m) return []
+  const parts = [...m[1].matchAll(/(?:\bpart:\s*"([^"]*)",\s*)?\bq:\s*"(?:[^"\\]|\\.)*"/g)].map(x => x[1] || '')
+  return parts.some(Boolean) ? parts : []
+}
+
 function readExercises() {
   const out = {}
   for (const file of fs.readdirSync(LESSON_DIR).filter(f => f.endsWith('.jsx'))) {
@@ -133,10 +142,12 @@ function footholdManifest() {
       const cfg = (await import(pathToFileURL(path.resolve('config/course.config.js')).href)).default
       const exercises = readExercises()
       const tabs = readTabs()
-      const quizzes = {}
+      const quizzes = {}, parts = {}
       for (const file of fs.readdirSync(LESSON_DIR).filter(f => f.endsWith('.jsx'))) {
-        const q = quizQuestions(fs.readFileSync(path.join(LESSON_DIR, file), 'utf8'))
+        const src = fs.readFileSync(path.join(LESSON_DIR, file), 'utf8')
+        const q = quizQuestions(src), qp = quizParts(src)
         if (q.length) quizzes[file.replace('.jsx', '')] = q
+        if (qp.length) parts[file.replace('.jsx', '')] = qp
       }
       const manifest = {
         courseId: cfg.courseId,
@@ -156,6 +167,8 @@ function footholdManifest() {
             tabs: tabs[u.unitId] || [],
             programs: (exercises[u.unitId] || []).filter(x => !x.optional).map(x => ({ id: x.id, title: x.title, kind: x.kind, page: x.page, desc: x.desc })),
             quiz: quizzes[u.unitId] || [],
+            ...(parts[u.unitId] ? { quizParts: parts[u.unitId] } : {}),
+            ...(u.retestOf ? { retestOf: u.retestOf } : {}),
           })),
         })),
       }

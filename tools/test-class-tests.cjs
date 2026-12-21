@@ -40,6 +40,7 @@ function makeSheet(name, rows) {
 
 const T1 = ['Which is the correct header of the main method?', 'Q2 text', 'Q3 text', 'Q4 text', 'Q5 text', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10', 'Q11', 'Q12', 'Q13', 'Q14', 'Q15'];
 const T2 = T1.map((q, i) => 'Trace ' + (i + 1));
+const RQ = Array.from({ length: 40 }, (_, i) => 'Retest ' + (i + 1));
 const MANIFEST = {
   courseId: 'java', courseTitle: 'Foothold Java',
   modules: [
@@ -49,6 +50,11 @@ const MANIFEST = {
     { moduleId: 'CA3', title: 'CA3 Component 1 Quiz', label: 'CA3 TEST', defaultOff: true, units: [
       { unitId: 'UnitCA3_1', title: 'Test 1: Java Syntax', optional: true, defaultOff: false, tabs: [], programs: [], quiz: T1 },
       { unitId: 'UnitCA3_2', title: 'Test 2: Logic and Tracing', optional: true, defaultOff: false, tabs: [], programs: [], quiz: T2 }] },
+    // The Unit I retest (2026-12-21): 40 questions with a part each; it stands in
+    // for Tests 1 + 2 when its mark, scaled to 30, is higher than their sum.
+    { moduleId: 'CA3R', title: 'CA3 Component 1 Retest', label: 'CA3 RETEST', defaultOff: true, units: [
+      { unitId: 'UnitCA3_3', title: 'Retest: All of Unit I', optional: true, defaultOff: false, test: true, tabs: [], programs: [], quiz: RQ,
+        quizParts: RQ.map((q, i) => (i % 2 ? 'Logic' : 'Syntax')), retestOf: ['UnitCA3_1', 'UnitCA3_2'] }] },
   ],
 };
 
@@ -90,11 +96,17 @@ const WORLD = () => ({
     ['2024CS001', 'java', 'UnitCA3_1@test:12of15', EARLY],
     ['2024CS002', 'java', 'UnitCA3_2@test:9of15', NOW],
     ['2024CS004', 'java', 'Unit1_1', NOW],
+    // Retest: Asha 31 (23.25 of 30 beats 12 + 0), Ravi 16 (12 of 30 loses to 6 + 9), Meena 20 (only the retest).
+    ['2024CS001', 'java', 'UnitCA3_3@test:31of40', NOW],
+    ['2024CS002', 'java', 'UnitCA3_3@test:16of40', NOW],
+    ['2024CS004', 'java', 'UnitCA3_3@test:20of40', NOW],
   ],
   Events: [
     ['Timestamp', 'AnonId', 'UserId', 'EventType', 'CourseId', 'UnitId', 'Detail'],
     ev('2024CS001', 'quiz_result', 'UnitCA3_1', { score: 12, total: 15, wrong: [3, 7, 9], warn: 2 }),
     ev('2024CS001', 'quiz_result', 'Unit1_1', { score: 3, total: 4, wrong: [2] }),
+    // Odd questions are Syntax, even ones Logic: Syntax 15 / 20, Logic 16 / 20.
+    ev('2024CS001', 'quiz_result', 'UnitCA3_3', { score: 31, total: 40, wrong: [1, 2, 3, 4, 5, 6, 7, 8, 9], parts: { Syntax: [15, 20], Logic: [16, 20] } }),
     // Ravi: the Test 1 Progress record never arrived, only the event did.
     ev('2024CS002', 'quiz_result', 'UnitCA3_1', { score: 6, total: 15, wrong: [1, 3, 4, 5, 6, 7, 8, 9, 10], warn: 4, closed: 1 }),
     // The teacher's own try is never recorded by the site; even if it were, it is left out.
@@ -111,7 +123,7 @@ const model = api.fhAnalyse_(raw, MANIFEST);
 const who = (id) => model.people.find(p => p.id === id);
 
 console.log('\nTest units found');
-check('both CA3 units are tests (by module id, no manifest flag)', model.tests.map(u => u.id).join() === 'UnitCA3_1,UnitCA3_2', model.tests.map(u => u.id));
+check('both CA3 units are tests (by module id, no manifest flag), and the retest (flag)', model.tests.map(u => u.id).join() === 'UnitCA3_1,UnitCA3_2,UnitCA3_3', model.tests.map(u => u.id));
 check('a lesson is not a test', !model.units.find(u => u.id === 'Unit1_1').test);
 
 console.log('\nMarks per student');
@@ -129,6 +141,17 @@ check('teacher left out', !who('prof@college.test'));
 check('"Quiz, first try" counts the lesson quiz only', asha.quizPct === 0.75 && asha.quizN === 1, [asha.quizPct, asha.quizN]);
 check('Ravi has no lesson quiz, so no "Quiz, first try"', ravi.quizPct === null, ravi.quizPct);
 
+console.log('\nRetest: parts and best of');
+const ar = asha.tests.UnitCA3_3;
+check('Asha retest 31 / 40, Syntax 15 / 20, Logic 16 / 20 from the wrong list', ar && ar.score === 31 && ar.parts && ar.parts.Syntax.join() === '15,20' && ar.parts.Logic.join() === '16,20', ar);
+check('Ravi retest parts not known (only the Progress record)', ravi.tests.UnitCA3_3 && ravi.tests.UnitCA3_3.parts === null, ravi.tests.UnitCA3_3);
+check('Test 1 has no parts', asha.tests.UnitCA3_1.parts === null);
+const ab = asha.best.UnitCA3_3, rb = ravi.best.UnitCA3_3, mb = meena.best.UnitCA3_3;
+check('Asha: retest counts, 31 / 40 scaled = 23.25 / 30 beats 12', ab && ab.from === 'retest' && ab.score === 23.25 && ab.total === 30 && ab.base === 12, ab);
+check('Ravi: tests count, 6 + 9 = 15 beats 16 / 40 = 12', rb && rb.from === 'tests' && rb.score === 15 && rb.scaled === 12, rb);
+check('Meena: only the retest, 20 / 40 = 15 / 30', mb && mb.from === 'retest' && mb.score === 15 && mb.base === null, mb);
+check('Kiran: no best of', !kiran.best.UnitCA3_3);
+
 console.log('\nGroup figures');
 const g = api.fhGroup_(model, model.people.filter(p => p.cls === 'E01'));
 const t1 = g.tests[0], t2 = g.tests[1];
@@ -141,6 +164,9 @@ check('Test 1: Q3 wrong on both papers, Q2 on none', q3.wrong === 2 && q3.takers
 check('Test 1: most-wrong questions first', t1.questions[0].rate === 1);
 check('Test 1: question text from the manifest', t1.questions.find(q => q.n === 1).text === T1[0]);
 check('Test 2: 1 sat it, wrong lists known for 0 papers', t2.takers === 1 && t2.known === 0, [t2.takers, t2.known]);
+const t3 = g.tests[2];
+check('Retest: Syntax and Logic averages from the one paper known', t3.parts.length === 2 && t3.parts[0].part === 'Syntax' && t3.parts[0].avg === 15 && t3.parts[1].avg === 16 && t3.partN === 1, t3.parts);
+check('Retest: 1 raised their mark with it (Asha; Meena had no tests)', t3.raised === 1, t3.raised);
 check('lesson quiz list leaves the tests out', g.quiz.every(q => !q.unit.test) && g.quiz.some(q => q.unit.id === 'Unit1_1'), g.quiz.map(q => q.unit.id));
 
 console.log('\nThe dashboard page');
@@ -150,6 +176,7 @@ let compiles = true;
 try { new vm.Script(script); } catch (e) { compiles = false; console.log(e.message); }
 check('page script compiles', compiles);
 check('page has the Class tests tab', html.includes('data-view="tests"') && html.includes('function renderTests'));
+check('page shows the best of column and parts', html.includes("'Best of '") && html.includes('retest counts') && html.includes('t.parts'));
 check('page shows proctoring warnings', html.includes('function proctorChip') && html.includes('proctorBlock(t)'));
 
 const out = process.argv[2];

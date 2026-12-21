@@ -241,7 +241,10 @@ function fhAnalyse_(raw, manifest) {
       var unit = { id: u.unitId, title: u.title, code: code, lesson: lesson, modId: mod.moduleId, modShort: short, modTitle: mod.title, modOff: !!mod.defaultOff,
         defaultOff: !!u.defaultOff, optional: !!u.optional, crucible: /_C$/.test(u.unitId), quiz: u.quiz || [], order: units.length, programs: [],
         // A class test (TestShell): marked by the manifest, or by its module (CA1, CA2, CA3 ...) on an older manifest.
-        test: !!u.test || /^CA\d+$/i.test(String(mod.moduleId)) };
+        test: !!u.test || /^CA\d+$/i.test(String(mod.moduleId)),
+        // The part of each question ("Syntax" / "Logic": the Unit I retest), and the
+        // tests a retest stands in for (its scaled mark replaces their sum when higher).
+        parts: u.quizParts || [], retestOf: u.retestOf || [] };
       (u.programs || []).forEach(function (p, i) {
         var prog = { key: u.unitId + '@ex:' + p.id, id: p.id, unit: u.unitId, code: code, n: i + 1, title: p.title, kind: p.kind, kindLabel: KIND[p.kind] || String(p.kind).toUpperCase(),
           page: p.page || 0, desc: p.desc || '', modId: mod.moduleId, modShort: short, lesson: lesson, unitTitle: u.title, order: programs.length };
@@ -396,7 +399,33 @@ function fhAnalyse_(raw, manifest) {
       rec.warn = qa && qa.warn || 0; rec.closed = !!(qa && qa.closed);
       rec.earlier = earlier.sort(function (a, b) { return a.attempt - b.attempt; }).map(function (x) { return x.score; });
       rec.pct = rec.total ? rec.score / rec.total : 0;
+      // Marks per part ({ Syntax: [score, total], ... }), from the wrong questions
+      // and the part of each question; null when the wrong questions are not known.
+      rec.parts = null;
+      if (u.parts.length && rec.wrong) {
+        var bad = {}; rec.wrong.forEach(function (n) { bad[n] = true; });
+        rec.parts = {};
+        u.parts.forEach(function (pt, i) { pt = pt || 'Other'; var x = rec.parts[pt] = rec.parts[pt] || [0, 0]; x[1]++; if (!bad[i + 1]) x[0]++; });
+      }
       tests[u.id] = rec;
+    });
+    // A retest (unit with retestOf) counts instead of the tests it stands in for
+    // when it is higher: its mark scaled to their total (Test 1 + Test 2 = 30 marks:
+    // 31 / 40 becomes 23.25 / 30) against their sum (a test not sat counts 0).
+    var best = {};
+    testUnits.forEach(function (u) {
+      if (!u.retestOf.length) return;
+      var base = 0, of = 0, sat = false;
+      u.retestOf.forEach(function (id) {
+        var t = tests[id], tu = testUnits.filter(function (x) { return x.id === id; })[0];
+        of += t ? t.total : tu ? tu.quiz.length : 0;
+        if (t) { base += t.score; sat = true; }
+      });
+      var r = tests[u.id];
+      if (!r && !sat) return;
+      var scaled = r && r.total ? Math.round(r.score / r.total * of * 100) / 100 : null;
+      var fromRetest = scaled !== null && (!sat || scaled > base);
+      best[u.id] = { score: fromRetest ? scaled : base, total: of, base: sat ? base : null, scaled: scaled, from: fromRetest ? 'retest' : 'tests' };
     });
     var qs = 0, qt = 0, qn = 0;
     Object.keys(e.quiz).forEach(function (u) { if (vis.units[u] === false || isTest[u]) return; qs += e.quiz[u].first.score; qt += e.quiz[u].first.total; qn++; });
@@ -412,7 +441,7 @@ function fhAnalyse_(raw, manifest) {
     s.stuck = stuck; s.tried = tried; s.hard = hard; s.makeSkip = makeSkip; s.crucibles = cr; s.crucTotal = crT;
     s.feedback = !!have.UnitFB; s.cert = crT > 0 && cr === crT && !!have.UnitFB;
     s.time = time; s.last = last; s.idle = idle; s.status = status; s.d7 = weeks[0]; s.d30 = d30; s.weeks = weeks; s.strip = strip;
-    s.quizPct = qt ? qs / qt : null; s.quizN = qn; s.skips = skips; s.tests = tests;
+    s.quizPct = qt ? qs / qt : null; s.quizN = qn; s.skips = skips; s.tests = tests; s.best = best;
     // For the all-time count (fhReach_): first seen, months active, everything solved.
     var first = e.first, months = {}, solvedAll = 0;
     Object.keys(have).forEach(function (k) { if (have[k] !== '1' && (!first || have[k] < first)) first = have[k]; if (k.indexOf('@ex:') !== -1) solvedAll++; });
@@ -584,7 +613,19 @@ function fhGroup_(model, people) {
     eff.who.sort(function (a, b) { return b.e.flags.length - a.e.flags.length || b.e.leaves - a.e.leaves || fhRegCmp_(a.s, b.s); });
     eff.top = Object.keys(eff.qs).map(function (n) { return { n: Number(n), text: u.quiz[Number(n) - 1] || '', count: eff.qs[n] }; })
       .sort(function (a, b) { return b.count - a.count || a.n - b.n; });
-    return { unit: u, total: total, takers: marks.length, absent: absent, avg: mean(marks), median: median(marks), effort: eff,
+    // Average mark of each part (Syntax / Logic), over the papers whose wrong questions are known.
+    var pSum = {}, pN = 0;
+    people.forEach(function (s) {
+      var t = !s.anon && (s.tests || {})[u.id];
+      if (!t || !t.parts) return;
+      pN++;
+      Object.keys(t.parts).forEach(function (k) { var x = pSum[k] = pSum[k] || [0, t.parts[k][1]]; x[0] += t.parts[k][0]; });
+    });
+    var parts = Object.keys(pSum).map(function (k) { return { part: k, avg: pSum[k][0] / pN, total: pSum[k][1] }; });
+    // A retest: how many now have the retest as their mark for the tests it stands in for.
+    var raised = 0;
+    if (u.retestOf.length) people.forEach(function (s) { var b = !s.anon && s.best && s.best[u.id]; if (b && b.from === 'retest' && b.base !== null) raised++; });
+    return { unit: u, total: total, takers: marks.length, absent: absent, avg: mean(marks), median: median(marks), effort: eff, parts: parts, partN: pN, raised: raised,
       max: marks.length ? Math.max.apply(null, marks) : 0, min: marks.length ? Math.min.apply(null, marks) : 0,
       pass: pass, bands: bands, known: known,
       questions: questions.slice().sort(function (a, b) { return b.rate - a.rate || a.n - b.n; }) };
@@ -849,20 +890,29 @@ function exportClassWorkbook(choice) {
   // 1b. Class tests: one row per student, the mark of each test (one attempt)
   if (g.tests.length) {
     const headX = ['Reg No', 'Name', 'Email / login', 'Class'];
+    const coveredX = {};
+    g.tests.forEach(function (t) { t.unit.retestOf.forEach(function (id) { coveredX[id] = true; }); });
+    const bestOfX = function (t) { let n = 0; g.tests.forEach(function (y) { if (t.unit.retestOf.indexOf(y.unit.id) !== -1) n += y.total; }); return n; };
     g.tests.forEach(function (t) {
-      headX.push(t.unit.title + ' (out of ' + t.total + ')', t.unit.title + ': wrong questions', t.unit.title + ': submitted');
+      headX.push(t.unit.title + ' (out of ' + t.total + ')');
+      t.parts.forEach(function (p) { headX.push(t.unit.title + ': ' + p.part + ' (out of ' + p.total + ')'); });
+      if (t.unit.retestOf.length) headX.push('Best of ' + t.unit.retestOf.map(function (id) { const x = g.tests.filter(function (y) { return y.unit.id === id; })[0]; return x ? x.unit.title : id; }).join(' + ') + ' or ' + t.unit.title + ' (out of ' + bestOfX(t) + ')', 'Best of: which counts');
+      headX.push(t.unit.title + ': wrong questions', t.unit.title + ': submitted');
       if (t.effort.known) headX.push(t.unit.title + ': effort check', t.unit.title + ': rushed questions', t.unit.title + ': minutes on the page / away', t.unit.title + ': times left the page');
       t.proctored = people.some(function (s) { var x = s.tests && s.tests[t.unit.id]; return x && (x.warn || x.closed); });
       if (t.proctored) headX.push(t.unit.title + ': warnings for leaving the page');
     });
-    if (g.tests.length > 1) headX.push('Total (out of ' + g.tests.reduce(function (n, t) { return n + t.total; }, 0) + ')');
+    if (g.tests.length > 1) headX.push('Total (out of ' + g.tests.reduce(function (n, t) { return coveredX[t.unit.id] ? n : n + (t.unit.retestOf.length ? bestOfX(t) : t.total); }, 0) + ')');
     const rowsX = people.filter(function (s) { return !s.anon; }).map(function (s) {
       const row = [reg(s), s.name, email(s), cls(s)];
       let n = 0, any = false;
       g.tests.forEach(function (t) {
-        const x = s.tests[t.unit.id];
-        if (x) { n += x.score; any = true; }
-        row.push(x ? x.score : 'not sat', x && x.wrong ? (x.wrong.length ? 'Q' + x.wrong.join(', Q') : 'none') : '',
+        const x = s.tests[t.unit.id], b = t.unit.retestOf.length ? (s.best || {})[t.unit.id] : null;
+        if (!coveredX[t.unit.id]) { const v = t.unit.retestOf.length ? b : x; if (v) { n += v.score; any = true; } }
+        row.push(x ? x.score : 'not sat');
+        t.parts.forEach(function (p) { const v = x && x.parts && x.parts[p.part]; row.push(v ? v[0] : x ? 'not known' : ''); });
+        if (t.unit.retestOf.length) row.push(b ? b.score : '', b ? (b.from === 'retest' ? 'retest (scaled)' : 'tests') : '');
+        row.push(x && x.wrong ? (x.wrong.length ? 'Q' + x.wrong.join(', Q') : 'none') : '',
           x && x.at ? Utilities.formatDate(new Date(x.at), tz, 'd MMM yyyy, h:mm a') : '');
         if (t.effort.known) {
           const e = x && x.effort;
@@ -871,7 +921,7 @@ function exportClassWorkbook(choice) {
         }
         if (t.proctored) row.push(x ? (x.closed ? 'submitted for leaving after ' + Math.min(x.warn, 3) + ' warnings' : x.warn || 0) : '');
       });
-      if (g.tests.length > 1) row.push(any ? n : '');
+      if (g.tests.length > 1) row.push(any ? Math.round(n * 100) / 100 : '');
       return row;
     });
     const testNote = g.tests.map(function (t) {
@@ -1291,7 +1341,11 @@ function renderDetail() {
     any = true;
     h += '<div class="lesson"><div class="lh"><strong>Class tests</strong><span class="small">' + m.tests.map(function (u) {
       var t = s.tests[u.id];
-      return esc(u.title) + ': ' + (t ? '<strong>' + t.score + ' / ' + t.total + '</strong>' + (t.wrong && t.wrong.length ? ' <span class="muted">(wrong: Q' + t.wrong.join(', Q') + ')</span>' : '') + (t.effort ? ' ' + effortChip(t.effort) : '') + proctorChip(t, ' ') : '<span class="muted">not sat</span>');
+      var b = u.retestOf && u.retestOf.length && s.best && s.best[u.id];
+      return esc(u.title) + ': ' + (t ? '<strong>' + t.score + ' / ' + t.total + '</strong>'
+        + (t.parts ? ' <span class="muted">(' + Object.keys(t.parts).map(function (k) { return esc(k) + ' ' + t.parts[k][0] + ' / ' + t.parts[k][1]; }).join(', ') + ')</span>' : '')
+        + (t.wrong && t.wrong.length ? ' <span class="muted">(wrong: Q' + t.wrong.join(', Q') + ')</span>' : '') + (t.effort ? ' ' + effortChip(t.effort) : '') + proctorChip(t, ' ') : '<span class="muted">not sat</span>')
+        + (b ? ' · best of: <strong>' + b.score + ' / ' + b.total + '</strong>' + (b.from === 'retest' ? ' <span class="st done">retest counts</span>' : '') : '');
     }).join(' · ') + '</span></div>' + m.tests.map(function (u) {
       var t = s.tests[u.id], e = t && t.effort;
       return e ? '<div class="small" style="padding:4px 12px 8px">' + esc(u.title) + ' effort check: ' + mins(e.act) + ' on the page, ' + (e.away ? mins(e.away) + ' away from it.' : 'never away from it.')
@@ -1472,7 +1526,10 @@ function renderTests() {
           [t.takers ? one(t.avg) : '–', 'average mark'], [t.takers ? one(t.median) : '–', 'median mark'],
           [t.takers ? t.max + ' / ' + t.total : '–', 'highest'], [t.takers ? t.min + ' / ' + t.total : '–', 'lowest'],
           [t.takers ? t.pass + ' <span class="small muted">(' + pctTxt(t.pass / t.takers) + ')</span>' : '–', 'scored half or more']
-        ].map(function (x) { return '<div class="tile"><div class="n">' + x[0] + '</div><div class="l">' + x[1] + '</div></div>'; }).join('') + '</div>'
+        ].concat(t.parts.map(function (p) { return [(Math.round(p.avg * 10) / 10) + ' / ' + p.total, esc(p.part) + ' average']; })).map(function (x) { return '<div class="tile"><div class="n">' + x[0] + '</div><div class="l">' + x[1] + '</div></div>'; }).join('') + '</div>'
+      + (t.parts.length && t.partN < t.takers ? '<div class="sub">Syntax and Logic averages from ' + t.partN + ' of the ' + t.takers + ' papers: for the rest only the mark reached the Sheet.</div>' : '')
+      + (u.retestOf.length ? '<div class="sub" style="margin-bottom:8px">This retest stands in for ' + esc(u.retestOf.map(function (id) { var x = tests.filter(function (y) { return y.unit.id === id; })[0]; return x ? x.unit.title : id; }).join(' + '))
+          + ': when its mark, scaled to their total, is higher than their sum, it replaces them (the "best of" column below and the Total). ' + t.raised + ' student' + (t.raised === 1 ? '' : 's') + ' in this group raised their mark with it.</div>' : '')
       + (t.takers ? '<h3>How the marks spread</h3><div style="display:flex;gap:4px;align-items:flex-end;height:118px;max-width:760px">' + bars + '</div><div class="sub">Number of students at each mark, 0 to ' + t.total + '. Green: half or more.</div>' : '<div class="muted">Nobody in this group has sat this test yet.</div>')
       + '<div class="cols" style="margin-top:12px"><div><h3>Questions answered wrong most often</h3>'
       + (q.length ? '<ul class="plain">' + q.join('') + '</ul>' : '<div class="muted">' + (t.known ? 'No wrong answers.' : t.takers ? 'Only the marks reached the Sheet, not which questions were wrong.' : 'No answers recorded yet.') + '</div>')
@@ -1481,28 +1538,53 @@ function renderTests() {
       + '<div><h3>Not sat yet <span class="muted small">' + t.absent.length + '</span></h3>' + (absent.length ? '<ul class="plain">' + absent.join('') + '</ul>' : '<div class="muted">Everyone in this group has sat it.</div>') + '</div></div>'
       + effortBlock(t) + proctorBlock(t) + '</div>';
   });
-  // Marks of every student, every test, in register order.
+  // Marks of every student, every test, in register order. A test with parts
+  // (Syntax / Logic) gets a column per part; a retest a "best of" column, and in
+  // the Total it stands in for the tests it covers (fhAnalyse_, s.best).
+  var covered = {};
+  tests.forEach(function (t) { t.unit.retestOf.forEach(function (id) { covered[id] = true; }); });
+  var bestOf = function (t) { var n = 0; tests.forEach(function (y) { if (t.unit.retestOf.indexOf(y.unit.id) !== -1) n += y.total; }); return n; };
   var cols = [['reg','Reg No'],['name','Student'],['cls','Class']];
-  tests.forEach(function (t, i) { cols.push(['t' + i, esc(t.unit.title), 1]); });
+  tests.forEach(function (t, i) {
+    cols.push(['t' + i, esc(t.unit.title), 1]);
+    (t.parts || []).forEach(function (p) { cols.push(['p' + i + ':' + p.part, esc(p.part), 1]); });
+    if (t.unit.retestOf.length) cols.push(['b' + i, 'Best of ' + esc(t.unit.retestOf.map(function (id) { var x = tests.filter(function (y) { return y.unit.id === id; })[0]; return x ? x.unit.title.replace(/:.*/, '') : id; }).join(' + ')) + ' or ' + esc(t.unit.title.replace(/:.*/, '')), 1]);
+  });
   if (tests.length > 1) cols.push(['sum', 'Total', 1]);
   cols.push(['at', 'Submitted']);
-  var outOf = 0; tests.forEach(function (t) { outOf += t.total; });
+  var outOf = 0; tests.forEach(function (t) { if (!covered[t.unit.id]) outOf += t.unit.retestOf.length ? bestOf(t) : t.total; });
   var key = function (s, k) {
-    if (k === 'sum') { var n = 0, any = false; tests.forEach(function (t) { var x = s.tests[t.unit.id]; if (x) { n += x.score; any = true; } }); return any ? n : -1; }
+    if (k === 'sum') { var n = 0, any = false; tests.forEach(function (t) {
+      if (covered[t.unit.id]) return;
+      var x = t.unit.retestOf.length ? (s.best || {})[t.unit.id] : s.tests[t.unit.id];
+      if (x) { n += x.score; any = true; } }); return any ? Math.round(n * 100) / 100 : -1; }
     if (k === 'at') { var a = ''; tests.forEach(function (t) { var x = s.tests[t.unit.id]; if (x && x.at > a) a = x.at; }); return a; }
     if (/^t\d+$/.test(k)) { var x = s.tests[tests[Number(k.slice(1))].unit.id]; return x ? x.score : -1; }
+    if (/^b\d+$/.test(k)) { var b = (s.best || {})[tests[Number(k.slice(1))].unit.id]; return b ? b.score : -1; }
+    var pm = /^p(\d+):(.*)$/.exec(k);
+    if (pm) { var y = s.tests[tests[Number(pm[1])].unit.id], v = y && y.parts && y.parts[pm[2]]; return v ? v[0] : -1; }
     return s[k];
+  };
+  var bestTxt = function (b) {
+    if (!b) return '<span class="muted">–</span>';
+    var how = (b.base !== null ? 'Tests: ' + b.base + ' / ' + b.total : 'Tests not sat') + (b.scaled !== null ? '; retest scaled: ' + b.scaled + ' / ' + b.total : '; retest not sat');
+    return '<span title="' + esc(how) + '"><strong>' + b.score + ' / ' + b.total + '</strong></span>' + (b.from === 'retest' ? '<br><span class="st done">retest counts</span>' : '');
   };
   var rows = sortBy(shown().filter(function (s) { return !s.anon; }), S.tsort, key).map(function (s) {
     var sum = key(s, 'sum'), at = key(s, 'at');
     return '<tr class="pick" data-id="' + esc(s.id) + '"><td class="small">' + esc(regOf(s)) + '</td><td>' + nameCell(s, true) + '</td><td>' + esc(s.cls || '–') + '</td>'
-      + tests.map(function (t) { var x = s.tests[t.unit.id]; return '<td class="num">' + (x ? '<span class="st ' + (x.pct >= 0.5 ? 'done' : 'hard') + '">' + markTxt(x) + '</span>' + (x.effort ? '<br>' + effortChip(x.effort) : '') + proctorChip(x, '<br>') : markTxt(null)) + '</td>'; }).join('')
+      + tests.map(function (t) {
+        var x = s.tests[t.unit.id];
+        return '<td class="num">' + (x ? '<span class="st ' + (x.pct >= 0.5 ? 'done' : 'hard') + '">' + markTxt(x) + '</span>' + (x.effort ? '<br>' + effortChip(x.effort) : '') + proctorChip(x, '<br>') : markTxt(null)) + '</td>'
+          + (t.parts || []).map(function (p) { var v = x && x.parts && x.parts[p.part]; return '<td class="num">' + (v ? v[0] + ' / ' + v[1] : '<span class="muted">–</span>') + '</td>'; }).join('')
+          + (t.unit.retestOf.length ? '<td class="num">' + bestTxt((s.best || {})[t.unit.id]) + '</td>' : '');
+      }).join('')
       + (tests.length > 1 ? '<td class="num">' + (sum >= 0 ? '<strong>' + sum + ' / ' + outOf + '</strong>' : '<span class="muted">–</span>') + '</td>' : '')
       + '<td class="small">' + (at ? esc(new Date(at).toLocaleString(undefined, { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' })) : '<span class="muted">–</span>') + '</td></tr>';
   }).join('');
   h += '<div class="card pad" style="padding-bottom:4px"><h2>Marks</h2></div><div class="card" style="max-height:470px;border-top:0;border-radius:0 0 10px 10px"><table><thead>' + head(cols, S.tsort) + '</thead><tbody>'
     + (rows || '<tr><td colspan="' + cols.length + '" class="muted">No students match.</td></tr>') + '</tbody></table></div>'
-    + '<div class="sub" style="margin-top:6px">Each test has one attempt; after a retest (admin console, Class tests) the latest mark counts. Marks show even after you switch the test off for the class. Export to Excel adds a "Class tests" sheet with these marks.</div>';
+    + '<div class="sub" style="margin-top:6px">Each test has one attempt; after a retest (admin console, Class tests) the latest mark counts. The Total counts a retest test (such as the Unit I Retest) instead of the tests it stands in for when it is higher. Marks show even after you switch the test off for the class. Export to Excel adds a "Class tests" sheet with these marks.</div>';
   $('view').innerHTML = h;
   bindSort(S.tsort); bindPick();
 }

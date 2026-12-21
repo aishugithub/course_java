@@ -295,15 +295,32 @@ proctored by `src/kit/TestShell.jsx` + `src/kit/proctor.js`, so a new test gets 
   there. A stand-in backend (`VITE_GAS_URL=http://localhost:8787`) lets a fake student sit a test.
 - It cannot see a phone, a second device or a neighbour: Aishu watches the room.
 
-## Next: Unit I Retest (asked by Aishu 2026-12-21, not built yet)
+## Unit I Retest (built 2026-12-21)
 
-- A new proctored test (section above) called **Retest**: all of syllabus Unit I, Modules 1-7 + Thinking I,
-  **arrays included** (Tests 1 and 2 stopped before arrays). For students who want to improve their CA3 Component 1
-  score; optional. Same style as `UnitCA3_1` / `UnitCA3_2` (syntax and tracing questions), new questions, every
-  answer checked in the preview.
-- Ask Aishu before building: how many questions and minutes; how its mark counts against Tests 1 and 2 (best of,
-  or replaces them); whether it sits in the CA3 module or its own module. The class dashboard and admin console
-  pick it up as a test by `test: true`.
+- **What:** `src/lessons/UnitCA3_3.jsx` (id `UnitCA3_3`), a proctored class test for students who want to improve
+  their CA3 Component 1 mark: all of syllabus Unit I (Modules 1-7 + Thinking I, arrays included). **40 questions,
+  1 mark each, 45 minutes; 20 Syntax + 20 Logic, mixed** (Aishu 2026-12-21: one clock, students give the Logic
+  questions more time). New questions (none copied from Tests 1-2 or the assignments); 13 on Scanner/arrays.
+- **Own module** `CA3R` ("CA3 Component 1 Retest") after Module 7 in `config/course.config.js`, `defaultOff: true`,
+  unit `optional: true, test: true, retestOf: ["UnitCA3_1", "UnitCA3_2"]`. Aishu opens it per class or per student in
+  the admin console (Class tests tab), like Tests 1 and 2.
+- **Parts:** each question has `part: "Syntax"` or `part: "Logic"`, written right before its `q:` (vite.config.js
+  `quizParts` reads it into the manifest as `quizParts`). `TestShell.jsx` shows a SYNTAX / LOGIC tag on each question
+  (test, answer key, review), the counts on the start screen, and the score of each part on the result and on the
+  "already taken" screen (from the account's `@ans` record). The quiz_result event carries `parts`. Any new test can
+  use `part:`; a test without parts looks as before.
+- **Best of (Aishu 2026-12-21: replaces if higher):** `ClassDashboard.gs` `s.best[retestId]` = the retest mark scaled to
+  the total of `retestOf` (31 / 40 = 23.25 / 30) against Test 1 + Test 2 (a test not sat counts 0); the higher counts.
+  Class tests view and Export to Excel: Syntax and Logic columns (from the wrong questions), a "Best of ..." column
+  ("retest counts" when it wins), Syntax/Logic averages, how many raised their mark, and the Total uses the best-of
+  instead of Tests 1 + 2. Student panel shows parts and best-of. The site's own marks are unchanged: each test keeps
+  its own mark (`testAttempts.js`, `Admin.gs` untouched).
+- **Checked:** every Logic program run in the engine and every Syntax option compiled (31 checks, 6 concept questions
+  by hand); renderCheck clean; sat as a fake student against a stand-in backend (full screen refused in the pane, 1 s
+  absence not counted, warnings 1-3, the 4th leave submitted, split 7 + 8 = 15 matched, mark + `@ans` records and
+  `parts` in the event, review with tags). Tests: `node tools/test-class-tests.cjs` (36 checks, incl. parts and best-of).
+- Goes live when Aishu pastes **ClassDashboard.gs** (the site part works without it; the old dashboard shows the
+  retest as one more test and adds it into the Total).
 
 ## Class tests: review, per-student opening, retests (built 2026-12-19)
 
