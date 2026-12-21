@@ -347,3 +347,27 @@ these `.gs` files into Apps Script and deploys ONE new version:
 - `--run` (preview config `solution-book-run`, then open `http://localhost:5180/__solution-book`) runs
   every solution in the real CheerpJ engine, checks it against its test (all 153 passed 2026-12-20) and
   keeps the outputs in `<outDir>/outputs.json`. Re-run it after changing a lesson's program.
+
+## Class assignments: CA3 Component 2 (built 2026-12-21)
+
+- Module `CA3A` in `config/course.config.js` (after Module 7), `defaultOff: true`, units `UnitCA3A_1`
+  (Assignment 1: Java Syntax, 60 min) and `UnitCA3A_2` (Assignment 2: Logic and Coding, 120 min), both
+  `optional: true, test: true`, so the admin console's Class tests tab opens them per student and allows a
+  retest, and the class dashboard shows their marks. Scope: syllabus Unit I (Modules 1-7 + Thinking I).
+  Each: 10 multiple-choice questions, then 10 programs to write.
+- **Everyone finishes (Aishu 2026-12-21):** `src/kit/AssignmentShell.jsx`. A wrong choice is crossed out and
+  shows the next hint (`hints: [h1, h2]`, then `explain`); 1 / 0.75 / 0.5 / 0.25 mark. A program: the student
+  picks "write it myself" (CodeExercise with `exam` prop: no model solution, no Resume later; hints after failed
+  checks; 1, 0.75, then 0.5) or "Guide me line by line" (`src/kit/GuidedTyping.jsx`, 0.5): each code line
+  shown with the comment lines above it in the model solution (or `autoNote` for common lines), the student
+  types it (spaces outside quotes do not matter, paste blocked), the program runs at the end. One sitting,
+  timer, auto-submit; unfinished = 0. Work kept on the device under the test key.
+- **Writing a question:** program specs put `kind` BEFORE `id` (so the manifest does not count them as lesson
+  programs); every code line of a solution needs a teaching comment line above it unless `autoNote` covers it
+  (check: no step falls back to "Type it as shown"). `export const EXERCISES` lets `selfTest` run them.
+- **Part marks:** the mark record is `<unitId>@test<k>:17.25of20`. `testAttempts.js`, `Admin.gs` and
+  `ClassDashboard.gs` read decimals (bands use the whole mark below). The quiz_result event carries
+  `marks` (per question), `wrong` (questions below full mark) and `kind: "assignment"`. No `@ans` record and no
+  review (students saw every answer).
+- Goes live when Aishu pastes **Admin.gs** and **ClassDashboard.gs** (old ones show no mark for a part mark)
+  and the site is pushed. Open the CA3A module (or single students) in the admin console on the day.

@@ -124,8 +124,9 @@ export async function fetchPrograms(unitIds) {
 export function useProgramsRow(unitId) {
   const who = useMemo(whoAmI, []);
   const k = rowKey(who, unitId);
-  useEffect(() => { if (who !== 'guest') ensureRow(unitId); }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
-  return useSyncExternalStore(subscribe, () => (who === 'guest' ? GUEST : rows.get(k) || LOADING));
+  // No unitId (an assignment's editor): nothing in the account, like a guest.
+  useEffect(() => { if (who !== 'guest' && unitId) ensureRow(unitId); }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
+  return useSyncExternalStore(subscribe, () => (who === 'guest' || !unitId ? GUEST : rows.get(k) || LOADING));
 }
 
 // After a save: the row on this page knows about it at once.
