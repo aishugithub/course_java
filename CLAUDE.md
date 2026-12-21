@@ -83,6 +83,13 @@ Run `selfTest(unitId)` for each changed lesson and `renderCheck([...])` in the
 preview pane (see HANDOFF.md §6): every solution passes, every starter fails,
 no render errors.
 
+After any change to `src/kit/CodeEditor.jsx`, a lesson's programs or the lab starters, also run
+`editorCheck()` (same file; no argument = every lesson + the lab, at a lab and a phone width): it must
+report 0 problems. It checks that the coloured code and line numbers sit exactly under the textarea
+the student types in. (Bug fixed 2026-12-21: the layers were scrolled, stopped ~15px short of the
+textarea at the bottom because of its scrollbar, and a click on line 47 put the caret on line 48.
+They now follow by `transform`; never go back to setting their scrollTop.)
+
 ## Teacher account (approved by Aishu 2026-12-17)
 
 **Teacher account: built 2026-12-17** (site pushed; Aishu pastes the `.gs` files and deploys a new version).
