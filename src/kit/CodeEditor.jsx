@@ -4,7 +4,7 @@
 // Shift+Tab dedents, Ctrl/Cmd+Enter runs. Paste can be blocked so learners
 // build the typing habit.
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { T, CODE_FONT, tint } from "./theme.js";
 import { GAP_RE } from "./typeLines.js";
 
@@ -130,13 +130,19 @@ export default function CodeEditor({ value, onChange, onRun, allowPaste = false,
     setTimeout(() => setToast(""), 2600);
   };
 
+  // The coloured text and the line numbers follow the textarea by moving, not
+  // by scrolling. The textarea has scrollbars and the layers behind it do not,
+  // so a scrolled layer stopped about 15px short at the bottom (and at the far
+  // right): a click on line 47 then put the caret on line 48. A transform has
+  // no such limit, so the layers stay exactly under the caret.
   const sync = () => {
     if (pre.current && ta.current) {
-      pre.current.scrollTop = ta.current.scrollTop;
-      pre.current.scrollLeft = ta.current.scrollLeft;
-      gut.current.scrollTop = ta.current.scrollTop;
+      const { scrollTop: y, scrollLeft: x } = ta.current;
+      pre.current.style.transform = `translate(${-x}px, ${-y}px)`;
+      gut.current.style.transform = `translateY(${-y}px)`;
     }
   };
+  useLayoutEffect(sync);
 
   const box = {
     margin: 0, padding: "10px 12px", fontFamily: CODE_FONT, fontSize: 14.5, lineHeight: `${LINE_H}px`,
@@ -153,13 +159,17 @@ export default function CodeEditor({ value, onChange, onRun, allowPaste = false,
         <span style={{ marginLeft: "auto", color: T.muted, fontSize: 11 }}>{readOnly ? "read only" : "Tab = indent · Ctrl+Enter = run"}</span>
       </div>
       <div style={{ display: "flex", height }}>
-        <div ref={gut} style={{ ...box, overflow: "hidden", padding: "10px 8px", minWidth: 40, textAlign: "right", color: T.muted, background: T.gutter, borderRight: `1px solid ${T.border}`, userSelect: "none" }}>
-          {Array.from({ length: Math.max(lines, value.split("\n").length) }, (_, i) => <div key={i}>{i + 1}</div>)}
+        <div style={{ overflow: "hidden", minWidth: 40, background: T.gutter, borderRight: `1px solid ${T.border}`, userSelect: "none" }}>
+          <div ref={gut} data-fh-gutter style={{ ...box, overflow: "visible", padding: "10px 8px", textAlign: "right", color: T.muted, willChange: "transform" }}>
+            {Array.from({ length: Math.max(lines, value.split("\n").length) }, (_, i) => <div key={i}>{i + 1}</div>)}
+          </div>
         </div>
         <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
-          <pre ref={pre} aria-hidden style={{ ...box, position: "absolute", inset: 0, color: T.text, pointerEvents: "none", overflow: "hidden" }}>
-            {highlight(value)}{"\n"}
-          </pre>
+          <div aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
+            <pre ref={pre} data-fh-code-layer style={{ ...box, overflow: "visible", minWidth: "100%", minHeight: "100%", boxSizing: "border-box", width: "max-content", color: T.text, willChange: "transform" }}>
+              {highlight(value)}{"\n"}
+            </pre>
+          </div>
           <textarea
             ref={ta} value={value} readOnly={readOnly}
             onChange={onInput} onKeyDown={readOnly ? undefined : onKeyDown}

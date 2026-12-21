@@ -81,3 +81,103 @@ export async function answerCheck(ids) {
   }
   return out;
 }
+
+// Editor check: the coloured code (and line numbers) must sit exactly under
+// the textarea the student types in, or a click lands on the wrong line.
+// Every program of the given lessons (solution and half-filled starter) and
+// every lab starter is put in a real CodeEditor, at a lab width and a phone
+// width, then: same height in both layers, every line the same width in the
+// coloured layer as in plain text, and the layers still lined up when the
+// editor is scrolled to the bottom, the far right, and both. Usage:
+//   const { editorCheck } = await import("/course_java/src/kit/selfTest.js");
+//   await editorCheck();                 // every lesson + the lab
+//   await editorCheck(["Unit7_0"]);      // some lessons only
+export async function editorCheck(ids) {
+  const React = await import("react");
+  const { createRoot } = await import("react-dom/client");
+  const { flushSync } = await import("react-dom");
+  const CodeEditor = (await import("./CodeEditor.jsx")).default;
+  const base = import.meta.env.BASE_URL;
+  const lessonIds = ids || Object.keys(import.meta.glob("../lessons/*.jsx")).map((p) => p.match(/(\w+)\.jsx$/)[1]);
+  const programs = [];
+  for (const id of lessonIds) {
+    const mod = await import(/* @vite-ignore */ `${base}src/lessons/${id}.jsx`);
+    for (const spec of Object.values(mod.EXERCISES || {})) {
+      if (spec.solution) programs.push([`${id}/${spec.id} solution`, spec.solution]);
+      const st = starterOf(spec);
+      if (st) programs.push([`${id}/${spec.id} starter`, st]);
+    }
+  }
+  if (!ids) {
+    const { STARTERS } = await import(/* @vite-ignore */ `${base}src/lab/starters.js`);
+    for (const [unit, list] of Object.entries(STARTERS)) list.forEach((code, i) => programs.push([`${unit} p${i + 1} starter`, code]));
+  }
+
+  // Where does character `index` of the coloured layer end up on screen?
+  const pointIn = (root, index) => {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let left = index, node;
+    while ((node = walk.nextNode())) {
+      if (left <= node.length) {
+        const r = document.createRange();
+        r.setStart(node, Math.max(0, left - 1)); r.setEnd(node, Math.max(left, 1));
+        return r.getBoundingClientRect();
+      }
+      left -= node.length;
+    }
+    return null;
+  };
+
+  const host = document.createElement("div");
+  host.style.cssText = "position:fixed;left:-5000px;top:0";
+  document.body.appendChild(host);
+  const problems = [];
+  let checked = 0;
+  for (const width of [480, 300]) {
+    host.style.width = `${width}px`;
+    const root = createRoot(host);
+    for (const [name, code] of programs) {
+      flushSync(() => root.render(React.createElement(CodeEditor, { value: code, onChange() {}, minLines: 18 })));
+      const ta = host.querySelector("textarea");
+      const pre = host.querySelector("[data-fh-code-layer]");
+      const gut = host.querySelector("[data-fh-gutter]");
+      ta.scrollLeft = 0; ta.scrollTop = 0; ta.dispatchEvent(new Event("scroll"));
+      const say = (msg) => problems.push(`${name} @${width}px: ${msg}`);
+      checked++;
+      // (A short program fills the box in both; only a taller one can differ.)
+      if (Math.abs(pre.offsetHeight - ta.scrollHeight) > 1 && Math.max(pre.offsetHeight, ta.scrollHeight) > ta.offsetHeight) say(`coloured layer is ${pre.offsetHeight}px tall, typing layer ${ta.scrollHeight}px (a line is taller in one of them)`);
+      // Plain text in the textarea's own font = where the caret really is.
+      const plain = document.createElement("pre");
+      const cs = getComputedStyle(ta);
+      plain.style.cssText = "position:absolute;left:0;top:0;margin:0;white-space:pre;width:max-content";
+      for (const k of ["padding", "fontFamily", "fontSize", "fontWeight", "fontStyle", "lineHeight", "letterSpacing", "tabSize", "fontVariantLigatures", "fontFeatureSettings"]) plain.style[k] = cs[k];
+      plain.textContent = code + "\n";
+      host.appendChild(plain);
+      const lines = code.split("\n");
+      let at = 0;
+      const p0 = pre.getBoundingClientRect(), q0 = plain.getBoundingClientRect();
+      lines.forEach((ln, i) => {
+        at += ln.length;
+        if (ln.length) {
+          const a = pointIn(pre, at), b = pointIn(plain, at);
+          if (a && b && (Math.abs((a.right - p0.left) - (b.right - q0.left)) > 1 || Math.abs((a.top - p0.top) - (b.top - q0.top)) > 1))
+            say(`line ${i + 1} drifts by ${(a.right - p0.left - (b.right - q0.left)).toFixed(1)}px across, ${(a.top - p0.top - (b.top - q0.top)).toFixed(1)}px down`);
+        }
+        at += 1;
+      });
+      plain.remove();
+      // Scrolled to the end: the layers must move exactly as far as the textarea.
+      for (const [x, y] of [[0, 1e6], [1e6, 0], [1e6, 1e6]]) {
+        ta.scrollLeft = x; ta.scrollTop = y;
+        ta.dispatchEvent(new Event("scroll"));
+        const t = ta.getBoundingClientRect(), r = pre.getBoundingClientRect(), g = gut.getBoundingClientRect();
+        // Where the text is drawn = the box, minus any scrolling of the layer itself.
+        const dx = (r.left - pre.scrollLeft - t.left) + ta.scrollLeft, dy = (r.top - pre.scrollTop - t.top) + ta.scrollTop, gy = (g.top - gut.scrollTop - t.top) + ta.scrollTop;
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5 || Math.abs(gy) > 0.5) say(`scrolled to ${ta.scrollLeft}, ${ta.scrollTop}: coloured layer off by ${dx.toFixed(1)}, ${dy.toFixed(1)}px; line numbers off by ${gy.toFixed(1)}px`);
+      }
+    }
+    root.unmount();
+  }
+  host.remove();
+  return { programs: programs.length, checked, problems: problems.length, list: problems.slice(0, 40) };
+}
