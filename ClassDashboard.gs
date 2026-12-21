@@ -377,7 +377,7 @@ function fhAnalyse_(raw, manifest) {
       var rec = null, earlier = [], retest = false;
       Object.keys(have).forEach(function (k) {
         if (k.indexOf(u.id + '@retest:') === 0) retest = true;
-        var m = /^(.+)@test(\d*):(\d+)of(\d+)$/.exec(k);
+        var m = /^(.+)@test(\d*):(\d+(?:\.\d+)?)of(\d+)$/.exec(k);   // part marks: assignments
         if (!m || m[1] !== u.id) return;
         var at = have[k] !== '1' ? have[k] : '';
         var r = { score: Number(m[3]), total: Number(m[4]), at: at, attempt: Number(m[2]) || 1 };
@@ -534,7 +534,7 @@ function fhGroup_(model, people) {
     });
     var bands = [];
     for (var b = 0; b <= total; b++) bands.push(0);
-    marks.forEach(function (m) { if (m >= 0 && m <= total) bands[m]++; });
+    marks.forEach(function (m) { if (m >= 0 && m <= total) bands[Math.floor(m)]++; });   // part marks (assignments) go in the band below
     var questions = u.quiz.map(function (text, i) {
       var w = wrong[i + 1] || 0;
       return { n: i + 1, text: text, wrong: w, takers: known, rate: known ? w / known : 0 };

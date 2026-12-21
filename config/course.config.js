@@ -253,6 +253,20 @@ const COURSE_CONFIG = {
       ],
     },
     {
+      moduleId:    "CA3A",
+      label:       "CA3 ASSIGNMENT",
+      moduleTitle: "CA3 Component 2 Assignment",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "Two assignments on syllabus Unit I (Modules 1 to 7 and Thinking I), 20 questions each: 10 to choose the answer, 10 programs to write. Everyone can finish: a wrong answer brings a hint, and any program can be guided line by line. One sitting each: sign in first.",
+      units: [
+        { unitId: "UnitCA3A_1", title: "Assignment 1: Java Syntax", optional: true, test: true, tag: "ASSIGNMENT 1 · 20 QUESTIONS · 60 MIN",
+          blurb: "Program structure, types, casting, operators, if, switch, loops, Scanner and arrays: choose the right Java, then write it." },
+        { unitId: "UnitCA3A_2", title: "Assignment 2: Logic and Coding", optional: true, test: true, tag: "ASSIGNMENT 2 · 20 QUESTIONS · 120 MIN",
+          blurb: "Trace programs the way Java does, then write ten programs that think: digits, primes, patterns, searching and arrays." },
+      ],
+    },
+    {
       moduleId:    "M8",
       moduleTitle: "Building Classes: Methods, Constructors and Access",
       icon:        "",

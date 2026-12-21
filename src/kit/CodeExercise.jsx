@@ -116,19 +116,22 @@ function ShowLines({ code, lines }) {
 // student's account (src/shell/programs.js): the editor opens on the newer of
 // the two; "Resume later" sends an unsolved program, a pass sends the solved one
 // with the "solved" message (onPass returns that request's reply).
-export default function CodeExercise({ spec, solved = false, onPass, onReport, storageKey, unitId }) {
+// exam (AssignmentShell.jsx): { code, setCode, onHints(n) }. The program lives in
+// the assignment's own record, not in saved programs; no model solution and no
+// "Resume later" (the assignment has its own line-by-line guide instead).
+export default function CodeExercise({ spec, solved = false, onPass, onReport, storageKey, unitId, exam }) {
   const kind = (spec.kind === "type" && spec.typeLines?.length ? KIND.typeGaps : KIND[spec.kind]) || KIND.write;
   const starter = useMemo(() => starterOf(spec), [spec]);
   // fh-code:<unitId>:<id> is the key used before programs were kept per student (still read once).
-  const prog = useSavedProgram({ unitId: unitId || "lesson", progId: spec.id, starter, solved, oldKey: `fh-code:${storageKey || spec.id}` });
-  const { code, setCode } = prog;
+  const prog = useSavedProgram({ unitId: exam ? "" : unitId || "lesson", progId: spec.id, starter, solved, oldKey: `fh-code:${storageKey || spec.id}` });
+  const { code, setCode } = exam || prog;
   const [pyStatus, setPyStatus] = useState("idle");
   const [busy, setBusy] = useState(null); // null | "run" | "check"
   const [phase, setPhase] = useState("");
   const [lastRun, setLastRun] = useState(null);
   const [verdict, setVerdict] = useState(null); // { ok, items[], coach }
   const [fails, setFails] = useState(0);
-  const [hintsShown, setHintsShown] = useState(0);
+  const [hintsShown, setHintsShown] = useState(exam?.hints || 0);
   const [showSolution, setShowSolution] = useState(false);
   const teacher = useTeacher();
   const [copied, setCopied] = useState("");
@@ -147,7 +150,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   const passedRef = useRef(solved);
   const reportRef = useRef(onReport);
   reportRef.current = onReport;
-  useEffect(() => { stat.current.hints = Math.max(stat.current.hints, hintsShown); }, [hintsShown]);
+  useEffect(() => { stat.current.hints = Math.max(stat.current.hints, hintsShown); exam?.onHints?.(hintsShown); }, [hintsShown]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (showSolution) stat.current.solution = true; }, [showSolution]);
   useEffect(() => {
     const tick = setInterval(() => {
@@ -178,7 +181,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   const sampleInputs = tests[0]?.inputs || [];
   const hints = spec.hints || [];
   // A teacher account (role.js) gets the solution from the start, and may paste.
-  const canSolution = spec.solution && (teacher || fails >= Math.max(2, hints.length + 1));
+  const canSolution = !exam && spec.solution && (teacher || fails >= Math.max(2, hints.length + 1));
   const predict = spec.kind === "predict";
 
   const exec = (inputs) => runJava(code, { inputs, timeoutMs: spec.timeoutMs || 4000, onPhase: setPhase });
@@ -207,7 +210,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
         const s = stat.current;
         const sent = onPass?.({ attempts: s.checks + 1, runs: s.runs, errors: [...new Set(s.errors)].slice(0, 8), secs: s.secs, hints: s.hints, solution: s.solution }, code);
         const solvedCode = code;
-        Promise.resolve(sent).then((r) => prog.markSolved(solvedCode, r && r.programSaved), () => prog.markSolved(solvedCode));
+        if (!exam) Promise.resolve(sent).then((r) => prog.markSolved(solvedCode, r && r.programSaved), () => prog.markSolved(solvedCode));
       }
     } else {
       stat.current.checks++;
@@ -350,7 +353,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
               )}
             </div>
           )}
-          {!(passed && verdict?.ok) && <ResumeLater prog={prog} passed={passed} />}
+          {!exam && !(passed && verdict?.ok) && <ResumeLater prog={prog} passed={passed} />}
         </div>
       </div>
     </div>

@@ -22,7 +22,7 @@ export function attemptOf(progress, unitId) {
 
 // { score, total } of attempt k, or null.
 export function markOf(progress, unitId, k) {
-  const re = new RegExp(`^${esc(unitId)}@test${suffix(k)}:(\\d+)of(\\d+)$`);
+  const re = new RegExp(`^${esc(unitId)}@test${suffix(k)}:(\\d+(?:\\.\\d+)?)of(\\d+)$`);
   for (const p of progress || []) { const m = re.exec(p); if (m) return { score: Number(m[1]), total: Number(m[2]) }; }
   return null;
 }

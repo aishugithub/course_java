@@ -184,7 +184,7 @@ function testRecords_(unitId) {
     if (m[2] === 'retest') { o.retest = Math.max(o.retest, Number(m[4]) || 0); return; }
     const k = Number(m[3]) || 1;
     if (m[2] === 'ans') { o.ans[k] = m[4]; return; }
-    const sc = /^(\d+)of(\d+)$/.exec(m[4]);
+    const sc = /^(\d+(?:\.\d+)?)of(\d+)$/.exec(m[4]);   // assignments have part marks (17.25of20)
     if (sc && (!o.test[k] || at < o.test[k].at)) o.test[k] = { score: Number(sc[1]), total: Number(sc[2]), at: at };
   });
   return out;

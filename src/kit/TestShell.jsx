@@ -406,3 +406,6 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
     </div>
   );
 }
+
+// Shared with AssignmentShell.jsx (CA3 Component 2).
+export { LETTERS, hash, rng, shuffled, readJson, writeJson, clock, Card };
