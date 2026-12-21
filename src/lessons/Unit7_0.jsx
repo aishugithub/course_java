@@ -187,7 +187,7 @@ public class Main {
 export const EXERCISES = {
   greet: {
     id: "greet", kind: "type", title: "Ask, then answer",
-    task: <><strong>The question:</strong> ask the user for their name and their age, then greet them and say how old they will be next year. The ▶ Run button types the test input for you (<code>Asha Rao</code>, then <code>19</code>); on your own computer the program would stop and wait for you to type. Once it runs, change <code>nextLine()</code> to <code>next()</code> and run again: what happened to "Rao"?</>,
+    task: <><strong>The question:</strong> ask the user for their name and their age, then greet them and say how old they will be next year. Press ▶ Run: the program stops and waits for you, as on any computer. Type <code>Asha Rao</code> in the output box and press Enter, then <code>19</code> and Enter. Once it runs, change <code>nextLine()</code> to <code>next()</code> and run again: what happened to "Rao"?</>,
     show: GREET, typeLines: [1, 5, 7, 9, 12], solution: GREET,
     hints: ["The first line is import java.util.Scanner;  (a capital S, and a semicolon).", "Scanner sc = new Scanner(System.in);  (System.in is the keyboard)", "Text with spaces: sc.nextLine(). A whole number: sc.nextInt()."],
     tests: [
@@ -328,7 +328,7 @@ String name = sc.nextLine();    // now reads "Asha Rao"`} />,
   {
     label: "Code It", kicker: "HANDS ON", title: "Ask, read, answer",
     blocks: [
-      <P>Four programs. ▶ Run types the test input for you, and the output shows it after each prompt, as a terminal would.</P>,
+      <P>Four programs. ▶ Run works like a real terminal: when the program asks, type your answer in the output box and press Enter. ✓ Check types the test input by itself.</P>,
       E.greet,
       E.pred,
       E.fixRoll,

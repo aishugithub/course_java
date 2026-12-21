@@ -17,6 +17,7 @@ import { useTeacher } from "../shell/role.js";
 import { TeacherTag } from "../shell/TeacherBanner.jsx";
 import { useSavedProgram } from "../shell/programs.js";
 import ResumeLater, { SavedNote } from "../kit/ResumeLater.jsx";
+import { asConsole, withTyped, ConsoleInput, WaitingNote } from "../kit/RunConsole.jsx";
 
 const PASTE_TYPES = new Set(["insertFromPaste", "insertFromPasteAsQuotation", "insertFromDrop", "insertFromYank"]);
 
@@ -68,13 +69,18 @@ export function PasteBlockedEditor({ onBlocked, ...props }) {
   );
 }
 
-function Terminal({ run }) {
+function Terminal({ run, onInput }) {
   if (!run) return <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>Output appears here when you press ▶ Run.</div>;
   const err = run.error;
   return (
     <>
-      {run.stdout && <pre style={{ margin: 0, fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap", color: T.termText }}>{run.stdout}</pre>}
-      {!run.stdout && !err && <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>{run.gui ? "(your window is in the box below)" : "(the program ran but printed nothing)"}</div>}
+      {(run.stdout || run.waiting) && (
+        <pre style={{ margin: 0, fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap", color: T.termText }}>
+          {run.stdout}{run.waiting && onInput && <ConsoleInput onSubmit={onInput} />}
+        </pre>
+      )}
+      {run.waiting && onInput && <WaitingNote />}
+      {!run.stdout && !run.waiting && !err && <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>{run.gui ? "(your window is in the box below)" : "(the program ran but printed nothing)"}</div>}
       {err && (
         <pre style={{ margin: run.stdout ? "8px 0 0" : 0, fontFamily: CODE_FONT, fontSize: 13, whiteSpace: "pre-wrap", color: T.termErr }}>
           {err.type === "CompileError"
@@ -106,8 +112,6 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
   // before programs were kept per student (still read once).
   const prog = useSavedProgram({ unitId, progId: `p${index + 1}`, starter, solved: passed, oldKey: `fh-lab-code:${unitId}:${index}` });
   const { code, setCode } = prog;
-  const sample = useMemo(() => (part.tests || []).find((t) => !t.hidden) || {}, [part]);
-  const [input, setInput] = useState(() => (sample.inputs || []).join("\n"));
   const [status, setStatus] = useState("idle");
   const [busy, setBusy] = useState(null);
   const [lastRun, setLastRun] = useState(null);
@@ -116,7 +120,6 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
   const [hintsShown, setHintsShown] = useState(0);
   const slot = useRef(null);
   const hints = part.hints || [];
-  const hasInput = (sample.inputs || []).length > 0;
   const teacher = useTeacher();   // role.js: a teacher account may paste
 
   useEffect(() => { warmUp(); return onStatus(setStatus); }, []);
@@ -127,12 +130,17 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
     return () => detachDisplay(el);
   }, [part.gui]);
 
-  const run = async () => {
+  // ▶ Run is a plain Java run: no test input. The student types what the program asks for
+  // in the output box (kit/RunConsole.jsx); each line runs it again with everything typed so far.
+  // Only ✓ Check uses the tests' inputs.
+  const typedIn = useRef([]);
+  const run = async (line) => {
     if (busy) return;
+    const more = typeof line === "string";
+    typedIn.current = more ? [...typedIn.current, line] : [];
     setBusy("run"); setVerdict(null);
-    const inputs = input.replace(/\r/g, "").split("\n");
-    while (inputs.length && inputs[inputs.length - 1] === "") inputs.pop();
-    const res = await runLab(code, { inputs, timeoutMs: part.timeoutMs || 6000, gui: part.gui });
+    if (more) setLastRun((r) => withTyped(r, line));
+    const res = asConsole(await runLab(code, { inputs: typedIn.current, timeoutMs: part.timeoutMs || 6000, gui: part.gui }));
     setLastRun({ ...res, gui: part.gui });
     setBusy(null);
   };
@@ -181,7 +189,7 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
 
           {shownTest && (
             <>
-              {label(shownTest.checkClass ? `WHAT THE CHECKER SHOULD SEE: ${shownTest.label?.toUpperCase() || ""}` : `EXPECTED OUTPUT${sample.inputs?.length ? " (with the input in the box)" : ""}`)}
+              {label(shownTest.checkClass ? `WHAT THE CHECKER SHOULD SEE: ${shownTest.label?.toUpperCase() || ""}` : `EXPECTED OUTPUT${shownTest.inputs?.length ? ` (WHEN THE USER TYPES ${shownTest.inputs.map((x) => `"${x}"`).join(", ")})` : ""}`)}
               <pre style={{ margin: 0, fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.55, background: T.termBg, color: T.termText, borderRadius: 8, padding: "10px 12px", whiteSpace: "pre-wrap", maxHeight: 300, overflow: "auto" }}>{norm(shownTest.expect)}</pre>
             </>
           )}
@@ -219,18 +227,10 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
 
         <div style={{ minWidth: 0 }}>
           {teacher
-            ? <CodeEditor value={code} onChange={setCode} onRun={run} minLines={18} label={part.file} allowPaste />
-            : <PasteBlockedEditor value={code} onChange={setCode} onRun={run} minLines={18} label={part.file} onBlocked={(via) => onPaste?.(via)} />}
-          {hasInput && (
-            <>
-              {label("INPUT FOR ▶ RUN: ONE LINE PER VALUE THE PROGRAM READS")}
-              <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={Math.min(6, Math.max(3, input.split("\n").length))} spellCheck={false}
-                aria-label="Program input, one line per value"
-                style={{ width: "100%", boxSizing: "border-box", fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.5, padding: "8px 10px", borderRadius: 8, border: `1.5px solid ${T.borderStrong}`, background: T.codeBg, color: T.text, resize: "vertical" }} />
-            </>
-          )}
+            ? <CodeEditor value={code} onChange={setCode} onRun={() => run()} minLines={18} label={part.file} allowPaste />
+            : <PasteBlockedEditor value={code} onChange={setCode} onRun={() => run()} minLines={18} label={part.file} onBlocked={(via) => onPaste?.(via)} />}
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <button onClick={run} disabled={!!busy || status === "failed"} style={btn(T.navy, "#fff", !!busy)}>{busy === "run" ? "Running…" : "▶ Run"}</button>
+            <button onClick={() => run()} disabled={!!busy || status === "failed"} style={btn(T.navy, "#fff", !!busy)}>{busy === "run" ? "Running…" : "▶ Run"}</button>
             <button onClick={check} disabled={!!busy || status === "failed"} style={btn(T.green, "#fff", !!busy)}>{busy === "check" ? "Checking…" : "✓ Check my program"}</button>
             {code !== starter && (
               <button onClick={() => { if (window.confirm("Start again from the half-filled program? What you typed in this program is lost.")) { setCode(starter); setLastRun(null); setVerdict(null); } }}
@@ -246,7 +246,7 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
 
           <div style={{ marginTop: 10, background: T.termBg, borderRadius: 10, padding: "10px 14px", minHeight: 70, maxHeight: 340, overflow: "auto" }}>
             <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 1.4, color: "#8EA0BF", marginBottom: 6 }}>OUTPUT</div>
-            <Terminal run={lastRun} />
+            <Terminal run={lastRun} onInput={run} />
           </div>
 
           {part.gui && (
