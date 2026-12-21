@@ -26,6 +26,16 @@
 // attempt, kind: "assignment" }. Nothing to review later: every student saw
 // every answer. The work in progress is kept on this computer
 // (fh-test:<login>:<unitId>[:try<k>]), so a reload keeps it and the clock.
+//
+// Effort check (2026-12-21, src/kit/effort.js): the time each question was open,
+// the time away from the page, the time of every pick, and the program typing
+// speed go into the quiz_result event as `effort`, with flags for picks made too
+// soon after a hint ("blind"), fast wrong first picks ("guess") and programs done
+// faster than a beginner can type ("fast"). No wait is forced after a wrong pick
+// (it would only send students to look the answer up first). The teacher sees it
+// on the class dashboard (Class tests); the student does not. The question,
+// options, hints and task cannot be selected or copied (a screenshot still can;
+// that is accepted): the editor and the guide's typing box stay normal.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { P, H, Note, CodeBlock, btnStyle } from "./Lesson.jsx";
@@ -39,8 +49,15 @@ import { LETTERS, hash, rng, shuffled, readJson, writeJson, clock, Card } from "
 import CodeExercise from "./CodeExercise.jsx";
 import GuidedTyping from "./GuidedTyping.jsx";
 import { norm } from "./javaCoach.js";
+import { LABELS, summarize, forEvent, flagText } from "./effort.js";
 
 const isProg = (q) => !!q.program;
+// The question, options, hints and task cannot be selected or copied (so not
+// pasted into a chatbot); the code editor and the guide's typing box can.
+const NOSELECT_CSS = ".fh-noselect{-webkit-user-select:none;user-select:none}"
+  + ".fh-noselect textarea,.fh-noselect input{-webkit-user-select:text;user-select:text}";
+const typing = (el) => !!el?.closest?.("textarea, input");
+const noCopy = (e) => { if (!typing(e.target)) e.preventDefault(); };
 const round2 = (x) => Math.round(x * 100) / 100;
 const fmt = (x) => String(round2(x));
 
@@ -124,6 +141,23 @@ function ChoiceQuestion({ q, opts, it, onPick }) {
   );
 }
 
+// What the class dashboard gets for this attempt (a teacher's own try only: a
+// student never sees the effort check).
+function EffortCard({ effort }) {
+  const c = effort.label === "ok" ? T.green : effort.label === "some" ? T.amber : T.red;
+  const m = (s) => (s >= 60 ? `${Math.round(s / 60)} min` : `${s} s`);
+  return (
+    <Card color={c} bg={tint(c, "10")} style={{ marginTop: 16 }}>
+      <div style={{ marginBottom: 6 }}><TeacherTag /></div>
+      <div style={{ fontWeight: 700, fontSize: 16 }}>Effort check: {LABELS[effort.label]}</div>
+      <div style={{ fontSize: 14, color: T.slate, margin: "4px 0 6px" }}>{m(effort.act)} on the page, {m(effort.away)} away from it. This is what the class dashboard shows for a student.</div>
+      {effort.flags.length
+        ? <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.7 }}>{effort.flags.map((f, i) => <li key={i}>{flagText(f)}</li>)}</ul>
+        : <div style={{ fontSize: 14 }}>No question was rushed.</div>}
+    </Card>
+  );
+}
+
 function ProgramQuestion({ q, it, setIt }) {
   const spec = q.program;
   const mode = it?.done && !it.guided ? "write" : it?.guided ? "guided" : it?.mode;
@@ -163,7 +197,7 @@ function ProgramQuestion({ q, it, setIt }) {
       <CodeExercise key={spec.id} spec={spec} solved={!!it?.done}
         exam={{ code: it?.code ?? "", setCode: (c) => setIt((cur) => ({ ...cur, code: c })), hints: it?.hints || 0,
           onHints: (n) => { if (n > (it?.hints || 0)) setIt((cur) => (cur.done ? cur : { ...cur, hints: Math.max(cur.hints || 0, n) })); } }}
-        onPass={(p) => setIt((cur) => ({ ...cur, done: true, hints: Math.max(cur.hints || 0, p?.hints || 0) }))} />
+        onPass={(p) => setIt((cur) => ({ ...cur, done: true, hints: Math.max(cur.hints || 0, p?.hints || 0), checks: p?.attempts || 0, runs: p?.runs || 0 }))} />
       {!it?.done && (
         <div style={{ marginTop: 10, fontSize: 13.5, color: T.slate }}>
           Stuck? <button onClick={startGuide} style={{ background: "none", border: "none", color: T.purple, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 13.5, padding: 0 }}>🧭 Switch to the line-by-line guide</button> (this program then counts ½ mark).
@@ -219,15 +253,62 @@ export default function AssignmentShell({ unitId, crumb, title, about, minutes =
 
   const start = () => { const t = Date.now(); setNow(t); store({ startedAt: t, items: {} }); setCur(0); window.scrollTo({ top: 0 }); };
 
+  // Effort check (effort.js): the open question's time, split into time on the
+  // page (vms) and time away from it (ams). A segment runs from one change
+  // (question, page shown or hidden, focus) to the next, and is closed every
+  // 10 seconds too, so a reload loses little.
+  const seg = useRef(null);                 // { i, start, present }
+  const present = () => typeof document === "undefined" || (document.visibilityState === "visible" && document.hasFocus());
+  const closeSeg = () => {
+    const g = seg.current;
+    seg.current = null;
+    if (!g) return;
+    const d = Date.now() - g.start;
+    if (d > 0) setItem(g.i)((it) => ({ ...it, [g.present ? "vms" : "ams"]: ((g.present ? it.vms : it.ams) || 0) + d }));
+  };
+  const openSeg = () => { seg.current = { i: cur, start: Date.now(), present: present() }; };
+  useEffect(() => {
+    if (!started || teacher && view === "key") return undefined;
+    openSeg();
+    // Each move from the page to elsewhere (another tab, window or app) counts once
+    // as a leave on the open question; blur and visibilitychange of one move add one.
+    const flip = () => {
+      const was = seg.current?.present;
+      closeSeg(); openSeg();
+      if (was && !seg.current.present) setItem(cur)((it) => ({ ...it, leaves: (it.leaves || 0) + 1 }));
+    };
+    const id = setInterval(flip, 10000);
+    document.addEventListener("visibilitychange", flip);
+    window.addEventListener("focus", flip);
+    window.addEventListener("blur", flip);
+    window.addEventListener("pagehide", closeSeg);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", flip);
+      window.removeEventListener("focus", flip);
+      window.removeEventListener("blur", flip);
+      window.removeEventListener("pagehide", closeSeg);
+      closeSeg();
+    };
+  }, [started, cur, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Seconds question i has been open (on the page or away) up to now.
+  const openSecs = (i, it) => {
+    const g = seg.current;
+    const live = g && g.i === i ? Date.now() - g.start : 0;
+    return Math.round(((it.vms || 0) + (it.ams || 0) + live) / 100) / 10;
+  };
+
   const pick = (i) => (oi) => setItem(i)((it) => {
     if (it.done || (it.wrong || []).includes(oi)) return it;
-    return oi === questions[i].answer ? { ...it, done: true } : { ...it, wrong: [...(it.wrong || []), oi] };
+    const picks = [...(it.picks || []), openSecs(i, it)];
+    return oi === questions[i].answer ? { ...it, done: true, picks } : { ...it, wrong: [...(it.wrong || []), oi], picks };
   });
 
   const send = (res) => {
     if (teacher || !student) return;
     setSending("busy");
-    const p = onStageComplete?.(markRecord(unitId, attempt, res.score, res.total), res);
+    const { effort: _e, ...brief } = res;   // the effort check goes with quiz_result only
+    const p = onStageComplete?.(markRecord(unitId, attempt, res.score, res.total), brief);
     Promise.resolve(p).then((r) => setSending(r && r.success ? "ok" : "fail"), () => setSending("fail"));
   };
 
@@ -235,16 +316,19 @@ export default function AssignmentShell({ unitId, crumb, title, about, minutes =
     const s = savedRef.current;
     if (submittedRef.current || !s?.startedAt || s.result) return;
     submittedRef.current = true;
-    const marks = questions.map((q, i) => markOfItem(q, s.items?.[i]));
+    closeSeg();
+    const s2 = savedRef.current || s;
+    const effort = summarize(questions, s2.items || {});
+    const marks = questions.map((q, i) => markOfItem(q, s2.items?.[i]));
     const score = round2(marks.reduce((a, b) => a + b, 0));
     const wrong = marks.map((m, i) => (m < 1 ? i + 1 : 0)).filter(Boolean);
     const secs = Math.round((Math.min(Date.now(), s.startedAt + minutes * 60000) - s.startedAt) / 1000);
-    const res = { score, total, wrong, marks, attempt, kind: "assignment", finished: marks.filter((m) => m > 0).length, secs, auto, at: new Date().toISOString() };
-    store({ ...s, result: res });
+    const res = { score, total, wrong, marks, attempt, kind: "assignment", finished: marks.filter((m) => m > 0).length, secs, auto, at: new Date().toISOString(), effort };
+    store({ ...s2, result: res });
     setConfirming(false);
     window.scrollTo({ top: 0 });
     if (!teacher && student) {
-      logEvent("quiz_result", { unitId, userId: login, detail: JSON.stringify({ score, total, wrong, marks, attempt, kind: "assignment" }) });
+      logEvent("quiz_result", { unitId, userId: login, detail: JSON.stringify({ score, total, wrong, marks, attempt, kind: "assignment", effort: forEvent(effort) }) });
       send(res);
     }
   };
@@ -311,6 +395,7 @@ export default function AssignmentShell({ unitId, crumb, title, about, minutes =
             : <P>✔️ Your mark is saved in your account.</P>}
           {!teacher && <button onClick={() => onUnitComplete?.({ test: true, score: result.score, of: result.total })} style={{ ...btnStyle(T.green), marginTop: 6 }}>Back to the dashboard</button>}
         </Card>
+        {teacher && result.effort && <EffortCard effort={result.effort} />}
         <div style={{ height: 22 }} />
         <H kicker="YOUR MARKS">Question by question</H>
         <div style={{ maxWidth: 760, border: `1px solid ${T.border}`, borderRadius: 12, overflow: "hidden", background: T.card }}>
@@ -359,6 +444,7 @@ export default function AssignmentShell({ unitId, crumb, title, about, minutes =
             <li>For each program, choose: <strong>write it yourself</strong> (hints open after a failed check; ¼ mark off per hint, never below ½), or <strong>be guided line by line</strong>: every line is explained and you type it (½ mark).</li>
             <li><strong>{minutes} minutes, in one sitting.</strong> The clock starts when you press Start and keeps running if you close the page. At 0:00 the assignment submits itself; an unfinished question gets 0.</li>
             <li>Move between questions freely with the numbers at the top. Press <strong>Submit</strong> when you are done.</li>
+            <li><strong>Stay on this page until you submit.</strong> Your teacher sees how long you spent on each question and how many times you left this tab or window.</li>
           </ul>
         </Card>
         {teacher && <Note color={T.blue} icon="🎓">Teacher account: you can try the assignment; your try is not recorded. The <strong>Answer key</strong> tab has every answer, hint and model program.</Note>}
@@ -391,10 +477,13 @@ export default function AssignmentShell({ unitId, crumb, title, about, minutes =
           QUESTION {cur + 1} OF {total} · {isProg(q) ? "WRITE THE PROGRAM" : "CHOOSE THE ANSWER"}
           {it?.done && <span style={{ color: T.green }}> · DONE ({fmt(markOfItem(q, it))} MARK)</span>}
         </div>
-        <div style={{ color: T.text, fontWeight: 700, fontSize: 17, marginBottom: 12, lineHeight: 1.5 }}>{q.q}</div>
-        {isProg(q)
-          ? <ProgramQuestion key={cur} q={q} it={it} setIt={setItem(cur)} />
-          : <ChoiceQuestion q={q} opts={opts[cur]} it={it} onPick={pick(cur)} />}
+        <div className="fh-noselect" onCopy={noCopy} onCut={noCopy} onDragStart={noCopy} onContextMenu={noCopy}>
+          <style>{NOSELECT_CSS}</style>
+          <div style={{ color: T.text, fontWeight: 700, fontSize: 17, marginBottom: 12, lineHeight: 1.5 }}>{q.q}</div>
+          {isProg(q)
+            ? <ProgramQuestion key={cur} q={q} it={it} setIt={setItem(cur)} />
+            : <ChoiceQuestion q={q} opts={opts[cur]} it={it} onPick={pick(cur)} />}
+        </div>
 
         <div style={{ display: "flex", gap: 10, marginTop: 18, flexWrap: "wrap", alignItems: "center" }}>
           <button disabled={cur === 0} onClick={() => { setCur(cur - 1); window.scrollTo({ top: 0 }); }} style={{ ...btnStyle(T.card, T.text, cur === 0), border: `1px solid ${T.border}` }}>← Previous</button>
