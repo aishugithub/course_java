@@ -51,6 +51,21 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
 | CT I | CT1.1 [1,5,6,7,10] · CT1.2 [2,7,8,9,10] · CT1.3 [4,5,6,8] · CT1.4 [6,7,14,16,18] |
 | 10 | 10.1 [1,2,6,7] · 10.2 [6,10,13,24] · 10.3 [9,17,23,25] · 10.4 [5,8,10,14] · 10.5 [1,10,12,19,25] · 10.6 [19,46,51,60,66] |
 
+## ▶ Run is a plain Java run; only ✓ Check uses the test input (Aishu, 2026-12-21)
+
+**Requirement, for every Run button (lessons, Crucible, assignments, lab, and any new one):**
+
+- **▶ Run never types the test input.** It runs the program as any Java compiler/IDE would. When the
+  program reads from the keyboard (Scanner), the output box shows a line where the student types the
+  value and presses Enter, like a terminal. No pre-filled input box, no "test input" in the output header.
+- **✓ Check my program / Check my answer** is the only button that feeds `tests[].inputs`.
+- Built in `src/kit/RunConsole.jsx` (`asConsole`, `withTyped`, `ConsoleInput`, `WaitingNote`), used by
+  `kit/CodeExercise.jsx` and `lab/LabCode.jsx`. The engine reads stdin all at once and answers
+  `NEEDS_INPUT` when Scanner runs out, so each typed line re-runs the program from the start with every
+  line typed so far (`javaRunner.js` skips the compile when the code is unchanged).
+- The task may still say what to type ("type `Asha Rao`, then `19`") and the EXPECTED OUTPUT label says
+  "when the user types ...". A new Run button must use RunConsole.jsx, never `tests[0].inputs`.
+
 ## Type-friendly characters
 
 Checking is character by character, so every line a student types must use

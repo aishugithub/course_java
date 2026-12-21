@@ -27,6 +27,7 @@ import { TeacherTag } from "../shell/TeacherBanner.jsx";
 import { useSavedProgram } from "../shell/programs.js";
 import ResumeLater, { SavedNote } from "./ResumeLater.jsx";
 import { copyText } from "./copyText.js";
+import { asConsole, withTyped, ConsoleInput, WaitingNote } from "./RunConsole.jsx";
 
 const KIND = {
   type: { label: "TYPE IT", color: T.blue, verb: "Type this program yourself, then run it." },
@@ -39,14 +40,19 @@ const KIND = {
   predict: { label: "TRACE IT", color: T.teal, verb: "Don't run it — read it the way Java would, then type exactly what it prints." },
 };
 
-function Terminal({ run }) {
+function Terminal({ run, onInput }) {
   if (!run) return (
     <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>Output appears here when you press ▶ Run.</div>
   );
   return (
     <>
-      {run.stdout && <pre style={{ margin: 0, fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap", color: T.termText }}>{run.stdout}</pre>}
-      {!run.stdout && !run.error && !run.images?.length && !run.html?.length && (
+      {(run.stdout || run.waiting) && (
+        <pre style={{ margin: 0, fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap", color: T.termText }}>
+          {run.stdout}{run.waiting && onInput && <ConsoleInput onSubmit={onInput} />}
+        </pre>
+      )}
+      {run.waiting && onInput && <WaitingNote />}
+      {!run.stdout && !run.waiting && !run.error && !run.images?.length && !run.html?.length && (
         <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>(the program ran but printed nothing)</div>
       )}
       {run.images?.map((b64, i) => (
@@ -178,7 +184,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   useEffect(() => { setPassed((p) => p || solved); if (solved) passedRef.current = true; }, [solved]);
 
   const tests = spec.tests || [];
-  const sampleInputs = tests[0]?.inputs || [];
+  const sampleInputs = tests[0]?.inputs || [];   // shown with the expected output; only ✓ Check feeds them
   const hints = spec.hints || [];
   // A teacher account (role.js) gets the solution from the start, and may paste.
   const canSolution = !exam && spec.solution && (teacher || fails >= Math.max(2, hints.length + 1));
@@ -186,10 +192,17 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
 
   const exec = (inputs) => runJava(code, { inputs, timeoutMs: spec.timeoutMs || 4000, onPhase: setPhase });
 
-  const run = async () => {
+  // ▶ Run is a plain Java run: no test input. The student types what the program asks for
+  // in the output box (RunConsole.jsx); each line runs it again with everything typed so far.
+  const typedIn = useRef([]);
+  const run = async (line) => {
     if (busy) return;
-    setBusy("run"); setVerdict(null); runs.current++; stat.current.runs++;
-    const res = await exec(sampleInputs);
+    const more = typeof line === "string";
+    typedIn.current = more ? [...typedIn.current, line] : [];
+    setBusy("run"); setVerdict(null);
+    if (more) setLastRun((r) => withTyped(r, line));
+    else { runs.current++; stat.current.runs++; }
+    const res = asConsole(await exec(typedIn.current));
     if (res.error) { errorsSeen.current.push(res.error.type); stat.current.errors.push(res.error.type); }
     setLastRun(res); setBusy(null); setPhase("");
   };
@@ -307,9 +320,9 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
         {/* ── right: editor + terminal ── */}
         <div style={{ minWidth: 0 }}>
           {predict && <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, marginBottom: 4 }}>YOUR PREDICTION — TYPE THE OUTPUT, LINE BY LINE</div>}
-          <CodeEditor value={code} onChange={setCode} onRun={predict ? check : run} allowPaste={spec.allowPaste || teacher} minLines={spec.minLines || (predict ? 4 : 6)} />
+          <CodeEditor value={code} onChange={setCode} onRun={predict ? check : () => run()} allowPaste={spec.allowPaste || teacher} minLines={spec.minLines || (predict ? 4 : 6)} />
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
-            {!predict && <button onClick={run} disabled={!!busy || pyStatus === "failed"} style={btn(T.navy, "#fff", !!busy)}>{busy === "run" ? "Running…" : "▶ Run"}</button>}
+            {!predict && <button onClick={() => run()} disabled={!!busy || pyStatus === "failed"} style={btn(T.navy, "#fff", !!busy)}>{busy === "run" ? "Running…" : "▶ Run"}</button>}
             <button onClick={check} disabled={!!busy || pyStatus === "failed"} style={btn(T.green, "#fff", !!busy)}>{busy === "check" ? "Checking…" : predict ? "✓ Check my prediction" : "✓ Check my answer"}</button>
             {(spec.starter !== undefined || spec.typeLines?.length) && code !== starter && (
               <button onClick={() => { setCode(starter); setLastRun(null); setVerdict(null); }} style={{ ...btn("transparent", T.slate), border: `1px solid ${T.border}`, fontWeight: 600 }}>↺ Reset</button>
@@ -323,11 +336,11 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
 
           <div style={{ marginTop: 10, background: T.termBg, borderRadius: 10, padding: "10px 14px", minHeight: 70, maxHeight: 340, overflow: "auto" }}>
             <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 1.4, color: "#8EA0BF", marginBottom: 6 }}>
-              {predict ? "JAVA'S OUTPUT" : `OUTPUT${sampleInputs.length ? ` · test input: ${sampleInputs.join(", ")}` : ""}`}
+              {predict ? "JAVA'S OUTPUT" : "OUTPUT"}
             </div>
             {predict && !lastRun
               ? <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>Java's real output appears here once your prediction is right.</div>
-              : <Terminal run={lastRun} />}
+              : <Terminal run={lastRun} onInput={predict ? null : run} />}
           </div>
 
           {runCoach && <div style={{ marginTop: 10 }}><CoachCard c={runCoach} /></div>}

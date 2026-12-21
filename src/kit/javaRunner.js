@@ -19,6 +19,9 @@ let R = null;
 let status = "idle";
 let booting = null;
 let queue = Promise.resolve();
+// The last file compiled and ECJ's answer. ▶ Run re-runs the same code once per line the
+// student types (RunConsole.jsx): the classes are still loaded, so skip the compile.
+let lastCompile = { file: null, code: null, answer: null };
 const listeners = new Set();
 const setStatus = (s) => { status = s; listeners.forEach((fn) => fn(s)); };
 
@@ -71,7 +74,10 @@ async function job(code, inputs, timeoutMs, onPhase, mainClass) {
   const runClass = mainClass || className;
   if (!className) return { stdout: "", className, error: { type: "NoClass", msg: "No class found" }, compileErrors: [] };
   onPhase?.("compiling");
-  const c = await R.compile(className + ".java", code);
+  const file = className + ".java";
+  const same = lastCompile.file === file && lastCompile.code === code;
+  const c = same ? lastCompile.answer : await R.compile(file, code);
+  lastCompile = { file, code, answer: c };
   if (c.startsWith("ERR")) {
     const compileErrors = c.split("\n").slice(1).filter(Boolean).map((l) => {
       const [line, pos, ...msg] = l.split("|");
