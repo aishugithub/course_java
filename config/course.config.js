@@ -252,6 +252,22 @@ const COURSE_CONFIG = {
           blurb: "\"Describe arrays and their types\", 1-D vs 2-D, C arrays vs Java arrays: exam answers, part by part." },
       ],
     },
+    // The Unit I retest (2026-12-21): for students who want to improve their CA3
+    // Component 1 mark. `retestOf`: on the class dashboard its mark, scaled to the
+    // total of those tests, replaces their sum when it is higher.
+    {
+      moduleId:    "CA3R",
+      label:       "CA3 RETEST",
+      moduleTitle: "CA3 Component 1 Retest",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "A second chance at CA3 Component 1: one test on all of Unit I (Modules 1 to 7 and Thinking I, arrays included), 40 questions in 45 minutes. If it is higher, it replaces your Test 1 + Test 2 mark. One attempt: sign in first.",
+      units: [
+        { unitId: "UnitCA3_3", title: "Retest: All of Unit I", optional: true, test: true, retestOf: ["UnitCA3_1", "UnitCA3_2"],
+          tag: "RETEST · 40 QUESTIONS · 45 MIN",
+          blurb: "20 Syntax and 20 Logic questions, mixed: correct Java, tracing, Scanner and arrays. You see your Syntax and Logic scores at the end." },
+      ],
+    },
     {
       moduleId:    "CA3A",
       label:       "CA3 ASSIGNMENT",
