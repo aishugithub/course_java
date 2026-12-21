@@ -157,6 +157,8 @@ function fhRaw_() {
     } else if (type === 'quiz_result' && d && Number(d.total) > 0) {
       const res = { score: Number(d.score) || 0, total: Number(d.total), wrong: Array.isArray(d.wrong) ? d.wrong.slice(0, 50).map(Number) : [] };
       if (d.effort && typeof d.effort === 'object') res.effort = { label: d.effort.label, act: d.effort.act, away: d.effort.away, leaves: d.effort.leaves, lq: d.effort.lq, flags: d.effort.flags };   // CA assignments
+      if (d.warn) res.warn = Number(d.warn) || 0;   // proctored tests (src/kit/proctor.js): warnings for leaving the page
+      if (d.closed) res.closed = true;              // ... and submitted for leaving again after the last warning
       const q = u.quiz[unit];
       if (!q) u.quiz[unit] = { first: res, last: res, best: res.score, n: 1 };
       else { q.n += 1; q.best = Math.max(q.best, res.score); q.last = res; }
@@ -390,6 +392,8 @@ function fhAnalyse_(raw, manifest) {
       if (!rec) return;
       rec.wrong = q ? (rec.attempt > 1 ? q.last.wrong : q.first.wrong) : null;   // null: not known (the event did not arrive)
       rec.effort = q ? fhEffort_((rec.attempt > 1 ? q.last : q.first).effort) : null;   // CA assignments only
+      var qa = q ? (rec.attempt > 1 ? q.last : q.first) : null;                         // proctored tests
+      rec.warn = qa && qa.warn || 0; rec.closed = !!(qa && qa.closed);
       rec.earlier = earlier.sort(function (a, b) { return a.attempt - b.attempt; }).map(function (x) { return x.score; });
       rec.pct = rec.total ? rec.score / rec.total : 0;
       tests[u.id] = rec;
@@ -848,6 +852,8 @@ function exportClassWorkbook(choice) {
     g.tests.forEach(function (t) {
       headX.push(t.unit.title + ' (out of ' + t.total + ')', t.unit.title + ': wrong questions', t.unit.title + ': submitted');
       if (t.effort.known) headX.push(t.unit.title + ': effort check', t.unit.title + ': rushed questions', t.unit.title + ': minutes on the page / away', t.unit.title + ': times left the page');
+      t.proctored = people.some(function (s) { var x = s.tests && s.tests[t.unit.id]; return x && (x.warn || x.closed); });
+      if (t.proctored) headX.push(t.unit.title + ': warnings for leaving the page');
     });
     if (g.tests.length > 1) headX.push('Total (out of ' + g.tests.reduce(function (n, t) { return n + t.total; }, 0) + ')');
     const rowsX = people.filter(function (s) { return !s.anon; }).map(function (s) {
@@ -863,6 +869,7 @@ function exportClassWorkbook(choice) {
           row.push(e ? e.name : x ? 'not known' : '', e ? e.flags.map(function (f) { return f.text; }).join('; ') : '',
             e ? Math.round(e.act / 60) + ' / ' + Math.round(e.away / 60) : '', e ? (e.leaves ? e.leftText : 0) : '');
         }
+        if (t.proctored) row.push(x ? (x.closed ? 'submitted for leaving after ' + Math.min(x.warn, 3) + ' warnings' : x.warn || 0) : '');
       });
       if (g.tests.length > 1) row.push(any ? n : '');
       return row;
@@ -1284,7 +1291,7 @@ function renderDetail() {
     any = true;
     h += '<div class="lesson"><div class="lh"><strong>Class tests</strong><span class="small">' + m.tests.map(function (u) {
       var t = s.tests[u.id];
-      return esc(u.title) + ': ' + (t ? '<strong>' + t.score + ' / ' + t.total + '</strong>' + (t.wrong && t.wrong.length ? ' <span class="muted">(wrong: Q' + t.wrong.join(', Q') + ')</span>' : '') + (t.effort ? ' ' + effortChip(t.effort) : '') : '<span class="muted">not sat</span>');
+      return esc(u.title) + ': ' + (t ? '<strong>' + t.score + ' / ' + t.total + '</strong>' + (t.wrong && t.wrong.length ? ' <span class="muted">(wrong: Q' + t.wrong.join(', Q') + ')</span>' : '') + (t.effort ? ' ' + effortChip(t.effort) : '') + proctorChip(t, ' ') : '<span class="muted">not sat</span>');
     }).join(' · ') + '</span></div>' + m.tests.map(function (u) {
       var t = s.tests[u.id], e = t && t.effort;
       return e ? '<div class="small" style="padding:4px 12px 8px">' + esc(u.title) + ' effort check: ' + mins(e.act) + ' on the page, ' + (e.away ? mins(e.away) + ' away from it.' : 'never away from it.')
@@ -1407,6 +1414,23 @@ function renderKinds() {
 // ── Class tests (CA tests: one attempt, marks) ──
 function testName(u) { return u.modShort + ' · ' + u.title; }
 function effortChip(e) { return '<span class="st ' + (e.label === 'ok' ? 'done' : e.label === 'some' ? 'hard' : 'stuck') + '" title="' + esc((e.flags.map(function (f) { return f.text; }).join('\n') || 'No question rushed') + (e.leaves ? '\n' + e.leftText : '')) + '">' + esc(e.name) + '</span>'; }
+// Proctored tests (src/kit/proctor.js): warnings for leaving the test page; "submitted for
+// leaving" when the student left again after the last warning.
+function proctorChip(t, sep) {
+  if (!t || (!t.warn && !t.closed)) return '';
+  return sep + (t.closed
+    ? '<span class="st stuck" title="Left the test page again after 3 warnings: the test was submitted with the answers given so far">Submitted for leaving the page</span>'
+    : '<span class="st hard" title="Warnings for leaving the test page (3 are allowed)">' + t.warn + ' warning' + (t.warn === 1 ? '' : 's') + '</span>');
+}
+function proctorBlock(t) {
+  var who = shown().filter(function (s) { var x = !s.anon && s.tests[t.unit.id]; return x && (x.warn || x.closed); })
+    .sort(function (a, b) { var x = a.tests[t.unit.id], y = b.tests[t.unit.id]; return (y.closed - x.closed) || (y.warn - x.warn) || fhRegCmp_(a, b); });
+  if (!who.length) return '';
+  return '<h3 style="margin-top:14px">Left the test page</h3><ul class="plain">' + who.map(function (s) {
+    var x = s.tests[t.unit.id];
+    return '<li>' + (regOf(s) ? '<span class="muted small">' + esc(regOf(s)) + '</span> ' : '') + '<strong class="pick" data-id="' + esc(s.id) + '" style="text-decoration:underline dotted">' + esc(s.name) + '</strong> ' + proctorChip(x, '') + ' <span class="small muted">mark ' + x.score + '</span></li>';
+  }).join('') + '</ul><div class="sub" style="margin-top:6px">The test runs in full screen. Leaving the test page (another tab, window or app, or closing it) gives a warning; after 3 warnings, the next leave submits the answers given so far. It cannot see a phone or a second device.</div>';
+}
 function markTxt(t) { return t ? t.score + ' / ' + t.total + (t.attempt > 1 ? ' <span class="small" title="Retest. Earlier: ' + (t.earlier || []).join(', ') + '">(retest)</span>' : '') : '<span class="muted">not sat</span>'; }
 // Effort check of a CA assignment (done at home): who worked through it and who clicked through.
 function effortBlock(t) {
@@ -1455,7 +1479,7 @@ function renderTests() {
       + (t.known && t.known < t.takers ?'<div class="sub" style="margin-top:6px">Counted from ' + t.known + ' of the ' + t.takers + ' papers: for the rest only the mark reached the Sheet.</div>' : '')
       + '<div class="sub" style="margin-top:6px">Q numbers are the question order in the answer key; every student saw the questions shuffled.</div></div>'
       + '<div><h3>Not sat yet <span class="muted small">' + t.absent.length + '</span></h3>' + (absent.length ? '<ul class="plain">' + absent.join('') + '</ul>' : '<div class="muted">Everyone in this group has sat it.</div>') + '</div></div>'
-      + effortBlock(t) + '</div>';
+      + effortBlock(t) + proctorBlock(t) + '</div>';
   });
   // Marks of every student, every test, in register order.
   var cols = [['reg','Reg No'],['name','Student'],['cls','Class']];
@@ -1472,7 +1496,7 @@ function renderTests() {
   var rows = sortBy(shown().filter(function (s) { return !s.anon; }), S.tsort, key).map(function (s) {
     var sum = key(s, 'sum'), at = key(s, 'at');
     return '<tr class="pick" data-id="' + esc(s.id) + '"><td class="small">' + esc(regOf(s)) + '</td><td>' + nameCell(s, true) + '</td><td>' + esc(s.cls || '–') + '</td>'
-      + tests.map(function (t) { var x = s.tests[t.unit.id]; return '<td class="num">' + (x ? '<span class="st ' + (x.pct >= 0.5 ? 'done' : 'hard') + '">' + markTxt(x) + '</span>' + (x.effort ? '<br>' + effortChip(x.effort) : '') : markTxt(null)) + '</td>'; }).join('')
+      + tests.map(function (t) { var x = s.tests[t.unit.id]; return '<td class="num">' + (x ? '<span class="st ' + (x.pct >= 0.5 ? 'done' : 'hard') + '">' + markTxt(x) + '</span>' + (x.effort ? '<br>' + effortChip(x.effort) : '') + proctorChip(x, '<br>') : markTxt(null)) + '</td>'; }).join('')
       + (tests.length > 1 ? '<td class="num">' + (sum >= 0 ? '<strong>' + sum + ' / ' + outOf + '</strong>' : '<span class="muted">–</span>') + '</td>' : '')
       + '<td class="small">' + (at ? esc(new Date(at).toLocaleString(undefined, { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' })) : '<span class="muted">–</span>') + '</td></tr>';
   }).join('');

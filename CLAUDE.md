@@ -265,6 +265,46 @@ The approved design:
   `node tools/test-class-tests.cjs` (`... out.html` writes a preview of the dashboard page with fake data).
   Goes live only when Aishu pastes the new `ClassDashboard.gs` and reloads the Sheet.
 
+## How a test is built: proctored, every time (Aishu, 2026-12-21)
+
+**Whenever Aishu asks for a test or a "quiz" that is a test (marked, sat in class), build it this way.** It is
+proctored by `src/kit/TestShell.jsx` + `src/kit/proctor.js`, so a new test gets all of this by using TestShell:
+
+- **Unit file** `src/lessons/Unit<Id>.jsx` like `UnitCA3_1.jsx`: `const quiz = [...]` with double-quoted `q:`
+  (`{ q, code?, options, answer, explain }`), then `<TestShell {...props} unitId=... crumb=... title=... about=...
+  minutes={N} quiz={quiz} />`. In `config/course.config.js` the module is `defaultOff: true` and each unit
+  `optional: true, test: true`. Aishu opens it per class or per student in the admin console (Class tests tab).
+  Check the answer key in the preview (run every tracing program, compile every syntax option).
+- **Full screen.** "Start the test in full screen" enters full screen. Leaving full screen while staying on the page
+  is not a warning: the questions are covered by "Continue in full screen" until the student goes back. Where the
+  browser has no full screen (iPhone) or neither enters it nor refuses within 2.5 s, the test runs without it.
+- **Leaving the page** (another tab, window or app; closing the tab; a crash or sleep) = a warning, shown on return
+  as "Warning n of 3" over the questions (the clock keeps running). **3 warnings; the 4th leave submits the
+  answers given so far** ("pushed out"). A reload keeps the count (`fh-test:...:watch` on the device).
+- **The grace is a SECRET:** an absence counts only after **3 seconds** (`GRACE_MS`), so a Windows notification or
+  a stray click costs nothing. Never mention on screen that any grace exists or how long it is. (The number is in
+  the public code, like the solutions; Aishu accepts that.)
+- A teacher account sees the warnings but is never pushed out. Assignments (`AssignmentShell.jsx`, done at home)
+  are NOT proctored: they only count leaves (effort check below).
+- **Records:** each warning is a `test_warning` event (`{ n, attempt }`); the quiz_result event carries `warn` and
+  `closed: 1`. `ClassDashboard.gs` shows "n warnings" / "Submitted for leaving the page" beside the mark, a "Left
+  the test page" list per test, and a warnings column in Export to Excel (goes live when Aishu pastes it).
+- **Tests:** `node tools/test-proctor.mjs` (counting rules), `node tools/test-class-tests.cjs` (dashboard). In the
+  preview pane, fake leaving the page by overriding `document.visibilityState` / `document.hasFocus` (the pane never
+  reports a page as hidden and reports it unfocused, so restore the fake after every reload); full screen is refused
+  there. A stand-in backend (`VITE_GAS_URL=http://localhost:8787`) lets a fake student sit a test.
+- It cannot see a phone, a second device or a neighbour: Aishu watches the room.
+
+## Next: Unit I Retest (asked by Aishu 2026-12-21, not built yet)
+
+- A new proctored test (section above) called **Retest**: all of syllabus Unit I, Modules 1-7 + Thinking I,
+  **arrays included** (Tests 1 and 2 stopped before arrays). For students who want to improve their CA3 Component 1
+  score; optional. Same style as `UnitCA3_1` / `UnitCA3_2` (syntax and tracing questions), new questions, every
+  answer checked in the preview.
+- Ask Aishu before building: how many questions and minutes; how its mark counts against Tests 1 and 2 (best of,
+  or replaces them); whether it sits in the CA3 module or its own module. The class dashboard and admin console
+  pick it up as a test by `test: true`.
+
 ## Class tests: review, per-student opening, retests (built 2026-12-19)
 
 - **Admin console → Class tests tab** (`Admin.gs`): pick a test and a class. "Review for class X" switch

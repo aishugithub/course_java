@@ -22,7 +22,9 @@
 //     students and allow a retest (a new attempt k: "@test<k>:", "@ans<k>:",
 //     testAttempts.js); the latest attempt's mark counts;
 //   - a teacher account sees the answer key (tagged) and can try the test;
-//     a teacher's try is not recorded.
+//     a teacher's try is not recorded;
+//   - proctored (proctor.js, 2026-12-21): full screen; leaving the page gives
+//     a warning, 3 warnings, the 4th leave submits the answers so far.
 // The module that holds a test is defaultOff in course.config.js: the
 // teacher opens it from the admin console when the class sits the test.
 
@@ -34,6 +36,7 @@ import { useTeacher } from "../shell/role.js";
 import { testOpen, reviewPublished, useVisibility } from "../shell/visibility.js";
 import { attemptOf, markOf, earlierMark, answersOf, markRecord, answersRecord, encodeAnswers } from "./testAttempts.js";
 import { TeacherTag } from "../shell/TeacherBanner.jsx";
+import { useProctor, WARNINGS } from "./proctor.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
@@ -171,7 +174,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
 
   const store = (next) => { setSaved(next); writeJson(key, next); };
 
-  const start = () => { const t = Date.now(); setNow(t); store({ startedAt: t, answers: {} }); setCur(0); window.scrollTo({ top: 0 }); };
+  const start = () => { proctor.enterFs(); const t = Date.now(); setNow(t); store({ startedAt: t, answers: {} }); setCur(0); window.scrollTo({ top: 0 }); };
   const choose = (qi, oi) => store({ ...saved, answers: { ...answers, [qi]: oi } });
 
   // The mark first (it is what counts), then the answers (for the review).
@@ -187,7 +190,9 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
     }, () => setSending("fail"));
   };
 
-  const submit = (auto = false) => {
+  // `closed`: pushed out for leaving the page after the last warning (`warnNow`: the count
+  // that did it; the proctor's state has not re-rendered yet).
+  const submit = (auto = false, closed = false, warnNow = null) => {
     if (submittedRef.current || !saved?.startedAt || saved.result) return;
     submittedRef.current = true;
     let score = 0;
@@ -195,15 +200,25 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
     questions.forEach((q, i) => { if (answers[i] === q.answer) score += 1; else wrong.push(i + 1); });
     const secs = Math.round((Math.min(Date.now(), saved.startedAt + minutes * 60000) - saved.startedAt) / 1000);
     const ans = encodeAnswers(answers, total);
-    const res = { score, total, wrong, ans, attempt, answered: Object.keys(answers).length, secs, auto, at: new Date().toISOString() };
+    const warn = warnNow ?? proctor.warnings;
+    const res = { score, total, wrong, ans, attempt, answered: Object.keys(answers).length, secs, auto, closed, warn, at: new Date().toISOString() };
     store({ ...saved, result: res });
     setConfirming(false);
     window.scrollTo({ top: 0 });
     if (!teacher && student) {
-      logEvent("quiz_result", { unitId, userId: login, detail: JSON.stringify({ score, total, wrong, ans, attempt }) });
+      logEvent("quiz_result", { unitId, userId: login, detail: JSON.stringify({ score, total, wrong, ans, attempt, ...(warn ? { warn } : {}), ...(closed ? { closed: 1 } : {}) }) });
       send(res);
     }
   };
+
+  // Proctoring: full screen, warnings for leaving the page, pushed out after the last one.
+  const proctor = useProctor({
+    storeKey: `${key}:watch`,
+    active: started && !!student,
+    teacher,
+    onWarn: (n) => { if (!teacher) logEvent("test_warning", { unitId, userId: login, detail: JSON.stringify({ n, attempt }) }); },
+    onOut: (p) => submit(true, true, p.w),
+  });
 
   // The clock: tick every second while the test is on; submit at zero.
   useEffect(() => {
@@ -245,6 +260,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
           <div style={{ marginLeft: "auto", textAlign: "right", whiteSpace: "nowrap" }}>
             <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 700, color: low ? T.red : T.text }} aria-live="polite">⏱ {clock(left)}</div>
             <div style={{ fontSize: 12, color: T.slate }}>{answeredCount} of {total} answered</div>
+            {proctor.warnings > 0 && <div style={{ fontSize: 12, fontWeight: 700, color: T.red }}>⚠ Warnings: {Math.min(proctor.warnings, WARNINGS)} of {WARNINGS}</div>}
           </div>
         )}
       </div>
@@ -272,11 +288,12 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
     body = (
       <Card color={T.green} bg={`linear-gradient(135deg, ${tint(T.amber, "18")}, ${tint(T.green, "14")})`}>
         <div style={{ fontSize: 40 }}>✅</div>
-        <div style={{ fontWeight: 700, fontSize: 22, margin: "4px 0 6px" }}>Test submitted{result.auto ? " (time ran out)" : ""}</div>
+        <div style={{ fontWeight: 700, fontSize: 22, margin: "4px 0 6px" }}>Test submitted{result.closed ? "" : result.auto ? " (time ran out)" : ""}</div>
+        {result.closed && <Note color={T.red} icon="⚠️">You left the test page again after {WARNINGS} warnings, so your test was submitted with the answers you had given.</Note>}
         <div style={{ fontSize: 30, fontWeight: 700, margin: "4px 0 10px" }}>Your score: {result.score} / {result.total}</div>
         <P>You answered {result.answered} of {result.total} questions.{review ? "" : " The review (the right answers, and which of yours were right) opens here once your teacher publishes it, after everyone in your class has taken the test."}</P>
         {teacher ? (
-          <Note color={T.blue} icon="🎓">Teacher account: this try is not recorded. <button onClick={() => { submittedRef.current = false; store(null); }} style={{ background: "none", border: "none", color: T.blue, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 14.5, padding: 0 }}>Take it again</button></Note>
+          <Note color={T.blue} icon="🎓">Teacher account: this try is not recorded. <button onClick={() => { submittedRef.current = false; proctor.reset(); store(null); }} style={{ background: "none", border: "none", color: T.blue, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 14.5, padding: 0 }}>Take it again</button></Note>
         ) : sending === "busy" ? (
           <P>⏳ Saving your answers in your account…</P>
         ) : sending === "fail" ? (
@@ -335,11 +352,12 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
             <li><strong>{minutes} minutes.</strong> The clock starts when you press Start and keeps running if you close the page. At 0:00 the test submits itself.</li>
             <li>Move between questions freely and change any answer until you press <strong>Submit test</strong>.</li>
             <li><strong>One attempt only.</strong> Do not run any code: work it out in your head or on paper.</li>
+            <li><strong>The test runs in full screen. Stay on the test page.</strong> If you leave it (another tab, window or app, or you close the page), you get a warning. You get {WARNINGS} warnings. The next time you leave, your test is submitted with the answers you have given so far.</li>
             <li>Your score shows as soon as you submit. The full review comes later, when your teacher publishes it.</li>
           </ul>
         </Card>
         {teacher && <Note color={T.blue} icon="🎓">Teacher account: you can try the test; your try is not recorded. The <strong>Answer key</strong> tab above has every answer with its explanation.</Note>}
-        <button onClick={start} style={{ ...btnStyle(T.green), marginTop: 16, fontSize: 16, padding: "13px 26px" }}>Start the test →</button>
+        <button onClick={start} style={{ ...btnStyle(T.green), marginTop: 16, fontSize: 16, padding: "13px 26px" }}>Start the test in full screen →</button>
       </>
     );
   } else {
@@ -399,10 +417,48 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
     );
   }
 
+  // Proctoring screens: they cover the questions (the clock keeps running).
+  // Never mention how long an absence may last before it counts (proctor.js).
+  let cover = null;
+  if (started && proctor.warning) {
+    const n = proctor.warning, last = n >= WARNINGS;
+    cover = (
+      <>
+        <div style={{ fontSize: 46 }} aria-hidden>⚠️</div>
+        <div style={{ fontWeight: 700, fontSize: 24, color: T.red, margin: "6px 0 10px" }}>Warning {Math.min(n, WARNINGS)} of {WARNINGS}: you left the test page</div>
+        {teacher && n > WARNINGS ? (
+          <Note color={T.blue} icon="🎓">Teacher account: a student's test would have been submitted now. Your try goes on.</Note>
+        ) : last ? (
+          <P><strong>This was your last warning.</strong> If you leave the test page again, your test is submitted with the answers you have given so far.</P>
+        ) : (
+          <P>Stay on the test page until you submit. You have {WARNINGS - n} warning{WARNINGS - n === 1 ? "" : "s"} left. After that, leaving the page submits your test with the answers you have given so far.</P>
+        )}
+        <button onClick={proctor.acknowledge} style={{ ...btnStyle(T.navy), marginTop: 8, fontSize: 16, padding: "12px 24px" }}>I understand, back to the test</button>
+      </>
+    );
+  } else if (started && proctor.needFs) {
+    cover = (
+      <>
+        <div style={{ fontSize: 46 }} aria-hidden>🖥️</div>
+        <div style={{ fontWeight: 700, fontSize: 22, margin: "6px 0 10px" }}>The test runs in full screen</div>
+        <P>Press the button to go back to your questions. The clock keeps running.</P>
+        <button onClick={proctor.enterFs} style={{ ...btnStyle(T.green), marginTop: 8, fontSize: 16, padding: "12px 24px" }}>Continue in full screen</button>
+      </>
+    );
+  }
+
   return (
     <div className="fh-lesson" style={{ background: T.bg, minHeight: "100vh", fontFamily: FONT, color: T.text, paddingBottom: 60, "--pad": "clamp(16px, 3.2vw, 44px)" }}>
       {header}
       <div style={{ padding: "26px var(--pad) 0" }}>{body}</div>
+      {cover && (
+        <div role="dialog" aria-modal="true" data-proctor-cover style={{ position: "fixed", inset: 0, zIndex: 1000, background: T.bg, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, fontFamily: FONT, color: T.text }}>
+          <div style={{ maxWidth: 620, textAlign: "center" }}>
+            <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 700, marginBottom: 14, color: low ? T.red : T.text }}>⏱ {clock(left)}</div>
+            {cover}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

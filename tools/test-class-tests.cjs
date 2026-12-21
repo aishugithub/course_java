@@ -93,10 +93,10 @@ const WORLD = () => ({
   ],
   Events: [
     ['Timestamp', 'AnonId', 'UserId', 'EventType', 'CourseId', 'UnitId', 'Detail'],
-    ev('2024CS001', 'quiz_result', 'UnitCA3_1', { score: 12, total: 15, wrong: [3, 7, 9] }),
+    ev('2024CS001', 'quiz_result', 'UnitCA3_1', { score: 12, total: 15, wrong: [3, 7, 9], warn: 2 }),
     ev('2024CS001', 'quiz_result', 'Unit1_1', { score: 3, total: 4, wrong: [2] }),
     // Ravi: the Test 1 Progress record never arrived, only the event did.
-    ev('2024CS002', 'quiz_result', 'UnitCA3_1', { score: 6, total: 15, wrong: [1, 3, 4, 5, 6, 7, 8, 9, 10] }),
+    ev('2024CS002', 'quiz_result', 'UnitCA3_1', { score: 6, total: 15, wrong: [1, 3, 4, 5, 6, 7, 8, 9, 10], warn: 4, closed: 1 }),
     // The teacher's own try is never recorded by the site; even if it were, it is left out.
     ev('prof@college.test', 'quiz_result', 'UnitCA3_1', { score: 15, total: 15, wrong: [] }),
   ],
@@ -120,6 +120,9 @@ check('Asha Test 1 from the Progress record, wrong list from the event', asha.te
 check('Asha has not sat Test 2', !asha.tests.UnitCA3_2);
 check('Ravi Test 1 from the event alone', ravi.tests.UnitCA3_1 && ravi.tests.UnitCA3_1.score === 6, ravi.tests);
 check('Ravi Test 2 from the Progress record alone (wrong list unknown)', ravi.tests.UnitCA3_2 && ravi.tests.UnitCA3_2.score === 9 && ravi.tests.UnitCA3_2.wrong === null, ravi.tests);
+check('proctoring: Asha 2 warnings, not pushed out', asha.tests.UnitCA3_1.warn === 2 && !asha.tests.UnitCA3_1.closed, asha.tests.UnitCA3_1);
+check('proctoring: Ravi pushed out of Test 1', ravi.tests.UnitCA3_1.closed === true && ravi.tests.UnitCA3_1.warn === 4, ravi.tests.UnitCA3_1);
+check('proctoring: no warnings known for Test 2', ravi.tests.UnitCA3_2.warn === 0 && ravi.tests.UnitCA3_2.closed === false, ravi.tests.UnitCA3_2);
 check('Kiran (roster, not signed up) has no marks', Object.keys(kiran.tests).length === 0);
 check('marks show although CA3 is switched off for E01', model.visOf('E01').units.UnitCA3_1 === false && !!asha.tests.UnitCA3_1);
 check('teacher left out', !who('prof@college.test'));
@@ -147,6 +150,7 @@ let compiles = true;
 try { new vm.Script(script); } catch (e) { compiles = false; console.log(e.message); }
 check('page script compiles', compiles);
 check('page has the Class tests tab', html.includes('data-view="tests"') && html.includes('function renderTests'));
+check('page shows proctoring warnings', html.includes('function proctorChip') && html.includes('proctorBlock(t)'));
 
 const out = process.argv[2];
 if (out) {
