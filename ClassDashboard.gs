@@ -60,7 +60,7 @@ function onOpen() {
 // The page, with the shared calculations (fhAnalyse_, fhGroup_) put into it,
 // so the screen and the Sheet tabs always count the same way.
 function dashboardHtml_() {
-  const shared = [fhAnalyse_, fhRegCmp_, fhGroup_, fhReach_].map(function (f) { return f.toString(); }).join('\n\n');
+  const shared = [fhAnalyse_, fhRegCmp_, fhGroup_, fhReach_, fhEffort_].map(function (f) { return f.toString(); }).join('\n\n');
   return CLASS_DASHBOARD_HTML.replace('/*FH_SHARED*/', function () { return shared; });
 }
 
@@ -156,6 +156,7 @@ function fhRaw_() {
       if (!pass) { p.n += 1; if (d.lastFail) p.lf = String(d.lastFail).slice(0, 160); }
     } else if (type === 'quiz_result' && d && Number(d.total) > 0) {
       const res = { score: Number(d.score) || 0, total: Number(d.total), wrong: Array.isArray(d.wrong) ? d.wrong.slice(0, 50).map(Number) : [] };
+      if (d.effort && typeof d.effort === 'object') res.effort = { label: d.effort.label, act: d.effort.act, away: d.effort.away, leaves: d.effort.leaves, lq: d.effort.lq, flags: d.effort.flags };   // CA assignments
       const q = u.quiz[unit];
       if (!q) u.quiz[unit] = { first: res, last: res, best: res.score, n: 1 };
       else { q.n += 1; q.best = Math.max(q.best, res.score); q.last = res; }
@@ -388,6 +389,7 @@ function fhAnalyse_(raw, manifest) {
       if (!rec && q && !retest) rec = { score: q.first.score, total: q.first.total, at: '', attempt: 1 };
       if (!rec) return;
       rec.wrong = q ? (rec.attempt > 1 ? q.last.wrong : q.first.wrong) : null;   // null: not known (the event did not arrive)
+      rec.effort = q ? fhEffort_((rec.attempt > 1 ? q.last : q.first).effort) : null;   // CA assignments only
       rec.earlier = earlier.sort(function (a, b) { return a.attempt - b.attempt; }).map(function (x) { return x.score; });
       rec.pct = rec.total ? rec.score / rec.total : 0;
       tests[u.id] = rec;
@@ -422,6 +424,29 @@ function fhAnalyse_(raw, manifest) {
 // Attendance order: by register number (roll number), numbers compared as
 // numbers, so 2 comes before 10. Students on no roster follow, by login.
 // Every list of students on the dashboard and in the Sheet uses this order.
+// The effort check of one CA assignment attempt (src/kit/effort.js puts it in the
+// quiz_result event): label ok / some / rushed, seconds on the page and away from
+// it, and the flagged questions [[question no, kind, seconds], ...]:
+// blind = picked again too soon after a hint to have read it, guess = a wrong
+// first pick faster than the question can be read, fast = a program done faster
+// than a beginner can type it. leaves: times the student left the page (other tab,
+// window or app), lq: [[question no, times], ...]. null when the attempt has no effort check.
+function fhEffort_(e) {
+  if (!e || typeof e !== 'object' || !e.label) return null;
+  var NAMES = { ok: 'Worked through it', some: 'Some rushing', rushed: 'Clicked through' };
+  var flags = (Array.isArray(e.flags) ? e.flags : []).slice(0, 80).filter(Array.isArray).map(function (f) {
+    var n = Number(f[0]) || 0, k = String(f[1]), x = Number(f[2]) || 0;
+    var say = k === 'blind' ? 'picked again ' + x + ' s after a hint' : k === 'guess' ? 'wrong first pick after ' + x + ' s'
+      : k === 'fast' ? 'program done in ' + x + ' s' : k;
+    return { n: n, k: k, s: x, text: 'Q' + n + ': ' + say };
+  });
+  var label = NAMES[e.label] ? String(e.label) : 'some';
+  var lq = (Array.isArray(e.lq) ? e.lq : []).slice(0, 80).filter(Array.isArray).map(function (x) { return { n: Number(x[0]) || 0, times: Number(x[1]) || 0 }; });
+  var leaves = Number(e.leaves) || 0;
+  var leftText = leaves ? 'left the page ' + leaves + (leaves === 1 ? ' time' : ' times') + ' (' + lq.map(function (x) { return 'Q' + x.n + (x.times > 1 ? ' x' + x.times : ''); }).join(', ') + ')' : '';
+  return { label: label, name: NAMES[label], act: Number(e.act) || 0, away: Number(e.away) || 0, leaves: leaves, lq: lq, leftText: leftText, flags: flags };
+}
+
 function fhRegCmp_(a, b) {
   function key(s) {
     var k = String(s.rollNo || '').trim();
@@ -540,7 +565,22 @@ function fhGroup_(model, people) {
       return { n: i + 1, text: text, wrong: w, takers: known, rate: known ? w / known : 0 };
     });
     var pass = marks.filter(function (m) { return total && m / total >= 0.5; }).length;
-    return { unit: u, total: total, takers: marks.length, absent: absent, avg: mean(marks), median: median(marks),
+    // Effort check (CA assignments): how many worked through it, who rushed,
+    // and the questions rushed most often.
+    var eff = { known: 0, ok: 0, some: 0, rushed: 0, left: 0, who: [], qs: {} };
+    people.forEach(function (s) {
+      var t = !s.anon && (s.tests || {})[u.id], e = t && t.effort;
+      if (!e) return;
+      eff.known++; eff[e.label]++;
+      if (e.leaves) eff.left++;
+      if (e.flags.length || e.leaves) eff.who.push({ s: s, e: e, mark: t.score });
+      var seen = {};
+      e.flags.forEach(function (f) { if (!seen[f.n]) { seen[f.n] = 1; eff.qs[f.n] = (eff.qs[f.n] || 0) + 1; } });
+    });
+    eff.who.sort(function (a, b) { return b.e.flags.length - a.e.flags.length || b.e.leaves - a.e.leaves || fhRegCmp_(a.s, b.s); });
+    eff.top = Object.keys(eff.qs).map(function (n) { return { n: Number(n), text: u.quiz[Number(n) - 1] || '', count: eff.qs[n] }; })
+      .sort(function (a, b) { return b.count - a.count || a.n - b.n; });
+    return { unit: u, total: total, takers: marks.length, absent: absent, avg: mean(marks), median: median(marks), effort: eff,
       max: marks.length ? Math.max.apply(null, marks) : 0, min: marks.length ? Math.min.apply(null, marks) : 0,
       pass: pass, bands: bands, known: known,
       questions: questions.slice().sort(function (a, b) { return b.rate - a.rate || a.n - b.n; }) };
@@ -805,7 +845,10 @@ function exportClassWorkbook(choice) {
   // 1b. Class tests: one row per student, the mark of each test (one attempt)
   if (g.tests.length) {
     const headX = ['Reg No', 'Name', 'Email / login', 'Class'];
-    g.tests.forEach(function (t) { headX.push(t.unit.title + ' (out of ' + t.total + ')', t.unit.title + ': wrong questions', t.unit.title + ': submitted'); });
+    g.tests.forEach(function (t) {
+      headX.push(t.unit.title + ' (out of ' + t.total + ')', t.unit.title + ': wrong questions', t.unit.title + ': submitted');
+      if (t.effort.known) headX.push(t.unit.title + ': effort check', t.unit.title + ': rushed questions', t.unit.title + ': minutes on the page / away', t.unit.title + ': times left the page');
+    });
     if (g.tests.length > 1) headX.push('Total (out of ' + g.tests.reduce(function (n, t) { return n + t.total; }, 0) + ')');
     const rowsX = people.filter(function (s) { return !s.anon; }).map(function (s) {
       const row = [reg(s), s.name, email(s), cls(s)];
@@ -815,12 +858,18 @@ function exportClassWorkbook(choice) {
         if (x) { n += x.score; any = true; }
         row.push(x ? x.score : 'not sat', x && x.wrong ? (x.wrong.length ? 'Q' + x.wrong.join(', Q') : 'none') : '',
           x && x.at ? Utilities.formatDate(new Date(x.at), tz, 'd MMM yyyy, h:mm a') : '');
+        if (t.effort.known) {
+          const e = x && x.effort;
+          row.push(e ? e.name : x ? 'not known' : '', e ? e.flags.map(function (f) { return f.text; }).join('; ') : '',
+            e ? Math.round(e.act / 60) + ' / ' + Math.round(e.away / 60) : '', e ? (e.leaves ? e.leftText : 0) : '');
+        }
       });
       if (g.tests.length > 1) row.push(any ? n : '');
       return row;
     });
     const testNote = g.tests.map(function (t) {
-      return t.unit.title + ': ' + t.takers + ' sat it, ' + t.absent.length + ' not yet' + (t.takers ? ', average ' + Math.round(t.avg * 10) / 10 + ' of ' + t.total + ', highest ' + t.max + ', lowest ' + t.min : '') + '.';
+      return t.unit.title + ': ' + t.takers + ' sat it, ' + t.absent.length + ' not yet' + (t.takers ? ', average ' + Math.round(t.avg * 10) / 10 + ' of ' + t.total + ', highest ' + t.max + ', lowest ' + t.min : '') + '.'
+        + (t.effort.known ? ' Effort check: ' + t.effort.ok + ' worked through it, ' + t.effort.some + ' some rushing, ' + t.effort.rushed + ' clicked through (a pick soon after a hint, a fast wrong first pick, or a program done faster than a beginner can type); ' + t.effort.left + ' left the page at least once.' : '');
     }).join(' ');
     sheet('Class tests', label + ': class test marks', intro + ' ' + testNote, headX, rowsX, [110, 190, 220, 110]).setFrozenColumns(2);
     const headTQ = ['Test', 'Question no', 'Question', 'Wrong', 'Papers counted', 'Wrong %'];
@@ -1235,8 +1284,13 @@ function renderDetail() {
     any = true;
     h += '<div class="lesson"><div class="lh"><strong>Class tests</strong><span class="small">' + m.tests.map(function (u) {
       var t = s.tests[u.id];
-      return esc(u.title) + ': ' + (t ? '<strong>' + t.score + ' / ' + t.total + '</strong>' + (t.wrong && t.wrong.length ? ' <span class="muted">(wrong: Q' + t.wrong.join(', Q') + ')</span>' : '') : '<span class="muted">not sat</span>');
-    }).join(' · ') + '</span></div></div>';
+      return esc(u.title) + ': ' + (t ? '<strong>' + t.score + ' / ' + t.total + '</strong>' + (t.wrong && t.wrong.length ? ' <span class="muted">(wrong: Q' + t.wrong.join(', Q') + ')</span>' : '') + (t.effort ? ' ' + effortChip(t.effort) : '') : '<span class="muted">not sat</span>');
+    }).join(' · ') + '</span></div>' + m.tests.map(function (u) {
+      var t = s.tests[u.id], e = t && t.effort;
+      return e ? '<div class="small" style="padding:4px 12px 8px">' + esc(u.title) + ' effort check: ' + mins(e.act) + ' on the page, ' + (e.away ? mins(e.away) + ' away from it.' : 'never away from it.')
+        + (e.leaves ? ' <strong>' + esc(e.leftText.charAt(0).toUpperCase() + e.leftText.slice(1)) + '.</strong>' : ' Never left the page.')
+        + (e.flags.length ? ' ' + e.flags.map(function (f) { return esc(f.text); }).join(' · ') : ' No question rushed.') + '</div>' : '';
+    }).join('') + '</div>';
   }
   m.units.forEach(function (u) {
     if (!vis.units[u.id] || u.test) return;
@@ -1352,7 +1406,26 @@ function renderKinds() {
 
 // ── Class tests (CA tests: one attempt, marks) ──
 function testName(u) { return u.modShort + ' · ' + u.title; }
+function effortChip(e) { return '<span class="st ' + (e.label === 'ok' ? 'done' : e.label === 'some' ? 'hard' : 'stuck') + '" title="' + esc((e.flags.map(function (f) { return f.text; }).join('\n') || 'No question rushed') + (e.leaves ? '\n' + e.leftText : '')) + '">' + esc(e.name) + '</span>'; }
 function markTxt(t) { return t ? t.score + ' / ' + t.total + (t.attempt > 1 ? ' <span class="small" title="Retest. Earlier: ' + (t.earlier || []).join(', ') + '">(retest)</span>' : '') : '<span class="muted">not sat</span>'; }
+// Effort check of a CA assignment (done at home): who worked through it and who clicked through.
+function effortBlock(t) {
+  var e = t.effort;
+  if (!e || !e.known) return '';
+  var who = e.who.map(function (x) {
+    return '<li>' + (regOf(x.s) ? '<span class="muted small">' + esc(regOf(x.s)) + '</span> ' : '') + '<strong class="pick" data-id="' + esc(x.s.id) + '" style="text-decoration:underline dotted">' + esc(x.s.name) + '</strong> '
+      + effortChip(x.e) + ' <span class="small muted">mark ' + x.mark + ' · ' + x.e.flags.length + ' flag' + (x.e.flags.length === 1 ? '' : 's') + '</span><br><span class="small">'
+      + (x.e.leaves ? '<strong>' + esc(x.e.leftText.charAt(0).toUpperCase() + x.e.leftText.slice(1)) + '</strong>' + (x.e.flags.length ? ' · ' : '') : '')
+      + x.e.flags.map(function (f) { return esc(f.text); }).join(' · ') + '</span></li>';
+  });
+  var qs = e.top.slice(0, 10).map(function (q) { return '<li><strong>' + q.count + '</strong> student' + (q.count === 1 ? '' : 's') + ' · <span class="muted small">Q' + q.n + '</span><br>' + esc(q.text) + '</li>'; });
+  return '<h3 style="margin-top:14px">Effort check (done at home)</h3>'
+    + '<div class="tiles" style="margin:6px 0 10px">' + [[e.ok, 'worked through it'], [e.some, 'some rushing (1-2 questions)'], [e.rushed, 'clicked through (3 or more)'], [e.left, 'left the page at least once'], [t.takers - e.known, 'not known']]
+      .map(function (x) { return '<div class="tile"><div class="n">' + x[0] + '</div><div class="l">' + x[1] + '</div></div>'; }).join('') + '</div>'
+    + '<div class="cols"><div><h4 style="margin:4px 0">Who rushed or left the page</h4>' + (who.length ? '<ul class="plain">' + who.join('') + '</ul>' : '<div class="muted">Nobody rushed a question or left the page.</div>') + '</div>'
+    + '<div><h4 style="margin:4px 0">Questions rushed most often</h4>' + (qs.length ? '<ul class="plain">' + qs.join('') + '</ul>' : '<div class="muted">None.</div>') + '</div></div>'
+    + '<div class="sub" style="margin-top:6px">Help is allowed at home; the check is only that time was spent. A question is rushed when the student picked again sooner after a hint than it takes to read it (3 s, or a second for every 4 words of the hint), picked a wrong first answer faster than the question can be read, or finished a program faster than a beginner can type it (paste is blocked). Leaving the page counts each switch to another tab, window or app while the assignment is open (students are asked to stay on the page); it cannot see a phone or someone sitting beside them. Marks are not changed. "Not known": the event with the check did not reach the Sheet.</div>';
+}
 function renderTests() {
   var g = S.group, tests = g.tests || [];
   if (!tests.length) { $('view').innerHTML = '<div class="muted">This course has no class tests.</div>'; return; }
@@ -1381,7 +1454,8 @@ function renderTests() {
       + (q.length ? '<ul class="plain">' + q.join('') + '</ul>' : '<div class="muted">' + (t.known ? 'No wrong answers.' : t.takers ? 'Only the marks reached the Sheet, not which questions were wrong.' : 'No answers recorded yet.') + '</div>')
       + (t.known && t.known < t.takers ?'<div class="sub" style="margin-top:6px">Counted from ' + t.known + ' of the ' + t.takers + ' papers: for the rest only the mark reached the Sheet.</div>' : '')
       + '<div class="sub" style="margin-top:6px">Q numbers are the question order in the answer key; every student saw the questions shuffled.</div></div>'
-      + '<div><h3>Not sat yet <span class="muted small">' + t.absent.length + '</span></h3>' + (absent.length ? '<ul class="plain">' + absent.join('') + '</ul>' : '<div class="muted">Everyone in this group has sat it.</div>') + '</div></div></div>';
+      + '<div><h3>Not sat yet <span class="muted small">' + t.absent.length + '</span></h3>' + (absent.length ? '<ul class="plain">' + absent.join('') + '</ul>' : '<div class="muted">Everyone in this group has sat it.</div>') + '</div></div>'
+      + effortBlock(t) + '</div>';
   });
   // Marks of every student, every test, in register order.
   var cols = [['reg','Reg No'],['name','Student'],['cls','Class']];
@@ -1398,7 +1472,7 @@ function renderTests() {
   var rows = sortBy(shown().filter(function (s) { return !s.anon; }), S.tsort, key).map(function (s) {
     var sum = key(s, 'sum'), at = key(s, 'at');
     return '<tr class="pick" data-id="' + esc(s.id) + '"><td class="small">' + esc(regOf(s)) + '</td><td>' + nameCell(s, true) + '</td><td>' + esc(s.cls || '–') + '</td>'
-      + tests.map(function (t) { var x = s.tests[t.unit.id]; return '<td class="num">' + (x ? '<span class="st ' + (x.pct >= 0.5 ? 'done' : 'hard') + '">' + markTxt(x) + '</span>' : markTxt(null)) + '</td>'; }).join('')
+      + tests.map(function (t) { var x = s.tests[t.unit.id]; return '<td class="num">' + (x ? '<span class="st ' + (x.pct >= 0.5 ? 'done' : 'hard') + '">' + markTxt(x) + '</span>' + (x.effort ? '<br>' + effortChip(x.effort) : '') : markTxt(null)) + '</td>'; }).join('')
       + (tests.length > 1 ? '<td class="num">' + (sum >= 0 ? '<strong>' + sum + ' / ' + outOf + '</strong>' : '<span class="muted">–</span>') + '</td>' : '')
       + '<td class="small">' + (at ? esc(new Date(at).toLocaleString(undefined, { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' })) : '<span class="muted">–</span>') + '</td></tr>';
   }).join('');

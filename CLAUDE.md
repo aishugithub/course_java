@@ -393,3 +393,30 @@ these `.gs` files into Apps Script and deploys ONE new version:
   review (students saw every answer).
 - Goes live when Aishu pastes **Admin.gs** and **ClassDashboard.gs** (old ones show no mark for a part mark)
   and the site is pushed. Open the CA3A module (or single students) in the admin console on the day.
+
+## Assignment effort check (Aishu, 2026-12-21)
+
+- **Why:** assignments are done at home, so help is allowed, but a student must spend time on each question and
+  not click through the hints (wrong, hint, wrong, hint, right). Tests are proctored and get no effort check.
+- **Site:** `src/kit/effort.js` (rules, `summarize`, `forEvent`, `flagText`) and `AssignmentShell.jsx`. Per question
+  the device keeps `vms` (ms on the page, visible and focused), `ams` (ms away: other tab or window), `leaves`
+  (times the student left the page: another tab, window or app; blur + hidden of one move count once), `picks`
+  (seconds the question had been open at each pick), and `checks` / `runs` for a program written alone. At submit
+  the quiz_result event gets `effort: { v, label, act, away, leaves, lq: [[q no, times]], flags: [[q no, kind, secs]] }` (the per-question
+  times stay on the device: the event goes by GET). The challenge_stage_complete payload does not carry it.
+- **Flags:** `blind` = picked again under max(3 s, hint words / 4) after a hint; `guess` = wrong first pick under
+  max(3 s, question words / 5 + code lines); `fast` = a program (alone or guided) done in under 20 s or at more
+  than 5 characters a second (paste is blocked). Label: 0 flagged questions "Worked through it", 1-2 "Some
+  rushing", 3+ "Clicked through". **Marks are never changed by a flag**; the teacher decides.
+- **No forced wait after a wrong pick (Aishu decided):** a lock would only send students to ChatGPT before
+  their first pick (a cobra effect). Do not add one. Instead the question, options, hints and task cannot be
+  selected, copied or right-clicked (`fh-noselect`; textarea and input stay normal). A screenshot still works;
+  that is accepted.
+- **Leaving the page** is counted, not flagged as rushing: the start screen asks students to stay on the page and
+  says the teacher sees how often they left. It cannot see a phone, a second device or a helper beside them.
+  (The desktop app's preview pane never reports a page as hidden: test it by faking `visibilityState`/`hasFocus`.)
+- The student never sees the effort check; a teacher account's own try shows it on the result page.
+- **Dashboard:** `ClassDashboard.gs` `fhEffort_` (shared into the page), Class tests view: "Effort check (done at
+  home)" tiles, who rushed with each flag, questions rushed most often; a chip beside each mark; the student
+  panel; Export to Excel adds effort columns to the "Class tests" sheet. Tests: `node tools/test-assignment-effort.mjs`
+  (`... out.html` writes a preview page). Goes live when Aishu pastes **ClassDashboard.gs**.
