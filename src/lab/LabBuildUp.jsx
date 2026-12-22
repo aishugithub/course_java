@@ -21,6 +21,9 @@ function sendSolved(unitId, id, code) {
     .then((r) => ({ programSaved: (r && r.success && r.saved && r.saved[id]) || null }), () => null);
 }
 
+// idea.lessons (a list) or idea.lesson (one): the lessons that teach the idea in full.
+const lessonsOf = (idea) => idea.lessons || (idea.lesson ? [idea.lesson] : []);
+
 function IdeaCard({ n, count, idea }) {
   return (
     <div style={{ background: tint(T.blue, "0C"), border: `1px solid ${tint(T.blue, "40")}`, borderLeft: `4px solid ${T.blue}`, borderRadius: 10, padding: "14px 18px", marginTop: 26, maxWidth: 900 }}>
@@ -30,9 +33,11 @@ function IdeaCard({ n, count, idea }) {
       {idea.example && (
         <pre style={{ margin: "4px 0 0", fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.6, background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: "8px 12px", color: T.text, whiteSpace: "pre-wrap" }}>{idea.example}</pre>
       )}
-      {idea.lesson && (
+      {lessonsOf(idea).length > 0 && (
         <div style={{ marginTop: 10, fontSize: 14 }}>
-          📖 Full lesson: <a href={`#/unit/${idea.lesson.unitId}`} style={{ color: T.blue, fontWeight: 700 }}>{idea.lesson.label}</a>
+          📖 Full lesson{lessonsOf(idea).length > 1 ? "s" : ""}: {lessonsOf(idea).map((l, i) => (
+            <span key={l.unitId}>{i > 0 && " · "}<a href={`#/unit/${l.unitId}`} style={{ color: T.blue, fontWeight: 700 }}>{l.label}</a></span>
+          ))}
         </div>
       )}
     </div>

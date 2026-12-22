@@ -356,6 +356,6 @@ export default function Unit10_6(props) {
   return (
     <LessonShell {...props} unitId="Unit10_6" crumb="MODULE 10 › LESSON 10.6" title="Capstone: The Ticket Counter"
       sections={sections} quiz={quiz}
-      next={{ title: "Theory Corner — Polymorphism and Exceptions", text: "Overloading vs overriding, checked vs unchecked, throw vs throws: the exam answers, part by part." }} />
+      next={{ title: "Lesson 10.7 — The Object Class: Every Class's Parent", text: "Where Student@1b6d3586 comes from, and how toString, equals and hashCode make your objects print and compare properly." }} />
   );
 }

@@ -12,7 +12,8 @@
 //   BUILD_UP[unitId] = [{ idea: { title, text[], example, lesson? }, spec }]
 //   spec ids are b1, b2, ...: the program's id in the student's saved programs
 //   (unit LabExpN, beside the full program's p1, p2).
-//   idea.lesson: { unitId, label }: the lesson that teaches the idea in full.
+//   idea.lesson: { unitId, label }: the lesson that teaches the idea in full;
+//   idea.lessons: [{ unitId, label }, ...] when it takes more than one.
 //
 // Rotating standard line, by program within an experiment:
 //   b1 public class Main {  ·  b2 public static void main(...) {  ·  b3 a println line  ·  b4 a closing }
@@ -252,6 +253,108 @@ ${READ_LIST}
     }
 }`;
 
+// ─────────────────────────────────────────────────────────────────────────
+// Exp 4: Cricket Player: toString and equals (theory: Lesson 10.7)
+// ─────────────────────────────────────────────────────────────────────────
+const E4_TOSTRING = `class Player {
+    private String name;
+    private int runs;
+
+    Player(String name, int runs) {
+        this.name = name;
+        this.runs = runs;
+    }
+
+    @Override
+    public String toString() {
+        return name + ", Runs " + runs;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Player p = new Player("Arjun Kumar", 5420);
+        Player q = new Player("Vikram Rao", 7815);
+        System.out.println(p);
+        System.out.println("Player 2: " + q);
+    }
+}`;
+
+const E4_EQUALS = `class Player {
+    private String name;
+    private int runs;
+
+    Player(String name, int runs) {
+        this.name = name;
+        this.runs = runs;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        Player other = (Player) obj;
+        return runs == other.runs && name.equals(other.name);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Player p1 = new Player("Arjun", 5420);
+        Player p2 = new Player("Arjun", 5420);
+        Player p3 = new Player("Arjun", 100);
+        System.out.println("p1 == p2: " + (p1 == p2));
+        System.out.println("p1.equals(p2): " + p1.equals(p2));
+        System.out.println("p1.equals(p3): " + p1.equals(p3));
+        System.out.println("p1.equals(null): " + p1.equals(null));
+        System.out.println("p1.equals(a String): " + p1.equals("Arjun"));
+    }
+}`;
+
+const E4_HASH = `import java.util.HashSet;
+
+class Player {
+    private String name;
+    private int runs;
+
+    Player(String name, int runs) {
+        this.name = name;
+        this.runs = runs;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        Player other = (Player) obj;
+        return runs == other.runs && name.equals(other.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return name.hashCode() + runs;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Player p1 = new Player("Arjun", 5420);
+        Player p2 = new Player("Arjun", 5420);
+        System.out.println("Same hash code: " + (p1.hashCode() == p2.hashCode()));
+        HashSet<Player> squad = new HashSet<>();
+        squad.add(p1);
+        squad.add(p2);
+        System.out.println("Players in the squad: " + squad.size());
+        Object o = p1;
+        System.out.println("Class: " + o.getClass().getName());
+    }
+}`;
+
 export const BUILD_UP = {
   LabExp1: [
     {
@@ -267,6 +370,7 @@ export const BUILD_UP = {
           "BigDecimal v = new BigDecimal(\"0.75\");",
           "v.scale()             // 2",
           "v.movePointRight(2)   // 75, so 0.75 = 75/100"),
+        lessons: [{ unitId: "UnitTK_4", label: "Lesson TK.4 (BigDecimal and BigInteger)" }, { unitId: "UnitTK_3", label: "Lesson TK.3 (the Math class)" }],
       },
       spec: {
         id: "b1", kind: "type", title: "3.125 is 3125/1000",
@@ -333,6 +437,7 @@ export const BUILD_UP = {
           "} catch (NumberFormatException e) {",
           "    System.out.println(\"Invalid number\");",
           "}"),
+        lessons: [{ unitId: "UnitTK_2", label: "Lesson TK.2 (String methods)" }, { unitId: "UnitTK_1", label: "Lesson TK.1 (wrapper classes and parsing)" }],
       },
       spec: {
         id: "b3", kind: "type", title: "Ask again and again, until q",
@@ -379,6 +484,7 @@ export const BUILD_UP = {
           "-25 / 8             // -3",
           "-25 % 8             // -1",
           "Math.abs(-25 % 8)   // 1, so -25/8 = -3 1/8"),
+        lessons: [{ unitId: "UnitTK_3", label: "Lesson TK.3 (the Math class)" }, { unitId: "Unit5_1", label: "Lesson 5.1 (/ and %)" }],
       },
       spec: {
         id: "b4", kind: "type", title: "Top-heavy? Make it a mixed fraction",
@@ -412,6 +518,7 @@ export const BUILD_UP = {
           "capacity 3: push 10, 20, 30, 40",
           "top: -1, then 0, 1, 2",
           "40: Stack Overflow, top stays 2"),
+        lesson: { unitId: "Unit7_1", label: "Lesson 7.1 (arrays)" },
       },
       spec: {
         id: "b1", kind: "type", title: "Push until it overflows",
@@ -522,6 +629,7 @@ export const BUILD_UP = {
           "ArrayList<Integer> list = new ArrayList<>();",
           "list.add(45);         // [45]",
           "int x = list.get(0);  // 45"),
+        lessons: [{ unitId: "UnitTK_5", label: "Lesson TK.5 (ArrayList)" }, { unitId: "UnitTK_1", label: "Lesson TK.1 (wrapper classes)" }],
       },
       spec: {
         id: "b1", kind: "type", title: "A list that grows",
@@ -559,6 +667,7 @@ export const BUILD_UP = {
           "pass 1: [12, 45, 9, 78]",
           "pass 2: [12, 9, 45, 78]",
           "pass 3: [9, 12, 45, 78]"),
+        lessons: [{ unitId: "Unit7_3", label: "Lesson 7.3 (bubble sort)" }, { unitId: "UnitTK_5", label: "Lesson TK.5 (ArrayList)" }],
       },
       spec: {
         id: "b2", kind: "type", title: "Bubble sort, pass by pass",
@@ -597,6 +706,7 @@ export const BUILD_UP = {
           "for (int x : list) {",
           "    sum = sum + x;",
           "}"),
+        lessons: [{ unitId: "Unit7_2", label: "Lesson 7.2 (sum, average, largest)" }, { unitId: "UnitTK_3", label: "Lesson TK.3 (the Math class)" }],
       },
       spec: {
         id: "b3", kind: "type", title: "Largest, smallest, total, average",
@@ -618,6 +728,95 @@ export const BUILD_UP = {
           "int max = list.get(0);  starts at the first element.",
           "for (int x : list) {  visits each element;  sum = sum + x;  adds it.",
           "double avg = (double) sum / list.size();  then  System.out.println(\"Maximum: \" + max);",
+        ],
+      },
+    },
+  ],
+  LabExp4: [
+    {
+      idea: {
+        title: "toString: an object that prints itself",
+        text: [
+          "Every class extends Object, even without the word extends, and Object's toString() prints the class name and a hash code: Player@1b6d3586.",
+          "Override it with public String toString() and return the fields in words. println(p) and \"text\" + p both call it for you.",
+          "Put @Override above it: if the header is wrong, the compiler tells you.",
+        ],
+        example: lines(
+          "System.out.println(p);   // without toString: Player@1b6d3586",
+          "System.out.println(p);   // with it: Arjun Kumar, Runs 5420"),
+        lesson: { unitId: "Unit10_7", label: "Lesson 10.7 (the Object class)" },
+      },
+      spec: {
+        id: "b1", kind: "type", title: "A player that prints in words",
+        task: <><Q>make a Player print as its name and runs, <code>Arjun Kumar, Runs 5420</code>, instead of <code>Player@1b6d3586</code>, both on its own and inside a longer line of text.</Q></>,
+        show: E4_TOSTRING, typeLines: [10, 11, 12, 16, 20], solution: E4_TOSTRING,
+        tests: [{ expect: lines("Arjun Kumar, Runs 5420", "Player 2: Vikram Rao, Runs 7815") }],
+        requires: [
+          need(/public\s+String\s+toString\s*\(\s*\)/, "The header must be public String toString(), exactly as in Object."),
+          need(/return\s+name\s*\+/, "Build the text from the fields: return name + \", Runs \" + runs;"),
+        ],
+        hints: [
+          "Line 16 is the class line: public class Main {",
+          "@Override  then  public String toString() {",
+          "return name + \", Runs \" + runs;  and  System.out.println(p);  calls it for you.",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "equals(Object): same data, equal players",
+        text: [
+          "p1 == p2 asks: the very same object? Two players made with the same data are two objects, so it is false. Object's own equals() does the same as ==.",
+          "Override public boolean equals(Object obj) in four steps: the same object gives true; null or another class gives false; otherwise cast obj back to a Player and compare every field.",
+          "Numbers are compared with ==, Strings with equals(). The parameter must be Object: equals(Player other) would be an overload, not an override.",
+        ],
+        example: lines(
+          "if (this == obj) return true;",
+          "if (obj == null || getClass() != obj.getClass()) return false;",
+          "Player other = (Player) obj;",
+          "return runs == other.runs && name.equals(other.name);"),
+        lesson: { unitId: "Unit10_7", label: "Lesson 10.7 (the Object class)" },
+      },
+      spec: {
+        id: "b2", kind: "type", title: "Equal when the data is equal",
+        task: <><Q>make two players with the same name and runs count as equal with <code>equals</code>, while <code>==</code> still tells the two objects apart; a player with other runs, <code>null</code> and a String must not be equal to p1.</Q></>,
+        show: E4_EQUALS, typeLines: [11, 15, 18, 19, 24], solution: E4_EQUALS,
+        tests: [{ expect: lines("p1 == p2: false", "p1.equals(p2): true", "p1.equals(p3): false", "p1.equals(null): false", "p1.equals(a String): false") }],
+        requires: [
+          need(/public\s+boolean\s+equals\s*\(\s*Object\s+\w+\s*\)/, "equals must take an Object: public boolean equals(Object obj)."),
+          need(/\(\s*Player\s*\)\s*obj/, "Cast obj back to a Player: Player other = (Player) obj;"),
+        ],
+        hints: [
+          "Line 24 is the main method line: public static void main(String[] args) {",
+          "public boolean equals(Object obj) {  and  if (obj == null || getClass() != obj.getClass()) {",
+          "Player other = (Player) obj;  then  return runs == other.runs && name.equals(other.name);",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "hashCode: equal players, equal hash codes",
+        text: [
+          "HashSet and HashMap first look up an object by its hashCode(), and only then ask equals(). Object's hashCode() gives two equal players two different numbers, so a set would keep both.",
+          "The rule: if a.equals(b) is true, a.hashCode() == b.hashCode() must be true. Build hashCode from the same fields equals compares: add up the String's hash code and the numbers.",
+          "getClass().getName() tells you what an object really is, even through an Object variable.",
+        ],
+        example: lines(
+          "public int hashCode() {",
+          "    return name.hashCode() + runs;",
+          "}"),
+        lesson: { unitId: "Unit10_7", label: "Lesson 10.7 (the Object class)" },
+      },
+      spec: {
+        id: "b3", kind: "type", title: "One player in the squad, not two",
+        task: <><Q>give two equal players the same hash code, so a HashSet squad keeps only one of them, and print the class of a player kept in an Object variable.</Q></>,
+        show: E4_HASH, typeLines: [22, 23, 32, 35], solution: E4_HASH,
+        tests: [{ expect: lines("Same hash code: true", "Players in the squad: 1", "Class: Player") }],
+        requires: [need(/public\s+int\s+hashCode\s*\(\s*\)/, "Override public int hashCode().")],
+        hints: [
+          "public int hashCode() {  then  return name.hashCode() + runs;",
+          "HashSet<Player> squad = new HashSet<>();",
+          "Line 35 prints the size: System.out.println(\"Players in the squad: \" + squad.size());",
         ],
       },
     },

@@ -246,9 +246,7 @@ public class IntegerListDemo {
     }
 }`],
 
-  LabExp4: [String.raw`import java.util.Objects;
-
-class CricketPlayer {
+  LabExp4: [String.raw`class CricketPlayer {
     // Step 1: five private fields
     private String name;
     private int age; //@ Step 1: a private int called age
@@ -290,10 +288,10 @@ class CricketPlayer {
                 && teamName.equals(other.teamName);
     }
 
-    // Step 6: equal players must give equal hash codes
+    // Step 6: equal players must give equal hash codes (add up the fields equals compares)
     @Override
     public int hashCode() {
-        return Objects.hash(name, age, totalRuns, totalBoundaries, teamName); //@ Step 6: return Objects.hash of the five fields
+        return name.hashCode() + age + totalRuns + totalBoundaries + teamName.hashCode(); //@ Step 6: return the hash codes of name and teamName plus the three numbers, added up
     }
 } //@ close the class CricketPlayer
 
