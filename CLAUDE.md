@@ -2,6 +2,22 @@
 
 These rules apply to every lesson in Modules 1–7 and to every new one.
 
+## Before Foothold goes out to the world: clean-up (Aishu, 2026-12-22)
+
+For now this file stays in GitHub on purpose: only Aishu and her students use Foothold, and GitHub is the backup
+if the laptop is lost. **When Aishu says Foothold is going out to the world (other colleges, other teachers, the
+public), stop and do this check with her first; remind her of it if she forgets:**
+
+- Take CLAUDE.md out of git (`git rm --cached CLAUDE.md`, add it to `.gitignore`); the file stays on disk. Keep
+  a private backup first (Google Drive or a private repository). Do the same for other private notes that are
+  tracked (look through `docs/`, e.g. `LAB_STATUS.md`, `LAB_ALGORITHM_CHANGES.md`); `HANDOFF.md` is already ignored.
+- Old copies stay readable in the git history. Ask Aishu whether to leave them (the code holds the same facts) or
+  rewrite the history (force push; breaks every worktree branch and clone): her call.
+- What this file gives away in plain words: the proctoring rules and the secret grace (CA3 tests), the effort-check
+  thresholds, the teacher-account design, test and assignment structure, Aishu's decisions.
+- After that, cloud sessions (claude.ai/code) no longer see these rules: work on this computer, or give the brief
+  the rules it needs.
+
 ## TYPE IT exercises: half-filled, never a blank editor
 
 Students type slowly, and an empty editor is daunting. A TYPE IT exercise
@@ -498,7 +514,7 @@ together. The lab covers syllabus Units I-V; the modules so far stop partway thr
     taught that line.
 - **Theory goes into modules, open to everyone; the small programs stay in the lab page.**
 - **Do not add to Modules 2-6** (classes have moved past them). New theory goes after syllabus Unit I (after Module 7):
-  - **Toolbox bridge module** (own module, like Thinking I, placed after Module 7 and before Module 8; it is Java's
+  - **Toolkit bridge module** (own module, like Thinking I, placed after Module 7 and before Module 8; it is Java's
     ready-made classes, not problem solving, so not inside Thinking I): wrapper classes and autoboxing (why:
     collections hold objects, `Integer.parseInt` / `Double.parseDouble`, `MIN_VALUE`/`MAX_VALUE`, null), String
     methods (`length`, `charAt`, `equals`/`equalsIgnoreCase`, `trim`, `indexOf`, `substring`, `String.format`),
@@ -532,7 +548,7 @@ together. The lab covers syllabus Units I-V; the modules so far stop partway thr
      from top to bottom. (No new theory; the full program adds the class and the menu.)
    - **Exp 3** (3): ArrayList<Integer> basics and why not `int` (wrapper classes, autoboxing); bubble sort with
      `get`/`set`; max, min, sum and average with for-each and a `(double)` cast.
-2. Toolbox module, Lesson 10.7 (Object class), Exp 4 small programs; then the Exp 1-3 idea cards link to the lessons.
+2. Toolkit module, Lesson 10.7 (Object class), Exp 4 small programs; then the Exp 1-3 idea cards link to the lessons.
 3. Module 11 + Exp 5, 7. 4. Module 12 + Exp 6, 8. 5. Module 13 + Exp 9, 10.
 
 **Checks:** extend `labSelfTest` to the small programs (each solution passes, each starter fails), `labRenderCheck`
