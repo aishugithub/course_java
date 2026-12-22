@@ -65,7 +65,8 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
 | 8 | 8.1 [2,3,6,11,15] · 8.2 [2,5,6,11] · 8.3 [5,6,7,11,17] · 8.4 [2,5,10,11,22] · 8.5 [2,6,11,13] · 8.6 [2,7,14,15,19,38] |
 | 9 | 9.1 [9,13,16,18] · 9.2 [16,17,23,29] · 9.3 [3,7,13,22] · 9.4 [1,2,12,15] · 9.5 [2,5,6,17] · 9.6 [5,12,23,32,50,55] |
 | CT I | CT1.1 [1,5,6,7,10] · CT1.2 [2,7,8,9,10] · CT1.3 [4,5,6,8] · CT1.4 [6,7,14,16,18] |
-| 10 | 10.1 [1,2,6,7] · 10.2 [6,10,13,24] · 10.3 [9,17,23,25] · 10.4 [5,8,10,14] · 10.5 [1,10,12,19,25] · 10.6 [19,46,51,60,66] |
+| 10 | 10.1 [1,2,6,7] · 10.2 [6,10,13,24] · 10.3 [9,17,23,25] · 10.4 [5,8,10,14] · 10.5 [1,10,12,19,25] · 10.6 [19,46,51,60,66] · 10.7 [12,16,20,23,24,29,37] |
+| Toolkit | TK.1 [1,6,7,11,12] · TK.2 [2,4,6,7,8] · TK.3 [5,6,7,11,12] · TK.4 [6,9,13,17,18] · TK.5 [3,5,6,10,14] · TK.6 [6,12,16,20,21,23,28] |
 
 ## ▶ Run is a plain Java run; only ✓ Check uses the test input (Aishu, 2026-12-21)
 
@@ -552,7 +553,17 @@ together. The lab covers syllabus Units I-V; the modules so far stop partway thr
      from top to bottom. (No new theory; the full program adds the class and the menu.)
    - **Exp 3** (3): ArrayList<Integer> basics and why not `int` (wrapper classes, autoboxing); bubble sort with
      `get`/`set`; max, min, sum and average with for-each and a `(double)` cast.
-2. Toolkit module, Lesson 10.7 (Object class), Exp 4 small programs; then the Exp 1-3 idea cards link to the lessons.
+2. **Built 2026-12-22** (see `docs/LAB_STATUS.md`, "Build it up"):
+   - **Toolkit** module `TK` (label TOOLKIT, after Module 7 in `config/course.config.js`, open to everyone), lessons
+     `src/lessons/UnitTK_1.jsx`...`UnitTK_6.jsx` (chips TK.1...TK.6): wrappers and autoboxing, String methods, the Math
+     class, BigDecimal and BigInteger, ArrayList, capstone "The Stationery Shop Bill" (reads "pen 2 12.50" lines until done).
+   - **Lesson 10.7** `src/lessons/Unit10_7.jsx` "The Object Class: Every Class's Parent" (toString, equals(Object) traced,
+     casting back, getClass, hashCode with a HashSet picture); 10.6 now leads to it.
+   - **Exp 4 Build it up** (3): toString, equals(Object), hashCode + HashSet + getClass. The model program's `hashCode` is
+     now `name.hashCode() + age + totalRuns + totalBoundaries + teamName.hashCode()` (no `Objects.hash`, no import);
+     step 6 wording changed in experiments.js and `docs/LAB_ALGORITHM_CHANGES.md`. Starters and LabSolutions.gs rebuilt.
+   - Idea cards take `lessons: [{ unitId, label }, ...]` (or one `lesson`); Exp 1-4 cards link to the Toolkit, 10.7 and
+     the older lessons (5.1, 7.1-7.3, CT 1.2).
 3. Module 11 + Exp 5, 7. 4. Module 12 + Exp 6, 8. 5. Module 13 + Exp 9, 10.
 
 **Checks:** extend `labSelfTest` to the small programs (each solution passes, each starter fails), `labRenderCheck`

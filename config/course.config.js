@@ -255,6 +255,30 @@ const COURSE_CONFIG = {
           blurb: "\"Describe arrays and their types\", 1-D vs 2-D, C arrays vs Java arrays: exam answers, part by part." },
       ],
     },
+    // The Toolkit (2026-12-22): Java's ready-made classes the lab needs (wrappers,
+    // String, Math, BigDecimal/BigInteger, ArrayList), between syllabus Unit I and II.
+    // Open to everyone. The lab's Build it up idea cards link here.
+    {
+      moduleId:    "TK",
+      label:       "TOOLKIT",
+      moduleTitle: "Toolkit: Java's Ready-Made Classes",
+      icon:        "",
+      blurb: "You don't build everything yourself. Java ships with a toolbox: boxes for numbers, tools for text and maths, exact money, and a list that grows. Learn the tools the lab programs use.",
+      units: [
+        { unitId: "UnitTK_1", title: "An int in a Box: Wrapper Classes",
+          blurb: "ArrayList<int> won't compile. Meet Integer and Double, watch Java box and unbox for you, and turn \"85\" into 85." },
+        { unitId: "UnitTK_2", title: "Strings Have Tools: String Methods",
+          blurb: "length, charAt, equals, indexOf, substring: pull an email apart, and find out why == said two equal names differ." },
+        { unitId: "UnitTK_3", title: "Ready-Made Maths: The Math Class",
+          blurb: "2 ^ 3 is 1, not 8. pow, sqrt, abs, max and round, and why Math.round(-2.5) is -2." },
+        { unitId: "UnitTK_4", title: "Exact Numbers: BigDecimal and BigInteger",
+          blurb: "0.1 + 0.2 is 0.30000000000000004. Money that adds up to the paisa, and 25! without overflow." },
+        { unitId: "UnitTK_5", title: "A Row That Grows: ArrayList",
+          blurb: "An array is full at 5. An ArrayList just grows: add, get, set, remove, and the remove(1) trap." },
+        { unitId: "UnitTK_6", title: "Capstone: The Stationery Shop Bill",
+          blurb: "Type \"pen 2 12.50\" and the program reads the text, prices it exactly and adds up the bill. Every tool in one program." },
+      ],
+    },
     // The Unit I retest (2026-12-21): for students who want to improve their CA3
     // Component 1 mark. `retestOf`: on the class dashboard its mark, scaled to the
     // total of those tests, replaces their sum when it is higher.
@@ -347,6 +371,8 @@ const COURSE_CONFIG = {
           blurb: "A withdrawal bigger than the balance isn't a Java error until you make it one. Watch it rise up the call stack." },
         { unitId: "Unit10_6", title: "Capstone: The Ticket Counter",
           blurb: "Tickets that price themselves, a book() for one or for a group, and a SoldOutException. Try to overbook the hall." },
+        { unitId: "Unit10_7", title: "The Object Class: Every Class's Parent",
+          blurb: "Print a Student and get Student@1b6d3586. Meet Object, then override toString, equals and hashCode so two equal players really are equal." },
         { unitId: "Unit10_T", title: "Theory Corner",
           blurb: "Overloading vs overriding, checked vs unchecked, throw vs throws, final vs finally: exam answers, part by part." },
       ],

@@ -48,6 +48,14 @@ Design: CLAUDE.md, "Lab "Build it up" and the theory behind the lab" (approved b
   plain), labRenderCheck (all ten, Build it up editors counted), editorCheck 0 problems (469 programs),
   selfTest/renderCheck UnitCT1_2 clean.
 
+## Build it up (phase 2, built 2026-12-22)
+
+- **Exp 4** small programs (3): b1 toString [10,11,12,16,20], b2 equals(Object) [11,15,18,19,24],
+  b3 hashCode + HashSet + getClass [22,23,32,35]. The full program's hints name them.
+- Exp 4 model program: `hashCode` adds up the fields (`Objects.hash` and its import removed); typed lines now
+  LabExp4 [4,7,11,13,15,21,24,27,28,31,32,35,36,39,46,48,59,60]. Starters and LabSolutions.gs rebuilt (Aishu re-pastes it).
+- Idea cards: `lessons: [...]` (or `lesson`) link to the Toolkit lessons (TK.1-TK.5), Lesson 10.7, and 5.1, 7.1-7.3, CT 1.2.
+
 ## On the site, switched off: Experiments 3–10
 
 Moved back from `src/lab/later/` on 2026-12-13, unchanged since the 2026-12-11 build that
