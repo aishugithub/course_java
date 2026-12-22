@@ -540,7 +540,11 @@ together. The lab covers syllabus Units I-V; the modules so far stop partway thr
   the admin console.
 
 **Phases (each in its own fresh session):**
-1. The Build it up tab, the Code it lock, guests see the lab, the CT1.2 recursive view, and the small programs for
+1. **Built 2026-12-22** (see `docs/LAB_STATUS.md`, "Build it up"): content `src/lab/buildUpPrograms.jsx`, page
+   `src/lab/LabBuildUp.jsx` (never `buildUp.jsx` beside `BuildUp.jsx`: Windows ignores case), lock and tab in
+   `LabPage.jsx`, `PasteGuard` in `LabCode.jsx`, `guestsOpen` (config + `visibility.js`), CT1.2 `RecursiveGcd`,
+   events `lab_build_pass` / `lab_build_attempt` in `LabDashboard.gs` (Aishu pastes it). Exp 1-3 model programs
+   unchanged. The Build it up tab, the Code it lock, guests see the lab, the CT1.2 recursive view, and the small programs for
    - **Exp 1** (4): double vs BigDecimal, `scale`, `movePointRight`, 3.125 = 3125/1000; GCD the recursive way and
      reduce to 25/8; keep asking until q (`next`, `equalsIgnoreCase`, NumberFormatException for "abc");
      mixed fraction with negative numbers (`/`, `%`, `Math.abs`).
