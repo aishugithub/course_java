@@ -56,6 +56,20 @@ Design: CLAUDE.md, "Lab "Build it up" and the theory behind the lab" (approved b
   LabExp4 [4,7,11,13,15,21,24,27,28,31,32,35,36,39,46,48,59,60]. Starters and LabSolutions.gs rebuilt (Aishu re-pastes it).
 - Idea cards: `lessons: [...]` (or `lesson`) link to the Toolkit lessons (TK.1-TK.5), Lesson 10.7, and 5.1, 7.1-7.3, CT 1.2.
 
+## Build it up (phase 3, built 2026-12-22)
+
+- **Exp 5** small programs (3): b1 extends Thread + start() + join(), thread named Printer [1,2,9,13,14];
+  b2 implements Runnable + new Thread(job) [1,10,12,13]; b3 Up (Thread) and Down (Runnable) together, join both
+  [19,20,22,24,25] (checked in any order: each count in its own order, last line last).
+- **Exp 7** small programs (3): b1 the race (read, Thread.yield(), write; any count 1000-2000 passes) [5,6,7,25,35];
+  b2 synchronized increment(), exactly 2000 [4,26,31,33,35]; b3 abstract Counter + CountTask implements Runnable +
+  runTwoThreads [3,12,28,30,39].
+- Exp 7 model program: the lambda is now the named class `CountTask implements Runnable` (steps 4 and 5 split, 6 steps);
+  typed lines LabExp7 [4,10,11,12,18,26,33,35,43,44,45,46,47,48,49,50,55,57]. Starters and LabSolutions.gs rebuilt
+  (Aishu re-pastes LabSolutions.gs). Exp 5 and 7 hints name the small programs.
+- Idea cards link to Lessons 11.1-11.4 and 9.4 (Module 11, built in the same phase).
+- `CodeExercise` spec `expectNote: { sample, note?, label? }` shows a sample output when the check accepts any thread order.
+
 ## On the site, switched off: Experiments 3–10
 
 Moved back from `src/lab/later/` on 2026-12-13, unchanged since the 2026-12-11 build that
@@ -78,11 +92,20 @@ ASCII, starters in sync, site builds without solutions in it.
 
 ## CheerpJ findings (from the feasibility check)
 
-- **Threads:** `start()` leaves `isAlive()` false until the thread is scheduled, so `join()`
-  returns at once. `src/lab/labRun.js` rewrites `x.join();` into a helper that sleeps
-  1 ms until the thread is TERMINATED.
-  - Proper fix: in the engine (`engine/FhGuard.java`), which needs JDK 17 to rebuild. Module 11 (threads) needs it too.
-  - Unjoined threads still print after main ends; their output is lost.
+- **Threads (checked again 2026-12-22, fixed for every program by `src/kit/threadFix.js`, applied in `javaRunner.js`):**
+  - `start()` leaves `isAlive()` false and `join()` returns at once: `x.join();` becomes `FhThreads.join(x);` and
+    `x.isAlive()` becomes `FhThreads.alive(x)` (both read `getState()`, right for NEW, RUNNABLE, TERMINATED).
+  - Threads still running when main returns: main's body is wrapped (on its own lines) in `try { ... } finally
+    { FhThreads.end(); }`, which sleeps until `Thread.activeCount()` is back to its start value, so their output
+    appears after main's, as in real Java. A deadlock runs out of time ("ran too long").
+  - The main thread is called `Thread-0`: `FhThreads.begin()` names it `main`. Default thread names count on across
+    runs (Thread-6): lessons name their threads.
+  - No pre-emption: a plain `count++` race never loses updates; `Thread.yield()` between read and write does (lessons
+    and Exp 7 say so). `getState()` shows BLOCKED and TIMED_WAITING as RUNNABLE. `Thread.getAllStackTraces()`
+    and `ThreadGroup.enumerate()` fail; `activeCount()`, `sleep`, `synchronized`, `ReentrantLock`, `tryLock`, inner
+    and anonymous classes work. `sleep(1)` takes ~20 ms, so the helper's waits call `FhGuard.tick()` 1024 times.
+  - The lab's own join rewrite (labRun.js `FhLab`) is gone. The engine-side fix (`engine/FhGuard.java`) still
+    needs a JDK 17 rebuild (only Java 8 on Aishu's PC, 2026-12-22).
 - **Files:** `user.dir` is `/files/` (IndexedDB), so files persist between runs and reloads.
 - **Swing:** needs `cheerpjCreateDisplay` (`src/lab/labGui.js`). CheerpJ draws a
   "Community Edition, personal and non-business use only" banner under windows:

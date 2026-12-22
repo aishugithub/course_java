@@ -355,6 +355,196 @@ public class Main {
     }
 }`;
 
+// ─────────────────────────────────────────────────────────────────────────
+// Exp 5: Two Threads (theory: Lessons 11.1-11.3)
+// Thread output order is up to the scheduler: checks look at each thread's own lines.
+// ─────────────────────────────────────────────────────────────────────────
+const outLines = (out) => out.replace(/\r/g, "").split("\n").map((x) => x.trimEnd()).filter(Boolean);
+
+const E5_THREAD = `class Printer extends Thread {
+    public void run() {
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("Thread class: " + i + " on " + Thread.currentThread().getName());
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+        Printer p = new Printer();
+        p.setName("Printer");
+        p.start();
+        p.join();
+        System.out.println("Back in " + Thread.currentThread().getName());
+    }
+}`;
+
+const E5_RUNNABLE = `class Countdown implements Runnable {
+    public void run() {
+        for (int i = 3; i >= 1; i--) {
+            System.out.println("Runnable class: " + i);
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+        Countdown job = new Countdown();
+        Thread t = new Thread(job);
+        t.start();
+        t.join();
+        System.out.println("Countdown done");
+    }
+}`;
+
+const E5_BOTH = `class Up extends Thread {
+    public void run() {
+        for (int i = 1; i <= 5; i++) {
+            System.out.println("Up: " + i);
+        }
+    }
+}
+
+class Down implements Runnable {
+    public void run() {
+        for (int i = 5; i >= 1; i--) {
+            System.out.println("Down: " + i);
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+        Thread t1 = new Up();
+        Thread t2 = new Thread(new Down());
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
+        System.out.println("Both threads have finished.");
+    }
+}`;
+
+// Up: 1..5 in order, Down: 5..1 in order, mixed in any way, and the last line after both.
+const bothCheck = (out) => {
+  const l = outLines(out);
+  const up = l.filter((x) => x.startsWith("Up: ")), down = l.filter((x) => x.startsWith("Down: "));
+  if (!up.length && !down.length) return "No numbers came out. Did you start both threads with start()?";
+  if (up.length !== 5 || up.some((x, i) => x !== `Up: ${i + 1}`)) return "The Up lines should count 1 to 5, in order.";
+  if (down.length !== 5 || down.some((x, i) => x !== `Down: ${5 - i}`)) return "The Down lines should count 5 down to 1, in order. Is t2 started?";
+  if (l[l.length - 1] !== "Both threads have finished.") return "The last line should be Both threads have finished. Does main join() both threads before printing it?";
+  if (l.length !== 11) return `Expected 11 lines in all, got ${l.length}.`;
+  return null;
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// Exp 7: Thread Synchronisation (theory: Lessons 11.2, 11.4)
+// ─────────────────────────────────────────────────────────────────────────
+const E7_ADDER = `class Adder extends Thread {
+    Counter c;
+
+    Adder(Counter c) {
+        this.c = c;
+    }
+
+    public void run() {
+        for (int i = 0; i < 1000; i++) {
+            c.increment();
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+        Counter c = new Counter();
+        Adder a1 = new Adder(c);
+        Adder a2 = new Adder(c);
+        a1.start();
+        a2.start();
+        a1.join();
+        a2.join();
+        System.out.println("Expected: 2000");
+        System.out.println("Got: " + c.count);
+    }
+}`;
+
+const E7_RACE = `class Counter {
+    int count = 0;
+
+    void increment() {
+        int temp = count;
+        Thread.yield();
+        count = temp + 1;
+    }
+}
+
+` + E7_ADDER;
+
+const E7_SYNC = `class Counter {
+    int count = 0;
+
+    synchronized void increment() {
+        int temp = count;
+        Thread.yield();
+        count = temp + 1;
+    }
+}
+
+` + E7_ADDER;
+
+const E7_TASK = `abstract class Counter {
+    int count = 0;
+    abstract void increment();
+}
+
+class SafeCounter extends Counter {
+    synchronized void increment() {
+        count = count + 1;
+    }
+}
+
+class CountTask implements Runnable {
+    Counter counter;
+
+    CountTask(Counter counter) {
+        this.counter = counter;
+    }
+
+    public void run() {
+        for (int i = 0; i < 1000; i++) {
+            counter.increment();
+        }
+    }
+}
+
+public class Main {
+    static int runTwoThreads(Counter counter) throws InterruptedException {
+        CountTask task = new CountTask(counter);
+        Thread t1 = new Thread(task);
+        Thread t2 = new Thread(task);
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
+        return counter.count;
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        System.out.println("Final count: " + runTwoThreads(new SafeCounter()));
+    }
+}`;
+
+// The unsafe count changes from run to run: any count from 1000 to 2000 passes.
+const raceCheck = (out) => {
+  const l = outLines(out);
+  if (l[0] !== "Expected: 2000") return "Line 1 should be Expected: 2000";
+  const m = (l[1] || "").match(/^Got: (\d+)$/);
+  if (!m) return "Line 2 should be Got: and the count.";
+  if (+m[1] > 2000) return "Two threads of 1000 increments cannot give more than 2000.";
+  if (+m[1] < 1000) return `Got ${m[1]}. Did both threads run 1000 times, and did main join() both before printing?`;
+  return null;
+};
+
 export const BUILD_UP = {
   LabExp1: [
     {
@@ -817,6 +1007,179 @@ export const BUILD_UP = {
           "public int hashCode() {  then  return name.hashCode() + runs;",
           "HashSet<Player> squad = new HashSet<>();",
           "Line 35 prints the size: System.out.println(\"Players in the squad: \" + squad.size());",
+        ],
+      },
+    },
+  ],
+
+  LabExp5: [
+    {
+      idea: {
+        title: "Way 1: extend Thread, override run(), call start()",
+        text: [
+          "A thread is a second path through your program that runs alongside main. Way 1: write a class that extends Thread and put the thread's work in public void run().",
+          "start() makes the new thread, and the new thread calls run(). If you call run() yourself, it is an ordinary method call: it runs on main, and no new thread is made.",
+          "join() makes main wait until that thread has finished. Thread.currentThread().getName() tells you which thread is running a line.",
+        ],
+        example: lines(
+          "Printer p = new Printer();",
+          "p.start();   // new thread: run() prints \"on Printer\"",
+          "p.run();     // no new thread: run() prints \"on main\""),
+        lesson: { unitId: "Unit11_1", label: "Lesson 11.1 (threads and the Thread class)" },
+      },
+      spec: {
+        id: "b1", kind: "type", title: "A thread of your own",
+        task: <><Q>make a Printer thread that prints three numbered lines from its own thread (named Printer), while main waits for it and then says it is back in main. The thread's name in each line proves the lines did not run on main.</Q></>,
+        show: E5_THREAD, typeLines: [1, 2, 9, 13, 14], solution: E5_THREAD,
+        tests: [{ expect: lines("Thread class: 1 on Printer", "Thread class: 2 on Printer", "Thread class: 3 on Printer", "Back in main") }],
+        requires: [need(/extends\s+Thread\b/, "Printer extends Thread."), need(/\.start\s*\(\s*\)/, "Start the thread with start().")],
+        forbids: [need(/\bp\s*\.\s*run\s*\(\s*\)/, "Call p.start(), not p.run(): run() would not make a new thread.")],
+        hints: [
+          "Line 9 is the class line: public class Main {",
+          "class Printer extends Thread {  then  public void run() {",
+          "p.start();  makes the thread; p.join();  waits for it.",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "Way 2: implement Runnable and hand it to a Thread",
+        text: [
+          "Way 2: write a class that implements Runnable. It only has the job, public void run(); it is not a thread itself.",
+          "To run the job, give it to a Thread: new Thread(job). Then start() and join() as before.",
+          "Why have two ways? A class can extend only one parent. A class that implements Runnable is still free to extend another class.",
+        ],
+        example: lines(
+          "Countdown job = new Countdown();   // the job",
+          "Thread t = new Thread(job);        // the worker that runs it",
+          "t.start();"),
+        lesson: { unitId: "Unit11_2", label: "Lesson 11.2 (Runnable, join and sleep)" },
+      },
+      spec: {
+        id: "b2", kind: "type", title: "A job for a thread",
+        task: <><Q>count down 3, 2, 1 in a thread made from a Runnable job, and print <code>Countdown done</code> only after the thread has finished.</Q></>,
+        show: E5_RUNNABLE, typeLines: [1, 10, 12, 13], solution: E5_RUNNABLE,
+        tests: [{ expect: lines("Runnable class: 3", "Runnable class: 2", "Runnable class: 1", "Countdown done") }],
+        requires: [need(/implements\s+Runnable\b/, "Countdown implements Runnable."), need(/new\s+Thread\s*\(\s*job\s*\)/, "Give the job to a Thread: new Thread(job).")],
+        forbids: [need(/\bjob\s*\.\s*run\s*\(\s*\)/, "Start the Thread with t.start(); job.run() would run on main.")],
+        hints: [
+          "Line 10 is the main method line: public static void main(String[] args) throws InterruptedException {",
+          "class Countdown implements Runnable {",
+          "Thread t = new Thread(job);  then  t.start();",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "Two threads at once, and who goes first",
+        text: [
+          "Start two threads and they run at the same time. Which one prints first, and whether their lines mix, is up to the scheduler, and it can change from run to run.",
+          "What stays fixed: each thread's own lines come in its own order (Up counts up, Down counts down).",
+          "Start both threads first, then join() both. Only then is main sure that both have finished.",
+        ],
+        example: lines(
+          "t1.start(); t2.start();   // both running now",
+          "t1.join();  t2.join();    // main waits for both",
+          "System.out.println(\"Both threads have finished.\");"),
+        lessons: [{ unitId: "Unit11_2", label: "Lesson 11.2 (join)" }, { unitId: "Unit11_3", label: "Lesson 11.3 (the thread life cycle)" }],
+      },
+      spec: {
+        id: "b3", kind: "type", title: "Up and Down together",
+        task: <><Q>run a Thread subclass that counts up 1 to 5 and a Runnable that counts down 5 to 1 at the same time, and print <code>Both threads have finished.</code> as the very last line.</Q></>,
+        show: E5_BOTH, typeLines: [19, 20, 22, 24, 25], solution: E5_BOTH,
+        expectNote: { sample: lines("Up: 1", "Up: 2", "Up: 3", "Up: 4", "Up: 5", "Down: 5", "Down: 4", "Down: 3", "Down: 2", "Down: 1", "Both threads have finished."), note: "The Up and Down lines may come in another order, or mixed. Each count keeps its own order, and the last line is always last." },
+        tests: [{ label: "Both threads", check: bothCheck }],
+        requires: [need(/\.join\s*\(\s*\)[\s\S]*\.join\s*\(\s*\)/, "Wait for both threads with join().")],
+        hints: [
+          "Thread t1 = new Up();  and  Thread t2 = new Thread(new Down());",
+          "t2.start();  and later  t2.join();",
+          "Line 25 prints the last line: System.out.println(\"Both threads have finished.\");",
+        ],
+      },
+    },
+  ],
+  LabExp7: [
+    {
+      idea: {
+        title: "The race: two threads, one counter",
+        text: [
+          "count = count + 1 is three steps: read count, add 1, write it back. If the other thread runs between the read and the write, it writes its own count, and one update is lost.",
+          "Here the three steps are written out, with Thread.yield() between the read and the write: yield() lets the other thread in, so the race shows every time. (On a multi-core computer it happens even without yield().)",
+          "Two threads each add 1 a thousand times to the same counter. You expect 2000. Run it a few times and look.",
+        ],
+        example: lines(
+          "int temp = count;   // A reads 5",
+          "Thread.yield();     // B reads 5, writes 6",
+          "count = temp + 1;   // A writes 6: B's update is lost"),
+        lesson: { unitId: "Unit11_4", label: "Lesson 11.4 (race conditions and synchronized)" },
+      },
+      spec: {
+        id: "b1", kind: "type", title: "Watch updates vanish",
+        task: <><Q>let two threads add 1 to the same counter 1000 times each, with a gap between reading and writing the count, and print the count you expected (2000) and the count you got. Run it more than once: the count you get is usually less than 2000 and changes from run to run.</Q></>,
+        show: E7_RACE, typeLines: [5, 6, 7, 25, 35], solution: E7_RACE,
+        expectNote: { label: "EXPECTED OUTPUT (THE SECOND NUMBER CHANGES FROM RUN TO RUN)", sample: lines("Expected: 2000", "Got: 1497"), note: "Any count up to 2000 passes. Below 2000 means updates were lost." },
+        tests: [{ label: "Counts", check: raceCheck }],
+        requires: [need(/Thread\s*\.\s*yield\s*\(\s*\)/, "Call Thread.yield(); between the read and the write.")],
+        hints: [
+          "int temp = count;  then  Thread.yield();  then  count = temp + 1;",
+          "Line 25 is the class line: public class Main {",
+          "Line 35 prints the count: System.out.println(\"Got: \" + c.count);",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "synchronized: one thread at a time",
+        text: [
+          "Mark the method synchronized and each Counter object gets a lock. A thread must hold the lock to run the method; any other thread that calls a synchronized method on the same object waits.",
+          "So the read, the yield and the write happen together, and no update is lost: 2000 every time.",
+          "A synchronized block does the same for just a few lines: synchronized (this) { ... }.",
+        ],
+        example: lines(
+          "synchronized void increment() {",
+          "    int temp = count;",
+          "    Thread.yield();      // the other thread waits outside",
+          "    count = temp + 1;",
+          "}"),
+        lesson: { unitId: "Unit11_4", label: "Lesson 11.4 (race conditions and synchronized)" },
+      },
+      spec: {
+        id: "b2", kind: "type", title: "Lock the counter",
+        task: <><Q>the same two threads and the same counter, but no update may be lost: the count must be exactly 2000 on every run.</Q></>,
+        show: E7_SYNC, typeLines: [4, 26, 31, 33, 35], solution: E7_SYNC,
+        tests: [{ expect: lines("Expected: 2000", "Got: 2000") }],
+        requires: [need(/synchronized\s+void\s+increment/, "Mark increment() synchronized.")],
+        hints: [
+          "synchronized void increment() {",
+          "Line 26 is the main method line: public static void main(String[] args) throws InterruptedException {",
+          "a2.start();  and  a2.join();  then  System.out.println(\"Got: \" + c.count);",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "One task, two threads",
+        text: [
+          "The lab program puts the job in a class of its own: CountTask implements Runnable. It keeps the counter it is given and calls increment() in run().",
+          "Give the same task object to two threads, and both threads work on the same counter.",
+          "Counter is abstract (Lesson 9.4): runTwoThreads works for any counter, so the lab calls it once with an unsafe counter and once with a safe one.",
+        ],
+        example: lines(
+          "CountTask task = new CountTask(counter);",
+          "Thread t1 = new Thread(task);",
+          "Thread t2 = new Thread(task);   // same task, same counter"),
+        lessons: [{ unitId: "Unit11_2", label: "Lesson 11.2 (Runnable)" }, { unitId: "Unit9_4", label: "Lesson 9.4 (abstract classes)" }],
+      },
+      spec: {
+        id: "b3", kind: "type", title: "A task shared by two threads",
+        task: <><Q>write the counting job as a Runnable class, run it on two threads that share one safe counter, and print the final count (2000) returned by a method that waits for both threads.</Q></>,
+        show: E7_TASK, typeLines: [3, 12, 28, 30, 39], solution: E7_TASK,
+        tests: [{ expect: "Final count: 2000" }],
+        requires: [need(/class\s+CountTask\s+implements\s+Runnable\b/, "CountTask implements Runnable."), need(/new\s+Thread\s*\(\s*task\s*\)/, "Give the task to each Thread: new Thread(task).")],
+        hints: [
+          "abstract void increment();  has no body, just a ;",
+          "class CountTask implements Runnable {  and  CountTask task = new CountTask(counter);",
+          "Thread t2 = new Thread(task);  and line 39 prints: System.out.println(\"Final count: \" + runTwoThreads(new SafeCounter()));",
         ],
       },
     },

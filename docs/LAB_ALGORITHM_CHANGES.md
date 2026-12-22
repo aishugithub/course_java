@@ -117,8 +117,8 @@ WriteStudent saved. The check also confirms the file really holds the student.
 | 1 | Step 1: abstract class Counter with count and increment(). | Abstract class Counter with an int count = 0 and an abstract method increment(). | |
 | 2 | Step 2: UnsafeCounter: increment() reads count, yields, then writes count + 1 (not synchronised). | Copies count into temp, calls Thread.yield(), then sets count = temp + 1. It is NOT synchronized. | Names the three lines the student types. |
 | 3 | Step 3: SafeCounter: the same, declared synchronized. | Same. | |
-| 4 | Step 4: start two threads that each call increment() 10000 times, join both. | runTwoThreads(counter): one Runnable that calls increment() 10000 times, two threads, join() both, return counter.count. | Names the helper method the program uses. |
-| 5 | Step 5: print the final count for both counters and compare with 20000. | Print the expected count 20000, then the final count of an UnsafeCounter and of a SafeCounter. | |
+| 4–5 | Step 4: start two threads that each call increment() 10000 times, join both. | Split in two: (4) a class CountTask that implements Runnable keeps the counter and calls increment() 10000 times in run(); (5) runTwoThreads(counter): one CountTask, two threads given that same task, join() both, return counter.count. | 2026-12-22: the model program's lambda became the named class CountTask (lambdas are not taught); the task is its own step. |
+| 6 | Step 5: print the final count for both counters and compare with 20000. | Print the expected count 20000, then the final count of an UnsafeCounter and of a SafeCounter. | |
 
 Steps 2 and 3 may be in either order. The unsafe count changes on every run (about 12000
 in the browser), so the check accepts any unsafe count up to 20000 and asks that the

@@ -377,6 +377,30 @@ const COURSE_CONFIG = {
           blurb: "Overloading vs overriding, checked vs unchecked, throw vs throws, final vs finally: exam answers, part by part." },
       ],
     },
+    {
+      moduleId:    "M11",
+      moduleTitle: "Threads: Two Things at Once",
+      icon:        "",
+      blurb: "Print hall tickets and answer the window at the same time. Start threads, wait for them, and stop them treading on each other's data.",
+      units: [
+        { unitId: "Unit11_1", title: "Two Things at Once: Threads and the Thread Class",
+          blurb: "main does one thing at a time. extends Thread, run(), and the one call that really makes a new thread: start()." },
+        { unitId: "Unit11_2", title: "Runnable, join() and sleep()",
+          blurb: "Your class already has a parent? Implement Runnable. Hand one job to many threads, pause them, and wait for them to finish." },
+        { unitId: "Unit11_3", title: "A Thread's Life Cycle",
+          blurb: "NEW, RUNNABLE, BLOCKED, WAITING, TERMINATED. Drive a thread from birth to end, then ask it where it is." },
+        { unitId: "Unit11_4", title: "The Race: synchronized",
+          blurb: "Two threads, one counter, 2000 additions, and the answer is 1497. Find the lost updates, then lock them out." },
+        { unitId: "Unit11_5", title: "Deadlock and ReentrantLock",
+          blurb: "Asha has the pen, Ravi has the book, and nobody lets go. Then a lock you take, try and hand back yourself." },
+        { unitId: "Unit11_6", title: "Classes Inside Classes: Nested and Inner",
+          blurb: "A Runnable that lives inside the Bank whose balance it changes. Static nested, inner, local and anonymous classes." },
+        { unitId: "Unit11_7", title: "Capstone: The Ticket Rush",
+          blurb: "Fifty seats, three booking windows, one rush. Oversell the hall, then make every ticket count." },
+        { unitId: "Unit11_T", title: "Theory Corner",
+          blurb: "Thread life cycle, two ways to make a thread, synchronization, ReentrantLock and deadlock: exam answers, part by part." },
+      ],
+    },
     // ── The lab (CSE23CL105). Off until the teacher switches it on in the admin
     // console, experiment by experiment. All its code is in src/lab/: to leave the
     // lab out of a copy, delete this module and the src/lab folder (TEACHERS_GUIDE.md).

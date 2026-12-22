@@ -470,28 +470,39 @@ class SafeCounter extends Counter {
     }
 }
 
+// Step 4: the job each thread does: call increment() 10000 times on the shared counter
+class CountTask implements Runnable { //@ Step 4: class CountTask that implements Runnable
+    Counter counter;
+
+    CountTask(Counter counter) {
+        this.counter = counter;
+    }
+
+    public void run() { //@ Step 4: the run method
+        for (int i = 0; i < 10000; i++) {
+            counter.increment(); //@ Step 4: one increment of the shared counter
+        }
+    }
+}
+
 public class SynchronizationDemo {
-    // Step 4: two threads each call increment() 10000 times on the same counter
+    // Step 5: two threads run the same task on the same counter
     static int runTwoThreads(Counter counter) throws InterruptedException {
-        Runnable task = () -> {
-            for (int i = 0; i < 10000; i++) {
-                counter.increment(); //@ Step 4: one increment of the shared counter
-            }
-        };
-        Thread t1 = new Thread(task); //@ Step 4: t1 = a new Thread running task
-        Thread t2 = new Thread(task); //@ Step 4: t2 = a new Thread running the same task
-        t1.start(); //@ Step 4: start t1
-        t2.start(); //@ Step 4: start t2
-        t1.join(); //@ Step 4: wait for t1
-        t2.join(); //@ Step 4: wait for t2
-        return counter.count; //@ Step 4: return the final count
+        CountTask task = new CountTask(counter); //@ Step 5: task = a new CountTask for this counter
+        Thread t1 = new Thread(task); //@ Step 5: t1 = a new Thread running task
+        Thread t2 = new Thread(task); //@ Step 5: t2 = a new Thread running the same task
+        t1.start(); //@ Step 5: start t1
+        t2.start(); //@ Step 5: start t2
+        t1.join(); //@ Step 5: wait for t1
+        t2.join(); //@ Step 5: wait for t2
+        return counter.count; //@ Step 5: return the final count
     }
 
     public static void main(String[] args) throws InterruptedException {
-        // Step 5: compare both counters with 20000
-        System.out.println("Expected final count: 20000"); //@ Step 5: print Expected final count: 20000
+        // Step 6: compare both counters with 20000
+        System.out.println("Expected final count: 20000"); //@ Step 6: print Expected final count: 20000
         System.out.println("Without synchronisation: " + runTwoThreads(new UnsafeCounter()));
-        System.out.println("With synchronized method: " + runTwoThreads(new SafeCounter())); //@ Step 5: print With synchronized method: and the count of a new SafeCounter
+        System.out.println("With synchronized method: " + runTwoThreads(new SafeCounter())); //@ Step 6: print With synchronized method: and the count of a new SafeCounter
     }
 }`],
 
