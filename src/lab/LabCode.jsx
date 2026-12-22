@@ -21,13 +21,16 @@ import { asConsole, withTyped, ConsoleInput, WaitingNote } from "../kit/RunConso
 
 const PASTE_TYPES = new Set(["insertFromPaste", "insertFromPasteAsQuotation", "insertFromDrop", "insertFromYank"]);
 
-// Wraps CodeEditor and blocks every way of pasting into it.
-export function PasteBlockedEditor({ onBlocked, ...props }) {
+// Blocks every way of pasting into what it wraps (and logs each try through
+// onBlocked). `off`: let pastes through (a teacher account). Used around the Code it
+// editor (PasteBlockedEditor) and around each Build it up program (BuildUp.jsx).
+export function PasteGuard({ onBlocked, off = false, children, ...rest }) {
   const box = useRef(null);
   const [note, setNote] = useState("");
   const cb = useRef(onBlocked);
   cb.current = onBlocked;
   useEffect(() => {
+    if (off) return undefined;
     const el = box.current;
     let hide = null;
     const block = (e, via) => {
@@ -56,16 +59,25 @@ export function PasteBlockedEditor({ onBlocked, ...props }) {
       el.removeEventListener("drop", onDrop, true);
       el.removeEventListener("beforeinput", onBefore, true);
     };
-  }, []);
+  }, [off]);
   return (
-    <div ref={box} style={{ position: "relative" }} data-lab-editor>
-      <CodeEditor {...props} allowPaste={false} />
+    <div ref={box} style={{ position: "relative" }} {...rest}>
+      {children}
       {note && (
         <div role="status" style={{ marginTop: 8, background: T.navy, color: "#fff", padding: "8px 12px", borderRadius: 8, fontSize: 13, lineHeight: 1.5 }}>
           ✋ {note}
         </div>
       )}
     </div>
+  );
+}
+
+// The Code it editor: CodeEditor with every way of pasting blocked.
+export function PasteBlockedEditor({ onBlocked, ...props }) {
+  return (
+    <PasteGuard onBlocked={onBlocked} data-lab-editor>
+      <CodeEditor {...props} allowPaste={false} />
+    </PasteGuard>
   );
 }
 

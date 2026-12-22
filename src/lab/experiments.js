@@ -122,9 +122,10 @@ export const EXPERIMENTS = {
         need(/return\s+gcd\s*\(/, "Step 5: gcd should call itself (Euclid's rule)."),
       ],
       hints: [
-        "value.scale() is the number of digits after the point; value.movePointRight(n) moves the point n places.",
-        "Math.pow(10, n) gives a double: cast it with (long) to use it as the denominator.",
-        "Use Math.abs(numerator) inside gcd, so -2.5 works too.",
+        "Steps 1 and 2 are Build it up program 3: String text = sc.next(); and if (text.equalsIgnoreCase(\"q\")) {",
+        "Steps 3 and 4 are Build it up program 1: value.scale() counts the digits after the point, value.movePointRight(n).longValueExact() moves the point, and (long) Math.pow(10, n) is the denominator.",
+        "Step 5 is Build it up program 2: if b is 0 return a, else return gcd(b, a % b). Give gcd Math.abs(numerator), so -2.5 works too.",
+        "Step 7 is Build it up program 4: whole = numerator / denominator; rest = Math.abs(numerator % denominator).",
       ],
     }],
   },
@@ -150,7 +151,7 @@ export const EXPERIMENTS = {
     anyOrder: [[3, 4, 5]],
     parts: [{
       file: "StackDemo.java",
-      task: "Type the missing lines. The program is a menu: the input box below holds the choices it reads, one per line.",
+      task: "Type the missing lines. The program is a menu: when you run it, type a choice (and a value to push) and press Enter, one at a time.",
       tests: [
         {
           inputs: ["1", "10", "1", "20", "1", "30", "3", "2", "3", "2", "2", "2", "3", "4"],
@@ -175,9 +176,9 @@ export const EXPERIMENTS = {
       ],
       requires: [need(/data\s*\[\s*top\s*\]\s*=/, "Step 3: push stores the value at data[top].")],
       hints: [
-        "Full means top is the last index: data.length - 1.",
-        "Push moves top up first, then stores. Pop prints data[top] first, then moves top down.",
-        "Display counts down: for (int i = top; i >= 0; i--).",
+        "Push is Build it up program 1: full means top == data.length - 1; otherwise top = top + 1; then data[top] = value;",
+        "Pop is Build it up program 2: empty means top == -1; otherwise print data[top] first, then top = top - 1;",
+        "Display is Build it up program 3: count down with for (int i = top; i >= 0; i--).",
       ],
     }],
   },
@@ -202,7 +203,7 @@ export const EXPERIMENTS = {
     ],
     parts: [{
       file: "IntegerListDemo.java",
-      task: "Type the missing lines. The input box holds n on the first line and the numbers on the second.",
+      task: "Type the missing lines. When you run it, type n, press Enter, then type the numbers on one line.",
       tests: [
         {
           inputs: ["6", "45 12 78 34 9 56"],
@@ -222,9 +223,9 @@ export const EXPERIMENTS = {
       ],
       forbids: [need(/Collections\s*\.\s*sort|\.sort\s*\(\s*null|Arrays\s*\.\s*sort/, "Step 4 asks for bubble sort, written yourself: no Collections.sort or Arrays.sort.")],
       hints: [
-        "list.get(j) reads element j; list.set(j, v) changes it.",
-        "A swap needs three lines and a temp variable.",
-        "(double) sum() / list.size() keeps the decimals.",
+        "Build it up program 1: list.add(value) adds at the end, list.get(j) reads element j, list.set(j, v) changes it.",
+        "Step 4 is Build it up program 2: if (list.get(j) > list.get(j + 1)), then swap in three lines with a temp variable.",
+        "Steps 5 and 6 are Build it up program 3: m starts as list.get(0); for (int x : list) walks the list; (double) sum() / list.size() keeps the decimals.",
       ],
     }],
   },

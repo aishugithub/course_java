@@ -16,6 +16,9 @@
 //  `defaultOff` — optional, on a module or a unit: true keeps it hidden
 //            from students until the teacher switches it on in the Sheet's
 //            admin console (Foothold → Admin console). Used for the lab.
+//  `guestsOpen` — optional, on a module: true opens it, with all its units,
+//            to guests (nobody signed in), whatever the switches say. Signed-in
+//            students still follow the switches. Used for the lab.
 //
 //  Per-site settings (the teacher's backend, certificate signer, …) are NOT in
 //  this file: they come from config/site.js, which reads the GitHub repository
@@ -358,6 +361,7 @@ const COURSE_CONFIG = {
       icon:        "",
       labRecord:   true,
       defaultOff:  true,
+      guestsOpen:  true,   // guests see every experiment; signed-in students follow the switches
       blurb: "The lab experiments. Read the aim, put the algorithm in order, then type the program yourself: no pasting.",
       units: [
         { unitId: "LabExp1", title: "Decimal to Fraction", defaultOff: true,
