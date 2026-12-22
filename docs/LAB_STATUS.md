@@ -8,15 +8,45 @@ Updated 2026-12-13: all ten experiments are on the site, each switched off until
   `LabExp1` and `LabExp2`, each `defaultOff: true`. Students see nothing until the
   teacher switches the lab on in the admin console.
 - Each page has four tabs: Aim, Algorithm, Test the algorithm (the jumbled steps are put
-  back in order; this opens Code it), and Code it.
+  back in order; this opens Code it), and Code it. Since 2026-12-22 also Build it up (below).
   - Code it is a half-filled editor with the steps as `// Step` comments.
   - Pasting is blocked and logged; copying out still works.
-  - Run uses an input box; there is no solution button; hints unlock as the student tries.
+  - Run is a plain console (RunConsole.jsx); there is no solution button; hints unlock as the student tries.
 - Algorithm wording for approval: `docs/LAB_ALGORITHM_CHANGES.md`.
 - Events go to the `LabEvents` tab (action `logLabEvents`, `LabDashboard.gs`), never to Events.
 - Lines the student types (1-based line numbers of each solution, as in CLAUDE.md's table):
   - LabExp1 [4,9,11,19,21,26,27,29,30,32,34,35,36,39,40]: rotating line `public class`.
   - LabExp2 [9,10,15,18,19,20,26,27,29,30,41,42,49,51,57,61,64,67,76]: rotating line the `main` header.
+
+## Build it up (phase 1, built 2026-12-22)
+
+Design: CLAUDE.md, "Lab "Build it up" and the theory behind the lab" (approved by Aishu 2026-12-22).
+
+- **Tab 4 "Build it up"** between Test the algorithm and Code it, only in an experiment that has small programs
+  (Exp 1: 4, Exp 2: 3, Exp 3: 3; Exp 4-10 come in phases 2-5). Each small program: an idea card, then a
+  half-filled TYPE IT (`kit/CodeExercise.jsx`: Run is a plain console, Check feeds `tests[].inputs`; pasting
+  blocked by `PasteGuard` in `LabCode.jsx`, open for a teacher account).
+  - Content: `src/lab/buildUpPrograms.jsx` (`BUILD_UP[unitId] = [{ idea, spec }]`, spec ids `b1`...).
+    Page part: `src/lab/LabBuildUp.jsx`. (Not `buildUp.jsx` beside `BuildUp.jsx`: Windows file names ignore case.)
+  - typeLines (rotating line: b1 class line, b2 main header, b3 a println, b4 a closing `}`):
+    LabExp1 b1 [3,9,10,11,12] · b2 [5,6,8,11,17] · b3 [9,10,13,16,17] · b4 [10,11,12,17];
+    LabExp2 b1 [3,7,13,16,17] · b2 [4,7,11,14,15] · b3 [12,15,16,19,20];
+    LabExp3 b1 [4,7,12,16,18] · b2 [5,16,17,18,19] · b3 [14,17,24,26,27].
+- **Code it is locked for a student** until the order is solved AND every small program has passed (a teacher
+  account opens everything; a student who had already passed the full program keeps it open). A pass is kept
+  in `fh-lab:<unitId>` (`built[]`) and its solved copy goes to the student's account (saved programs `b1`...),
+  which also counts, so Code it opens on another computer.
+- The full program's hints (experiments.js) now name the small program that taught each line.
+- **Events** (LabEvents): `lab_build_pass` `{ program, attempts, runs, errors, secs, hints, solution }`,
+  `lab_build_attempt` (left unsolved after some work), `lab_paste_blocked` with `{ build: n }`, `lab_tab_time`
+  with tab `build`. `LabDashboard.gs` keeps them and shows "Build it up" time and "Small programs passed"
+  (Aishu pastes it; the old one drops the new events, nothing breaks).
+- **Guests see the whole lab:** module `LAB` has `guestsOpen: true` (config); `visibility.js` opens such a
+  module to anyone not signed in. Signed-in students still follow the admin console's switches.
+- Lesson CT 1.2, section "Euclid's Idea": the recursive GCD beside the loop, with a call trace (shown, not typed).
+- Checked 2026-12-22: labSelfTest (Exp 1-3 + 10 small programs: solutions pass, starters fail, typed lines
+  plain), labRenderCheck (all ten, Build it up editors counted), editorCheck 0 problems (469 programs),
+  selfTest/renderCheck UnitCT1_2 clean.
 
 ## On the site, switched off: Experiments 3–10
 
@@ -56,5 +86,5 @@ ASCII, starters in sync, site builds without solutions in it.
 ```js
 const L = await import("/course_java/src/lab/labSelfTest.js");
 await L.labSelfTest();       // every solution passes, every starter fails, starters in sync, typed lines ASCII
-await L.labRenderCheck();    // mounts each page, opens all four tabs, collects React errors
+await L.labRenderCheck();    // mounts each page, opens every tab (Build it up too), collects React errors
 ```

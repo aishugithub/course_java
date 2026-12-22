@@ -1,6 +1,9 @@
-// ── One lab experiment: Aim · Algorithm · Test the algorithm · Code it ──
-// Module LAB (docs/REVAMP_CONTRACT.md §3). The Code it tab opens only once the
-// jumbled steps are back in order. A student never sees the full program: the
+// ── One lab experiment: Aim · Algorithm · Test the algorithm · Build it up · Code it ──
+// Module LAB (docs/REVAMP_CONTRACT.md §3). For a student the Code it tab opens only
+// once the jumbled steps are back in order AND every "Build it up" program
+// (buildUpPrograms.jsx, LabBuildUp.jsx: small programs that teach one idea each) has
+// passed. An experiment without Build it up programs has no such tab. A student
+// who had already passed the full program keeps Code it open. A student never sees the full program: the
 // editor starts half-filled (starters.js) and there is no solution button.
 // A teacher account gets one more tab, "Model program" (LabModel.jsx), with the
 // full program fetched from the backend (modelPrograms.js); it appears only
@@ -17,11 +20,15 @@ import LabModel from "./LabModel.jsx";
 import { fetchModelPrograms } from "./modelPrograms.js";
 import { labLog, setLabStudent, flushLab } from "./labLog.js";
 import { useTeacher } from "../shell/role.js";
+import { useProgramsRow } from "../shell/programs.js";
+import LabBuildUp from "./LabBuildUp.jsx";
+import { buildUpOf } from "./buildUpPrograms.jsx";
 
 const TABS = [
   { key: "aim", label: "Aim" },
   { key: "algorithm", label: "Algorithm" },
   { key: "order", label: "Test the algorithm" },
+  { key: "build", label: "Build it up" },        // only when the experiment has small programs
   { key: "code", label: "Code it" },
   { key: "model", label: "Model program", teacher: true },   // teacher accounts only
 ];
@@ -99,17 +106,29 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
   const exp = EXPERIMENTS[unitId];
   const starters = STARTERS[unitId] || [];
   const sKey = `fh-lab:${unitId}`;
-  const [st, setSt] = useState(() => ({ orderSolved: false, orderTries: 0, passed: [], checks: 0, pastes: 0, seconds: {}, completeLogged: false, ...(store.get(sKey) || {}) }));
-  const [tab, setTab] = useState(() => (store.get(sKey)?.orderSolved ? 3 : 0));
+  const build = buildUpOf(unitId);
+  // built[i]: Build it up program i passed on this device (the account's solved copy counts too).
+  const [st, setSt] = useState(() => ({ orderSolved: false, orderTries: 0, passed: [], built: [], checks: 0, pastes: 0, seconds: {}, completeLogged: false, ...(store.get(sKey) || {}) }));
+  const [tab, setTab] = useState(() => {
+    const s = store.get(sKey);
+    if (!s?.orderSolved) return "aim";
+    return build.length && !build.every((_, i) => s.built?.[i]) && !(s.passed || []).some(Boolean) ? "build" : "code";
+  });
   const saved = challengeProgress.includes(unitId);
+  const row = useProgramsRow(unitId);   // the student's saved programs (b1.. and p1..) in the account
 
   const update = (fn) => setSt((s) => { const n = fn(s); store.set(sKey, n); return n; });
   useEffect(() => { setLabStudent(student); }, [student]);
   useEffect(() => { labLog("lab_open", unitId, { saved }); }, [unitId]); // eslint-disable-line
-  useTabClock(unitId, TABS[tab].key, (t, s) => update((x) => ({ ...x, seconds: { ...x.seconds, [t]: (x.seconds[t] || 0) + s } })));
+  useTabClock(unitId, tab, (t, s) => update((x) => ({ ...x, seconds: { ...x.seconds, [t]: (x.seconds[t] || 0) + s } })));
 
   const parts = exp.parts;
   const allPassed = parts.every((_, i) => st.passed[i]);
+  const inAccount = (id) => !!row.programs?.[id]?.s;
+  const builtDone = build.map((b, i) => !!st.built?.[i] || inAccount(b.spec.id));
+  const allBuilt = builtDone.every(Boolean);
+  // Passed the full program before (here or in the account): Code it stays open.
+  const codeDoneBefore = parts.every((_, i) => st.passed[i] || inAccount(`p${i + 1}`));
 
   useEffect(() => {
     if (allPassed && !st.completeLogged) {
@@ -131,10 +150,18 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
     return () => { live = false; };
   }, [teacher, unitId, student?.token]); // eslint-disable-line
   const hasModel = teacher && !!models;
-  useEffect(() => { if (tab === 4 && !hasModel) setTab(3); }, [tab, hasModel]);
-  const isLocked = (i) => !teacher && i === 3 && !st.orderSolved;
-  const open = (i) => { if (isLocked(i)) return; setTab(i); window.scrollTo({ top: 0 }); };
-  const done = (i) => (i === 2 ? st.orderSolved : i === 3 ? allPassed : false);
+  useEffect(() => { if (tab === "model" && !hasModel) setTab("code"); }, [tab, hasModel]);
+  const tabs = TABS.filter((t) => (t.key === "build" ? build.length > 0 : t.key === "model" ? hasModel : true));
+  const at = (key) => tabs.findIndex((t) => t.key === key);
+  const nextOf = (key) => tabs[at(key) + 1];
+  const codeLocked = !teacher && !codeDoneBefore && (!st.orderSolved || !allBuilt);
+  const isLocked = (key) => key === "code" && codeLocked;
+  // Never left inside a locked Code it (once the account's copies, if any, have been read).
+  useEffect(() => { if (tab === "code" && codeLocked && row.state !== "loading") setTab(st.orderSolved && build.length ? "build" : "order"); }, [tab, codeLocked, row.state]); // eslint-disable-line
+  const lockWhy = !st.orderSolved ? "Opens when the steps are in the right order (Test the algorithm)" : "Opens when every Build it up program has passed";
+  const open = (key) => { if (isLocked(key)) return; setTab(key); window.scrollTo({ top: 0 }); };
+  const done = (key) => (key === "order" ? st.orderSolved : key === "build" ? allBuilt : key === "code" ? allPassed : false);
+  const btnCss = { padding: "11px 20px", borderRadius: 9, border: "none", background: T.navy, color: "#fff", fontWeight: 700, fontSize: 14.5, cursor: "pointer", fontFamily: "inherit" };
 
   return (
     <div className="fh-lab" style={{ background: T.bg, minHeight: "100vh", fontFamily: FONT, color: T.text, paddingBottom: 60 }}>
@@ -151,15 +178,15 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
           </div>
         </div>
         <div className="fh-tabs" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "8px var(--pad)", scrollbarWidth: "none" }}>
-          {TABS.map((t, i) => {
-            if (t.teacher && !hasModel) return null;
-            const on = i === tab;
+          {tabs.map((t, i) => {
+            const on = t.key === tab;
+            const locked = isLocked(t.key);
             return (
-              <button key={t.key} disabled={isLocked(i)} onClick={() => open(i)} title={isLocked(i) ? "Opens when the steps are in the right order (Test the algorithm)" : undefined}
+              <button key={t.key} disabled={locked} onClick={() => open(t.key)} title={locked ? lockWhy : undefined}
                 style={{ flex: "0 0 auto", padding: "8px 14px", borderRadius: 999, border: `1.5px solid ${on ? T.navy : T.border}`, background: on ? T.navy : T.card,
-                  color: on ? "#fff" : T.slate, fontSize: 13, fontWeight: on ? 700 : 500, cursor: isLocked(i) ? "not-allowed" : "pointer", opacity: isLocked(i) ? 0.5 : 1, fontFamily: "inherit", whiteSpace: "nowrap" }}>
-                {isLocked(i) && <span style={{ marginRight: 4 }}>🔒</span>}
-                {done(i) && <span style={{ color: on ? "#9BE3BC" : T.green, marginRight: 4 }}>✓</span>}
+                  color: on ? "#fff" : T.slate, fontSize: 13, fontWeight: on ? 700 : 500, cursor: locked ? "not-allowed" : "pointer", opacity: locked ? 0.5 : 1, fontFamily: "inherit", whiteSpace: "nowrap" }}>
+                {locked && <span style={{ marginRight: 4 }}>🔒</span>}
+                {done(t.key) && <span style={{ color: on ? "#9BE3BC" : T.green, marginRight: 4 }}>✓</span>}
                 {t.teacher && <span style={{ marginRight: 4 }}>🎓</span>}
                 <span style={{ opacity: 0.6, marginRight: 4 }}>{i + 1}</span>{t.label}
               </button>
@@ -169,7 +196,7 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
       </div>
 
       <div style={{ padding: "26px var(--pad) 0" }}>
-        {tab === 0 && (
+        {tab === "aim" && (
           <div style={{ maxWidth: "80ch" }}>
             <Kicker>EXPERIMENT {exp.n} · AIM</Kicker>
             <Title>{exp.title}</Title>
@@ -183,7 +210,7 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
           </div>
         )}
 
-        {tab === 1 && (
+        {tab === "algorithm" && (
           <div style={{ maxWidth: "86ch" }}>
             <Kicker>EXPERIMENT {exp.n} · ALGORITHM</Kicker>
             <Title>The steps</Title>
@@ -194,11 +221,11 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
                 </li>
               ))}
             </ol>
-            <div style={{ marginTop: 14, fontSize: 14, color: T.muted }}>Next: the same steps, jumbled. Put them back in order to open the Code it tab.</div>
+            <div style={{ marginTop: 14, fontSize: 14, color: T.muted }}>Next: the same steps, jumbled. Put them back in order{build.length ? ", then build up the new ideas in small programs," : ""} to open the Code it tab.</div>
           </div>
         )}
 
-        {tab === 2 && (
+        {tab === "order" && (
           <>
             <Kicker>EXPERIMENT {exp.n} · TEST THE ALGORITHM</Kicker>
             <Title>Put the steps in order</Title>
@@ -209,11 +236,34 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
                 if (ok) labLog("lab_order_solved", unitId, { tries });
                 update((x) => ({ ...x, orderTries: tries, orderSolved: x.orderSolved || ok }));
               }} />
-            {(st.orderSolved || teacher) && <button onClick={() => open(3)} style={{ marginTop: 18, padding: "11px 20px", borderRadius: 9, border: "none", background: T.navy, color: "#fff", fontWeight: 700, fontSize: 14.5, cursor: "pointer", fontFamily: "inherit" }}>Continue → Code it</button>}
+            {(st.orderSolved || teacher) && <button onClick={() => open(nextOf("order").key)} style={{ ...btnCss, marginTop: 18 }}>Continue → {nextOf("order").label}</button>}
           </>
         )}
 
-        {tab === 3 && (
+        {tab === "build" && build.length > 0 && (
+          <>
+            <Kicker>EXPERIMENT {exp.n} · BUILD IT UP</Kicker>
+            <Title>One new idea at a time</Title>
+            <LabBuildUp unitId={unitId} programs={build} done={builtDone}
+              onPass={(i, p) => {
+                labLog("lab_build_pass", unitId, { program: i + 1, attempts: p.attempts, runs: p.runs, errors: p.errors, secs: p.secs, hints: p.hints, solution: p.solution });
+                update((x) => { const built = [...(x.built || [])]; built[i] = true; return { ...x, built }; });
+              }}
+              onReport={(i, p) => labLog("lab_build_attempt", unitId, { program: i + 1, checks: p.checks, runs: p.runs, errors: p.errors, secs: p.secs, hints: p.hints, lastFail: p.lastFail })}
+              onPaste={(i, via) => {
+                labLog("lab_paste_blocked", unitId, { build: i + 1, via });
+                update((x) => ({ ...x, pastes: x.pastes + 1 }));
+              }} />
+            <div style={{ marginTop: 22, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+              <button onClick={() => open("code")} disabled={codeLocked} style={{ ...btnCss, ...(codeLocked ? { background: T.borderStrong, cursor: "not-allowed" } : {}) }}>
+                {codeLocked ? "🔒 " : ""}Continue → Code it
+              </button>
+              {codeLocked && <span style={{ fontSize: 13.5, color: T.muted }}>{lockWhy}.</span>}
+            </div>
+          </>
+        )}
+
+        {tab === "code" && (
           <>
             <Kicker>EXPERIMENT {exp.n} · CODE IT</Kicker>
             <Title>Type the program</Title>
@@ -245,7 +295,7 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
           </>
         )}
 
-        {tab === 4 && hasModel && (
+        {tab === "model" && hasModel && (
           <>
             <Kicker>EXPERIMENT {exp.n} · MODEL PROGRAM</Kicker>
             <Title>The full program</Title>
@@ -253,9 +303,9 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
           </>
         )}
 
-        {tab < 2 && (
-          <button onClick={() => open(tab + 1)} style={{ marginTop: 24, padding: "11px 20px", borderRadius: 9, border: "none", background: T.navy, color: "#fff", fontWeight: 700, fontSize: 14.5, cursor: "pointer", fontFamily: "inherit" }}>
-            Continue → {TABS[tab + 1].label}
+        {(tab === "aim" || tab === "algorithm") && (
+          <button onClick={() => open(nextOf(tab).key)} style={{ ...btnCss, marginTop: 24 }}>
+            Continue → {nextOf(tab).label}
           </button>
         )}
       </div>

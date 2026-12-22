@@ -11,7 +11,8 @@
 //      "LabEvents", never to "Events". Same columns as Events:
 //      Timestamp | AnonId | UserId | EventType | CourseId | UnitId | Detail
 //   2. Foothold → Lab dashboard: per student and experiment, the time spent on
-//      each tab (Aim, Algorithm, Test the algorithm, Code it), ordering tries,
+//      each tab (Aim, Algorithm, Test the algorithm, Build it up, Code it), ordering tries,
+//      the Build it up programs passed (2026-12-22),
 //      code checks, blocked pastes and the completion date; per experiment, who
 //      is done and who has not started. A class filter uses the roster tabs
 //      (rosterStudents() in Roster.gs).
@@ -20,7 +21,8 @@
 //  "case 'logLabEvents'" in Code.gs. Nothing else depends on it.
 // ============================================================
 
-const LAB_EVENT_TYPES = ['lab_open', 'lab_tab_time', 'lab_order_try', 'lab_order_solved', 'lab_code_check', 'lab_paste_blocked', 'lab_complete'];
+const LAB_EVENT_TYPES = ['lab_open', 'lab_tab_time', 'lab_order_try', 'lab_order_solved', 'lab_code_check', 'lab_paste_blocked', 'lab_complete',
+  'lab_build_pass', 'lab_build_attempt'];   // Build it up: a small program passed / left unsolved after some work
 // The experiments that are live on the site (add a line when another one ships).
 const LAB_EXPERIMENTS = [
   ['LabExp1', 'Decimal to Fraction'],
@@ -127,7 +129,7 @@ function labDashboardData() {
   const rec = {};
   const get = function (user, unit) {
     const k = user + '|' + unit;
-    return rec[k] || (rec[k] = { user: user, unit: unit, time: { aim: 0, algorithm: 0, order: 0, code: 0 }, opens: 0, orderTries: 0, orderSolved: '', checks: 0, checksOk: 0, pastes: 0, completed: '', saved: '', last: '' });
+    return rec[k] || (rec[k] = { user: user, unit: unit, time: { aim: 0, algorithm: 0, order: 0, build: 0, code: 0 }, built: {}, opens: 0, orderTries: 0, orderSolved: '', checks: 0, checksOk: 0, pastes: 0, completed: '', saved: '', last: '' });
   };
   labRows_('LabEvents').forEach(function (r) {
     let user = idOf(r[2]);
@@ -146,7 +148,9 @@ function labDashboardData() {
     else if (type === 'lab_code_check') { x.checks += 1; if (d.ok) x.checksOk += 1; }
     else if (type === 'lab_paste_blocked') x.pastes += 1;
     else if (type === 'lab_complete' && (!x.completed || when < x.completed)) x.completed = when;
+    else if (type === 'lab_build_pass' && d.program) x.built[d.program] = 1;
   });
+  Object.keys(rec).forEach(function (k) { rec[k].builtCount = Object.keys(rec[k].built).length; delete rec[k].built; });
   // "Save to my lab record" puts the experiment in Progress, like a finished lesson.
   labRows_('Progress').forEach(function (r) {
     const unit = String(r[2] || '');
@@ -284,12 +288,13 @@ function detailRows(ppl, unit) {
 function renderDetail(ppl) {
   var unit = $('exp').value;
   var h = '<p class="note">Time counts only while the page was open and in use (2 minutes without a key or click stops the clock). Blocked pastes: tries to paste into the code editor.</p>';
-  h += '<table><tr><th>Student</th><th>Class</th><th>Status</th><th class="c">Aim</th><th class="c">Algorithm</th><th class="c">Test the algorithm</th><th class="c">Code it</th><th class="c">Ordering tries</th><th class="c">Code checks (passed)</th><th class="c">Blocked pastes</th><th>Completed on</th><th>Last seen</th></tr>';
+  h += '<table><tr><th>Student</th><th>Class</th><th>Status</th><th class="c">Aim</th><th class="c">Algorithm</th><th class="c">Test the algorithm</th><th class="c">Build it up</th><th class="c">Code it</th><th class="c">Ordering tries</th><th class="c">Small programs passed</th><th class="c">Code checks (passed)</th><th class="c">Blocked pastes</th><th>Completed on</th><th>Last seen</th></tr>';
   detailRows(ppl, unit).forEach(function (x) {
     var r = x.r || { time: {} };
     h += '<tr><td>' + who(x.p) + '</td><td>' + esc(x.p.cls) + '</td><td>' + pill(x.s) + '</td>'
-      + '<td class="c">' + mins(r.time.aim) + '</td><td class="c">' + mins(r.time.algorithm) + '</td><td class="c">' + mins(r.time.order) + '</td><td class="c">' + mins(r.time.code) + '</td>'
+      + '<td class="c">' + mins(r.time.aim) + '</td><td class="c">' + mins(r.time.algorithm) + '</td><td class="c">' + mins(r.time.order) + '</td><td class="c">' + mins(r.time.build) + '</td><td class="c">' + mins(r.time.code) + '</td>'
       + '<td class="c">' + (r.orderTries || '<span class="muted">-</span>') + (r.orderSolved ? ' ✓' : '') + '</td>'
+      + '<td class="c">' + (r.builtCount || '<span class="muted">-</span>') + '</td>'
       + '<td class="c">' + (r.checks ? r.checks + ' (' + r.checksOk + ')' : '<span class="muted">-</span>') + '</td>'
       + '<td class="c">' + (r.pastes ? '<strong style="color:var(--warn)">' + r.pastes + '</strong>' : '<span class="muted">0</span>') + '</td>'
       + '<td>' + esc(day(r.completed)) + '</td><td class="muted">' + esc(day(r.last)) + '</td></tr>';
@@ -313,11 +318,11 @@ function renderExps(ppl) {
 }
 
 function exportRows() {
-  var ppl = shownPeople(), rows = [['Roll No', 'Name', 'Class', 'Experiment', 'Status', 'Aim (min)', 'Algorithm (min)', 'Test the algorithm (min)', 'Code it (min)', 'Ordering tries', 'Code checks', 'Checks passed', 'Blocked pastes', 'Completed on']];
+  var ppl = shownPeople(), rows = [['Roll No', 'Name', 'Class', 'Experiment', 'Status', 'Aim (min)', 'Algorithm (min)', 'Test the algorithm (min)', 'Build it up (min)', 'Code it (min)', 'Ordering tries', 'Small programs passed', 'Code checks', 'Checks passed', 'Blocked pastes', 'Completed on']];
   D.experiments.forEach(function (e) {
     detailRows(ppl, e[0]).forEach(function (x) {
       var r = x.r || { time: {} }, m = function (s) { return Math.round((s || 0) / 6) / 10; };
-      rows.push([x.p.login, x.p.name, x.p.cls, e[1], x.s === 'done' ? 'Done' : x.s === 'doing' ? 'Started' : 'Not started', m(r.time.aim), m(r.time.algorithm), m(r.time.order), m(r.time.code), r.orderTries || 0, r.checks || 0, r.checksOk || 0, r.pastes || 0, day(r.completed)]);
+      rows.push([x.p.login, x.p.name, x.p.cls, e[1], x.s === 'done' ? 'Done' : x.s === 'doing' ? 'Started' : 'Not started', m(r.time.aim), m(r.time.algorithm), m(r.time.order), m(r.time.build), m(r.time.code), r.orderTries || 0, r.builtCount || 0, r.checks || 0, r.checksOk || 0, r.pastes || 0, day(r.completed)]);
     });
   });
   return rows;

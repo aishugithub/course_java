@@ -112,6 +112,76 @@ function EuclidStepper() {
   );
 }
 
+// ── The same GCD, written recursively (shown, not typed: methods come in Module 8) ──
+// Lab Experiment 1 uses this form; its Build it up tab has the student type it.
+const LOOP_GCD = `static int gcd(int a, int b) {
+    while (b != 0) {
+        int r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}`;
+const REC_GCD = `static int gcd(int a, int b) {
+    if (b == 0) {
+        return a;
+    }
+    return gcd(b, a % b);
+}`;
+function CodeCard({ title, code, col }) {
+  return (
+    <div style={{ flex: "1 1 280px", minWidth: 0, border: `1.5px solid ${tint(col, "66")}`, borderRadius: 10, background: T.card, overflow: "hidden" }}>
+      <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1.2, color: "#fff", background: col, padding: "5px 12px", fontWeight: 700 }}>{title}</div>
+      <pre style={{ margin: 0, padding: "10px 12px", fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.6, color: T.text, whiteSpace: "pre", overflowX: "auto" }}>{code}</pre>
+    </div>
+  );
+}
+function RecursiveGcd() {
+  const [pair, setPair] = useState([48, 18]);
+  const [k, setK] = useState(0);
+  const { rounds, g } = euclidRounds(pair[0], pair[1]);
+  // The calls: gcd(a, b) for every round, then the last one, gcd(g, 0).
+  const calls = [...rounds.map((r) => [r.a, r.b]), [g, 0]];
+  const steps = calls.length * 2 - 1;   // each call going down, then each answer coming back up
+  const pick = (v) => { setPair(v); setK(0); };
+  const shown = [];
+  for (let i = 0; i < Math.min(k, calls.length); i++) {
+    const [a, b] = calls[i];
+    shown.push({ depth: i, text: b === 0 ? `gcd(${a}, 0): b is 0, so it returns ${a}` : `gcd(${a}, ${b}) calls gcd(${b}, ${a} % ${b}) = gcd(${b}, ${a % b})`, col: b === 0 ? T.green : T.blue });
+  }
+  for (let j = calls.length; j < k; j++) {
+    const depth = 2 * calls.length - 2 - j;
+    const [a, b] = calls[depth];
+    shown.push({ depth, text: `gcd(${a}, ${b}) returns ${g}`, col: T.purple });
+  }
+  const done = k >= steps;
+  return (
+    <div style={{ margin: "6px 0 10px" }}>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <CodeCard title="WITH A LOOP (THIS LESSON)" code={LOOP_GCD} col={T.blue} />
+        <CodeCard title="CALLING ITSELF (RECURSION)" code={REC_GCD} col={T.purple} />
+      </div>
+      <div style={{ fontSize: 14, color: T.slate, lineHeight: 1.65, margin: "10px 0" }}>
+        Both follow (a, b) → (b, a % b) until b is 0. The loop changes a and b in place; the recursive one hands the new pair to a fresh call of itself, and the call with b = 0 sends the answer back. Trace the calls:
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {[[48, 18], [3125, 1000], [1071, 462], [35, 64]].map((v) => <button key={v.join()} onClick={() => pick(v)} style={{ ...pill(pair[0] === v[0] && pair[1] === v[1], T.purple), fontFamily: CODE_FONT }}>gcd({v[0]}, {v[1]})</button>)}
+      </div>
+      <div style={{ marginTop: 10, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: "8px 12px", minHeight: 40, fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.7 }}>
+        {shown.length === 0 && <span style={{ color: T.muted }}>Press "Next step" to make the first call.</span>}
+        {shown.map((x, i) => <div key={i} style={{ paddingLeft: x.depth * 22, color: x.col }}>{x.text}</div>)}
+      </div>
+      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+        <button onClick={() => setK(k + 1)} disabled={done} style={btnStyle(T.navy, "#fff", done)}>Next step ▶</button>
+        <button onClick={() => setK(0)} style={btnStyle(T.card, T.navy)}>Reset</button>
+      </div>
+      {done
+        ? <div style={{ marginTop: 10, fontSize: 15, fontWeight: 700, color: T.green }}>Every call has answered: gcd({pair[0]}, {pair[1]}) = {g}, the same as the loop gives.</div>
+        : <div style={{ marginTop: 8, fontSize: 13.5, color: T.muted }}>{k < calls.length ? "Going down: each call makes a smaller one." : "Coming back up: each call returns what the call below it returned."}</div>}
+    </div>
+  );
+}
+
 // ── LCM from GCD ──
 function Lcm() {
   const [a, setA] = useState(4);
@@ -293,6 +363,9 @@ const sections = [
       <EuclidStepper />,
       <Note color={T.orange} icon="📜">Algorithm, lab-manual style. Step 1: Read a and b. Step 2: While b ≠ 0, repeat Steps 3 to 5. Step 3: r = a % b. Step 4: a = b. Step 5: b = r. Step 6: Print a as the GCD. Step 7: Stop.</Note>,
       <KeyIdea>The pattern: the same step on a smaller pair until b is 0. The loop always ends, because the remainder is always smaller than b.</KeyIdea>,
+      <P>The same rule can be written a second way: as a method that calls itself. That is <strong>recursion</strong>. You will write methods yourself in Module 8; for now, read the two side by side. Lab Experiment 1 uses the recursive form, and its Build it up tab has you type it.</P>,
+      <RecursiveGcd />,
+      <KeyIdea title="Recursion">A recursive method needs a stopping case (here b == 0: return a) and a call on a smaller problem (gcd(b, a % b)). Without the stopping case it would call itself for ever.</KeyIdea>,
     ],
   },
   {

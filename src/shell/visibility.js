@@ -22,12 +22,16 @@
 //  and the certificate rules (Dashboard.jsx, completion.js).
 //  A teacher account (role.js) sees every item; what is off for students
 //  is tagged "Off for students" (the ...OffForStudents checks).
+//  A module with `guestsOpen: true` in the config (the lab, Aishu 2026-12-22) is
+//  open, with all its units, to a guest (nobody signed in), whatever the
+//  switches say. A signed-in student still follows the teacher's switches.
 // ============================================================
 
 import { useSyncExternalStore } from 'react';
 import COURSE_CONFIG from '../../config/course.config.js';
 import { fetchVisibility } from './api.js';
 import { isTeacher, onRoleChange } from './role.js';
+import { loadSession } from './session.js';
 
 const CACHE_KEY = 'foothold_visibility_v1';
 
@@ -45,6 +49,9 @@ let states = cached.states || {};
 let own = cached.own && typeof cached.own === 'object' ? cached.own : {};
 let version = 0;
 const listeners = new Set();
+// Nobody signed in? Set again by refreshVisibility at every sign-in and sign-off.
+let guest = !loadSession();
+const guestOpen = (mod) => guest && !!mod && !!mod.guestsOpen;
 
 // Replace the whole map (from the backend, or a test). Re-renders every user.
 // `mine`: the switches set for this one student (backend `own`).
@@ -62,11 +69,12 @@ export function stateOf(key, defaultOff = false) {
 
 // What students see. A teacher account (role.js) sees everything; the
 // ...OffForStudents checks below tag what students do not see.
-const moduleSwitch = (mod) => stateOf('M:' + mod.moduleId, mod.defaultOff) === 'on';
+const moduleSwitch = (mod) => guestOpen(mod) || stateOf('M:' + mod.moduleId, mod.defaultOff) === 'on';
 // Open to work in (for a test: may be taken).
 function unitOn(unitId) {
   const mod = MODULE_OF[unitId];
   if (!mod) return true;   // a unit that is not in the config (an old link) is left alone
+  if (guestOpen(mod)) return true;
   const mine = own['U:' + unitId];
   if (mine === 'on' || mine === 'off') return mine === 'on';
   return moduleSwitch(mod) && stateOf('U:' + unitId, UNIT_CFG[unitId].defaultOff) === 'on';
@@ -99,6 +107,8 @@ export function useVisibility() {
 // Ask the backend for the switches that apply to this learner (their class,
 // or All classes when signed out). On failure, keep what we have.
 export async function refreshVisibility(student) {
+  const isGuest = !student;
+  if (isGuest !== guest) { guest = isGuest; version += 1; listeners.forEach((f) => f()); }
   const r = await fetchVisibility(student && student.token);
   if (!r || !r.success || !r.states || typeof r.states !== 'object') return false;
   const mine = r.own && typeof r.own === 'object' ? r.own : {};

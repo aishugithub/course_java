@@ -85,7 +85,7 @@ export async function answerCheck(ids) {
 // Editor check: the coloured code (and line numbers) must sit exactly under
 // the textarea the student types in, or a click lands on the wrong line.
 // Every program of the given lessons (solution and half-filled starter) and
-// every lab starter is put in a real CodeEditor, at a lab width and a phone
+// every lab starter (and Build it up program) is put in a real CodeEditor, at a lab width and a phone
 // width, then: same height in both layers, every line the same width in the
 // coloured layer as in plain text, and the layers still lined up when the
 // editor is scrolled to the bottom, the far right, and both. Usage:
@@ -111,6 +111,12 @@ export async function editorCheck(ids) {
   if (!ids) {
     const { STARTERS } = await import(/* @vite-ignore */ `${base}src/lab/starters.js`);
     for (const [unit, list] of Object.entries(STARTERS)) list.forEach((code, i) => programs.push([`${unit} p${i + 1} starter`, code]));
+    // The lab's Build it up programs (half-filled TYPE IT, like a lesson's).
+    const { BUILD_UP } = await import(/* @vite-ignore */ `${base}src/lab/buildUpPrograms.jsx`);
+    for (const [unit, list] of Object.entries(BUILD_UP)) list.forEach(({ spec }) => {
+      programs.push([`${unit} ${spec.id} solution`, spec.solution]);
+      programs.push([`${unit} ${spec.id} starter`, starterOf(spec)]);
+    });
   }
 
   // Where does character `index` of the coloured layer end up on screen?
