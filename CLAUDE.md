@@ -477,3 +477,64 @@ these `.gs` files into Apps Script and deploys ONE new version:
   home)" tiles, who rushed with each flag, questions rushed most often; a chip beside each mark; the student
   panel; Export to Excel adds effort columns to the "Class tests" sheet. Tests: `node tools/test-assignment-effort.mjs`
   (`... out.html` writes a preview page). Goes live when Aishu pastes **ClassDashboard.gs**.
+
+## Lab "Build it up" and the theory behind the lab (approved by Aishu 2026-12-22)
+
+**Why:** a lab program (`src/lab/solutions.js`) is long, has no scaffolding, and uses Java that no lesson teaches
+(BigDecimal, recursion, String/Math methods, wrapper classes, ArrayList, the Object class, threads, files,
+serialization, cloning, Swing, lambdas). Foothold must teach the pieces first, then let the student put them
+together. The lab covers syllabus Units I-V; the modules so far stop partway through Unit III.
+
+**Approved decisions:**
+- **A "Build it up" tab in every experiment**, between "Test the algorithm" and "Code it": **3 or 4 small programs**
+  (not always 4), each teaching ONE new idea, then "Code it" is the culmination (the full program).
+  - Each small program: an idea card (2-5 sentences + a tiny example; enough on its own while the theory module
+    does not exist yet), then a half-filled TYPE IT exercise following this file's TYPE IT rules (task starts with
+    `<strong>The question:</strong>`, `typeLines` with the key lines blanked, starter fails / solution passes,
+    plain ASCII). Run is a plain console (RunConsole.jsx); only Check uses `tests[].inputs`. Paste blocked as in
+    Code it. Once a lesson teaches the idea, the card links to it ("Full lesson: 10.7").
+  - **"Code it" stays locked for a student until every small program of that experiment has passed** (a teacher
+    account opens everything, as usual). The hints of the full program point back to the small program that
+    taught that line.
+- **Theory goes into modules, open to everyone; the small programs stay in the lab page.**
+- **Do not add to Modules 2-6** (classes have moved past them). New theory goes after syllabus Unit I (after Module 7):
+  - **Toolbox bridge module** (own module, like Thinking I, placed after Module 7 and before Module 8; it is Java's
+    ready-made classes, not problem solving, so not inside Thinking I): wrapper classes and autoboxing (why:
+    collections hold objects, `Integer.parseInt` / `Double.parseDouble`, `MIN_VALUE`/`MAX_VALUE`, null), String
+    methods (`length`, `charAt`, `equals`/`equalsIgnoreCase`, `trim`, `indexOf`, `substring`, `String.format`),
+    the Math class (`pow`, `abs`, `max`, `sqrt`, `round`), BigDecimal and BigInteger (0.1 + 0.2, money, `scale`,
+    `movePointRight`), ArrayList (`add`/`get`/`set`/`size`, for-each; generics in full come with Unit IV).
+  - **The Object class** (`toString`, `equals(Object)`, `getClass`, casting back, `hashCode`): Lesson 10.7, after
+    overriding (needed by Exp 4).
+  - **Recursive GCD in Thinking I, Lesson CT1.2**, beside the while loop it already teaches (side by side, with a
+    trace of the calls). Shown, not typed there (methods come in Module 8); the Exp 1 small program types it.
+    Recursion as a topic may be taught elsewhere later.
+  - Syllabus Units III-V become **Module 11** (threads, synchronization, ReentrantLock, nested vs inner class:
+    Exp 5, 7), **Module 12** (file handling, shallow vs deep cloning, reflection, serialization, generics: Exp 3, 6, 8)
+    and **Module 13** (frames, fonts, colours, shapes, layout managers, event handling: Exp 9, 10).
+- **The model programs may be simplified** where an untaught extra is not the point (e.g. Exp 7 lambda → a named
+  Runnable class; Exp 9/10 `SwingUtilities.invokeLater` → plain main; Exp 4 `Objects.hash` → simpler), **but each
+  experiment keeps everything its syllabus line names** (3a.JAVA Lab syllabus.pdf): Exp 3 sort, max, min, sum, avg;
+  Exp 4 name, age, total runs, total boundaries, team name, toString and equals; Exp 5 a Thread subclass printing
+  1 to 100 and a Runnable printing 100 to 1; Exp 6 store a student in a file, a second program reads it; Exp 7
+  synchronization; Exp 8 deep and shallow cloning; Exp 9 GUI currency converter; Exp 10 GUI fonts and colours.
+  After a change: `node src/lab/tools/buildStarters.mjs`, `node src/lab/tools/buildLabSolutionsGs.mjs` (Aishu
+  re-pastes LabSolutions.gs), and update `docs/LAB_ALGORITHM_CHANGES.md` if a step's wording changes.
+- **Open the lab to guests (outsiders, not signed in).** Signed-in students still follow the teacher's switches in
+  the admin console.
+
+**Phases (each in its own fresh session):**
+1. The Build it up tab, the Code it lock, guests see the lab, the CT1.2 recursive view, and the small programs for
+   - **Exp 1** (4): double vs BigDecimal, `scale`, `movePointRight`, 3.125 = 3125/1000; GCD the recursive way and
+     reduce to 25/8; keep asking until q (`next`, `equalsIgnoreCase`, NumberFormatException for "abc");
+     mixed fraction with negative numbers (`/`, `%`, `Math.abs`).
+   - **Exp 2** (3): push into an array with `top` and the overflow check; pop with the underflow check; display
+     from top to bottom. (No new theory; the full program adds the class and the menu.)
+   - **Exp 3** (3): ArrayList<Integer> basics and why not `int` (wrapper classes, autoboxing); bubble sort with
+     `get`/`set`; max, min, sum and average with for-each and a `(double)` cast.
+2. Toolbox module, Lesson 10.7 (Object class), Exp 4 small programs; then the Exp 1-3 idea cards link to the lessons.
+3. Module 11 + Exp 5, 7. 4. Module 12 + Exp 6, 8. 5. Module 13 + Exp 9, 10.
+
+**Checks:** extend `labSelfTest` to the small programs (each solution passes, each starter fails), `labRenderCheck`
+(the new tab too), `editorCheck()`, and `selfTest` / `renderCheck` for every changed lesson. Then commit, push and
+check the deploy as usual. List any `.gs` file Aishu must paste (for example new lab event names in LabDashboard.gs).
