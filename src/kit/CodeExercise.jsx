@@ -12,6 +12,8 @@
 //   requires[] / forbids[]: { re: RegExp, msg } — checked on the code without comments
 //   validate(code, firstRun) => msg|null
 //   allowPaste (default false), minLines, timeoutMs
+//   expectNote: { sample, note?, label? } shown as the expected output when tests[0] has no
+//   expect (thread programs: the check accepts any order, the sample shows one)
 //   kind "predict": code (the program to trace), inputs[] (what the user types);
 //   the editor holds the predicted OUTPUT; solution = the exact output.
 
@@ -271,6 +273,16 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
                 EXPECTED OUTPUT{sampleInputs.length ? ` (when the user types ${sampleInputs.map((x) => `"${x}"`).join(", ")})` : ""}
               </div>
               <pre style={{ margin: 0, fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.55, background: T.termBg, color: T.termText, borderRadius: 8, padding: "10px 12px", whiteSpace: "pre-wrap" }}>{norm(tests[0].expect) || " "}</pre>
+            </div>
+          )}
+
+          {tests[0]?.expect === undefined && spec.expectNote && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, marginBottom: 4 }}>
+                {spec.expectNote.label || "EXPECTED OUTPUT (ONE POSSIBLE ORDER: THREADS TAKE TURNS AS THE SCHEDULER DECIDES)"}
+              </div>
+              <pre style={{ margin: 0, fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.55, background: T.termBg, color: T.termText, borderRadius: 8, padding: "10px 12px", whiteSpace: "pre-wrap" }}>{spec.expectNote.sample}</pre>
+              {spec.expectNote.note && <div style={{ fontSize: 13, color: T.slate, marginTop: 4 }}>{spec.expectNote.note}</div>}
             </div>
           )}
 

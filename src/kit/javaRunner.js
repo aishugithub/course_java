@@ -11,6 +11,8 @@
 //       error: null | { type, line, msg } — type is a Java exception name, or
 //              "CompileError" | "NeedsInput" | "Timeout" | "TooMuchOutput" | "NoMain" | "NoClass" | "RunnerError"
 
+import { withThreadFix } from "./threadFix.js";
+
 const CHEERPJ_LOADER = "https://cjrtnc.leaningtech.com/4.2/loader.js";
 // The jars are served from public/engine/. CheerpJ reads same-origin files under /app/.
 const ENGINE = `/app${new URL(import.meta.env.BASE_URL + "engine/", location.href).pathname}`;
@@ -75,14 +77,18 @@ async function job(code, inputs, timeoutMs, onPhase, mainClass) {
   if (!className) return { stdout: "", className, error: { type: "NoClass", msg: "No class found" }, compileErrors: [] };
   onPhase?.("compiling");
   const file = className + ".java";
-  const same = lastCompile.file === file && lastCompile.code === code;
-  const c = same ? lastCompile.answer : await R.compile(file, code);
-  lastCompile = { file, code, answer: c };
+  // Threads: join(), isAlive() and unjoined threads fixed in the source (threadFix.js).
+  const { src, extraFrom } = withThreadFix(code);
+  const same = lastCompile.file === file && lastCompile.code === src;
+  const c = same ? lastCompile.answer : await R.compile(file, src);
+  lastCompile = { file, code: src, answer: c };
   if (c.startsWith("ERR")) {
-    const compileErrors = c.split("\n").slice(1).filter(Boolean).map((l) => {
+    let compileErrors = c.split("\n").slice(1).filter(Boolean).map((l) => {
       const [line, pos, ...msg] = l.split("|");
       return { line: +line || null, pos: +pos, msg: msg.join("|") };
     });
+    // a problem only in the runner's own lines (e.g. the student's own class FhThreads) stays visible
+    if (extraFrom && compileErrors.some((e) => !e.line || e.line < extraFrom)) compileErrors = compileErrors.filter((e) => !e.line || e.line < extraFrom);
     return { stdout: "", className, error: { type: "CompileError", line: compileErrors[0]?.line, msg: compileErrors[0]?.msg }, compileErrors };
   }
   onPhase?.("running");

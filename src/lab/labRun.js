@@ -1,13 +1,8 @@
 // ── Lab runner and grader ──
 // Wraps the course runner (src/kit/javaRunner.js) with what the lab needs:
 //
-// 1. Threads. In CheerpJ, t.start() leaves t.isAlive() false until the thread is
-//    first scheduled, so t.join() returns at once and the threads print after main
-//    has ended (docs: notes in LAB_README.md). Before running, every statement
-//    `x.join();` becomes `FhLab.join(x);`, and a small helper class is added on new
-//    lines at the END of the file, so the student's line numbers do not move.
-//    FhLab.join sleeps 1 ms at a time (a real switch point in CheerpJ) until the
-//    thread is TERMINATED.
+// 1. Threads: join(), isAlive() and threads still running when main ends are fixed
+//    for every program by the course runner (src/kit/threadFix.js).
 // 2. Check classes. A test with `checkClass` (Java members of a class) has them
 //    put inside the student's public class as `public static class FhCheck`, again
 //    on new lines before the last }, and runs FhCheck.main instead of the
@@ -25,24 +20,6 @@ import { runJava, mainClassOf, plain } from "../kit/javaRunner.js";
 import { coach, diffHint, norm } from "../kit/javaCoach.js";
 import { staticRules } from "../kit/grade.js";
 import { ensureDisplay, closeWindows } from "./labGui.js";
-
-const FHLAB = `class FhLab {
-    static void join(Thread t) throws InterruptedException {
-        while (t.getState() != Thread.State.NEW && t.getState() != Thread.State.TERMINATED) {
-            Thread.sleep(1);
-        }
-    }
-}`;
-
-// x.join();  t[i].join();  this.worker.join();   (only statements: the value of join() is void)
-const JOIN_RE = /(^|[;{}\s])([A-Za-z_][\w]*(?:\[[^\]\n]*\])?(?:\.[A-Za-z_]\w*(?:\[[^\]\n]*\])?)*)\.join\(\s*\)\s*;/gm;
-
-export function withJoinFix(code) {
-  if (!/\.join\(\s*\)/.test(code) || !/Thread/.test(code)) return { src: code, extraFrom: null };
-  const lines = code.split("\n").length;
-  const src = code.replace(JOIN_RE, (m, pre, recv) => `${pre}FhLab.join(${recv});`) + "\n" + FHLAB;
-  return { src, extraFrom: lines + 1 };
-}
 
 // Puts `public static class FhCheck { … }` inside the public class, before its last }.
 export function withCheckClass(code, members) {
@@ -64,8 +41,6 @@ export async function runLab(code, { inputs = [], timeoutMs = 6000, checkClass, 
     const c = withCheckClass(code, checkClass);
     if (c) ({ src, extraFrom, mainClass } = c);
   }
-  const j = withJoinFix(src);
-  if (j.extraFrom) { src = j.src; extraFrom = extraFrom || j.extraFrom; }
   const res = await runJava(src, { inputs, timeoutMs, onPhase, mainClass });
   if (res.error?.type === "CompileError" && extraFrom) {
     const mine = res.compileErrors.filter((e) => !e.line || e.line < extraFrom);

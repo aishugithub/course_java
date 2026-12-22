@@ -66,6 +66,7 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
 | 9 | 9.1 [9,13,16,18] · 9.2 [16,17,23,29] · 9.3 [3,7,13,22] · 9.4 [1,2,12,15] · 9.5 [2,5,6,17] · 9.6 [5,12,23,32,50,55] |
 | CT I | CT1.1 [1,5,6,7,10] · CT1.2 [2,7,8,9,10] · CT1.3 [4,5,6,8] · CT1.4 [6,7,14,16,18] |
 | 10 | 10.1 [1,2,6,7] · 10.2 [6,10,13,24] · 10.3 [9,17,23,25] · 10.4 [5,8,10,14] · 10.5 [1,10,12,19,25] · 10.6 [19,46,51,60,66] · 10.7 [12,16,20,23,24,29,37] |
+| 11 | 11.1 [1,6,7,12,13] · 11.2 [1,6,15,17,19], twoHello [3,13,14,16,18] · 11.3 [4,14,15,18] · 11.4 [4,9,20,29,33] · 11.5 [5,8,14,37,46] · 11.6 [12,20,28,30,36] · 11.7 [14,25,35,53,61,62] |
 | Toolkit | TK.1 [1,6,7,11,12] · TK.2 [2,4,6,7,8] · TK.3 [5,6,7,11,12] · TK.4 [6,9,13,17,18] · TK.5 [3,5,6,10,14] · TK.6 [6,12,16,20,21,23,28] |
 
 ## ▶ Run is a plain Java run; only ✓ Check uses the test input (Aishu, 2026-12-21)
@@ -564,7 +565,20 @@ together. The lab covers syllabus Units I-V; the modules so far stop partway thr
      step 6 wording changed in experiments.js and `docs/LAB_ALGORITHM_CHANGES.md`. Starters and LabSolutions.gs rebuilt.
    - Idea cards take `lessons: [{ unitId, label }, ...]` (or one `lesson`); Exp 1-4 cards link to the Toolkit, 10.7 and
      the older lessons (5.1, 7.1-7.3, CT 1.2).
-3. Module 11 + Exp 5, 7. 4. Module 12 + Exp 6, 8. 5. Module 13 + Exp 9, 10.
+3. **Built 2026-12-22** (see `docs/LAB_STATUS.md`, "Build it up (phase 3)"):
+   - **Module 11** `M11` "Threads: Two Things at Once" (after Module 10): `src/lessons/Unit11_1.jsx`...`Unit11_7.jsx`
+     + `Unit11_T.jsx` (Thread class + start vs run; Runnable, join, sleep; life cycle + getState; race + synchronized
+     methods/blocks; deadlock + ReentrantLock + tryLock; nested/inner/local/anonymous classes; capstone "The Ticket
+     Rush"; Theory Corner with 14-mark answers on the life cycle, creating threads, synchronization + deadlock).
+   - **Threads in the engine:** `src/kit/threadFix.js` (used by `javaRunner.js` for every program, lessons and lab)
+     rewrites `x.join();` / `x.isAlive()`, names main `main`, and makes main wait for unjoined threads (output after
+     main's, like real Java; a deadlock times out). CheerpJ does not pre-empt threads: race programs put
+     `Thread.yield()` between the read and the write (the lessons say why). Thread output order is not fixed: such
+     exercises use a `check` that looks at each thread's own lines, and `expectNote` (CodeExercise) shows a sample.
+     The engine jar was not rebuilt (no JDK 17 here).
+   - **Exp 5** (3 small programs) and **Exp 7** (3); Exp 7's model program: the lambda became `CountTask implements
+     Runnable` (6 steps; `docs/LAB_ALGORITHM_CHANGES.md`). Starters and LabSolutions.gs rebuilt.
+4. Module 12 + Exp 6, 8. 5. Module 13 + Exp 9, 10.
 
 **Checks:** extend `labSelfTest` to the small programs (each solution passes, each starter fails), `labRenderCheck`
 (the new tab too), `editorCheck()`, and `selfTest` / `renderCheck` for every changed lesson. Then commit, push and
