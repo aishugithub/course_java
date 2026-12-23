@@ -29,6 +29,8 @@ export const EXTRA_MILES = {
   Unit11_4: { id: "xmAtomic", title: "Count safely without a lock" },
   Unit12_4: { id: "xmTester", title: "Write your own tiny JUnit" },
   Unit12_5: { id: "xmFreeze", title: "A deep copy without writing clone()" },
+  Unit13_4: { id: "xmChakra", title: "Twenty-four spokes with one loop" },
+  Unit13_7: { id: "xmBall", title: "A picture that moves by itself" },
 };
 
 export const mileKey = (unitId) => (EXTRA_MILES[unitId] ? `${unitId}@ex:${EXTRA_MILES[unitId].id}` : "");

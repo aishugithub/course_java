@@ -19,6 +19,8 @@
 //   b1 public class Main {  ·  b2 public static void main(...) {  ·  b3 a println line  ·  b4 a closing }
 // Checks: labSelfTest() runs these too (every solution passes, every starter fails).
 
+import { FakeWindow, FakeButton } from "../kit/WindowBox.jsx";
+
 const lines = (...l) => l.join("\n");
 const need = (re, msg) => ({ re, msg });
 const Q = ({ children }) => <><strong>The question:</strong> {children}</>;
@@ -739,6 +741,194 @@ public class Main {
         System.out.println("Same address? " + (original.address == deep.address));
     }
 }`;
+
+// ─────────────────────────────────────────────────────────────────────────
+// Exp 9: Currency Converter (GUI). spec.gui: the window opens in the page (kit/WindowBox.jsx);
+// the tests' look opens it and prints what it sees (kit/javaWindow.js).
+// ─────────────────────────────────────────────────────────────────────────
+const E9_FORM = `import java.awt.*;
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Distance Form");
+        JPanel form = new JPanel(new GridLayout(2, 2, 10, 10));
+        form.add(new JLabel("Kilometres:"));
+        form.add(new JTextField(10));
+        form.add(new JLabel(""));
+        form.add(new JButton("Convert"));
+        JLabel result = new JLabel("Result will be shown here", JLabel.CENTER);
+        frame.add(form, BorderLayout.CENTER);
+        frame.add(result, BorderLayout.SOUTH);
+        frame.pack();
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`;
+const E9_CLICK = `import java.awt.Color;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class Main extends JPanel implements ActionListener {
+    JTextField field = new JTextField(8);
+    JButton button = new JButton("Convert");
+    JLabel result = new JLabel("Kilometres?");
+
+    public Main() {
+        add(field);
+        add(button);
+        add(result);
+        button.addActionListener(this);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        try {
+            double km = Double.parseDouble(field.getText().trim());
+            result.setForeground(Color.BLUE);
+            result.setText(km * 1000 + " metres");
+        } catch (NumberFormatException ex) {
+            result.setForeground(Color.RED);
+            result.setText("Please enter a number");
+        }
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Kilometres to metres");
+        frame.add(new Main());
+        frame.setSize(420, 110);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`;
+const E9_LIST = `import java.awt.event.*;
+import javax.swing.*;
+
+public class Main extends JPanel implements ActionListener {
+    String[] names = {"INR", "USD", "EUR"};
+    double[] inRupees = {1.0, 83.50, 90.20};
+    JComboBox<String> box = new JComboBox<>(names);
+    JLabel label = new JLabel("Choose a currency");
+
+    public Main() {
+        add(box);
+        add(label);
+        box.addActionListener(this);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        int i = box.getSelectedIndex();
+        label.setText(String.format("1 %s = %.2f INR", names[i], inRupees[i]));
+        System.out.println("Place in the list: " + i);
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Rates");
+        frame.add(new Main());
+        frame.setSize(320, 110);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`;
+
+// ─────────────────────────────────────────────────────────────────────────
+// Exp 10: Fonts and Colours (GUI)
+// ─────────────────────────────────────────────────────────────────────────
+const E10_STYLE = `import java.awt.*;
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+        boolean bold = true;
+        boolean italic = true;
+        int style = Font.PLAIN;
+        if (bold) {
+            style = style | Font.BOLD;
+        }
+        if (italic) {
+            style = style | Font.ITALIC;
+        }
+        JLabel sample = new JLabel("Java Fonts", JLabel.CENTER);
+        sample.setFont(new Font("Serif", style, 32));
+        JFrame frame = new JFrame("Style");
+        frame.add(sample);
+        frame.setSize(300, 140);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`;
+const E10_COLOUR = `import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class Main extends JPanel implements ActionListener {
+    String[] names = {"White", "Yellow", "Pink"};
+    Color[] colors = {Color.WHITE, Color.YELLOW, Color.PINK};
+    JLabel sample = new JLabel("Look behind me");
+    JComboBox<String> box = new JComboBox<>(names);
+
+    public Main() {
+        sample.setOpaque(true);
+        sample.setBackground(Color.WHITE);
+        add(sample);
+        add(box);
+        box.addActionListener(this);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        sample.setBackground(colors[box.getSelectedIndex()]);
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Background");
+        frame.add(new Main());
+        frame.setSize(320, 110);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`;
+const E10_ALL = `import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class Main extends JPanel implements ActionListener {
+    Integer[] sizes = {12, 20, 32};
+    JLabel sample = new JLabel("Sample");
+    JComboBox<Integer> sizeBox = new JComboBox<>(sizes);
+    JCheckBox boldBox = new JCheckBox("Bold");
+
+    public Main() {
+        add(sample);
+        add(sizeBox);
+        add(boldBox);
+        sizeBox.addActionListener(this);
+        boldBox.addActionListener(this);
+        applyChanges();
+    }
+
+    void applyChanges() {
+        int style = Font.PLAIN;
+        if (boldBox.isSelected()) {
+            style = style | Font.BOLD;
+        }
+        int size = (Integer) sizeBox.getSelectedItem();
+        sample.setFont(new Font("Serif", style, size));
+        System.out.println("Size " + size + ", bold " + boldBox.isSelected());
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        applyChanges();
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("One method for all");
+        frame.add(new Main());
+        frame.setSize(320, 120);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`;
+const white = { background: "#fff", border: "1px solid #7a8a99", fontWeight: 400, padding: "1px 5px" };
+const inRow = { display: "flex", justifyContent: "center", alignItems: "center", gap: 7, paddingTop: 6, fontSize: 12.5, fontWeight: 700 };
 
 export const BUILD_UP = {
   LabExp1: [
@@ -1576,6 +1766,203 @@ export const BUILD_UP = {
           "Employee copy = (Employee) super.clone();",
           "copy.address = (Address) address.clone();  then  return copy;",
           "Employee deep = original.deepClone();  and line 36 prints: System.out.println(\"Deep: \" + deep.address.city);",
+        ],
+      },
+    },
+  ],
+
+  LabExp9: [
+    {
+      idea: {
+        title: "A form: a grid in the middle, the result below",
+        text: [
+          "A window is a JFrame. It has five places (BorderLayout); you will use CENTER and SOUTH. Each place holds one part.",
+          "To put several parts in the centre, put them on a JPanel first. A GridLayout(2, 2, 10, 10) makes 2 rows and 2 columns of equal cells, with gaps of 10 pixels. add fills it row by row.",
+          "An empty JLabel(\"\") keeps a cell free. pack() makes the frame just as big as its contents need.",
+        ],
+        example: lines(
+          "JPanel form = new JPanel(new GridLayout(2, 2, 10, 10));",
+          "frame.add(form, BorderLayout.CENTER);",
+          "frame.add(result, BorderLayout.SOUTH);"),
+        lessons: [{ unitId: "Unit13_1", label: "Lesson 13.1 (frames)" }, { unitId: "Unit13_5", label: "Lesson 13.5 (layout managers)" }],
+      },
+      spec: {
+        id: "b1", kind: "type", gui: true, title: "Lay out a form",
+        task: <><Q>how do you place a label, a text field and a button in neat rows, with a line for the result below them?</Q> (The button does nothing yet.)</>,
+        show: E9_FORM, typeLines: [4, 7, 9, 13, 14, 17], solution: E9_FORM,
+        picture: <FakeWindow title="Distance Form" width={250} height={84}><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 12.5, fontWeight: 700, alignItems: "center" }}><span>Kilometres:</span><div style={{ ...white, height: 20 }} /><span /><FakeButton>Convert</FakeButton></div><div style={{ textAlign: "center", fontSize: 12.5, fontWeight: 700, paddingTop: 5 }}>Result will be shown here</div></FakeWindow>,
+        tests: [{ label: "Your window", look: `FhT.describe(f.getContentPane(), "");`, expect: lines("BorderLayout", "  CENTER: JPanel", "    GridLayout 2 x 2", "      JLabel [Kilometres:]", "      JTextField []", "      JLabel []", "      JButton [Convert]", "  SOUTH: JLabel [Result will be shown here]") }],
+        hints: [
+          "Line 4 is the class line: public class Main {",
+          "JPanel form = new JPanel(new GridLayout(2, 2, 10, 10));  and  form.add(new JTextField(10));",
+          "frame.add(form, BorderLayout.CENTER);  frame.add(result, BorderLayout.SOUTH);  and last  frame.setVisible(true);",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "A click reads the text field",
+        text: [
+          "The button must know whom to call. The panel implements ActionListener and signs up: button.addActionListener(this). At each click Java calls its method actionPerformed.",
+          "getText() always gives a String. Double.parseDouble turns \"2.5\" into the number 2.5.",
+          "For a text such as abc it throws a NumberFormatException. Catch it, and tell the user in red.",
+        ],
+        example: lines(
+          "button.addActionListener(this);",
+          "double km = Double.parseDouble(field.getText().trim());"),
+        lessons: [{ unitId: "Unit13_6", label: "Lesson 13.6 (event handling)" }, { unitId: "UnitTK_1", label: "Lesson TK.1 (parseDouble)" }],
+      },
+      spec: {
+        id: "b2", kind: "type", gui: true, title: "Kilometres to metres",
+        task: <><Q>the user types 2.5 and clicks Convert. How does your program get that number, and what does it do when the user types abc?</Q></>,
+        show: E9_CLICK, typeLines: [5, 14, 17, 19, 21, 24, 28], solution: E9_CLICK,
+        picture: <FakeWindow title="Kilometres to metres" width={330} height={42}><div style={inRow}><span style={{ ...white, width: 70 }}>2.5</span><FakeButton>Convert</FakeButton><span style={{ color: "#00f" }}>2500.0 metres</span></div></FakeWindow>,
+        tests: [{ label: "The checker types and clicks", look: `javax.swing.JTextField t = FhT.find(f, javax.swing.JTextField.class, 1);
+javax.swing.JLabel l = FhT.find(f, javax.swing.JLabel.class, 1);
+for (String s : new String[] {"2.5", "abc", " 12 "}) {
+t.setText(s);
+FhT.button(f, "Convert").doClick();
+System.out.println("[" + s + "] " + l.getText() + " (" + FhT.colour(l.getForeground()) + ")");
+}`, expect: lines("[2.5] 2500.0 metres (blue)", "[abc] Please enter a number (red)", "[ 12 ] 12000.0 metres (blue)") }],
+        requires: [need(/addActionListener\s*\(\s*this\s*\)/, "Sign the panel up with the button: button.addActionListener(this).")],
+        hints: [
+          "public class Main extends JPanel implements ActionListener {  and  button.addActionListener(this);",
+          "public void actionPerformed(ActionEvent e) {  and  double km = Double.parseDouble(field.getText().trim());",
+          "result.setText(km * 1000 + \" metres\");  result.setText(\"Please enter a number\");  Line 28 is the main method line.",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "A list to choose from: JComboBox",
+        text: [
+          "A JComboBox shows one item and opens a list. You give it an array of names. It tells its listener whenever the user chooses.",
+          "getSelectedIndex() gives the place of the chosen item: 0 for the first. With the same place you can look into a second array, where the rates are.",
+          "Two arrays that belong together place by place are called parallel arrays. String.format(\"%.2f\", x) shows two digits after the point.",
+        ],
+        example: lines(
+          "names:     INR    USD    EUR",
+          "inRupees:  1.0    83.50  90.20",
+          "place:     0      1      2"),
+        lessons: [{ unitId: "Unit13_6", label: "Lesson 13.6 (more sources)" }, { unitId: "UnitTK_2", label: "Lesson TK.2 (String.format)" }],
+      },
+      spec: {
+        id: "b3", kind: "type", gui: true, title: "The rate of the chosen currency",
+        task: <><Q>the user picks USD from a list. How does the program find the rate that belongs to it?</Q> (The rates are sample values.)</>,
+        show: E9_LIST, typeLines: [7, 13, 17, 18, 19], solution: E9_LIST,
+        picture: <FakeWindow title="Rates" width={250} height={42}><div style={inRow}><span style={white}>USD ▾</span>1 USD = 83.50 INR</div></FakeWindow>,
+        tests: [{ label: "The checker chooses USD, EUR, INR", look: `javax.swing.JComboBox b = FhT.find(f, javax.swing.JComboBox.class, 1);
+javax.swing.JLabel l = FhT.find(f, javax.swing.JLabel.class, 1);
+for (int i : new int[] {1, 2, 0}) {
+b.setSelectedIndex(i);
+System.out.println(l.getText());
+}`, expect: lines("Place in the list: 1", "1 USD = 83.50 INR", "Place in the list: 2", "1 EUR = 90.20 INR", "Place in the list: 0", "1 INR = 1.00 INR") }],
+        requires: [need(/getSelectedIndex\s*\(\s*\)/, "Ask the box for the chosen place: box.getSelectedIndex().")],
+        hints: [
+          "JComboBox<String> box = new JComboBox<>(names);",
+          "box.addActionListener(this);  and  int i = box.getSelectedIndex();",
+          "label.setText(String.format(\"1 %s = %.2f INR\", names[i], inRupees[i]));  then  System.out.println(\"Place in the list: \" + i);",
+        ],
+      },
+    },
+  ],
+
+  LabExp10: [
+    {
+      idea: {
+        title: "Build the style bit by bit",
+        text: [
+          "A Font has a name, a style and a size. The style is an int: Font.PLAIN is 0, Font.BOLD is 1, Font.ITALIC is 2.",
+          "Start with PLAIN and add what the user wants. style | Font.BOLD switches bold on and leaves the rest as it is.",
+          "Then make the font and put it on the label with setFont.",
+        ],
+        example: lines(
+          "int style = Font.PLAIN;",
+          "style = style | Font.BOLD;",
+          "sample.setFont(new Font(\"Serif\", style, 32));"),
+        lesson: { unitId: "Unit13_2", label: "Lesson 13.2 (fonts)" },
+      },
+      spec: {
+        id: "b1", kind: "type", gui: true, title: "Bold, italic, or both",
+        task: <><Q>two switches, <code>bold</code> and <code>italic</code>, can each be true or false. How do you make one style out of them, whatever they are?</Q></>,
+        show: E10_STYLE, typeLines: [4, 8, 10, 13, 16], solution: E10_STYLE,
+        picture: <FakeWindow title="Style" width={240} height={80} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ fontFamily: "Georgia, serif", fontWeight: 700, fontStyle: "italic", fontSize: 28 }}>Java Fonts</span></FakeWindow>,
+        tests: [{ label: "Your label", look: `javax.swing.JLabel l = FhT.find(f, javax.swing.JLabel.class, 1);
+System.out.println(l.getText() + ": " + FhT.font(l.getFont()));`, expect: "Java Fonts: Serif bold italic 32" }],
+        requires: [need(/style\s*(=\s*style\s*\|\s*Font\s*\.\s*BOLD|\|=\s*Font\s*\.\s*BOLD)/, "Add bold to the style with |: style = style | Font.BOLD.")],
+        hints: [
+          "public class Main {  and  int style = Font.PLAIN;",
+          "style = style | Font.BOLD;  and  style = style | Font.ITALIC;",
+          "sample.setFont(new Font(\"Serif\", style, 32));",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "Choose a colour by its name",
+        text: [
+          "The user chooses a word, Yellow. The program needs a Color. Keep two arrays in the same order, one with the names and one with the colours.",
+          "getSelectedIndex() gives the place in the first array, and colors[that place] is the colour.",
+          "A JLabel is see-through. Only after setOpaque(true) does it paint its background.",
+        ],
+        example: lines(
+          "sample.setOpaque(true);",
+          "sample.setBackground(colors[box.getSelectedIndex()]);"),
+        lessons: [{ unitId: "Unit13_3", label: "Lesson 13.3 (colours)" }, { unitId: "Unit13_6", label: "Lesson 13.6 (event handling)" }],
+      },
+      spec: {
+        id: "b2", kind: "type", gui: true, title: "A label that changes its background",
+        task: <><Q>the user picks Yellow or Pink from a list. How does the word become a colour behind the text?</Q></>,
+        show: E10_COLOUR, typeLines: [7, 12, 16, 20, 23], solution: E10_COLOUR,
+        picture: <FakeWindow title="Background" width={250} height={42}><div style={inRow}><span style={{ background: "#ff0" }}>Look behind me</span><span style={white}>Yellow ▾</span></div></FakeWindow>,
+        tests: [{ label: "The checker chooses Yellow, Pink, White", look: `javax.swing.JComboBox b = FhT.find(f, javax.swing.JComboBox.class, 1);
+javax.swing.JLabel l = FhT.find(f, javax.swing.JLabel.class, 1);
+for (int i : new int[] {1, 2, 0}) {
+b.setSelectedIndex(i);
+System.out.println(b.getSelectedItem() + ": you see " + FhT.pixel(l, 0, 0));
+}`, expect: lines("Yellow: you see yellow", "Pink: you see pink", "White: you see white") }],
+        hints: [
+          "Color[] colors = {Color.WHITE, Color.YELLOW, Color.PINK};  in the same order as the names",
+          "sample.setOpaque(true);  and  box.addActionListener(this);",
+          "sample.setBackground(colors[box.getSelectedIndex()]);  Line 23 is the main method line.",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "Many controls, one method",
+        text: [
+          "With a size list, a Bold box and more, you could write a listener for each. Simpler: every control calls the same method, and that method reads all of them again.",
+          "isSelected() tells whether a check box is ticked. getSelectedItem() gives the chosen item, but as an Object, so cast it: (Integer) sizeBox.getSelectedItem().",
+          "Call the method once in the constructor too. Then the window starts out right.",
+        ],
+        example: lines(
+          "sizeBox.addActionListener(this);   // both call",
+          "boldBox.addActionListener(this);   // actionPerformed",
+          "int size = (Integer) sizeBox.getSelectedItem();"),
+        lessons: [{ unitId: "Unit13_6", label: "Lesson 13.6 (more sources)" }, { unitId: "Unit10_7", label: "Lesson 10.7 (casting back from Object)" }],
+      },
+      spec: {
+        id: "b3", kind: "type", gui: true, title: "Size and Bold together",
+        task: <><Q>the user changes the size or ticks Bold, in any order. How does the sample text always show both choices?</Q></>,
+        show: E10_ALL, typeLines: [16, 22, 25, 26, 27, 31], solution: E10_ALL,
+        picture: <FakeWindow title="One method for all" width={270} height={50}><div style={inRow}><span style={{ fontFamily: "Georgia, serif", fontSize: 22 }}>Sample</span><span style={white}>20 ▾</span><span>☑ Bold</span></div></FakeWindow>,
+        tests: [{ label: "The checker chooses 20, ticks Bold, chooses 32, clears Bold", look: `javax.swing.JComboBox b = FhT.find(f, javax.swing.JComboBox.class, 1);
+javax.swing.JCheckBox c = FhT.find(f, javax.swing.JCheckBox.class, 1);
+javax.swing.JLabel l = FhT.find(f, javax.swing.JLabel.class, 1);
+System.out.println("Start: " + FhT.font(l.getFont()));
+b.setSelectedIndex(1);
+System.out.println("Label: " + FhT.font(l.getFont()));
+c.doClick();
+System.out.println("Label: " + FhT.font(l.getFont()));
+b.setSelectedIndex(2);
+System.out.println("Label: " + FhT.font(l.getFont()));
+c.doClick();
+System.out.println("Label: " + FhT.font(l.getFont()));`, expect: lines("Size 12, bold false", "Start: Serif plain 12", "Size 20, bold false", "Label: Serif plain 20", "Size 20, bold true", "Label: Serif bold 20", "Size 32, bold true", "Label: Serif bold 32", "Size 32, bold false", "Label: Serif plain 32") }],
+        hints: [
+          "boldBox.addActionListener(this);  and  if (boldBox.isSelected()) {",
+          "int size = (Integer) sizeBox.getSelectedItem();  then  sample.setFont(new Font(\"Serif\", style, size));",
+          "System.out.println(\"Size \" + size + \", bold \" + boldBox.isSelected());  and in actionPerformed:  applyChanges();",
         ],
       },
     },

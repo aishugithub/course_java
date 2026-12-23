@@ -23,7 +23,7 @@ Updated 2026-12-13: all ten experiments are on the site, each switched off until
 Design: CLAUDE.md, "Lab "Build it up" and the theory behind the lab" (approved by Aishu 2026-12-22).
 
 - **Tab 4 "Build it up"** between Test the algorithm and Code it, only in an experiment that has small programs
-  (Exp 1: 4, Exp 2: 3, Exp 3: 3; Exp 4-8 came in phases 2-4, below; Exp 9 and 10 come in phase 5). Each small program: an idea card, then a
+  (Exp 1: 4, Exp 2: 3, Exp 3: 3; Exp 4-10 came in phases 2-5, below). Each small program: an idea card, then a
   half-filled TYPE IT (`kit/CodeExercise.jsx`: Run is a plain console, Check feeds `tests[].inputs`; pasting
   blocked by `PasteGuard` in `LabCode.jsx`, open for a teacher account).
   - Content: `src/lab/buildUpPrograms.jsx` (`BUILD_UP[unitId] = [{ idea, spec }]`, spec ids `b1`...).
@@ -80,6 +80,17 @@ Design: CLAUDE.md, "Lab "Build it up" and the theory behind the lab" (approved b
 - Model programs, starters, LabSolutions.gs and the algorithm wording are unchanged. Exp 6 and 8 hints name the small programs.
 - Idea cards link to Lessons 12.1, 12.3, 12.5 (Module 12, built in the same phase), 7.0 and 10.7.
 
+## Build it up (phase 5, built 2026-12-23)
+
+- **Exp 9** small programs (3): b1 a GridLayout form in the CENTER, the result at the SOUTH [4,7,9,13,14,17]; b2 a click reads
+  the text field, parseDouble, catch NumberFormatException [5,14,17,19,21,24,28]; b3 JComboBox + getSelectedIndex + parallel
+  arrays [7,13,17,18,19].
+- **Exp 10** small programs (3): b1 build the font style with | [4,8,10,13,16]; b2 opaque label, colour from a list
+  [7,12,16,20,23]; b3 many controls, one method applyChanges [16,22,25,26,27,31].
+- Model programs: `SwingUtilities.invokeLater(() -> {...})` became a plain main (lambdas are not taught before it). Starters and
+  LabSolutions.gs rebuilt (Aishu re-pastes LabSolutions.gs). Algorithm wording unchanged. Hints name the small programs.
+- Idea cards link to Lessons 13.1-13.3, 13.5, 13.6 (Module 13, built in the same phase), 10.7, TK.1 and TK.2.
+
 ## On the site, switched off: Experiments 3–10
 
 Moved back from `src/lab/later/` on 2026-12-13, unchanged since the 2026-12-11 build that
@@ -123,7 +134,18 @@ ASCII, starters in sync, site builds without solutions in it.
   - `readObject()` sometimes threw ClassNotFoundException for the student's own class after several runs in one page:
     `FhObjectInputStream` looks the class up with the running program's own class loader.
   - The message of a ClassCastException is null.
-- **Swing:** needs `cheerpjCreateDisplay` (`src/lab/labGui.js`). CheerpJ draws a
+- **Swing, tested 2026-12-23 for Module 13; all of syllabus Unit V works:**
+  - Drawing: drawLine, drawRect, fillRect, drawOval, fillOval, drawRoundRect, fillArc, fillPolygon, drawString; Graphics2D with
+    BasicStroke; fonts, colours; painting into a BufferedImage and reading its pixels (the checker does this).
+  - FlowLayout, BorderLayout, GridLayout give real sizes. Button, combo box, check box, text field; mouse pressed, released,
+    clicked, entered, dragged; keyPressed and keyTyped (after requestFocusInWindow or a click); javax.swing.Timer.
+  - Mouse positions are right inside the site's 1.25 zoom. Fast typing in a text field keeps every letter (15 ms apart). The
+    arrow keys do not scroll the page.
+  - Faults repaired for every program by `src/kit/guiFix.js`: a listener ran into the time limit of the finished run; what a
+    listener printed after main was lost (now shown live in OUTPUT); EXIT_ON_CLOSE and System.exit stopped the engine (now only
+    the window closes). Window programs are not wrapped by threadFix.js, or main would wait for Swing's own thread.
+  - Two tabs of the site at once: Java in the second tab does not start until the first is closed (seen in the preview pane).
+- **Swing:** needs `cheerpjCreateDisplay` (`src/kit/javaWindow.js`, one display for the page). CheerpJ draws a
   "Community Edition, personal and non-business use only" banner under windows:
   relevant to the CheerpJ licence enquiry.
 - **Scanner:** pre-typed lines from an input box.

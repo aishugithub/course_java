@@ -68,6 +68,7 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
 | 10 | 10.1 [1,2,6,7] · 10.2 [6,10,13,24] · 10.3 [9,17,23,25] · 10.4 [5,8,10,14] · 10.5 [1,10,12,19,25] · 10.6 [19,46,51,60,66] · 10.7 [12,16,20,23,24,29,37] |
 | 11 | 11.1 [1,6,7,12,13] · 11.2 [1,6,15,17,19], twoHello [3,13,14,16,18] · 11.3 [4,14,15,18] · 11.4 [4,9,20,29,33] · 11.5 [5,8,14,37,46] · 11.6 [12,20,28,30,36] · 11.7 [14,25,35,53,61,62] |
 | 12 | 12.1 [7,9,10,15,16] · 12.2 [6,11,13,14,15] · 12.3 [3,13,18,32,34] · 12.4 [16,17,19,22,24] · 12.5 [8,12,25,31,36] · 12.6 [1,5,14,20,27,28] · 12.7 [4,16,29,38,45,62,65] |
+| 13 | 13.1 [4,6,7,8,10] · 13.2 [5,7,8,9] · 13.3 [8,9,10,11,16] · 13.4 [4,6,9,13,17,18] · 13.5 [7,8,10,12,16,17] · 13.6 [4,12,15,16,17,18] · 13.7 [9,10,11,13,14,19] · 13.8 bars [4,14,17,18,19,24], poll [33,35,37,41,49,50,53,56] |
 | Toolkit | TK.1 [1,6,7,11,12] · TK.2 [2,4,6,7,8] · TK.3 [5,6,7,11,12] · TK.4 [6,9,13,17,18] · TK.5 [3,5,6,10,14] · TK.6 [6,12,16,20,21,23,28] |
 
 ## ▶ Run is a plain Java run; only ✓ Check uses the test input (Aishu, 2026-12-21)
@@ -106,7 +107,7 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
 
 - **What:** two forms, both marked "OK to skip". A **note** (closed until clicked, 2-4 sentences) at the end of a lesson
   page; a **page** (tab "Extra Mile (optional)" after Quiz & Finish) with an idea and one harder program. Every module
-  with lessons has at least one page (22 pages, 49 notes on 2026-12-23, Module 12 included).
+  with lessons has at least one page (24 pages, 54 notes on 2026-12-23, Module 13 included).
 - **Never required:** not in the course %, the lesson's "programs written", the module PDF, solution books, tests or
   assignments; it never locks anything. No later lesson may depend on one: if it does, the idea belongs in a lesson.
 - **Content only for the curious:** why it works this way, what happens inside Java, a famous puzzle. Never more of the
@@ -117,7 +118,7 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
   `sections.jsx` (pages; the part to type is written between « and », `fill()` makes solution and starter),
   `notes.jsx` (`page` = the lesson page number). Drawn by `src/kit/ExtraMile.jsx` and `Lesson.jsx`; lesson files are not
   touched. Done = the program is solved, saved as `<unitId>@ex:<xm id>` like any program.
-- **A new module** (13 is next) gets at least one page and some notes. Then: `node tools/test-extra-mile.mjs`,
+- **A new module** (14 is next) gets at least one page and some notes. Then: `node tools/test-extra-mile.mjs`,
   `node tools/test-member-list.mjs`, and `selfTest(unitId)` (it includes the lesson's Extra Mile program).
 - **Teacher:** `ClassDashboard.gs` has an "Extra Miles" column (Students view; Export to Excel names which). Live when
   Aishu pastes it; the site works without it.
@@ -486,7 +487,7 @@ these `.gs` files into Apps Script and deploys ONE new version:
   |---|---|---|---|
   | Unit III: overloading, this/super, overriding, exceptions, threads, locks, nested classes | Modules 10, 11 | 25-31 | **Built 2026-12-23**, 49 slides, `javacoursedocument/Unit 3/` |
   | Unit IV: files, cloning, reflection, serialization, generics | Module 12 | 32-37 | Module 12 pushed 2026-12-23: the deck can be built now |
-  | Unit V: frames, fonts, colours, shapes, layouts, events | Module 13 | 38-45 | after Module 13 is pushed |
+  | Unit V: frames, fonts, colours, shapes, layouts, events | Module 13 | 38-45 | Module 13 pushed 2026-12-23: the deck can be built now |
 
 - **From Unit III on, a deck is a script in `tools/decks/`** (change the script and rebuild, never the .pptx).
   `kit.cjs` = the look and the helpers; `unit3.cjs` = the programs (`P`) and the slides; copy it for `unit4.cjs`. One
@@ -503,7 +504,7 @@ these `.gs` files into Apps Script and deploys ONE new version:
 - **Question bank Modules 3, 4 and 5 (= syllabus Units III, IV, V): Claude writes them (Aishu, 2026-12-23), then
   the Theory Corners follow the bank.** **Unit III done 2026-12-23** (23 programs, 12 theory questions; answers in 10.T
   and 11.T, new ones on overloading, this and super, nested vs inner class; deck slide 48 lists the bank). Unit IV after Module 12 is
-  pushed; Unit V after Module 13. For each unit: (1) fill its module in `Unit 1/CSE23CT105 JAVA QB.docx` in the same layout as
+  pushed; Unit V can be done now (Module 13 pushed 2026-12-23). For each unit: (1) fill its module in `Unit 1/CSE23CT105 JAVA QB.docx` in the same layout as
   Modules 1 and 2 (programs by topic, then the theory questions), every program a Foothold exercise; (2) give every theory
   question a long answer or a Differences sort in that unit's Theory Corners (10.T, 11.T; 12.T; 13.T); (3) bring the
   "Likely exam questions" slide of the unit's deck in line (Unit III: slide 48) and rebuild.
@@ -682,7 +683,20 @@ together. The lab covers syllabus Units I-V; the modules so far stop partway thr
    - **Exp 6** (4 small programs) and **Exp 8** (3). Model programs unchanged.
    - Member list: `Student.class.` and bounded letters (`<T extends Comparable<T>>`) are understood; `.class` is listed only
      in a program that uses reflection.
-5. Module 13 + Exp 9, 10: next. (After each: the unit deck, see "Course sources and unit decks".)
+5. **Built 2026-12-23** (see `docs/LAB_STATUS.md`, "Build it up (phase 5)"):
+   - **Module 13** `M13` "Windows, Colours and Clicks" (after Module 12, sessions 38-45): `src/lessons/Unit13_1.jsx`...
+     `Unit13_8.jsx` + `Unit13_T.jsx` (frames; fonts; colours; shapes; layout managers; events; mouse and keys; capstone "The
+     Canteen Poll"; Theory Corner with five 14-mark answers).
+   - **Real windows in every lesson and lab page** (all of Unit V works in CheerpJ; no "run it in Eclipse" pictures needed).
+     Files in `src/kit/`: `guiFix.js` (rewrites window programs: own time limit for each click, listener output, a safe X
+     button), `javaWindow.js` (the one Java display, `runProgram`, the checker's `FhT` helpers), `WindowBox.jsx` ("Your window",
+     and `FakeWindow` for drawn pictures), `lessonBits.jsx` (small shared lesson parts). `src/lab/labGui.js` is gone.
+   - **A window exercise:** `gui: true`, `picture: <FakeWindow ...>`, and tests with `look: "java statements"` (`f` is the
+     JFrame; `FhT.find`, `button`, `click`, `key`, `pixel`, `colour`, `font`, `describe` ...; what they print must equal `expect`).
+     A Theory Corner program with a window has `gui: true`, so `answerCheck` runs it.
+   - **Exp 9** (3 small programs) and **Exp 10** (3). Model programs: `SwingUtilities.invokeLater` became a plain main. Starters
+     and LabSolutions.gs rebuilt (Aishu re-pastes LabSolutions.gs).
+   - Testing: keep Foothold open in ONE tab. With two tabs of the same address, Java in the second waits (seen 2026-12-23).
 
 **Checks:** extend `labSelfTest` to the small programs (each solution passes, each starter fails), `labRenderCheck`
 (the new tab too), `editorCheck()`, and `selfTest` / `renderCheck` for every changed lesson. Then commit, push and

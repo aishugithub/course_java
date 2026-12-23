@@ -6,9 +6,12 @@
 // spec.requires[]: { re: RegExp, msg }  — must appear in the code (comments ignored)
 // spec.forbids[]:  { re: RegExp, msg }  — must NOT appear in the code
 // spec.setup: { code, inputs? }    — a program run before every test (e.g. it writes the file this one reads)
+// spec.gui: true   — a window program: the display is made first (javaWindow.js). Its tests use
+//   look: "statements" (or checkClass), which open the student's window and print what they see
 // spec.validate(code, firstRun) => msg|null
 
 import { runJava } from "./javaRunner.js";
+import { ensureDisplay, runProgram } from "./javaWindow.js";
 import { coach, diffHint, norm } from "./javaCoach.js";
 
 const stripComments = (c) => c.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
@@ -29,6 +32,7 @@ const errorText = (res) => (res.error?.type === "CompileError" ? "" : res.error 
 // allowed). Java runs spec.code; the prediction must match. The verdict says where the
 // prediction first goes wrong, never what's right.
 async function gradePrediction(spec, text, onPhase) {
+  if (spec.gui) await ensureDisplay();
   const res = await runJava(spec.code, { inputs: spec.inputs || [], timeoutMs: spec.timeoutMs || 4000, onPhase });
   const err = errorText(res);
   const want = norm(res.stdout + (err ? `${res.stdout && !res.stdout.endsWith("\n") ? "\n" : ""}${err.split("\n")[0]}` : ""));
@@ -70,8 +74,8 @@ export async function grade(spec, code, { onPhase } = {}) {
     if (t.hidden && visibleFailed) continue;
     const setup = t.setup || spec.setup;
     if (setup) await runJava(setup.code, { inputs: setup.inputs || [], timeoutMs: 6000 });
-    const res = await runJava(code, { inputs: t.inputs || [], timeoutMs: spec.timeoutMs || 4000, onPhase });
-    if (i === 0) first = res;
+    const res = await runProgram(code, { inputs: t.inputs || [], timeoutMs: spec.timeoutMs || (spec.gui ? 20000 : 4000), onPhase, gui: spec.gui, look: t.look, checkClass: t.checkClass });
+    if (i === 0) first = t.look && !res.error ? { ...res, looked: true } : res;
     const label = t.label || (t.hidden ? `Hidden test ${i + 1}` : tests.length > 1 ? `Test ${i + 1}` : "Output");
     if (res.error?.type === "CompileError") {
       errors.push("CompileError");
@@ -79,6 +83,11 @@ export async function grade(spec, code, { onPhase } = {}) {
       const n = res.compileErrors.length;
       items.push({ ok: false, label: "Compiles", msg: `Java found ${n} problem${n > 1 ? "s" : ""} before running anything.` });
       break;
+    }
+    if (res.error?.type === "HarnessError") {
+      items.push({ ok: false, label, msg: `The checker could not use your program (${res.error.msg}). Keep the class, field and method names the task gives you.` });
+      visibleFailed ||= !t.hidden;
+      continue;
     }
     if (res.error?.type === "NeedsInput") {
       const n = (t.inputs || []).length;
@@ -94,7 +103,7 @@ export async function grade(spec, code, { onPhase } = {}) {
     }
     let msg = null;
     if (t.expect !== undefined && norm(res.stdout) !== norm(t.expect)) {
-      msg = t.hidden ? hiddenHint(t, res.stdout) : diffHint(res.stdout, t.expect);
+      msg = t.look ? `${t.why ? t.why + " " : ""}${diffHint(res.stdout, t.expect)}` : t.hidden ? hiddenHint(t, res.stdout) : diffHint(res.stdout, t.expect);
     }
     if (!msg && t.check) msg = t.check(res.stdout, res, code);
     items.push({ ok: !msg, label, msg });
