@@ -6,6 +6,7 @@ import MANIFEST from 'virtual:foothold-manifest';   // programs to write, per un
 import { TeacherStrip } from './Teachers.jsx';
 import ChangePassword from './ChangePassword.jsx';
 import { takenNow } from '../kit/testAttempts.js';
+import { EXTRA_MILES, mileKey, askForMile } from '../extra/miles.js';   // the optional Extra Mile pages
 import { moduleVisible, unitVisible, moduleOffForStudents, unitOffForStudents, useVisibility } from './visibility.js';
 import { isTeacher } from './role.js';
 import { OffTag } from './TeacherBanner.jsx';
@@ -158,6 +159,11 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
   const pct = totalUnits ? Math.round((requiredList.reduce((sum, id) => sum + unitProgress(id).frac, 0) / totalUnits) * 100) : 0;
   const programsWritten = completedUnits.filter(id => id.includes('@ex:')).length;
   const isGuest = !student;
+  // The Extra Mile: optional pages, shown as done or not done, never part of the %.
+  const TEAL = '#0E7C86';
+  const milesOf = (units) => units.filter(u => EXTRA_MILES[u.unitId]);
+  const milesWalked = (units) => units.filter(u => doneSet.has(mileKey(u.unitId))).length;
+  const allMiles = milesOf(MODULES.flatMap(m => m.units));
 
   // "Next up" = first required unit (in course order) not yet completed.
   // Drives the auto-expanded module and the START HERE chip.
@@ -303,6 +309,11 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
                 : pct === 100 ? 'Summit reached. The Crucibles still burn, if you dare. 🔥'
                 : 'Keep climbing — your next foothold is marked below.'}
             </div>
+            {allMiles.length > 0 && (
+              <div data-miles style={{ color: D.inkSoft, fontSize: 13, marginTop: 4 }}>
+                🥾 <strong style={{ color: TEAL }}>Extra Miles: {milesWalked(allMiles)} of {allMiles.length} walked.</strong> These are optional pages for those who want more. It's OK to skip them: they don't change your course %.
+              </div>
+            )}
           </div>
         </div>
 
@@ -421,6 +432,11 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
                     <div style={{ color: modComplete ? D.green : D.inkSoft, fontFamily: MONO, fontSize: 12 }}>
                       {modComplete ? '✓ done' : `${modDone}/${required.length}`}
                     </div>
+                    {milesOf(mod.units).length > 0 && (
+                      <div title="Extra Miles walked in this module (optional)" style={{ color: TEAL, fontFamily: MONO, fontSize: 11, marginTop: 3 }}>
+                        🥾 {milesWalked(mod.units)}/{milesOf(mod.units).length}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -480,6 +496,17 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
                                   </span>
                                 </div>
                               )}
+                              {/* The lesson's Extra Mile: opens the lesson on that page. */}
+                              {EXTRA_MILES[unit.unitId] && (() => {
+                                const walked = doneSet.has(mileKey(unit.unitId));
+                                return (
+                                  <button data-mile={unit.unitId} onClick={(e) => { e.stopPropagation(); askForMile(unit.unitId); selectUnit(unit.unitId, mod.moduleId); }}
+                                    style={{ display: 'block', marginTop: 7, padding: '5px 10px', borderRadius: 8, border: `1px ${walked ? 'solid' : 'dashed'} ${walked ? D.green : TEAL}`, background: 'transparent', cursor: 'pointer', fontFamily: FONT, fontSize: 12.5, lineHeight: 1.5, textAlign: 'left', color: D.inkSoft }}>
+                                    🥾 <strong style={{ color: walked ? D.green : TEAL }}>Extra Mile:</strong> {EXTRA_MILES[unit.unitId].title}
+                                    {walked ? <strong style={{ color: D.green }}> · ✓ walked</strong> : <span> · not done yet · optional, OK to skip</span>}
+                                  </button>
+                                );
+                              })()}
                             </div>
                           </div>
                         );

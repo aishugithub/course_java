@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { EXTRA_MILES } from './src/extra/miles.js'
 
 // ── Course manifest ──
 // Reads every lesson file and lists the programs a learner has to write in it
@@ -164,6 +165,7 @@ function footholdManifest() {
             optional: !!u.optional,
             defaultOff: !!u.defaultOff,
             ...(u.test ? { test: true } : {}),
+            ...(EXTRA_MILES[u.unitId] ? { extraMile: EXTRA_MILES[u.unitId] } : {}),   // optional page: { id, title }
             tabs: tabs[u.unitId] || [],
             programs: (exercises[u.unitId] || []).filter(x => !x.optional).map(x => ({ id: x.id, title: x.title, kind: x.kind, page: x.page, desc: x.desc })),
             quiz: quizzes[u.unitId] || [],

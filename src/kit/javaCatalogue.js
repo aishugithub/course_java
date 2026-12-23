@@ -74,6 +74,7 @@ export const CATALOGUE = {
     static min(int, int) : int | the smaller of two whole numbers
     static min(double, double) : double | the smaller of two decimal numbers
     static abs(int) : int | the number without its minus sign
+    static floorMod(int, int) : int | the remainder, never negative when you divide by a positive number
     static abs(double) : double | the decimal number without its minus sign
     static pow(double, double) : double | the first number to the power of the second
     static sqrt(double) : double | square root
@@ -385,8 +386,40 @@ export const CATALOGUE = {
     static FLOOR : RoundingMode | always to the smaller number
     static CEILING : RoundingMode | always to the larger number
   `,
+  "HashMap<K, V> extends Object": `
+    put(K, V) : V | stores the value under that key (an old value is replaced)
+    get(Object) : V | the value under that key, null if there is none
+    getOrDefault(Object, V) : V | the value under that key, or the second one if there is none
+    containsKey(Object) : boolean | is there such a key?
+    remove(Object) : V | takes the key and its value out
+    size() : int | how many pairs
+    isEmpty() : boolean | no pairs at all?
+    keySet() : Set<K> | all the keys, for a for-each loop
+  `,
 
   // ── java.util.concurrent ──
+  "AtomicInteger extends Number": `
+    get() : int | the value now
+    set(int) : void | stores a new value
+    incrementAndGet() : int | adds 1 and gives the new value, safely between threads
+    getAndIncrement() : int | adds 1 and gives the old value, safely between threads
+    addAndGet(int) : int | adds that many and gives the new value
+    compareAndSet(int, int) : boolean | if it is the first value, makes it the second
+  `,
+  "Callable<V>": `
+    call() : V | the job; gives back an answer
+  `,
+  "Future<V>": `
+    get() : V | waits until the job has finished, then gives its answer
+    isDone() : boolean | is the answer ready?
+  `,
+  "Executors extends Object": `
+    static newFixedThreadPool(int) : ExecutorService | a team of that many threads
+  `,
+  "ExecutorService": `
+    submit(Callable<V>) : Future<V> | hands in a job, gives a receipt for its answer
+    shutdown() : void | no more jobs; the threads end when the work is done
+  `,
   "ReentrantLock extends Object": `
     lock() : void | takes the lock; waits if another thread has it
     unlock() : void | gives the lock back (write it in finally)

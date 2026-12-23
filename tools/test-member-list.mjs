@@ -178,6 +178,8 @@ class Hod extends Staff { void sign() { } }`;
   const { solutionText, gapLines } = await server.ssrLoadModule('/src/lab/gaps.js');
   const { BUILD_UP } = await server.ssrLoadModule('/src/lab/buildUpPrograms.jsx');
   const programs = [];
+  const { EXTRA_SECTIONS } = await server.ssrLoadModule('/src/extra/sections.jsx');
+  for (const [id, { spec: s }] of Object.entries(EXTRA_SECTIONS)) if (memberListOn({ unitId: id }) && s.kind !== 'predict') programs.push([`${id} ${s.id} (Extra Mile)`, s.solution, null]);
   for (const f of readdirSync('src/lessons').filter((x) => x.endsWith('.jsx'))) {
     const id = f.replace('.jsx', '');
     if (!memberListOn({ unitId: id })) continue;
