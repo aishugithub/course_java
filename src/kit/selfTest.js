@@ -66,7 +66,8 @@ export async function renderCheck(ids) {
 //   const { answerCheck } = await import("/course_java/src/kit/selfTest.js");
 //   await answerCheck(["Unit6_T"]);
 export async function answerCheck(ids) {
-  const { runJava, plain } = await import("./javaRunner.js");
+  const { plain } = await import("./javaRunner.js");
+  const { runProgram } = await import("./javaWindow.js");
   const { runnableItems } = await import("./ExamAnswer.jsx");
   const norm = (s) => plain(s || "").replace(/\r/g, "").split("\n").map((l) => l.trimEnd()).join("\n").trim();
   const out = {};
@@ -75,9 +76,9 @@ export async function answerCheck(ids) {
     const items = runnableItems(mod.ANSWERS || []);
     const bad = [];
     for (const it of items) {
-      const r = await runJava(it.src, { timeoutMs: 8000 });
+      const r = await runProgram(it.src, { timeoutMs: it.gui ? 20000 : 8000, gui: it.gui });
       const got = norm(r.stdout);
-      if (r.compileErrors?.length || got !== norm(it.out)) {
+      if (r.error || r.compileErrors?.length || got !== norm(it.out)) {
         bad.push({ where: it.where, expected: norm(it.out), got, error: r.error, compile: (r.compileErrors || []).slice(0, 2) });
       }
     }

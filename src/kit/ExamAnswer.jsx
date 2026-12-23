@@ -8,7 +8,8 @@
 //     parts: [{ h, core: [item…], more: [item…], full: true? }],   // full: whole part only in the full answer
 //     check: { short, full } }
 // Item: "text with `code` and **bold**"
-//     | { code, out?, run?, noRun? }   // out = exact stdout; answerCheck() runs it (fragments are wrapped in main)
+//     | { code, out?, run?, noRun?, gui? }   // gui: a window program (answerCheck runs it with a display)
+//                                         // out = exact stdout; answerCheck() runs it (fragments are wrapped in main)
 //     | { table: [[head…], [cell…], …] }
 //     | { pre, title? }                // text diagram (tree, hierarchy)
 //     | <JSX element>                  // e.g. a flowchart
@@ -143,10 +144,10 @@ ExamAnswers.print = ({ answers }) => ({ answers });
 export function runnableItems(answers) {
   const list = [];
   for (const a of answers) for (const p of a.parts) for (const it of [...(p.core || []), ...(p.more || [])]) {
-    if (!it || typeof it !== "object" || !it.code || !it.out || it.noRun) continue;
+    if (!it || typeof it !== "object" || !it.code || (!it.out && !it.gui) || it.noRun) continue;
     let src = it.run || it.code;
     if (!/class\s+\w+/.test(src)) src = `public class Main {\n    public static void main(String[] args) {\n${src}\n    }\n}`;
-    list.push({ where: `${a.id} › ${p.h}`, src, out: it.out });
+    list.push({ where: `${a.id} › ${p.h}`, src, out: it.out || "", gui: !!it.gui });
   }
   return list;
 }

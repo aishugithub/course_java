@@ -13,7 +13,7 @@ import { onStatus, warmUp } from "../kit/javaRunner.js";
 import { coach, norm } from "../kit/javaCoach.js";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
 import { runLab, gradeLab } from "./labRun.js";
-import { attachDisplay, detachDisplay } from "./labGui.js";
+import { useJavaWindow, WindowBox } from "../kit/WindowBox.jsx";
 import { useTeacher } from "../shell/role.js";
 import { TeacherTag } from "../shell/TeacherBanner.jsx";
 import { useSavedProgram } from "../shell/programs.js";
@@ -82,7 +82,7 @@ export function PasteBlockedEditor({ onBlocked, ...props }) {
   );
 }
 
-function Terminal({ run, onInput }) {
+function Terminal({ run, onInput, live }) {
   if (!run) return <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>Output appears here when you press ▶ Run.</div>;
   const err = run.error;
   return (
@@ -93,7 +93,8 @@ function Terminal({ run, onInput }) {
         </pre>
       )}
       {run.waiting && onInput && <WaitingNote />}
-      {!run.stdout && !run.waiting && !err && <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>{run.gui ? "(your window is in the box below)" : "(the program ran but printed nothing)"}</div>}
+      {live && <pre style={{ margin: 0, fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap", color: T.termText }}>{live}</pre>}
+      {!run.stdout && !live && !run.waiting && !err && <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>{run.gui ? "(your window is in the box below)" : "(the program ran but printed nothing)"}</div>}
       {err && (
         <pre style={{ margin: run.stdout ? "8px 0 0" : 0, fontFamily: CODE_FONT, fontSize: 13, whiteSpace: "pre-wrap", color: T.termErr }}>
           {err.type === "CompileError"
@@ -131,18 +132,11 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
   const [verdict, setVerdict] = useState(null);
   const [fails, setFails] = useState(0);
   const [hintsShown, setHintsShown] = useState(0);
-  const slot = useRef(null);
+  const win = useJavaWindow(!!part.gui);
   const hints = part.hints || [];
   const teacher = useTeacher();   // role.js: a teacher account may paste
 
   useEffect(() => { warmUp(); return onStatus(setStatus); }, []);
-  useEffect(() => {
-    if (!part.gui) return undefined;
-    const el = slot.current;
-    attachDisplay(el);
-    return () => detachDisplay(el);
-  }, [part.gui]);
-
   // ▶ Run is a plain Java run: no test input. The student types what the program asks for
   // in the output box (kit/RunConsole.jsx); each line runs it again with everything typed so far.
   // Only ✓ Check uses the tests' inputs.
@@ -153,14 +147,17 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
     typedIn.current = more ? [...typedIn.current, line] : [];
     setBusy("run"); setVerdict(null);
     if (more) setLastRun((r) => withTyped(r, line));
+    if (part.gui) { win.watch(false); await win.show(); }
     const res = asConsole(await runLab(code, { inputs: typedIn.current, timeoutMs: part.timeoutMs || 6000, gui: part.gui }));
     setLastRun({ ...res, gui: part.gui });
+    if (part.gui) win.watch(true);
     setBusy(null);
   };
 
   const check = async () => {
     if (busy) return;
     setBusy("check");
+    if (part.gui) { win.watch(false); await win.show(); }
     const v = await gradeLab(part, code);
     setLastRun(v.first ? { ...v.first, gui: part.gui } : null);
     setVerdict(v);
@@ -259,15 +256,10 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
 
           <div style={{ marginTop: 10, background: T.termBg, borderRadius: 10, padding: "10px 14px", minHeight: 70, maxHeight: 340, overflow: "auto" }}>
             <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 1.4, color: "#8EA0BF", marginBottom: 6 }}>OUTPUT</div>
-            <Terminal run={lastRun} onInput={run} />
+            <Terminal run={lastRun} onInput={run} live={part.gui ? win.live : ""} />
           </div>
 
-          {part.gui && (
-            <>
-              {label("YOUR WINDOW (PRESS ▶ RUN, THEN USE IT HERE)")}
-              <div ref={slot} style={{ border: `1.5px solid ${T.borderStrong}`, borderRadius: 10, overflow: "hidden", background: "#eee", minHeight: 380, maxWidth: 560 }} />
-            </>
-          )}
+          {part.gui && <WindowBox win={win} />}
 
           {runCoach && <div style={{ marginTop: 10 }}><CoachCard c={runCoach} /></div>}
           {verdict && (

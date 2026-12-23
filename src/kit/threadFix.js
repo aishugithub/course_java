@@ -56,7 +56,7 @@ const ALIVE_RE = new RegExp(String.raw`(^|[^\w.])${RECV}\.isAlive\(\s*\)`, "gm")
 export const usesThreads = (code) => /\b(Thread|Runnable)\b/.test(code);
 
 // The { and the matching } of main's body, skipping strings, chars and comments. null when unsure.
-function mainBody(code) {
+export function mainBody(code) {
   const m = /\bstatic\s+void\s+main\s*\([^)]*\)[^{;]*\{/.exec(code);
   if (!m) return null;
   const open = m.index + m[0].length - 1;
@@ -76,11 +76,13 @@ function mainBody(code) {
 }
 
 // → { src, extraFrom } (extraFrom: first line number that is the runner's, or null if nothing changed)
-export function withThreadFix(code) {
+// wrapMain false: a window program (guiFix.js). Java's event thread lives as long as the window, so
+// waiting for every thread to end would never finish.
+export function withThreadFix(code, { wrapMain = true } = {}) {
   if (!usesThreads(code) || /\bclass\s+FhThreads\b/.test(code)) return { src: code, extraFrom: null };
   let src = code.replace(JOIN_RE, (m, pre, recv) => `${pre}FhThreads.join(${recv});`)
     .replace(ALIVE_RE, (m, pre, recv) => `${pre}FhThreads.alive(${recv})`);
-  const b = mainBody(src);
+  const b = wrapMain ? mainBody(src) : null;
   if (b) src = src.slice(0, b.open + 1) + " FhThreads.begin(); try {" + src.slice(b.open + 1, b.close) + "} finally { FhThreads.end(); }" + src.slice(b.close);
   const lines = code.split("\n").length;
   return { src: src + "\n" + HELPER, extraFrom: lines + 1 };

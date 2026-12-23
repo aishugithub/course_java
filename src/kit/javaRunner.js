@@ -13,12 +13,14 @@
 
 import { withThreadFix } from "./threadFix.js";
 import { withFileFix } from "./fileFix.js";
+import { usesWindows, withGuiFix } from "./guiFix.js";
 
 const CHEERPJ_LOADER = "https://cjrtnc.leaningtech.com/4.2/loader.js";
 // The jars are served from public/engine/. CheerpJ reads same-origin files under /app/.
 const ENGINE = `/app${new URL(import.meta.env.BASE_URL + "engine/", location.href).pathname}`;
 
 let R = null;
+let LIB = null;
 let status = "idle";
 let booting = null;
 let queue = Promise.resolve();
@@ -46,6 +48,7 @@ export function warmUp() {
       await loadScript(CHEERPJ_LOADER);
       await window.cheerpjInit({ version: 17, status: "none" });
       const lib = await window.cheerpjRunLibrary(`${ENGINE}fhrunner.jar:${ENGINE}ecj.jar`);
+      LIB = lib;
       R = await lib.FhRunner;
       // The compiler is slow only the first time it runs: do that now, not on the learner's first Run.
       await R.compile("Main.java", "public class Main { public static void main(String[] a) { for (int i = 0; i < 2; i++) System.out.println(i); } }");
@@ -80,9 +83,11 @@ async function job(code, inputs, timeoutMs, onPhase, mainClass) {
   const file = className + ".java";
   // Threads: join(), isAlive() and unjoined threads fixed in the source (threadFix.js).
   // Files: append mode and readObject() fixed in the source (fileFix.js).
+  // Windows: listeners get their own time limit, their output is kept, closing is safe (guiFix.js).
   const files = withFileFix(code);
-  const threads = withThreadFix(files.src);
-  const src = threads.src, extraFrom = files.extraFrom || threads.extraFrom;
+  const gui = withGuiFix(files.src);
+  const threads = withThreadFix(gui.src, { wrapMain: !usesWindows(code) });
+  const src = threads.src, extraFrom = files.extraFrom || gui.extraFrom || threads.extraFrom;
   const same = lastCompile.file === file && lastCompile.code === src;
   const c = same ? lastCompile.answer : await R.compile(file, src);
   lastCompile = { file, code: src, answer: c };
@@ -119,4 +124,16 @@ export function runJava(code, { inputs = [], timeoutMs = 4000, onPhase, mainClas
   const p = queue.then(() => job(code, inputs, timeoutMs, onPhase, mainClass));
   queue = p.catch(() => {});
   return p;
+}
+
+// What the listeners of the open window have printed since main ended (guiFix.js). It waits its
+// turn in the same queue, so it never runs beside a compile or a run.
+export function readLiveOutput() {
+  const p = queue.then(async () => {
+    if (!LIB) return "";
+    const System = await LIB.java.lang.System;
+    return (await System.getProperty("fh.live")) || "";
+  });
+  queue = p.catch(() => {});
+  return p.catch(() => "");
 }

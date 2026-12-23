@@ -88,6 +88,9 @@ export const CATALOGUE = {
     static floorMod(int, int) : int | the remainder, never negative when you divide by a positive number
     static abs(double) : double | the decimal number without its minus sign
     static pow(double, double) : double | the first number to the power of the second
+    static toRadians(double) : double | degrees turned into radians
+    static sin(double) : double | the up-or-down part of a direction (angle in radians)
+    static cos(double) : double | the sideways part of a direction (angle in radians)
     static sqrt(double) : double | square root
     static cbrt(double) : double | cube root
     static round(double) : long | the nearest whole number
@@ -552,7 +555,7 @@ export const CATALOGUE = {
     static isStatic(int) : boolean | is it static?
   `,
 
-  // ── Swing and AWT (lab experiments 9 and 10) ──
+  // ── Swing and AWT (Module 13, lab experiments 9 and 10) ──
   "Component extends Object": `
     setVisible(boolean) : void | shows it (true) or hides it (false)
     setEnabled(boolean) : void | can the user use it, or is it greyed out?
@@ -567,6 +570,16 @@ export const CATALOGUE = {
     getForeground() : Color | the colour of its text now
     getBackground() : Color | the colour behind it now
     repaint() : void | asks for it to be drawn again
+    isVisible() : boolean | is it shown?
+    getSize() : Dimension | its width and height together
+    getX() : int | how far from the left edge of its container
+    getY() : int | how far from the top edge of its container
+    setBounds(int, int, int, int) : void | its place and size: x, y, width, height
+    setFocusable(boolean) : void | may it have the keyboard?
+    requestFocusInWindow() : boolean | asks for the keyboard
+    addMouseListener(MouseListener) : void | who is told about clicks on it
+    addMouseMotionListener(MouseMotionListener) : void | who is told when the mouse moves over it
+    addKeyListener(KeyListener) : void | who is told about keys, when it has the keyboard
   `,
   "Container extends Component": `
     add(Component) : Component | puts a part inside
@@ -574,15 +587,21 @@ export const CATALOGUE = {
     setLayout(LayoutManager) : void | how the parts inside are arranged
     remove(Component) : void | takes a part out
     removeAll() : void | takes every part out
+    getComponentCount() : int | how many parts are inside
+    getComponent(int) : Component | the part at that position (the first is 0)
   `,
   "JComponent extends Container": `
     setBorder(Border) : void | the edge or empty space around it
     setOpaque(boolean) : void | true = its background colour is painted
     setToolTipText(String) : void | a small note when the mouse rests on it
+    paintComponent(Graphics) : void | Swing calls this to draw the part; override it to draw yourself
   `,
   "JPanel extends JComponent": ``,
   "JFrame extends Container": `
     setTitle(String) : void | the text in the title bar
+    getTitle() : String | the text in the title bar now
+    getContentPane() : Container | the area inside the frame, where the parts are
+    addWindowListener(WindowListener) : void | who is told when the window opens or closes
     pack() : void | makes the window just large enough for its parts
     setDefaultCloseOperation(int) : void | what the X button does, such as JFrame.EXIT_ON_CLOSE
     setLocationRelativeTo(Component) : void | null = the middle of the screen
@@ -659,6 +678,9 @@ export const CATALOGUE = {
     getName() : String | the name of the font
     getSize() : int | its size in points
     getStyle() : int | PLAIN, BOLD, ITALIC or BOLD + ITALIC
+    isBold() : boolean | is it bold?
+    isItalic() : boolean | is it italic?
+    deriveFont(float) : Font | the same font in another size
   `,
   "Dimension extends Object": `
     width : int | the width in pixels
@@ -683,6 +705,63 @@ export const CATALOGUE = {
     static createLineBorder(Color) : Border | a thin line in this colour
     static createLineBorder(Color, int) : Border | a line in this colour and thickness
     static createTitledBorder(String) : Border | a line with a title in it
+  `,
+  "Graphics extends Object": `
+    setColor(Color) : void | the colour for everything drawn after this
+    setFont(Font) : void | the font for the text drawn after this
+    drawLine(int, int, int, int) : void | a line from x1, y1 to x2, y2
+    drawRect(int, int, int, int) : void | the outline of a rectangle: x, y, width, height
+    fillRect(int, int, int, int) : void | a solid rectangle: x, y, width, height
+    drawOval(int, int, int, int) : void | the outline of an oval in the box x, y, width, height
+    fillOval(int, int, int, int) : void | a solid oval in the box x, y, width, height
+    drawRoundRect(int, int, int, int, int, int) : void | a rectangle with round corners
+    fillRoundRect(int, int, int, int, int, int) : void | a solid rectangle with round corners
+    drawArc(int, int, int, int, int, int) : void | part of an oval: box, start angle, how many degrees
+    fillArc(int, int, int, int, int, int) : void | a slice of an oval: box, start angle, how many degrees
+    drawPolygon(int[], int[], int) : void | the outline through these corners: xs, ys, how many
+    fillPolygon(int[], int[], int) : void | a solid shape through these corners: xs, ys, how many
+    drawString(String, int, int) : void | text, starting at x with its base line at y
+  `,
+  "Graphics2D extends Graphics": `
+    setStroke(Stroke) : void | how thick the lines are, such as new BasicStroke(5)
+    rotate(double) : void | turns everything drawn after this (in radians)
+  `,
+  "MouseEvent extends Object": `
+    getX() : int | how far from the left edge the mouse was
+    getY() : int | how far from the top edge the mouse was
+    getButton() : int | which button: 1 left, 2 middle, 3 right
+    getClickCount() : int | 2 for a double click
+    getSource() : Object | the part the mouse was on
+  `,
+  "KeyEvent extends Object": `
+    getKeyCode() : int | the number of the key, such as KeyEvent.VK_LEFT
+    getKeyChar() : char | the character the key types
+    getSource() : Object | the part that has the keyboard
+    static VK_LEFT : int | the left arrow key
+    static VK_RIGHT : int | the right arrow key
+    static VK_UP : int | the up arrow key
+    static VK_DOWN : int | the down arrow key
+    static VK_SPACE : int | the space bar
+    static VK_ENTER : int | the Enter key
+  `,
+  "MouseListener": ``,
+  "MouseMotionListener": ``,
+  "KeyListener": ``,
+  "MouseAdapter extends Object, MouseListener, MouseMotionListener": ``,
+  "KeyAdapter extends Object, KeyListener": ``,
+  "Rectangle extends Object": `
+    x : int | its left edge
+    y : int | its top edge
+    width : int | how wide it is
+    height : int | how high it is
+    contains(int, int) : boolean | is the point x, y inside it?
+    intersects(Rectangle) : boolean | do the two boxes overlap?
+  `,
+  "Timer extends Object": `
+    start() : void | begins to call its listener again and again
+    stop() : void | stops calling
+    isRunning() : boolean | is it working now?
+    setDelay(int) : void | how many milliseconds between two calls
   `,
   "SwingUtilities extends Object": `
     static invokeLater(Runnable) : void | runs the job on the thread that draws the window

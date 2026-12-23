@@ -16,6 +16,9 @@
 //   allowPaste (default false), minLines, timeoutMs
 //   expectNote: { sample, note?, label? } shown as the expected output when tests[0] has no
 //   expect (thread programs: the check accepts any order, the sample shows one)
+//   gui: true: a window program (Module 13, lab Exp 9 and 10). A "Your window" box under the
+//   output holds its JFrame (WindowBox.jsx); picture: <JSX> shows how the window should look;
+//   tests use look (javaWindow.js)
 //   kind "predict": code (the program to trace), inputs[] (what the user types);
 //   the editor holds the predicted OUTPUT; solution = the exact output.
 
@@ -32,6 +35,8 @@ import { TeacherTag } from "../shell/TeacherBanner.jsx";
 import { useSavedProgram } from "../shell/programs.js";
 import ResumeLater, { SavedNote } from "./ResumeLater.jsx";
 import { copyText } from "./copyText.js";
+import { useJavaWindow, WindowBox } from "./WindowBox.jsx";
+import { runProgram } from "./javaWindow.js";
 import { asConsole, withTyped, ConsoleInput, WaitingNote } from "./RunConsole.jsx";
 
 const KIND = {
@@ -45,7 +50,7 @@ const KIND = {
   predict: { label: "TRACE IT", color: T.teal, verb: "Don't run it — read it the way Java would, then type exactly what it prints." },
 };
 
-function Terminal({ run, onInput }) {
+function Terminal({ run, onInput, live }) {
   if (!run) return (
     <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>Output appears here when you press ▶ Run.</div>
   );
@@ -57,7 +62,11 @@ function Terminal({ run, onInput }) {
         </pre>
       )}
       {run.waiting && onInput && <WaitingNote />}
-      {!run.stdout && !run.waiting && !run.error && !run.images?.length && !run.html?.length && (
+      {live && <pre data-live style={{ margin: 0, fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap", color: T.termText }}>{live}</pre>}
+      {!run.stdout && !live && run.gui && !run.waiting && !run.error && (
+        <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>(nothing printed: look at your window below)</div>
+      )}
+      {!run.stdout && !run.gui && !run.waiting && !run.error && !run.images?.length && !run.html?.length && (
         <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>(the program ran but printed nothing)</div>
       )}
       {run.images?.map((b64, i) => (
@@ -195,9 +204,16 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   const canSolution = !exam && spec.solution && (teacher || fails >= Math.max(2, hints.length + 1));
   const predict = spec.kind === "predict";
 
+  const gui = !!spec.gui && !predict;
+  const win = useJavaWindow(gui);
   const exec = async (inputs) => {
     if (spec.setup) await runJava(spec.setup.code, { timeoutMs: 6000 });
-    return runJava(code, { inputs, timeoutMs: spec.timeoutMs || 4000, onPhase: setPhase });
+    if (!gui) return runJava(code, { inputs, timeoutMs: spec.timeoutMs || 4000, onPhase: setPhase });
+    win.watch(false);
+    await win.show();
+    const res = await runProgram(code, { inputs, timeoutMs: spec.timeoutMs || 20000, onPhase: setPhase, gui });
+    win.watch(true);
+    return { ...res, gui };
   };
 
   // ▶ Run is a plain Java run: no test input. The student types what the program asks for
@@ -218,6 +234,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   const check = async () => {
     if (busy) return;
     setBusy("check"); runs.current++;
+    if (gui) { win.watch(false); await win.show(); }
     const { ok, items, coach: errCoach, first, errors } = await grade(spec, code, { onPhase: setPhase });
     errorsSeen.current.push(...errors);
     stat.current.errors.push(...errors);
@@ -269,14 +286,21 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
               <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, marginBottom: 4 }}>
                 {predict ? `TRACE THIS PROGRAM${spec.inputs?.length ? ` — THE USER TYPES ${spec.inputs.map((x) => `"${x}"`).join(", ")}` : ""}` : spec.showLabel || (spec.typeLines?.length ? "TYPE THE ✎ LINES — DON'T COPY" : "TYPE THIS — DON'T COPY")}
               </div>
-              <pre style={{ margin: 0, fontFamily: CODE_FONT, fontSize: 14, lineHeight: 1.6, background: T.surface, border: `1px dashed ${T.borderStrong}`, borderRadius: 8, padding: "10px 12px", color: T.text, userSelect: "none", whiteSpace: "pre-wrap", fontVariantLigatures: "none" }}>{predict ? spec.code : spec.typeLines?.length ? <ShowLines code={spec.show} lines={spec.typeLines} /> : spec.show}</pre>
+              <pre style={{ margin: 0, fontFamily: CODE_FONT, fontSize: 14, lineHeight: 1.6, background: T.surface, border: `1px dashed ${T.borderStrong}`, borderRadius: 8, padding: "10px 12px", color: T.text, userSelect: "none", whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontVariantLigatures: "none" }}>{predict ? spec.code : spec.typeLines?.length ? <ShowLines code={spec.show} lines={spec.typeLines} /> : spec.show}</pre>
+            </div>
+          )}
+
+          {spec.picture && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, marginBottom: 4 }}>WHAT YOUR WINDOW SHOULD LOOK LIKE</div>
+              {spec.picture}
             </div>
           )}
 
           {tests[0]?.expect !== undefined && !tests[0]?.hidden && (
             <div style={{ marginTop: 12 }}>
               <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, marginBottom: 4 }}>
-                EXPECTED OUTPUT{sampleInputs.length ? ` (when the user types ${sampleInputs.map((x) => `"${x}"`).join(", ")})` : ""}
+                {tests[0].look ? "WHAT THE CHECKER SHOULD SEE" : "EXPECTED OUTPUT"}{sampleInputs.length ? ` (when the user types ${sampleInputs.map((x) => `"${x}"`).join(", ")})` : ""}
               </div>
               <pre style={{ margin: 0, fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.55, background: T.termBg, color: T.termText, borderRadius: 8, padding: "10px 12px", whiteSpace: "pre-wrap" }}>{norm(tests[0].expect) || " "}</pre>
             </div>
@@ -328,7 +352,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
                     )}
                   </div>
                   {copied && <div role="status" style={{ fontSize: 12.5, fontWeight: 700, color: copied.startsWith("Copied") ? T.green : T.red, marginBottom: 4 }}>{copied}</div>}
-                  <pre data-solution style={{ margin: 0, fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.6, background: T.surface, border: `1px dashed ${T.borderStrong}`, borderRadius: 8, padding: "10px 12px", userSelect: teacher ? "text" : "none", cursor: teacher ? "text" : "default", whiteSpace: "pre-wrap", color: T.text }}>{spec.solution}</pre>
+                  <pre data-solution style={{ margin: 0, fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.6, background: T.surface, border: `1px dashed ${T.borderStrong}`, borderRadius: 8, padding: "10px 12px", userSelect: teacher ? "text" : "none", cursor: teacher ? "text" : "default", whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: T.text }}>{spec.solution}</pre>
                 </div>
               )}
             </div>
@@ -349,18 +373,20 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
             <span style={{ fontSize: 12, color: T.muted, marginLeft: "auto" }}>
               {pyStatus === "loading" && !busy && "⏳ Starting Java (the first visit takes about 30 s)…"}
               {busy && pyStatus !== "ready" && "⏳ Waiting for Java to start…"}
+              {busy && pyStatus === "ready" && gui && "⏳ Windows take a few seconds (longer the first time)…"}
               {pyStatus === "failed" && <span style={{ color: T.red }}>Java couldn't start — check your internet and reload.</span>}
             </span>
           </div>
 
           <div style={{ marginTop: 10, background: T.termBg, borderRadius: 10, padding: "10px 14px", minHeight: 70, maxHeight: 340, overflow: "auto" }}>
             <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 1.4, color: "#8EA0BF", marginBottom: 6 }}>
-              {predict ? "JAVA'S OUTPUT" : "OUTPUT"}
+              {predict ? "JAVA'S OUTPUT" : lastRun?.looked ? "WHAT THE CHECKER SAW" : "OUTPUT"}
             </div>
             {predict && !lastRun
               ? <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>Java's real output appears here once your prediction is right.</div>
-              : <Terminal run={lastRun} onInput={predict ? null : run} />}
+              : <Terminal run={lastRun} onInput={predict ? null : run} live={gui ? win.live : ""} />}
           </div>
+          {gui && <WindowBox win={win} />}
 
           {runCoach && <div style={{ marginTop: 10 }}><CoachCard c={runCoach} /></div>}
 

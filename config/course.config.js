@@ -425,6 +425,32 @@ const COURSE_CONFIG = {
           blurb: "File handling, shallow vs deep cloning, reflection, serialization and generics: exam answers, part by part." },
       ],
     },
+    {
+      moduleId:    "M13",
+      moduleTitle: "Windows, Colours and Clicks",
+      icon:        "",
+      blurb: "Your programs get a face. Open real windows, dress them in fonts and colours, draw on them, arrange them, and make them answer a click.",
+      units: [
+        { unitId: "Unit13_1", title: "A Window of Your Own: Frames",
+          blurb: "Five lines, and a real window with your name on it opens. Leave one out, and it hides in the dark." },
+        { unitId: "Unit13_2", title: "Dress the Words: Fonts",
+          blurb: "Serif or SansSerif, bold or italic, 12 or 48: one object holds all three choices. Swap two of them and nobody can read it." },
+        { unitId: "Unit13_3", title: "Mix Your Own: Colours",
+          blurb: "Red, green, blue, each from 0 to 255. Mix a navy badge and find out why a label hides its background." },
+        { unitId: "Unit13_4", title: "Draw It Yourself: Shapes",
+          blurb: "Swing hands you a pen called g. Draw a house, rescue a missing sun, and paint the tricolour." },
+        { unitId: "Unit13_5", title: "Who Sits Where? Layout Managers",
+          blurb: "Flow, Border and Grid seat the parts for you, and seat them again when the window grows." },
+        { unitId: "Unit13_6", title: "Click! Event Handling",
+          blurb: "A click makes an event, the event finds its listener, and the listener is your code. If it signed up." },
+        { unitId: "Unit13_7", title: "Mouse and Keys",
+          blurb: "Leave a dot where you click, steer a box with the arrow keys, and never forget repaint()." },
+        { unitId: "Unit13_8", title: "Capstone: The Canteen Poll",
+          blurb: "Tea, coffee or juice? Three buttons, three growing bars and a winner: all six topics in one window." },
+        { unitId: "Unit13_T", title: "Theory Corner",
+          blurb: "Frames, fonts and colours, shapes, layout managers and event handling: exam answers, part by part." },
+      ],
+    },
     // ── The lab (CSE23CL105). Off until the teacher switches it on in the admin
     // console, experiment by experiment. All its code is in src/lab/: to leave the
     // lab out of a copy, delete this module and the src/lab folder (TEACHERS_GUIDE.md).

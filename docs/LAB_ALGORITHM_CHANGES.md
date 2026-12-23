@@ -145,6 +145,7 @@ safe one is exactly 20000.
 | 6 | Step 5: JFrame, add the panel, pack(), visible. | Same. | |
 
 The window runs in the page. The rates are the manual's fixed sample rates.
+The model programs of Experiments 9 and 10 open the window straight from main (no `SwingUtilities.invokeLater`); the steps are unchanged.
 
 ## Experiment 10: Fonts and Colours (GUI)
 

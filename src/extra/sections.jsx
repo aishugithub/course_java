@@ -5,6 +5,8 @@
 // CLAUDE.md: the task opens with "The question:", plain ASCII in typed code, starter fails,
 // solution passes. The student types only the interesting part (kind "complete" or "predict").
 
+import { FakeWindow } from "../kit/WindowBox.jsx";
+
 const Q = <strong>The question:</strong>;
 const inMain = (body, before = "", imports = "") => `${imports}${before}public class Main {
     public static void main(String[] args) {
@@ -815,6 +817,138 @@ public class Main {
       hints: ["readObject() gives an Object, and the method promises a T: a cast is needed.", "return (T) in.readObject();"],
       tests: [{ expect: "a: Ravi\nb: Asha\nfalse" }],
       requires: [{ re: /\.\s*readObject\s*\(/, msg: "Read the copy from the frozen bytes: in.readObject()" }],
+    },
+  },
+
+  Unit13_4: {
+    text: [
+      <>The wheel in our flag, the Ashoka Chakra, has 24 spokes. You could work out 24 end points on paper. Or you could let a loop do it, because each spoke is the one before it, turned a little: 360 / 24 = 15 degrees.</>,
+      <>Where does a spoke of length 90 end, if it points in the direction <em>angle</em>? School maths knows: go <code>90 * cos(angle)</code> to the right and <code>90 * sin(angle)</code> down, starting at the centre. Java's <code>Math.cos</code> and <code>Math.sin</code> want the angle in radians, so <code>Math.toRadians</code> comes first.</>,
+    ],
+    code: { title: "One end point, for 30 degrees", code: `double angle = Math.toRadians(30);
+int x = 120 + (int) Math.round(90 * Math.cos(angle));   // 198
+int y = 120 + (int) Math.round(90 * Math.sin(angle));   // 165` },
+    idea: <>Cos gives the sideways part of a direction, sin the part up or down. Clock hands, loading circles and the turning wheels in games all use these two lines.</>,
+    spec: {
+      id: "xmChakra", kind: "complete", gui: true, title: "The wheel of the flag",
+      task: <>{Q} how do you draw 24 spokes without writing 24 lines? The circle is there, and so is the loop. Work out the end point of spoke <code>i</code> and draw the line from the centre (120, 120) to it.</>,
+      ...fill(`import java.awt.*;
+import javax.swing.*;
+
+public class Main extends JPanel {
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        g.setColor(Color.WHITE);
+        g.fillRect(0, 0, 240, 240);
+        g.setColor(new Color(0, 0, 128));
+        g.drawOval(30, 30, 180, 180);
+        for (int i = 0; i < 24; i++) {
+            double angle = Math.toRadians(i * 15);
+            «int x = 120 + (int) Math.round(90 * Math.cos(angle));
+            int y = 120 + (int) Math.round(90 * Math.sin(angle));
+            g.drawLine(120, 120, x, y);»
+        }
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Ashoka Chakra");
+        frame.add(new Main());
+        frame.setSize(256, 280);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`, YOURS),
+      picture: (
+        <FakeWindow title="Ashoka Chakra" width={180} height={180}>
+          <svg width="180" height="180" viewBox="0 0 240 240">
+            <rect width="240" height="240" fill="#fff" />
+            <g stroke="#000080" fill="none">
+              <circle cx="120" cy="120" r="90" />
+              {Array.from({ length: 24 }, (_, i) => <line key={i} x1="120" y1="120" x2={120 + 90 * Math.cos((i * Math.PI) / 12)} y2={120 + 90 * Math.sin((i * Math.PI) / 12)} />)}
+            </g>
+          </svg>
+        </FakeWindow>
+      ),
+      hints: ["Look at the example above the program: only the 30 has become i * 15, and that is already in angle.", "int x = 120 + (int) Math.round(90 * Math.cos(angle));  The same with sin for y.", "g.drawLine(120, 120, x, y);"],
+      tests: [{ label: "The checker counts the spokes", look: `javax.swing.JPanel p = FhT.find(f, javax.swing.JPanel.class, 1);
+java.awt.image.BufferedImage m = FhT.shot(p);
+int spokes = 0, gaps = 0;
+for (int i = 0; i < 48; i++) {
+double a = Math.toRadians(i * 7.5);
+int cx = 120 + (int) Math.round(65 * Math.cos(a)), cy = 120 + (int) Math.round(65 * Math.sin(a));
+boolean ink = false;
+for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if ((m.getRGB(cx + dx, cy + dy) & 0xffffff) != 0xffffff) ink = true;
+if (i % 2 == 0 && ink) spokes++;
+if (i % 2 == 1 && !ink) gaps++;
+}
+System.out.println("Spokes: " + spokes);
+System.out.println("Gaps between them: " + gaps);`, expect: "Spokes: 24\nGaps between them: 24" }],
+    },
+  },
+  Unit13_7: {
+    text: [
+      <>So far your pictures wait for the user. A game doesn't: the ball flies on, even if nobody touches anything. A film works like this too. It shows a new picture many times a second, each a little different.</>,
+      <>Swing has a clock for it, <code>javax.swing.Timer</code>. You give it a number of milliseconds and a listener. After <code>start()</code> it calls <code>actionPerformed</code> again and again, as if somebody clicked a button 50 times a second.</>,
+    ],
+    code: { title: "A clock that clicks for you", code: `Timer timer = new Timer(20, this);   // every 20 milliseconds
+timer.start();                       // calls actionPerformed` },
+    idea: <>Move a little, call <code>repaint()</code>, wait, and again: every animation is this loop. Never write it with <code>while (true)</code> inside a listener. The window would freeze, because the same thread also paints.</>,
+    spec: {
+      id: "xmBall", kind: "complete", gui: true, title: "The bouncing ball",
+      task: <>{Q} a ball flies to the right and then leaves the window for ever. How do you make it turn round at both walls? Its <code>x</code> must stay between 0 and 250. A <code>step</code> of 5 moves it to the right, and -5 to the left.</>,
+      ...fill(`import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+import javax.swing.Timer;
+
+public class Main extends JPanel implements ActionListener {
+    int x = 0;
+    int step = 5;
+    Timer timer = new Timer(20, this);
+
+    public Main() {
+        timer.start();
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        x = x + step;
+        «if (x <= 0 || x >= 250) {
+            step = -step;
+        }»
+        repaint();
+    }
+
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        g.setColor(Color.RED);
+        g.fillOval(x, 50, 30, 30);
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Bouncing Ball");
+        frame.add(new Main());
+        frame.setSize(296, 180);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`, "// at a wall: turn step round"),
+      picture: <FakeWindow title="Bouncing Ball" width={250} height={90}><svg width="250" height="90"><circle cx="140" cy="45" r="13" fill="#f00" /><path d="M165 45 h55 m-8 -6 l8 6 l-8 6" stroke="#7a8a99" fill="none" strokeWidth="2" /></svg></FakeWindow>,
+      hints: ["The right wall is reached when x >= 250, the left one when x <= 0.", "Turning round means the opposite sign: step = -step;", "if (x <= 0 || x >= 250) { step = -step; }"],
+      tests: [{ label: "The checker follows the ball for 300 steps", look: `Main p = FhT.find(f, Main.class, 1);
+System.out.println("Timer running: " + p.timer.isRunning());
+p.timer.stop();
+p.x = 0;
+p.step = 5;
+int low = 0, high = 0, turns = 0;
+for (int i = 0; i < 300; i++) {
+int before = p.step;
+p.actionPerformed(null);
+if (p.step != before) turns++;
+low = Math.min(low, p.x);
+high = Math.max(high, p.x);
+}
+System.out.println("Leftmost: " + low + ", rightmost: " + high);
+System.out.println("Turned round: " + turns + " times");`, expect: "Timer running: true\nLeftmost: 0, rightmost: 250\nTurned round: 6 times" }],
     },
   },
 };

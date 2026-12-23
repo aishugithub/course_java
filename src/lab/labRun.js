@@ -16,40 +16,15 @@
 //              checkClass, setup, after }
 // Part spec: { tests[], requires[], forbids[], timeoutMs, gui }
 
-import { runJava, mainClassOf, plain } from "../kit/javaRunner.js";
+import { runJava, plain } from "../kit/javaRunner.js";
+import { runProgram, withCheckClass } from "../kit/javaWindow.js";
 import { coach, diffHint, norm } from "../kit/javaCoach.js";
 import { staticRules } from "../kit/grade.js";
-import { ensureDisplay, closeWindows } from "./labGui.js";
 
-// Puts `public static class FhCheck { … }` inside the public class, before its last }.
-export function withCheckClass(code, members) {
-  const cls = mainClassOf(code);
-  const at = code.lastIndexOf("}");
-  if (!cls || at < 0) return null;
-  const before = code.slice(0, at);
-  const extraFrom = before.split("\n").length + 1;
-  const src = `${before}\npublic static class FhCheck {\n${members}\n}\n${code.slice(at)}`;
-  return { src, extraFrom, mainClass: `${cls}$FhCheck` };
-}
-
-// Runs the student's program (or a check class inside it). Compile errors on the
-// lines the lab added are reported apart, as `harnessErrors`.
-export async function runLab(code, { inputs = [], timeoutMs = 6000, checkClass, gui, onPhase } = {}) {
-  if (gui) { await ensureDisplay(); if (!checkClass) await closeWindows(); }
-  let src = code, extraFrom = null, mainClass;
-  if (checkClass) {
-    const c = withCheckClass(code, checkClass);
-    if (c) ({ src, extraFrom, mainClass } = c);
-  }
-  const res = await runJava(src, { inputs, timeoutMs, onPhase, mainClass });
-  if (res.error?.type === "CompileError" && extraFrom) {
-    const mine = res.compileErrors.filter((e) => !e.line || e.line < extraFrom);
-    const harness = res.compileErrors.filter((e) => e.line && e.line >= extraFrom);
-    if (!mine.length && harness.length) return { ...res, error: { type: "HarnessError", msg: harness[0].msg }, compileErrors: [], harnessErrors: harness };
-    return { ...res, compileErrors: mine, error: { ...res.error, line: mine[0]?.line, msg: mine[0]?.msg }, harnessErrors: harness };
-  }
-  return res;
-}
+// Runs the student's program (or a check class inside it): the shared kit does it
+// (kit/javaWindow.js). A new run of a window program closes the windows of earlier runs (guiFix.js).
+export { withCheckClass };
+export const runLab = runProgram;
 
 // The program run for a test: a check class, or the student's own main.
 const runTest = (code, part, t, onPhase) =>

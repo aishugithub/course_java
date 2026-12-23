@@ -633,14 +633,12 @@ public class CurrencyConverter extends JPanel implements ActionListener { //@ St
 
     // Step 6: a window that holds the panel
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Currency Converter");
-            frame.add(new CurrencyConverter()); //@ Step 6: add a new CurrencyConverter to the frame
-            frame.pack();
-            frame.setLocationRelativeTo(null);
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setVisible(true); //@ Step 6: make the frame visible
-        });
+        JFrame frame = new JFrame("Currency Converter");
+        frame.add(new CurrencyConverter()); //@ Step 6: add a new CurrencyConverter to the frame
+        frame.pack();
+        frame.setLocationRelativeTo(null);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true); //@ Step 6: make the frame visible
     }
 }`],
 
@@ -726,14 +724,12 @@ public class FontColorDemo extends JPanel implements ActionListener {
 
     // Step 6: a window that holds the panel
     public static void main(String[] args) { //@ the main method line
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Fonts and Colors");
-            frame.add(new FontColorDemo());
-            frame.pack(); //@ Step 6: pack the frame to fit its contents
-            frame.setLocationRelativeTo(null);
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setVisible(true);
-        });
+        JFrame frame = new JFrame("Fonts and Colors");
+        frame.add(new FontColorDemo());
+        frame.pack(); //@ Step 6: pack the frame to fit its contents
+        frame.setLocationRelativeTo(null);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
     }
 }`],
 };
