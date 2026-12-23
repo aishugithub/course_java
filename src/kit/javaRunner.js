@@ -12,6 +12,7 @@
 //              "CompileError" | "NeedsInput" | "Timeout" | "TooMuchOutput" | "NoMain" | "NoClass" | "RunnerError"
 
 import { withThreadFix } from "./threadFix.js";
+import { withFileFix } from "./fileFix.js";
 
 const CHEERPJ_LOADER = "https://cjrtnc.leaningtech.com/4.2/loader.js";
 // The jars are served from public/engine/. CheerpJ reads same-origin files under /app/.
@@ -78,7 +79,10 @@ async function job(code, inputs, timeoutMs, onPhase, mainClass) {
   onPhase?.("compiling");
   const file = className + ".java";
   // Threads: join(), isAlive() and unjoined threads fixed in the source (threadFix.js).
-  const { src, extraFrom } = withThreadFix(code);
+  // Files: append mode and readObject() fixed in the source (fileFix.js).
+  const files = withFileFix(code);
+  const threads = withThreadFix(files.src);
+  const src = threads.src, extraFrom = files.extraFrom || threads.extraFrom;
   const same = lastCompile.file === file && lastCompile.code === src;
   const c = same ? lastCompile.answer : await R.compile(file, src);
   lastCompile = { file, code: src, answer: c };

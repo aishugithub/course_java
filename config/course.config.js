@@ -401,6 +401,30 @@ const COURSE_CONFIG = {
           blurb: "Thread life cycle, two ways to make a thread, synchronization, ReentrantLock and deadlock: exam answers, part by part." },
       ],
     },
+    {
+      moduleId:    "M12",
+      moduleTitle: "Files, Copies and Generics",
+      icon:        "",
+      blurb: "Close the program and the marks are still there. Save objects in files, copy them properly, look inside a class, and write one class for every type.",
+      units: [
+        { unitId: "Unit12_1", title: "Memory That Stays: Writing and Reading Files",
+          blurb: "End the program and every variable is gone. A file isn't. Write a diary, close it, and read it back." },
+        { unitId: "Unit12_2", title: "Files at Work: Append, Ask, Read Records",
+          blurb: "One small true decides whether the old lines live. Then turn Asha,91 into an average and a topper." },
+        { unitId: "Unit12_3", title: "Copy That! Shallow and Deep Cloning",
+          blurb: "Change the copy's city and the original moves house too. Find the shared arrow, then cut it." },
+        { unitId: "Unit12_4", title: "Java in the Mirror: Reflection",
+          blurb: "Ask any object for its class, its fields and its methods, and press a button whose name you only just heard." },
+        { unitId: "Unit12_5", title: "Freeze an Object: Serialization",
+          blurb: "One call saves a whole player in game.dat, one call brings it back. The password stays out: transient." },
+        { unitId: "Unit12_6", title: "One Class, Any Type: Generics",
+          blurb: "What do the < > in ArrayList<String> do? Write your own Box<T>, and one method that finds the largest of anything." },
+        { unitId: "Unit12_7", title: "Capstone: The Register That Remembers",
+          blurb: "Save the class, load it tomorrow, correct a mark, keep the old record, and print a report for the office." },
+        { unitId: "Unit12_T", title: "Theory Corner",
+          blurb: "File handling, shallow vs deep cloning, reflection, serialization and generics: exam answers, part by part." },
+      ],
+    },
     // ── The lab (CSE23CL105). Off until the teacher switches it on in the admin
     // console, experiment by experiment. All its code is in src/lab/: to leave the
     // lab out of a copy, delete this module and the src/lab folder (TEACHERS_GUIDE.md).

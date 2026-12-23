@@ -23,7 +23,7 @@ Updated 2026-12-13: all ten experiments are on the site, each switched off until
 Design: CLAUDE.md, "Lab "Build it up" and the theory behind the lab" (approved by Aishu 2026-12-22).
 
 - **Tab 4 "Build it up"** between Test the algorithm and Code it, only in an experiment that has small programs
-  (Exp 1: 4, Exp 2: 3, Exp 3: 3; Exp 4-10 come in phases 2-5). Each small program: an idea card, then a
+  (Exp 1: 4, Exp 2: 3, Exp 3: 3; Exp 4-8 came in phases 2-4, below; Exp 9 and 10 come in phase 5). Each small program: an idea card, then a
   half-filled TYPE IT (`kit/CodeExercise.jsx`: Run is a plain console, Check feeds `tests[].inputs`; pasting
   blocked by `PasteGuard` in `LabCode.jsx`, open for a teacher account).
   - Content: `src/lab/buildUpPrograms.jsx` (`BUILD_UP[unitId] = [{ idea, spec }]`, spec ids `b1`...).
@@ -70,6 +70,16 @@ Design: CLAUDE.md, "Lab "Build it up" and the theory behind the lab" (approved b
 - Idea cards link to Lessons 11.1-11.4 and 9.4 (Module 11, built in the same phase).
 - `CodeExercise` spec `expectNote: { sample, note?, label? }` shows a sample output when the check accepts any thread order.
 
+## Build it up (phase 4, built 2026-12-23)
+
+- **Exp 6** small programs (4): b1 write a text file, read it back [3,5,6,12,13]; b2 save an object
+  (Serializable, writeObject) [3,4,15,17,18]; b3 read an object back (readObject + cast) [21,22,23,24,25], its file
+  `small.dat` is written by the spec's `setup` program before every Run and Check; b4 the Enter that nextInt() leaves behind [7,8,10,13].
+- **Exp 8** small programs (3): b1 clone() of one object [1,9,10,14,18]; b2 the shallow copy shares the inner object
+  [9,19,24,26,28]; b3 the deep copy clones it too [24,25,26,33,36].
+- Model programs, starters, LabSolutions.gs and the algorithm wording are unchanged. Exp 6 and 8 hints name the small programs.
+- Idea cards link to Lessons 12.1, 12.3, 12.5 (Module 12, built in the same phase), 7.0 and 10.7.
+
 ## On the site, switched off: Experiments 3–10
 
 Moved back from `src/lab/later/` on 2026-12-13, unchanged since the 2026-12-11 build that
@@ -106,7 +116,13 @@ ASCII, starters in sync, site builds without solutions in it.
     and anonymous classes work. `sleep(1)` takes ~20 ms, so the helper's waits call `FhGuard.tick()` 1024 times.
   - The lab's own join rewrite (labRun.js `FhLab`) is gone. The engine-side fix (`engine/FhGuard.java`) still
     needs a JDK 17 rebuild (only Java 8 on Aishu's PC, 2026-12-22).
-- **Files:** `user.dir` is `/files/` (IndexedDB), so files persist between runs and reloads.
+- **Files:** `user.dir` is `/files/` (IndexedDB), so files persist between runs and reloads. Two faults found
+  2026-12-23, both fixed for every program by `src/kit/fileFix.js` (applied in `javaRunner.js`):
+  - Append mode (`new FileWriter(x, true)`, `new FileOutputStream(x, true)`) starts writing at position 0:
+    `FhFileWriter` / `FhFileOutputStream` move to the end of the file first.
+  - `readObject()` sometimes threw ClassNotFoundException for the student's own class after several runs in one page:
+    `FhObjectInputStream` looks the class up with the running program's own class loader.
+  - The message of a ClassCastException is null.
 - **Swing:** needs `cheerpjCreateDisplay` (`src/lab/labGui.js`). CheerpJ draws a
   "Community Edition, personal and non-business use only" banner under windows:
   relevant to the CheerpJ licence enquiry.

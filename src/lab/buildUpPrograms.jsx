@@ -545,6 +545,201 @@ const raceCheck = (out) => {
   return null;
 };
 
+// ─────────────────────────────────────────────────────────────────────────
+// Exp 6: Student to File and Back
+// ─────────────────────────────────────────────────────────────────────────
+const E6_TEXT = `import java.io.*;
+
+public class Main {
+    public static void main(String[] args) {
+        try (PrintWriter out = new PrintWriter(new FileWriter("name.txt"))) {
+            out.println("Priya Sharma");
+            System.out.println("Stored in name.txt");
+        } catch (Exception e) {
+            System.out.println("Error: " + e);
+        }
+
+        try (BufferedReader in = new BufferedReader(new FileReader("name.txt"))) {
+            String name = in.readLine();
+            System.out.println("Read back: " + name);
+        } catch (Exception e) {
+            System.out.println("Error: " + e);
+        }
+    }
+}`;
+
+const E6_WRITE = `import java.io.*;
+
+class Student implements Serializable {
+    private static final long serialVersionUID = 1L;
+    int rollNo;
+    String name;
+
+    Student(int rollNo, String name) {
+        this.rollNo = rollNo;
+        this.name = name;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student(101, "Priya");
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("small.dat"))) {
+            out.writeObject(s);
+            System.out.println("Student object stored in small.dat");
+        } catch (Exception e) {
+            System.out.println("Error: " + e);
+        }
+    }
+}`;
+
+const E6_READ = `import java.io.*;
+
+class Student implements Serializable {
+    private static final long serialVersionUID = 1L;
+    int rollNo;
+    String name;
+
+    Student(int rollNo, String name) {
+        this.rollNo = rollNo;
+        this.name = name;
+    }
+
+    void display() {
+        System.out.println("Roll No: " + rollNo);
+        System.out.println("Name: " + name);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("small.dat"))) {
+            Object obj = in.readObject();
+            Student s = (Student) obj;
+            System.out.println("Student object read from small.dat");
+            s.display();
+        } catch (Exception e) {
+            System.out.println("Error: " + e);
+        }
+    }
+}`;
+
+const E6_ENTER = `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter roll number: ");
+        int roll = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Enter name: ");
+        String name = sc.nextLine();
+        System.out.println(roll + " is " + name);
+        sc.close();
+    }
+}`;
+
+// ─────────────────────────────────────────────────────────────────────────
+// Exp 8: Shallow and Deep Cloning
+// ─────────────────────────────────────────────────────────────────────────
+const E8_CLONE = `class Address implements Cloneable {
+    String city;
+
+    Address(String city) {
+        this.city = city;
+    }
+
+    @Override
+    protected Object clone() throws CloneNotSupportedException {
+        return super.clone();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Address a = new Address("Trichy");
+        Address same = a;
+        Address copy = (Address) a.clone();
+        a.city = "Chennai";
+        System.out.println("same: " + same.city);
+        System.out.println("copy: " + copy.city);
+    }
+}`;
+
+const E8_SHALLOW = `class Address {
+    String city;
+
+    Address(String city) {
+        this.city = city;
+    }
+}
+
+class Employee implements Cloneable {
+    String name;
+    Address address;
+
+    Employee(String name, Address address) {
+        this.name = name;
+        this.address = address;
+    }
+
+    Employee shallowClone() throws CloneNotSupportedException {
+        return (Employee) super.clone();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Employee original = new Employee("Ravi", new Address("Trichy"));
+        Employee shallow = original.shallowClone();
+        original.name = "Kumar";
+        original.address.city = "Chennai";
+        System.out.println("Original: " + original.name + ", " + original.address.city);
+        System.out.println("Shallow: " + shallow.name + ", " + shallow.address.city);
+        System.out.println("Same address? " + (original.address == shallow.address));
+    }
+}`;
+
+const E8_DEEP = `class Address implements Cloneable {
+    String city;
+
+    Address(String city) {
+        this.city = city;
+    }
+
+    @Override
+    protected Object clone() throws CloneNotSupportedException {
+        return super.clone();
+    }
+}
+
+class Employee implements Cloneable {
+    String name;
+    Address address;
+
+    Employee(String name, Address address) {
+        this.name = name;
+        this.address = address;
+    }
+
+    Employee deepClone() throws CloneNotSupportedException {
+        Employee copy = (Employee) super.clone();
+        copy.address = (Address) address.clone();
+        return copy;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Employee original = new Employee("Ravi", new Address("Trichy"));
+        Employee deep = original.deepClone();
+        original.address.city = "Chennai";
+        System.out.println("Original: " + original.address.city);
+        System.out.println("Deep: " + deep.address.city);
+        System.out.println("Same address? " + (original.address == deep.address));
+    }
+}`;
+
 export const BUILD_UP = {
   LabExp1: [
     {
@@ -1098,6 +1293,125 @@ export const BUILD_UP = {
       },
     },
   ],
+  LabExp6: [
+    {
+      idea: {
+        title: "A file keeps what memory forgets",
+        text: [
+          "When a program ends, its variables are gone. What it wrote in a file stays, and any program can read it later.",
+          "Open a file inside try ( ... ), and Java closes it for you at the end. Closing matters: it is what puts your data safely in the file.",
+          "A file may be missing or locked, so opening one can throw an exception. Java makes you deal with it: here a catch prints the error. (import java.io.*; brings in every class of the java.io package.)",
+        ],
+        example: lines(
+          "try (PrintWriter out = new PrintWriter(new FileWriter(\"name.txt\"))) {",
+          "    out.println(\"Priya Sharma\");   // goes into the file, not on the screen",
+          "}                                  // closed here"),
+        lesson: { unitId: "Unit12_1", label: "Lesson 12.1 (writing and reading files)" },
+      },
+      spec: {
+        id: "b1", kind: "type", title: "One line into a file and back",
+        task: <><Q>store a student's name in the file <code>name.txt</code>, then open the file again and show the name that was read from it.</Q></>,
+        show: E6_TEXT, typeLines: [3, 5, 6, 12, 13], solution: E6_TEXT,
+        tests: [{ expect: lines("Stored in name.txt", "Read back: Priya Sharma") }],
+        requires: [need(/new\s+FileWriter\s*\(\s*"name\.txt"\s*\)/, "Write to name.txt with new FileWriter(\"name.txt\")."), need(/new\s+FileReader\s*\(\s*"name\.txt"\s*\)/, "Read name.txt with new FileReader(\"name.txt\").")],
+        hints: [
+          "Line 3 is the class line: public class Main {",
+          "try (PrintWriter out = new PrintWriter(new FileWriter(\"name.txt\"))) {  then  out.println(\"Priya Sharma\");",
+          "try (BufferedReader in = new BufferedReader(new FileReader(\"name.txt\"))) {  then  String name = in.readLine();",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "Serializable: a whole object into a file",
+        text: [
+          "println can only write text. ObjectOutputStream writes a whole object, all its fields at once, as bytes. This is called serialization.",
+          "The object's class must say implements Serializable. It has no methods to write: it only gives permission.",
+          "serialVersionUID is the version number of the class. It is saved with the object, so that the program that reads the file can check it has the same class.",
+        ],
+        example: lines(
+          "class Student implements Serializable { ... }",
+          "",
+          "new FileOutputStream(\"small.dat\")     // opens the file for bytes",
+          "new ObjectOutputStream( ... )          // turns objects into bytes",
+          "out.writeObject(s);                    // saves s"),
+        lesson: { unitId: "Unit12_5", label: "Lesson 12.5 (serialization)" },
+      },
+      spec: {
+        id: "b2", kind: "type", title: "Store a student object",
+        task: <><Q>make a student with roll number 101 and the name Priya, and store the whole object in the file <code>small.dat</code> with one call.</Q></>,
+        show: E6_WRITE, typeLines: [3, 4, 15, 17, 18], solution: E6_WRITE,
+        tests: [{ expect: "Student object stored in small.dat" }],
+        requires: [need(/implements\s+Serializable\b/, "Student implements Serializable."), need(/\.writeObject\s*\(\s*s\s*\)/, "Save the object with out.writeObject(s).")],
+        hints: [
+          "class Student implements Serializable {  then  private static final long serialVersionUID = 1L;",
+          "Line 15 is the main method line: public static void main(String[] args) {",
+          "try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(\"small.dat\"))) {  then  out.writeObject(s);",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "Another program reads the object back",
+        text: [
+          "ObjectInputStream does the reverse: readObject() builds the object again from the bytes. This is deserialization.",
+          "readObject() can return an object of any class, so its type is Object. Cast it: (Student) obj.",
+          "The reading program needs the same Student class: same name, same fields, same serialVersionUID.",
+        ],
+        example: lines(
+          "Object obj = in.readObject();   // some object",
+          "Student s = (Student) obj;      // I know it is a Student",
+          "s.display();"),
+        lessons: [{ unitId: "Unit12_5", label: "Lesson 12.5 (serialization)" }, { unitId: "Unit10_7", label: "Lesson 10.7 (casting back from Object)" }],
+      },
+      spec: {
+        id: "b3", kind: "type", title: "Read the student back",
+        task: <><Q>this is a second program: it never makes a student itself. Read the object that program 2 stored in <code>small.dat</code> and display it. (The file is put in place before each run, just as program 2 leaves it.)</Q></>,
+        show: E6_READ, typeLines: [21, 22, 23, 24, 25], solution: E6_READ, setup: { code: E6_WRITE },
+        tests: [{ expect: lines("Student object read from small.dat", "Roll No: 101", "Name: Priya") }, {
+          hidden: true, label: "Another student in the file", why: "Show what the file holds.",
+          setup: { code: E6_WRITE.replace('101, "Priya"', '202, "Kavin"') }, expect: lines("Student object read from small.dat", "Roll No: 202", "Name: Kavin"),
+        }],
+        requires: [need(/\.readObject\s*\(\s*\)/, "Read the object with in.readObject()."), need(/\(\s*Student\s*\)/, "Cast it: (Student) obj.")],
+        forbids: [need(/new\s+Student\s*\(/, "Don't make a new Student here: read it from the file.")],
+        hints: [
+          "try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(\"small.dat\"))) {",
+          "Object obj = in.readObject();  then  Student s = (Student) obj;",
+          "Line 24 prints: System.out.println(\"Student object read from small.dat\");  and line 25 calls s.display();",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "The Enter that nextInt() leaves behind",
+        text: [
+          "The user types 101 and presses Enter. nextInt() takes the 101 and leaves the Enter waiting.",
+          "nextLine() reads up to the next Enter. So straight after nextInt() it finds that one, and gives you an empty name.",
+          "The cure is one extra sc.nextLine(); after the number, to read the Enter away. Then nextLine() reads the whole name, spaces too.",
+        ],
+        example: lines(
+          "int roll = sc.nextInt();       // takes 101, leaves Enter",
+          "sc.nextLine();                 // takes the Enter away",
+          "String name = sc.nextLine();   // Priya Sharma"),
+        lesson: { unitId: "Unit7_0", label: "Lesson 7.0 (keyboard input with Scanner)" },
+      },
+      spec: {
+        id: "b4", kind: "type", title: "A number, then a full name",
+        task: <><Q>read a roll number, then a full name with a space in it, and print them together: <code>101 is Priya Sharma</code>.</Q></>,
+        show: E6_ENTER, typeLines: [7, 8, 10, 13], solution: E6_ENTER,
+        tests: [
+          { inputs: ["101", "Priya Sharma"], expect: lines("Enter roll number: 101", "Enter name: Priya Sharma", "101 is Priya Sharma") },
+          { hidden: true, inputs: ["202", "Kavin Raj"], expect: lines("Enter roll number: 202", "Enter name: Kavin Raj", "202 is Kavin Raj") },
+        ],
+        requires: [need(/nextInt\s*\(\s*\)[\s\S]*nextLine\s*\(\s*\)[\s\S]*nextLine\s*\(\s*\)/, "Read the Enter away with one extra sc.nextLine();")],
+        hints: [
+          "int roll = sc.nextInt();",
+          "sc.nextLine();  on a line of its own, then later  String name = sc.nextLine();",
+          "Line 13 is a closing }",
+        ],
+      },
+    },
+  ],
   LabExp7: [
     {
       idea: {
@@ -1180,6 +1494,88 @@ export const BUILD_UP = {
           "abstract void increment();  has no body, just a ;",
           "class CountTask implements Runnable {  and  CountTask task = new CountTask(counter);",
           "Thread t2 = new Thread(task);  and line 39 prints: System.out.println(\"Final count: \" + runTwoThreads(new SafeCounter()));",
+        ],
+      },
+    },
+  ],
+  LabExp8: [
+    {
+      idea: {
+        title: "clone(): a real copy, not a second name",
+        text: [
+          "same = a; does not copy anything. Now two names point to one object, and a change shows through both.",
+          "clone() makes a new object with the same values. Every class inherits it from Object, and super.clone() does the work.",
+          "The class must say implements Cloneable, or super.clone() throws CloneNotSupportedException. clone() returns an Object, so cast the result.",
+        ],
+        example: lines(
+          "Address same = a;                   // one object, two names",
+          "Address copy = (Address) a.clone(); // two objects"),
+        lessons: [{ unitId: "Unit12_3", label: "Lesson 12.3 (shallow and deep cloning)" }, { unitId: "Unit10_7", label: "Lesson 10.7 (the Object class)" }],
+      },
+      spec: {
+        id: "b1", kind: "type", title: "Copy an address",
+        task: <><Q>an address gets a second name (<code>same</code>) and a clone (<code>copy</code>). Then its city changes from Trichy to Chennai. Which of the two still says Trichy?</Q></>,
+        show: E8_CLONE, typeLines: [1, 9, 10, 14, 18], solution: E8_CLONE,
+        tests: [{ expect: lines("same: Chennai", "copy: Trichy") }],
+        requires: [need(/implements\s+Cloneable\b/, "Address implements Cloneable."), need(/super\s*\.\s*clone\s*\(\s*\)/, "clone() returns super.clone().")],
+        hints: [
+          "class Address implements Cloneable {  and line 14 is  public class Main {",
+          "protected Object clone() throws CloneNotSupportedException {  then  return super.clone();",
+          "Address copy = (Address) a.clone();",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "Shallow copy: the inner object is shared",
+        text: [
+          "An Employee has an Address inside. The field address does not hold the Address itself, only a reference to it, like an arrow.",
+          "super.clone() copies every field as it is. The arrow is copied, the Address is not. So both employees point to the same Address.",
+          "Change the original's name: the copy keeps its own. Change the original's city: the copy's city changes too.",
+        ],
+        example: lines(
+          "original ---> [Ravi, address] ---+",
+          "                                 +---> [Trichy]",
+          "shallow  ---> [Ravi, address] ---+"),
+        lesson: { unitId: "Unit12_3", label: "Lesson 12.3 (shallow and deep cloning)" },
+      },
+      spec: {
+        id: "b2", kind: "type", title: "One address, two employees",
+        task: <><Q>make a shallow copy of an employee, then change the original's name and city. Does the copy keep the old name? The old city?</Q></>,
+        show: E8_SHALLOW, typeLines: [9, 19, 24, 26, 28], solution: E8_SHALLOW,
+        tests: [{ expect: lines("Original: Kumar, Chennai", "Shallow: Ravi, Chennai", "Same address? true") }],
+        requires: [need(/\(\s*Employee\s*\)\s*super\s*\.\s*clone\s*\(\s*\)/, "Return (Employee) super.clone().")],
+        hints: [
+          "class Employee implements Cloneable {  and  return (Employee) super.clone();",
+          "Line 24 is the main method line: public static void main(String[] args) throws CloneNotSupportedException {",
+          "Employee shallow = original.shallowClone();  and  original.address.city = \"Chennai\";",
+        ],
+      },
+    },
+    {
+      idea: {
+        title: "Deep copy: an address of its own",
+        text: [
+          "Start with the shallow copy, then give the copy its own Address: a clone of the original's.",
+          "That is one more line. For it, Address must be cloneable too.",
+          "Now nothing is shared. Change the original as you like: the deep copy stays as it was.",
+        ],
+        example: lines(
+          "Employee copy = (Employee) super.clone();  // shallow so far",
+          "copy.address = (Address) address.clone();  // its own Address",
+          "return copy;"),
+        lesson: { unitId: "Unit12_3", label: "Lesson 12.3 (shallow and deep cloning)" },
+      },
+      spec: {
+        id: "b3", kind: "type", title: "Two addresses, two employees",
+        task: <><Q>copy an employee so completely that changing the original's city from Trichy to Chennai leaves the copy in Trichy.</Q></>,
+        show: E8_DEEP, typeLines: [24, 25, 26, 33, 36], solution: E8_DEEP,
+        tests: [{ expect: lines("Original: Chennai", "Deep: Trichy", "Same address? false") }],
+        requires: [need(/address\s*\.\s*clone\s*\(\s*\)/, "Clone the address too: address.clone().")],
+        hints: [
+          "Employee copy = (Employee) super.clone();",
+          "copy.address = (Address) address.clone();  then  return copy;",
+          "Employee deep = original.deepClone();  and line 36 prints: System.out.println(\"Deep: \" + deep.address.city);",
         ],
       },
     },

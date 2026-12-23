@@ -239,10 +239,10 @@ function read(code) {
     if (i < skipTo || !isName(t) || !canStart(i)) return;
     let start = i, generics = [];
     if (toks[i - 1]?.t === ">") { // <T> void show(T x)
-      let o = i - 1;
-      while (o > 0 && toks[o].t !== "<" && ![";", "{", "}", "("].includes(toks[o].t)) o--;
+      let o = i - 1, d = 0; // the < that opens it: <T extends Comparable<T>> has a second pair inside
+      for (; o > 0 && ![";", "{", "}", "("].includes(toks[o].t); o--) { if (toks[o].t === ">") d++; else if (toks[o].t === "<" && --d === 0) break; }
       if (toks[o].t !== "<" || !(MODS.has(toks[o - 1]?.t) || [";", "{", "}"].includes(toks[o - 1]?.t))) return;
-      generics = toks.slice(o + 1, i - 1).filter(isName).map((x) => x.t);
+      generics = toks.slice(o + 1, i - 1).filter((x, k) => isName(x) && ["<", ","].includes(toks[o + k].t) && (k === 0 || toks[o + k].t === ",")).map((x) => x.t);
       start = o;
     }
     const r = readType(toks, i);
@@ -316,7 +316,15 @@ function read(code) {
     m("ordinal", ty("int"), [], false, "its position in the list (the first is 0)");
   });
 
-  return { code, toks, quiet, mate, blockAt, root, classes, vars, classOfBlock };
+  // Bounded letters, <T extends Comparable<T>>: an object of type T offers what its bound offers.
+  const bounds = new Map();
+  toks.forEach((t, i) => {
+    if (t.t !== "extends" || !isName(toks[i - 1]) || !["<", ","].includes(toks[i - 2]?.t)) return;
+    const r = readType(toks, i + 1), n = toks[i - 1].t;
+    if (r) bounds.set(n, bounds.has(n) && show(bounds.get(n)) !== show(r[0]) ? OBJECT : r[0]);
+  });
+
+  return { code, toks, quiet, mate, blockAt, root, classes, vars, bounds, classOfBlock };
 }
 
 // ── 5. what stands before the dot ──
@@ -455,6 +463,7 @@ function resolver(P, at) {
       if (!s && c.supers.length) return null;
       return { type: s || OBJECT, viaSuper: true, start: i - 1 };
     }
+    if (t.t === "class" && toks[i - 2]?.t === ".") { const r = before(i - 2); return r?.cls ? { type: ty("Class"), start: r.start } : null; } // Student.class
     if (!isName(t) || PRIM.has(t.t)) return null;
     if (toks[i - 2]?.t === ".") {
       const r = before(i - 2);
@@ -503,6 +512,7 @@ export function membersAt(code, caret) {
   const R = resolver(P, at);
   const r = R.before(at);
   if (!r) return null;
+  if (r.type && !r.type.dims && !r.self && !R.find(r.type.name) && P.bounds.has(r.type.name)) r.type = P.bounds.get(r.type.name);
   const done = (title, isStatic, items) => {
     const low = prefix.toLowerCase();
     const hit = items.filter((x) => x.name.toLowerCase().startsWith(low));
@@ -545,6 +555,8 @@ export function membersAt(code, caret) {
     }
   }
   items.push(...nested.map(asClass));
+  // Student.class: only in a program that uses reflection, so that Math. stays a short list elsewhere.
+  if (isStatic && /\bClass\s*<|\bjava\.lang\.(?:reflect|annotation)\b/.test(code)) items.push({ kind: "field", name: "class", sig: "class", ret: "Class", note: "the Class object that describes this class (reflection)" });
   const title = isStatic ? c.name : r.self ? r.self.name || show(r.self.supers[0]) : show(r.type);
   return done(title, isStatic, items);
 }
