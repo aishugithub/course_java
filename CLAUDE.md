@@ -507,6 +507,22 @@ these `.gs` files into Apps Script and deploys ONE new version:
   question a long answer or a Differences sort in that unit's Theory Corners (10.T, 11.T; 12.T; 13.T); (3) bring the
   "Likely exam questions" slide of the unit's deck in line (Unit III: slide 48, now taken from 10.T and 11.T) and rebuild.
 
+## Modules 14 and 15: core Java beyond the syllabus (approved by Aishu 2026-12-23, not built yet)
+
+**Why:** the syllabus ends with Module 13, but anyone who learns Java from Foothold must also get the topics that every
+Java job and interview uses. A search of the lessons on 2026-12-23 found them missing. Build after Module 13, each module
+in its own fresh session:
+
+- **Module 14, Collections:** List (ArrayList in full, LinkedList), Set (HashSet, TreeSet), Map (HashMap, TreeMap),
+  Queue and Deque, Iterator, sorting objects with Comparable and Comparator, the Collections class, which one to choose.
+  TK.5 already teaches ArrayList basics; 10.7 only shows a picture of a HashSet.
+- **Module 15, Modern Java:** lambdas and functional interfaces, method references, streams (filter, map, sorted,
+  collect), enums, records, StringBuilder, varargs, dates (LocalDate). Lambdas are only touched in 11.6.
+- Outside the syllabus: open to everyone, not in the course %, tests, question bank or unit decks. Otherwise the same rules as
+  any module (TYPE IT rules, member list catalogue, Extra Mile, selfTest).
+- **First step of each:** check in the browser engine that the features work (records and streams need testing in CheerpJ).
+- Not planned yet: making your own packages, the debugger, JUnit, thread pools, JDBC (databases; hard to run in the browser).
+
 ## Solution books for Modules 1-7 (Aishu, 2026-12-20)
 
 - Students solved many programs before saved programs went live, so each module gets a **solution book**
