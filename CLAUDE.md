@@ -110,6 +110,14 @@ The Apps Script part stays Aishu's: list the `.gs` files she must paste and depl
 Commit only the files of the task (never stray files such as Office `~$` lock files), with no Claude
 attribution (see the global rules).
 
+## Zoomed in on the projector: the sideways scroll bar stays in view (Aishu, 2026-12-23)
+
+- Aishu zooms the browser (Ctrl and +) in class. Never hide a scroll bar (`scrollbar-width: none`); `src/index.css`
+  makes every bar 14px wide and dark where there is a mouse.
+- A box that scrolls sideways must not be taller than the screen, or its bar is below the screen: `CodeEditor.jsx`,
+  `LabModel.jsx` (also in Projector view) cap their height with `--fh-vh` (0.8vh inside the 1.25 zoom of `App.jsx`).
+- Test at 768 x 360 in the preview pane (= 200% zoom). Below 768 the pane acts as a phone and the bars do not show.
+
 ## Before every push
 
 Run `selfTest(unitId)` for each changed lesson and `renderCheck([...])` in the

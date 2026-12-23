@@ -5,3 +5,14 @@ input, button { font-family: inherit; }
 /* Code fonts like Cascadia Code join ===, !=, <=, -> into one symbol (≡, ≠, ≤, →).
    Students must see the exact keys to type, so ligatures are off everywhere. */
 pre, code, textarea, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* Scroll bars a class can see on a projector, and that never fade away: when the page is
+   zoomed in, the teacher drags them to reach the right side. Only where there is a mouse;
+   phones keep their own. Do not hide a scroll bar (scrollbar-width: none) anywhere. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 14px; height: 14px; }
+  ::-webkit-scrollbar-track { background: #E4DECF; }
+  ::-webkit-scrollbar-thumb { background: #6B7A94; border: 2px solid #E4DECF; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #16294A; }
+  ::-webkit-scrollbar-corner { background: #E4DECF; }
+}

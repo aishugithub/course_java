@@ -149,7 +149,9 @@ export default function CodeEditor({ value, onChange, onRun, allowPaste = false,
     whiteSpace: "pre", overflow: "auto", tabSize: 4, border: "none", letterSpacing: 0,
     fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "calt" 0',
   };
-  const height = Math.min(lines, 22) * LINE_H + 20;
+  // 16px of room for the sideways scroll bar. Never taller than the screen (a zoomed-in
+  // projector shows few lines), so that bar is always in view. --fh-vh: see App.jsx.
+  const height = `min(${Math.min(lines, 22) * LINE_H + 36}px, max(170px, calc(var(--fh-vh, 1vh) * 100 - 190px)))`;
 
   return (
     <div style={{ border: `1.5px solid ${T.borderStrong}`, borderRadius: 10, overflow: "hidden", background: T.codeBg, position: "relative" }}>

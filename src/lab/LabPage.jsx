@@ -38,10 +38,9 @@ const CSS = `
   .fh-lab { --pad: clamp(16px, 3.2vw, 44px); }
   .fh-ex { display: grid; grid-template-columns: minmax(260px, 5fr) minmax(0, 7fr); gap: 22px; align-items: start; }
   .fh-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .fh-lab .fh-tabs::-webkit-scrollbar { display: none; }
   .fh-lab code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: ${T.deep}; color: ${T.orange}; padding: 1px 6px; border-radius: 4px; }
   .fh-lab button:focus-visible, .fh-lab textarea:focus-visible { outline: 2px solid ${T.amber}; outline-offset: 2px; }
-  @media (max-width: 920px) { .fh-ex, .fh-two { grid-template-columns: 1fr; } }
+  @media (max-width: 920px) { .fh-ex, .fh-two { grid-template-columns: minmax(0, 1fr); } }
 `;
 
 const store = {
@@ -177,7 +176,7 @@ export default function LabPage({ unitId, student, challengeProgress = [], onUni
             <strong style={{ color: T.text }}>{st.passed.filter(Boolean).length}</strong> / {parts.length} program{parts.length > 1 ? "s" : ""} passed
           </div>
         </div>
-        <div className="fh-tabs" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "8px var(--pad)", scrollbarWidth: "none" }}>
+        <div className="fh-tabs" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "8px var(--pad)" }}>
           {tabs.map((t, i) => {
             const on = t.key === tab;
             const locked = isLocked(t.key);
