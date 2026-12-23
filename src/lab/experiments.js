@@ -388,8 +388,9 @@ export const EXPERIMENTS = {
           need(/\.writeObject\s*\(/, "Step 3: save the object with writeObject()."),
         ],
         hints: [
-          "After nextInt(), call sc.nextLine() once to read away the Enter; then nextLine() reads the whole name.",
-          "new ObjectOutputStream(new FileOutputStream(\"student.dat\")) opens the file for objects.",
+          "Step 1 is Build it up program 2: class Student implements Serializable, with private static final long serialVersionUID = 1L;",
+          "Step 2 is Build it up program 4: after nextInt(), call sc.nextLine() once to read away the Enter; then nextLine() reads the whole name.",
+          "Step 3 is Build it up program 2 again: try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(\"student.dat\"))) { and then out.writeObject(s);",
         ],
       },
       {
@@ -410,7 +411,7 @@ export const EXPERIMENTS = {
         ],
         requires: [need(/\.readObject\s*\(/, "Step 5: read the object back with readObject().")],
         hints: [
-          "readObject() returns an Object: cast it with (Student).",
+          "Steps 5 and 6 are Build it up program 3: Object obj = in.readObject(); then cast it, Student s = (Student) obj;",
           "If you see FileNotFoundException, run program 1 first.",
         ],
       },
@@ -520,8 +521,9 @@ export const EXPERIMENTS = {
         need(/address\s*\.\s*clone\s*\(\s*\)/, "Step 4: the deep copy clones the address too."),
       ],
       hints: [
-        "clone() returns an Object: cast it, (Employee) super.clone().",
-        "The deep copy is the shallow copy plus one more line: its own clone of the address.",
+        "Step 1 is Build it up program 1: protected Object clone() throws CloneNotSupportedException, and it returns super.clone().",
+        "Step 3 is Build it up program 2: clone() returns an Object, so cast it: return (Employee) super.clone();",
+        "Step 4 is Build it up program 3: the shallow copy plus one more line, copy.address = (Address) address.clone(); then return copy;",
       ],
     }],
   },

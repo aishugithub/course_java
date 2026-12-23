@@ -24,6 +24,17 @@ export const CATALOGUE = {
   "Class": `
     getName() : String | the full name of the class
     getSimpleName() : String | the class name without its package
+    getSuperclass() : Class | the parent class
+    static forName(String) : Class | finds a class by its name, written as text
+    getDeclaredFields() : Field[] | every field written in this class, private ones too
+    getDeclaredMethods() : Method[] | every method written in this class, private ones too
+    getDeclaredConstructors() : Constructor[] | every constructor written in this class
+    getMethods() : Method[] | the public methods, inherited ones too
+    getDeclaredField(String) : Field | the field with this name
+    getMethod(String, Class...) : Method | the public method with this name and these parameter types
+    getDeclaredMethod(String, Class...) : Method | the method with this name, private too
+    getDeclaredConstructor(Class...) : Constructor | the constructor with these parameter types
+    isInstance(Object) : boolean | is the object of this class?
   `,
   "String extends Object, Comparable<String>": `
     length() : int | how many characters
@@ -244,6 +255,12 @@ export const CATALOGUE = {
   "ClassNotFoundException extends Exception": ``,
   "IOException extends Exception": ``,
   "FileNotFoundException extends IOException": ``,
+  "EOFException extends IOException": ``,
+  "NotSerializableException extends IOException": ``,
+  "IllegalAccessException extends Exception": ``,
+  "NoSuchMethodException extends Exception": ``,
+  "NoSuchFieldException extends Exception": ``,
+  "InvocationTargetException extends Exception": ``,
 
   // ── java.util ──
   "Scanner extends Object, AutoCloseable": `
@@ -437,6 +454,44 @@ export const CATALOGUE = {
   `,
 
   // ── java.io (files and serialization) ──
+  "File extends Object, Comparable<File>": `
+    exists() : boolean | is there a file or folder with this name?
+    length() : long | the size in bytes, 0 if it is not there
+    getName() : String | the name, without the folders before it
+    getAbsolutePath() : String | the full path from the top folder
+    isFile() : boolean | is it a file?
+    isDirectory() : boolean | is it a folder?
+    createNewFile() : boolean | makes an empty file; false if it was there already
+    delete() : boolean | deletes it; false if it could not
+    renameTo(File) : boolean | gives it a new name; false if it could not
+    mkdir() : boolean | makes a folder with this name
+    list() : String[] | the names of everything in this folder
+    canRead() : boolean | may the program read it?
+  `,
+  "Writer extends Object, AutoCloseable": `
+    write(String) : void | writes the text, with no new line after it
+    write(int) : void | writes one character
+    flush() : void | sends out what is still waiting to be written
+    close() : void | writes what is waiting, then closes the file
+  `,
+  "FileWriter extends Writer": ``,
+  "BufferedWriter extends Writer": `
+    newLine() : void | starts a new line
+  `,
+  "PrintWriter extends Writer": `
+    println(String) : void | writes the text and a new line, as System.out does
+    println() : void | writes only a new line
+    print(String) : void | writes the text and stays on the line
+    printf(String, Object...) : PrintWriter | writes text with %d, %s and %.2f filled in
+  `,
+  "Reader extends Object, AutoCloseable": `
+    read() : int | the next character as a number, -1 at the end
+    close() : void | closes the file
+  `,
+  "FileReader extends Reader": ``,
+  "BufferedReader extends Reader": `
+    readLine() : String | the next line, null at the end of the file
+  `,
   "Serializable": ``,
   "OutputStream extends Object, AutoCloseable": `
     write(int) : void | writes one byte
@@ -445,6 +500,11 @@ export const CATALOGUE = {
   `,
   "FileOutputStream extends OutputStream": ``,
   "FileInputStream extends InputStream": ``,
+  "ByteArrayOutputStream extends OutputStream": `
+    toByteArray() : byte[] | the bytes collected so far
+    size() : int | how many bytes
+  `,
+  "ByteArrayInputStream extends InputStream": ``,
   "ObjectOutputStream extends OutputStream": `
     writeObject(Object) : void | saves a whole object (its class must be Serializable)
     writeInt(int) : void | saves an int
@@ -454,6 +514,42 @@ export const CATALOGUE = {
     readObject() : Object | reads an object back; cast it to its class
     readInt() : int | reads an int back
     readDouble() : double | reads a double back
+  `,
+
+  // ── java.lang.reflect ──
+  "Field extends Object": `
+    getName() : String | the field's name
+    getType() : Class | the field's type
+    get(Object) : Object | the value of this field in that object
+    getInt(Object) : int | the value of this int field in that object
+    set(Object, Object) : void | puts a new value in this field of that object
+    getModifiers() : int | public, private, static ... as a number for Modifier.toString
+    setAccessible(boolean) : void | true opens a private field to this program
+  `,
+  "Method extends Object": `
+    getName() : String | the method's name
+    getReturnType() : Class | the type it gives back
+    getParameterCount() : int | how many parameters it has
+    isAnnotationPresent(Class) : boolean | does it carry this label, such as @Test?
+    invoke(Object, Object...) : Object | calls the method on that object with these values
+    getModifiers() : int | public, private, static ... as a number for Modifier.toString
+    setAccessible(boolean) : void | true opens a private method to this program
+  `,
+  "Constructor extends Object": `
+    newInstance(Object...) : Object | makes an object with this constructor
+    getParameterCount() : int | how many parameters it has
+    setAccessible(boolean) : void | true opens a private constructor to this program
+  `,
+  "RetentionPolicy extends Object": `
+    static RUNTIME : RetentionPolicy | keep the label while the program runs, so reflection can see it
+    static CLASS : RetentionPolicy | keep it in the .class file only
+    static SOURCE : RetentionPolicy | the compiler reads it, then drops it
+  `,
+  "Modifier extends Object": `
+    static toString(int) : String | the words, such as private static
+    static isPrivate(int) : boolean | is it private?
+    static isPublic(int) : boolean | is it public?
+    static isStatic(int) : boolean | is it static?
   `,
 
   // ── Swing and AWT (lab experiments 9 and 10) ──

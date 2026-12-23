@@ -67,6 +67,7 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
 | CT I | CT1.1 [1,5,6,7,10] · CT1.2 [2,7,8,9,10] · CT1.3 [4,5,6,8] · CT1.4 [6,7,14,16,18] |
 | 10 | 10.1 [1,2,6,7] · 10.2 [6,10,13,24] · 10.3 [9,17,23,25] · 10.4 [5,8,10,14] · 10.5 [1,10,12,19,25] · 10.6 [19,46,51,60,66] · 10.7 [12,16,20,23,24,29,37] |
 | 11 | 11.1 [1,6,7,12,13] · 11.2 [1,6,15,17,19], twoHello [3,13,14,16,18] · 11.3 [4,14,15,18] · 11.4 [4,9,20,29,33] · 11.5 [5,8,14,37,46] · 11.6 [12,20,28,30,36] · 11.7 [14,25,35,53,61,62] |
+| 12 | 12.1 [7,9,10,15,16] · 12.2 [6,11,13,14,15] · 12.3 [3,13,18,32,34] · 12.4 [16,17,19,22,24] · 12.5 [8,12,25,31,36] · 12.6 [1,5,14,20,27,28] · 12.7 [4,16,29,38,45,62,65] |
 | Toolkit | TK.1 [1,6,7,11,12] · TK.2 [2,4,6,7,8] · TK.3 [5,6,7,11,12] · TK.4 [6,9,13,17,18] · TK.5 [3,5,6,10,14] · TK.6 [6,12,16,20,21,23,28] |
 
 ## ▶ Run is a plain Java run; only ✓ Check uses the test input (Aishu, 2026-12-21)
@@ -105,7 +106,7 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
 
 - **What:** two forms, both marked "OK to skip". A **note** (closed until clicked, 2-4 sentences) at the end of a lesson
   page; a **page** (tab "Extra Mile (optional)" after Quiz & Finish) with an idea and one harder program. Every module
-  with lessons has at least one page (20 pages, 44 notes on 2026-12-23).
+  with lessons has at least one page (22 pages, 49 notes on 2026-12-23, Module 12 included).
 - **Never required:** not in the course %, the lesson's "programs written", the module PDF, solution books, tests or
   assignments; it never locks anything. No later lesson may depend on one: if it does, the idea belongs in a lesson.
 - **Content only for the curious:** why it works this way, what happens inside Java, a famous puzzle. Never more of the
@@ -116,7 +117,7 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
   `sections.jsx` (pages; the part to type is written between « and », `fill()` makes solution and starter),
   `notes.jsx` (`page` = the lesson page number). Drawn by `src/kit/ExtraMile.jsx` and `Lesson.jsx`; lesson files are not
   touched. Done = the program is solved, saved as `<unitId>@ex:<xm id>` like any program.
-- **A new module** (12, 13) gets at least one page and some notes. Then: `node tools/test-extra-mile.mjs`,
+- **A new module** (13 is next) gets at least one page and some notes. Then: `node tools/test-extra-mile.mjs`,
   `node tools/test-member-list.mjs`, and `selfTest(unitId)` (it includes the lesson's Extra Mile program).
 - **Teacher:** `ClassDashboard.gs` has an "Extra Miles" column (Students view; Export to Excel names which). Live when
   Aishu pastes it; the site works without it.
@@ -484,7 +485,7 @@ these `.gs` files into Apps Script and deploys ONE new version:
   | Deck | From Foothold | Sessions | Status |
   |---|---|---|---|
   | Unit III: overloading, this/super, overriding, exceptions, threads, locks, nested classes | Modules 10, 11 | 25-31 | **Built 2026-12-23**, 49 slides, `javacoursedocument/Unit 3/` |
-  | Unit IV: files, cloning, reflection, serialization, generics | Module 12 | 32-37 | after Module 12 is pushed |
+  | Unit IV: files, cloning, reflection, serialization, generics | Module 12 | 32-37 | Module 12 pushed 2026-12-23: the deck can be built now |
   | Unit V: frames, fonts, colours, shapes, layouts, events | Module 13 | 38-45 | after Module 13 is pushed |
 
 - **From Unit III on, a deck is a script in `tools/decks/`** (change the script and rebuild, never the .pptx).
@@ -652,7 +653,19 @@ together. The lab covers syllabus Units I-V; the modules so far stop partway thr
      The engine jar was not rebuilt (no JDK 17 here).
    - **Exp 5** (3 small programs) and **Exp 7** (3); Exp 7's model program: the lambda became `CountTask implements
      Runnable` (6 steps; `docs/LAB_ALGORITHM_CHANGES.md`). Starters and LabSolutions.gs rebuilt.
-4. Module 12 + Exp 6, 8. 5. Module 13 + Exp 9, 10. (After each: the unit deck, see "Course sources and unit decks".)
+4. **Built 2026-12-23** (see `docs/LAB_STATUS.md`, "Build it up (phase 4)"):
+   - **Module 12** `M12` "Files, Copies and Generics" (after Module 11, in session order 32-37): `src/lessons/Unit12_1.jsx`...
+     `Unit12_7.jsx` + `Unit12_T.jsx` (write and read a text file; append, the File class, records; shallow vs deep cloning;
+     reflection; serialization; generics; capstone "The Register That Remembers"; Theory Corner with five 14-mark answers).
+   - **Files in the engine:** `src/kit/fileFix.js` (used by `javaRunner.js` for every program, before `threadFix.js`) cures
+     two CheerpJ faults: append mode (`new FileWriter(f, true)`) wrote over the start of the file, and `readObject()` could
+     fail with ClassNotFoundException after several runs in one page. Files stay between runs (`/files/`), so a program
+     that reads a file writes it first, or its spec has `setup: { code }`: a program run before every Run and Check
+     (`grade.js`, `CodeExercise.jsx`).
+   - **Exp 6** (4 small programs) and **Exp 8** (3). Model programs unchanged.
+   - Member list: `Student.class.` and bounded letters (`<T extends Comparable<T>>`) are understood; `.class` is listed only
+     in a program that uses reflection.
+5. Module 13 + Exp 9, 10: next. (After each: the unit deck, see "Course sources and unit decks".)
 
 **Checks:** extend `labSelfTest` to the small programs (each solution passes, each starter fails), `labRenderCheck`
 (the new tab too), `editorCheck()`, and `selfTest` / `renderCheck` for every changed lesson. Then commit, push and

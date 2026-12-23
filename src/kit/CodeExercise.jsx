@@ -11,6 +11,8 @@
 //   tests[]: { inputs[], expect?, check?(stdout, res) => msg|null, hidden?, label? }
 //   requires[] / forbids[]: { re: RegExp, msg } — checked on the code without comments
 //   validate(code, firstRun) => msg|null
+//   setup: { code } — a program run first, before every Run and Check: it writes the file
+//   this program reads, so the file is there on any computer (say so in the task)
 //   allowPaste (default false), minLines, timeoutMs
 //   expectNote: { sample, note?, label? } shown as the expected output when tests[0] has no
 //   expect (thread programs: the check accepts any order, the sample shows one)
@@ -193,7 +195,10 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   const canSolution = !exam && spec.solution && (teacher || fails >= Math.max(2, hints.length + 1));
   const predict = spec.kind === "predict";
 
-  const exec = (inputs) => runJava(code, { inputs, timeoutMs: spec.timeoutMs || 4000, onPhase: setPhase });
+  const exec = async (inputs) => {
+    if (spec.setup) await runJava(spec.setup.code, { timeoutMs: 6000 });
+    return runJava(code, { inputs, timeoutMs: spec.timeoutMs || 4000, onPhase: setPhase });
+  };
 
   // ▶ Run is a plain Java run: no test input. The student types what the program asks for
   // in the output box (RunConsole.jsx); each line runs it again with everything typed so far.

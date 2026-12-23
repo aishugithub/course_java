@@ -685,4 +685,136 @@ System.out.println("Visitors: " + Gate.visitors.get());`).replace("String[] args
       forbids: [{ re: /synchronized/, msg: "No lock this time: AtomicInteger doesn't need one." }],
     },
   },
+
+  Unit12_4: {
+    text: [
+      <>Programmers write small methods that test their code, and a tool called <strong>JUnit</strong> runs them all. JUnit was written long before your class existed. How does it know which methods to run? You stick a label on them: <code>@Test</code>.</>,
+      <>Such a label is an <strong>annotation</strong>. You have used one already: <code>@Override</code>. You can make your own with <code>@interface</code>, and reflection can ask any method whether it carries the label.</>,
+    ],
+    code: { title: "A label, and the question about it", code: `@Retention(RetentionPolicy.RUNTIME)   // keep the label while the program runs
+@interface Test {
+}
+
+m.isAnnotationPresent(Test.class)     // does this method carry @Test?` },
+    idea: <>An annotation does nothing by itself. It is a note stuck on your code, and some program reads the note by <strong>reflection</strong>. JUnit, Spring and Android all work this way.</>,
+    spec: {
+      id: "xmTester", kind: "complete", title: "Find the tests and run them",
+      task: <>{Q} which of the methods marked <code>@Test</code> pass, and which fail? A test fails when it throws an exception. Fill in two places: ask whether the method <code>m</code> is marked, and call it on the object <code>tests</code>.</>,
+      ...fill(`import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.reflect.Method;
+
+@Retention(RetentionPolicy.RUNTIME)
+@interface Test {
+}
+
+class MathTests {
+    @Test
+    public void addWorks() {
+        check(2 + 3 == 5);
+    }
+
+    @Test
+    public void halfIsRoundedDown() {
+        check(Math.round(2.5) == 2);
+    }
+
+    @Test
+    public void largerIsFound() {
+        check(Math.max(4, 9) == 9);
+    }
+
+    public void notATest() {
+        System.out.println("Nobody should call me");
+    }
+
+    static void check(boolean ok) {
+        if (!ok) {
+            throw new RuntimeException("wrong answer");
+        }
+    }
+}
+
+${inMain(`MathTests tests = new MathTests();
+int passed = 0;
+int failed = 0;
+for (Method m : MathTests.class.getDeclaredMethods()) {
+    if («m.isAnnotationPresent(Test.class)») {
+        try {
+            «m.invoke(tests);»
+            passed++;
+        } catch (Exception e) {
+            failed++;
+            System.out.println("Failed: " + m.getName());
+        }
+    }
+}
+System.out.println("Passed: " + passed);
+System.out.println("Failed: " + failed);`)}`, "false", "// call m on the object tests"),
+      hints: ["m.isAnnotationPresent(Test.class) is true or false: put it in the if in place of false.", "m.invoke(tests);"],
+      tests: [{ expect: "Failed: halfIsRoundedDown\nPassed: 2\nFailed: 1" }],
+      requires: [{ re: /isAnnotationPresent\s*\(\s*Test\s*\.\s*class\s*\)/, msg: "Ask the method for its label: m.isAnnotationPresent(Test.class)" }, { re: /\.\s*invoke\s*\(/, msg: "Call the method with invoke." }],
+    },
+  },
+
+  Unit12_5: {
+    text: [
+      <>In Lesson 12.3 a deep copy needed one line for every inner object. With ten classes inside one another, that is a lot of lines, and forgetting one gives a bug that is hard to find.</>,
+      <>Serialization already walks through an object and everything inside it. So freeze the object and thaw it at once: the thawed one is a complete, separate copy. No file is needed. A <code>ByteArrayOutputStream</code> keeps the bytes <strong>in memory</strong>.</>,
+    ],
+    code: { title: "Streams that end in memory", code: `ByteArrayOutputStream box = new ByteArrayOutputStream();
+// ... an ObjectOutputStream writes into box ...
+byte[] frozen = box.toByteArray();
+new ByteArrayInputStream(frozen)     // read from those bytes` },
+    idea: <>One generic method can deep-copy <strong>any</strong> Serializable object. It's slower than <code>clone()</code>, and transient fields are lost on the way. That is the price.</>,
+    spec: {
+      id: "xmFreeze", kind: "complete", title: "Copy anything, all the way down",
+      task: <>{Q} a team has a captain inside it. If you copy the team with one general method, does the copy get a captain of its own? The object is frozen for you. Thaw it: read the object from <code>in</code> and return it as a <code>T</code>.</>,
+      ...fill(`import java.io.*;
+
+class Player implements Serializable {
+    String name;
+
+    Player(String name) {
+        this.name = name;
+    }
+}
+
+class Team implements Serializable {
+    String city;
+    Player captain;
+
+    Team(String city, Player captain) {
+        this.city = city;
+        this.captain = captain;
+    }
+}
+
+public class Main {
+    @SuppressWarnings("unchecked")
+    static <T extends Serializable> T deepCopy(T original) throws Exception {
+        ByteArrayOutputStream box = new ByteArrayOutputStream();
+        try (ObjectOutputStream out = new ObjectOutputStream(box)) {
+            out.writeObject(original);
+        }
+        byte[] frozen = box.toByteArray();
+        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(frozen))) {
+            «return (T) in.readObject();»
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        Team a = new Team("Chennai", new Player("Asha"));
+        Team b = deepCopy(a);
+        a.captain.name = "Ravi";
+        System.out.println("a: " + a.captain.name);
+        System.out.println("b: " + b.captain.name);
+        System.out.println(a.captain == b.captain);
+    }
+}`, "return original; // thaw a new one instead"),
+      hints: ["readObject() gives an Object, and the method promises a T: a cast is needed.", "return (T) in.readObject();"],
+      tests: [{ expect: "a: Ravi\nb: Asha\nfalse" }],
+      requires: [{ re: /\.\s*readObject\s*\(/, msg: "Read the copy from the frozen bytes: in.readObject()" }],
+    },
+  },
 };

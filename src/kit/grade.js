@@ -5,6 +5,7 @@
 // spec.tests[]:   { inputs[], expect?, check?(stdout, res, code) => msg|null, hidden?, why?, label? }
 // spec.requires[]: { re: RegExp, msg }  — must appear in the code (comments ignored)
 // spec.forbids[]:  { re: RegExp, msg }  — must NOT appear in the code
+// spec.setup: { code, inputs? }    — a program run before every test (e.g. it writes the file this one reads)
 // spec.validate(code, firstRun) => msg|null
 
 import { runJava } from "./javaRunner.js";
@@ -67,6 +68,8 @@ export async function grade(spec, code, { onPhase } = {}) {
     // Hidden tests only matter once the visible ones pass — otherwise their
     // "did you hard-code?" message is noise on top of the real problem.
     if (t.hidden && visibleFailed) continue;
+    const setup = t.setup || spec.setup;
+    if (setup) await runJava(setup.code, { inputs: setup.inputs || [], timeoutMs: 6000 });
     const res = await runJava(code, { inputs: t.inputs || [], timeoutMs: spec.timeoutMs || 4000, onPhase });
     if (i === 0) first = res;
     const label = t.label || (t.hidden ? `Hidden test ${i + 1}` : tests.length > 1 ? `Test ${i + 1}` : "Output");

@@ -92,6 +92,8 @@ export function coachCompile(e, code = "") {
     return out("Class name and file name must match", `In Java a public class called ${m[1]} must live in ${m[1]}.java.`, "Keep one public class per program.");
   if (/^This method must return a result of type/.test(msg))
     return out("Some path doesn't return", "The method promises to return a value, but on at least one path (e.g. when the if is false) it reaches the end without a return.", "Add a return for every path — often at the end of the method.");
+  if (/^Unhandled exception type/.test(msg))
+    return out("A checked exception is not dealt with", `This line can throw ${msg.replace(/^Unhandled exception type\s*/, "")}, and Java wants your program to say what happens then.`, "Put the line in try { ... } catch (...) { ... }, or add throws to the method's header (Lesson 10.5).");
   if (/^Unreachable code/.test(msg))
     return out("This line can never run", "It comes after a return, break or endless loop, so Java can never reach it — and Java treats that as a mistake.", "Move or remove the line.");
   if (/Syntax error on token "#"/.test(msg) || /^\s*#\s*include/.test(src))
@@ -105,6 +107,17 @@ const RUNTIME = {
   StringIndexOutOfBoundsException: ["Position outside the String", "A String of length n has positions 0 to n-1.", "Check the index you pass to charAt / substring."],
   ArithmeticException: ["Division by zero", "Whole-number division by 0 has no answer, so Java stops the program.", "Check the divisor isn't 0 before dividing."],
   NullPointerException: ["Using something that is null", "A variable that should hold an object holds null (nothing), and the program tried to use it.", "Find which variable is null and give it a real object first."],
+  FileNotFoundException: ["The file isn't there", "The program tried to open a file that doesn't exist (or a folder in its path doesn't).", "Check the file's name letter by letter, and that the file is written before it is read."],
+  NotSerializableException: ["This object can't be saved", "writeObject met an object whose class does not say implements Serializable. Every object inside the one you save needs it too.", "Add implements Serializable to the class named in the message."],
+  EOFException: ["The file ended too early", "The program tried to read one more object than the file holds.", "Read exactly as many objects as you wrote, or save one ArrayList that holds them all."],
+  InvalidClassException: ["The class has changed", "The file was written by a different version of this class.", "Use the same serialVersionUID, or write the file again."],
+  CloneNotSupportedException: ["This class can't be cloned", "super.clone() works only for a class that says implements Cloneable.", "Add implements Cloneable to the class."],
+  ClassCastException: ["That object is another type", "A cast such as (String) says what the object really is. This object is something else.", "Check what was put in. With generics, such as ArrayList<String>, the compiler checks it for you."],
+  ClassNotFoundException: ["No class with that name", "Class.forName(...) or readObject() needs a class that isn't in this program.", "Check the class name, capital letters too."],
+  NoSuchMethodException: ["No method with that name", "The class has no public method with this name and these parameter types.", "Check the spelling, and give the parameter types too: getMethod(\"add\", int.class)."],
+  NoSuchFieldException: ["No field with that name", "The class does not declare a field with this name.", "Check the spelling, and use getDeclaredField for a private field."],
+  IllegalAccessException: ["That member is private", "Reflection found the member, but private still counts.", "Call setAccessible(true) on the field or method first."],
+  InvocationTargetException: ["The method you called has failed", "invoke() found and ran the method, and the method itself threw an exception.", "Look inside that method: getCause() gives its exception."],
   NumberFormatException: ["That text isn't a number", "Integer.parseInt(...) was given text it can't read as a whole number.", "Check what is being converted."],
   StackOverflowError: ["The method keeps calling itself", "Each call waits for the next one, forever, until Java runs out of room.", "Make sure the recursion has a base case that stops it."],
   Timeout: ["Your program ran too long", "It was stopped after a few seconds — usually a loop whose condition never becomes false.", "Check that something inside the loop changes the condition (i++, reading new input…)."],
