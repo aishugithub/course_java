@@ -4,7 +4,7 @@
 // tabs, progress, exercise persistence and the completion gate:
 // a unit can only be finished once EVERY exercise in it has been solved.
 
-import { createContext, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import CodeExercise from "./CodeExercise.jsx";
 import { T, FONT, MONO, CODE_FONT, tint } from "./theme.js";
 import { logEvent } from "../shell/analytics.js";
@@ -12,6 +12,10 @@ import { sectionVisible, sectionOffForStudents, unitOffForStudents, useVisibilit
 import { useTeacher } from "../shell/role.js";
 import { OffTag } from "../shell/TeacherBanner.jsx";
 import { useProgramsRow } from "../shell/programs.js";
+import { EXTRA_MILES, mileAsked, mileOpened } from "../extra/miles.js";
+import { EXTRA_SECTIONS } from "../extra/sections.jsx";
+import { EXTRA_NOTES } from "../extra/notes.jsx";
+import { ExtraNote, ExtraPage } from "./ExtraMile.jsx";
 
 const Ctx = createContext(null);
 const isSpec = (b) => b && typeof b === "object" && !b.$$typeof && b.kind && b.id;
@@ -188,8 +192,13 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
   const allSpecs = useMemo(() => sections.flatMap((s, si) => (s.blocks || []).filter(isSpec).map((spec) => ({ spec, si }))), [sections]);
   const prefix = `${unitId}@ex:`;
   const [solved, setSolved] = useState(() => new Set(challengeProgress.filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length))));
-  const [activeRaw, setActive] = useState(0);
-  const active = Math.min(activeRaw, sections.length);   // the page list can shrink when the switches arrive
+  // The Extra Mile (src/extra/): an optional page after Quiz & Finish. It is not one of
+  // `sections`, so it never counts, never locks and has no page number of its own.
+  const mile = EXTRA_MILES[unitId], extraPage = mile && EXTRA_SECTIONS[unitId], extraNote = EXTRA_NOTES[unitId];
+  const [activeRaw, setActive] = useState(() => (extraPage && mileAsked(unitId) ? "extra" : 0));
+  useEffect(() => { mileOpened(); }, []);
+  const extraTab = sections.length + 1;
+  const active = activeRaw === "extra" ? extraTab : Math.min(activeRaw, sections.length);   // the page list can shrink when the switches arrive
   const [quizResult, setQuizResult] = useState(null);
 
   // The solved code goes with the "solved" message (App.jsx → saveProgress);
@@ -207,6 +216,8 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
   const isTheory = /_T$/.test(unitId);   // a Theory Corner: notes to print (theoryPdf.js)
   const tabs = [...sections.map((s) => s.label), "Quiz & Finish"];
   const isQuiz = active === sections.length;
+  const isExtra = active === extraTab;
+  const mileDone = !!mile && solved.has(mile.id);
   const sectionSpecs = (si) => allSpecs.filter((x) => x.si === si && !x.spec.optional);
   const sectionDone = (si) => sectionSpecs(si).every((x) => solved.has(x.spec.id));
   const required = allSpecs.filter((x) => !x.spec.optional);
@@ -218,7 +229,7 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
   const isLocked = (i) => !teacher && lockAhead && firstOpen !== -1 && i > firstOpen;
   const offTab = (i) => teacher && i < sections.length && sectionOffForStudents(unitId, sections[i].n);
   const sec = sections[active];
-  const curSpecs = isQuiz ? [] : sectionSpecs(active);
+  const curSpecs = isQuiz || isExtra ? [] : sectionSpecs(active);
   const curLeft = curSpecs.filter((x) => !solved.has(x.spec.id)).length;
 
   // Opening a tab. Jumping ahead past unsolved programs is allowed in lessons
@@ -226,6 +237,7 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
   // left behind, per visit. logEvent is fire-and-forget (never awaited), so
   // this costs the learner nothing: no waiting, no effect on the page.
   const openTab = (i) => {
+    if (i === extraTab) { setActive("extra"); window.scrollTo({ top: 0 }); return; }   // optional: nothing is "skipped"
     if (i > active && !isQuiz) {
       for (let s = active; s < i && s < sections.length; s++) {
         const left = sectionSpecs(s).filter((x) => !solved.has(x.spec.id)).length;
@@ -278,16 +290,28 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
                 </button>
               );
             })}
+            {extraPage && (
+              <button onClick={() => openTab(extraTab)} title="Optional: OK to skip" style={{
+                flex: "0 0 auto", padding: "8px 14px", borderRadius: 999, border: `1.5px dashed ${isExtra ? T.teal : tint(T.teal, "88")}`,
+                background: isExtra ? T.teal : T.card, color: isExtra ? "#fff" : T.teal, fontSize: 13, fontWeight: isExtra ? 700 : 500,
+                cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap",
+              }}>
+                {mileDone ? "✓" : "🥾"} Extra Mile <span style={{ opacity: 0.8 }}>(optional)</span>
+              </button>
+            )}
           </div>
         </div>
 
         {/* body — full width */}
         <div style={{ padding: "26px var(--pad) 0" }}>
-          {!isQuiz && (
+          {isExtra && <ExtraPage title={mile.title} page={extraPage} done={mileDone} exercise={<Ex key={mile.id} spec={extraPage.spec} />} />}
+
+          {!isQuiz && !isExtra && (
             <>
               {offTab(active) && <div style={{ marginBottom: 8 }}><OffTag /> <span style={{ fontSize: 13, color: T.muted }}>Students do not see this page. You see it because this is a teacher account.</span></div>}
               {sec.title && <H kicker={sec.kicker}>{sec.title}</H>}
               {(sec.blocks || []).map((b, i) => (isSpec(b) ? <Ex key={b.id} spec={b} /> : <div key={i}>{b}</div>))}
+              {extraNote && extraNote.page === sec.n && <ExtraNote note={extraNote} />}
 
               <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
                 <button disabled={curLeft > 0 && !teacher} onClick={() => { setActive(active + 1); window.scrollTo({ top: 0 }); }} style={btnStyle(T.navy, "#fff", curLeft > 0 && !teacher)}>
@@ -346,6 +370,11 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
                       <button onClick={() => onUnitComplete?.({ quiz: quizResult.score, of: quizResult.total, programs: required.length })} style={btnStyle(T.green)}>
                         Finish lesson & save progress ✓
                       </button>
+                      {extraPage && !mileDone && (
+                        <div style={{ marginTop: 14, fontSize: 14, color: T.slate, lineHeight: 1.6 }}>
+                          🥾 Want more? <button onClick={() => openTab(extraTab)} style={{ background: "none", border: "none", padding: 0, color: T.teal, fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}>Walk the Extra Mile: {mile.title}</button> It's optional. Finish the lesson first if you like, and come back any time.
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

@@ -7,10 +7,14 @@
 
 import { grade } from "./grade.js";
 import { starterOf } from "./typeLines.js";
+import { EXTRA_SECTIONS } from "../extra/sections.jsx";
+
+// A lesson's programs, with the one on its Extra Mile page (src/extra/sections.jsx).
+const specsOf = (mod, unitId) => [...Object.values(mod.EXERCISES || {}), ...(EXTRA_SECTIONS[unitId] ? [EXTRA_SECTIONS[unitId].spec] : [])];
 
 export async function selfTest(unitId) {
   const mod = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL}src/lessons/${unitId}.jsx?t=${Date.now()}`);
-  const specs = Object.values(mod.EXERCISES || {});
+  const specs = specsOf(mod, unitId);
   const rows = [];
   for (const spec of specs) {
     const sol = spec.solution ? await grade(spec, spec.solution) : null;
@@ -102,7 +106,7 @@ export async function editorCheck(ids) {
   const programs = [];
   for (const id of lessonIds) {
     const mod = await import(/* @vite-ignore */ `${base}src/lessons/${id}.jsx`);
-    for (const spec of Object.values(mod.EXERCISES || {})) {
+    for (const spec of specsOf(mod, id)) {
       if (spec.solution) programs.push([`${id}/${spec.id} solution`, spec.solution]);
       const st = starterOf(spec);
       if (st) programs.push([`${id}/${spec.id} starter`, st]);

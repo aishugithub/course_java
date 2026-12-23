@@ -244,7 +244,9 @@ function fhAnalyse_(raw, manifest) {
         test: !!u.test || /^CA\d+$/i.test(String(mod.moduleId)),
         // The part of each question ("Syntax" / "Logic": the Unit I retest), and the
         // tests a retest stands in for (its scaled mark replaces their sum when higher).
-        parts: u.quizParts || [], retestOf: u.retestOf || [] };
+        parts: u.quizParts || [], retestOf: u.retestOf || [],
+        // The lesson's Extra Mile (optional page, src/extra/miles.js): never in the % or the programs.
+        mile: u.extraMile || null };
       (u.programs || []).forEach(function (p, i) {
         var prog = { key: u.unitId + '@ex:' + p.id, id: p.id, unit: u.unitId, code: code, n: i + 1, title: p.title, kind: p.kind, kindLabel: KIND[p.kind] || String(p.kind).toUpperCase(),
           page: p.page || 0, desc: p.desc || '', modId: mod.moduleId, modShort: short, lesson: lesson, unitTitle: u.title, order: programs.length };
@@ -442,6 +444,9 @@ function fhAnalyse_(raw, manifest) {
     s.feedback = !!have.UnitFB; s.cert = crT > 0 && cr === crT && !!have.UnitFB;
     s.time = time; s.last = last; s.idle = idle; s.status = status; s.d7 = weeks[0]; s.d30 = d30; s.weeks = weeks; s.strip = strip;
     s.quizPct = qt ? qs / qt : null; s.quizN = qn; s.skips = skips; s.tests = tests; s.best = best;
+    // Extra Miles walked: the optional page's program is solved.
+    s.miles = units.filter(function (u) { return u.mile && have[u.id + '@ex:' + u.mile.id]; }).map(function (u) { return u.code + ' ' + u.mile.title; });
+    s.milesN = s.miles.length;
     // For the all-time count (fhReach_): first seen, months active, everything solved.
     var first = e.first, months = {}, solvedAll = 0;
     Object.keys(have).forEach(function (k) { if (have[k] !== '1' && (!first || have[k] < first)) first = have[k]; if (k.indexOf('@ex:') !== -1) solvedAll++; });
@@ -941,14 +946,14 @@ function exportClassWorkbook(choice) {
     'Programs solved', 'Programs switched on', 'Programs to go', 'Stuck now', 'Tried, not solved', 'Solved after a struggle', 'Stuck on (lesson and program)',
     'Crucibles done', 'Crucibles', 'Feedback given', 'Certificate', 'Quiz first try %', 'Quizzes taken', 'Active minutes',
     'Days active this week', 'Days active last week', 'Days active 2 weeks ago', 'Days active 3 weeks ago', 'Days active in 30 days',
-    'First active', 'Last active', 'Days since last active', 'Sections skipped', 'Make It skipped (lessons)'];
+    'First active', 'Last active', 'Days since last active', 'Sections skipped', 'Make It skipped (lessons)', 'Extra Miles walked', 'Extra Miles (which)'];
   const rowsS = people.map(function (s) {
     const stuckOn = Object.keys(s.ps).filter(function (k) { return s.ps[k].st === 'stuck'; })
       .map(function (k) { const p = progByKey[k]; return p.code + ' ' + p.title; }).join('; ');
     return [reg(s), s.name, email(s), cls(s), s.status, pct(s.pct), s.covered, s.nReq, s.solved, s.total, s.toGo, s.stuck, s.tried, s.hard, stuckOn,
       s.crucibles, s.crucTotal, s.feedback ? 'yes' : 'no', s.cert ? 'yes' : 'no', s.quizPct === null ? '' : pct(s.quizPct), s.quizN, Math.round(s.time / 60),
       s.weeks[0], s.weeks[1], s.weeks[2], s.weeks[3], s.d30, s.first ? s.first.slice(0, 10) : '', s.last ? s.last.slice(0, 10) : 'never',
-      s.idle === null ? '' : s.idle, s.skips, s.makeSkip];
+      s.idle === null ? '' : s.idle, s.skips, s.makeSkip, s.milesN, s.miles.join('; ')];
   });
   const shS = sheet('Students', label + ': students', intro, headS, rowsS, [110, 190, 220, 110]);
   shS.setFrozenColumns(2);
@@ -1306,15 +1311,15 @@ function nameCell(s, noReg) { return '<strong>' + esc(s.name) + '</strong>' + (n
 
 // ── Students ──
 function renderStudents() {
-  var cols = [['reg','Reg No'],['name','Student'],['cls','Class'],['pct','Course progress'],['solved','Programs solved',1],['stuck','Stuck now',1],['hard','Struggled',1],['crucibles','Crucibles',1],['quizPct','Quiz, first try',1],['time','Active time',1],['d7','Days active (7)',1],['last','Last active'],['status','Status']];
+  var cols = [['reg','Reg No'],['name','Student'],['cls','Class'],['pct','Course progress'],['solved','Programs solved',1],['stuck','Stuck now',1],['hard','Struggled',1],['crucibles','Crucibles',1],['milesN','Extra Miles',1],['quizPct','Quiz, first try',1],['time','Active time',1],['d7','Days active (7)',1],['last','Last active'],['status','Status']];
   var rows = sortBy(shown(), S.sort).map(function (s) {
     return '<tr class="pick" data-id="' + esc(s.id) + '"><td class="small">' + esc(regOf(s)) + '</td><td>' + nameCell(s, true) + '</td><td>' + esc(s.cls || '–') + '</td><td>' + meter(s.pct) + pctTxt(s.pct) + '</td>'
       + '<td class="num">' + s.solved + ' / ' + s.total + '</td><td class="num">' + (s.stuck ? '<span class="st stuck">' + s.stuck + '</span>' : '<span class="muted">0</span>') + '</td>'
       + '<td class="num">' + (s.hard ? '<span class="st hard">' + s.hard + '</span>' : '<span class="muted">0</span>') + '</td>'
-      + '<td class="num">' + s.crucibles + ' / ' + s.crucTotal + '</td><td class="num">' + (s.quizPct === null ? '<span class="muted">–</span>' : pctTxt(s.quizPct)) + '</td>'
+      + '<td class="num">' + s.crucibles + ' / ' + s.crucTotal + '</td><td class="num" title="' + esc(s.miles.join(', ')) + '">' + (s.milesN || '<span class="muted">0</span>') + '</td><td class="num">' + (s.quizPct === null ? '<span class="muted">–</span>' : pctTxt(s.quizPct)) + '</td>'
       + '<td class="num">' + mins(s.time) + '</td><td class="num">' + s.d7 + '</td><td>' + ago(s.last) + '</td><td>' + statusPill(s) + '</td></tr>';
   }).join('');
-  $('view').innerHTML = '<div class="card" style="max-height:470px"><table><thead>' + head(cols, S.sort) + '</thead><tbody>' + (rows || '<tr><td colspan="13" class="muted">No students match.</td></tr>') + '</tbody></table></div>'
+  $('view').innerHTML = '<div class="card" style="max-height:470px"><table><thead>' + head(cols, S.sort) + '</thead><tbody>' + (rows || '<tr><td colspan="14" class="muted">No students match.</td></tr>') + '</tbody></table></div>'
     + '<div class="sub" style="margin-top:6px">Click a student to see every module, lesson and program: what is solved, where they are stuck, time and tries. Students are listed by register number; click a column heading to sort by something else.</div>';
   bindSort(S.sort); bindPick();
 }

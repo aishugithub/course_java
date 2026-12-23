@@ -101,6 +101,26 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
   plain-English meaning. `node tools/test-member-list.mjs` "types" every lesson and lab program where the list is on
   and names each member that is missing. Run it after changing a program. Front end only: no `.gs` file.
 
+## The Extra Mile: optional extras for students who want more (Aishu, 2026-12-23)
+
+- **What:** two forms, both marked "OK to skip". A **note** (closed until clicked, 2-4 sentences) at the end of a lesson
+  page; a **page** (tab "Extra Mile (optional)" after Quiz & Finish) with an idea and one harder program. Every module
+  with lessons has at least one page (20 pages, 44 notes on 2026-12-23).
+- **Never required:** not in the course %, the lesson's "programs written", the module PDF, solution books, tests or
+  assignments; it never locks anything. No later lesson may depend on one: if it does, the idea belongs in a lesson.
+- **Content only for the curious:** why it works this way, what happens inside Java, a famous puzzle. Never more of the
+  same exercise. Check facts and dates.
+- **Dashboard (Aishu's rule):** each lesson with a page shows it as "not done yet, optional, OK to skip" or "walked"; a
+  click opens the lesson on that page. Counts per module and on top.
+- **Files (`src/extra/`):** `miles.js` (list: unitId, program id `xm...`, title; the dashboard and manifest read it),
+  `sections.jsx` (pages; the part to type is written between « and », `fill()` makes solution and starter),
+  `notes.jsx` (`page` = the lesson page number). Drawn by `src/kit/ExtraMile.jsx` and `Lesson.jsx`; lesson files are not
+  touched. Done = the program is solved, saved as `<unitId>@ex:<xm id>` like any program.
+- **A new module** (12, 13) gets at least one page and some notes. Then: `node tools/test-extra-mile.mjs`,
+  `node tools/test-member-list.mjs`, and `selfTest(unitId)` (it includes the lesson's Extra Mile program).
+- **Teacher:** `ClassDashboard.gs` has an "Extra Miles" column (Students view; Export to Excel names which). Live when
+  Aishu pastes it; the site works without it.
+
 ## Type-friendly characters
 
 Checking is character by character, so every line a student types must use

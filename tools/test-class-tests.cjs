@@ -45,7 +45,8 @@ const MANIFEST = {
   courseId: 'java', courseTitle: 'Foothold Java',
   modules: [
     { moduleId: 'M1', title: 'First steps', defaultOff: false, units: [
-      { unitId: 'Unit1_1', title: 'Hello', optional: false, defaultOff: false, tabs: [], programs: [{ id: 'a', title: 'Hello', kind: 'type', page: 1, desc: '' }], quiz: ['q1', 'q2', 'q3', 'q4'] }] },
+      { unitId: 'Unit1_1', title: 'Hello', optional: false, defaultOff: false, tabs: [], programs: [{ id: 'a', title: 'Hello', kind: 'type', page: 1, desc: '' }], quiz: ['q1', 'q2', 'q3', 'q4'],
+        extraMile: { id: 'xmTest', title: 'Go further' } }] },   // an optional Extra Mile page (2026-12-23)
     // As on the live site today: no `test` flag yet, found by the module id.
     { moduleId: 'CA3', title: 'CA3 Component 1 Quiz', label: 'CA3 TEST', defaultOff: true, units: [
       { unitId: 'UnitCA3_1', title: 'Test 1: Java Syntax', optional: true, defaultOff: false, tabs: [], programs: [], quiz: T1 },
@@ -96,6 +97,7 @@ const WORLD = () => ({
     ['2024CS001', 'java', 'UnitCA3_1@test:12of15', EARLY],
     ['2024CS002', 'java', 'UnitCA3_2@test:9of15', NOW],
     ['2024CS004', 'java', 'Unit1_1', NOW],
+    ['2024CS002', 'java', 'Unit1_1@ex:xmTest', NOW],   // Ravi walked the Extra Mile, and nothing else of Lesson 1.1
     // Retest: Asha 31 (23.25 of 30 beats 12 + 0), Ravi 16 (12 of 30 loses to 6 + 9), Meena 20 (only the retest).
     ['2024CS001', 'java', 'UnitCA3_3@test:31of40', NOW],
     ['2024CS002', 'java', 'UnitCA3_3@test:16of40', NOW],
@@ -120,6 +122,12 @@ const WORLD = () => ({
 const api = makeWorld(WORLD());
 const raw = api.fhRaw_();
 const model = api.fhAnalyse_(raw, MANIFEST);
+{
+  const who = (n) => model.people.find(p => p.name === n);
+  check('Extra Mile: Ravi has 1, named', who('Ravi').milesN === 1 && who('Ravi').miles[0] === '1.1 Go further', who('Ravi').miles);
+  check('Extra Mile: Asha has 0', who('Asha').milesN === 0);
+  check('Extra Mile stays out of the % and the programs', who('Ravi').pct === 0 && who('Ravi').solved === 0 && who('Ravi').total === 1, [who('Ravi').pct, who('Ravi').solved]);
+}
 const who = (id) => model.people.find(p => p.id === id);
 
 console.log('\nTest units found');
