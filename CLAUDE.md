@@ -84,6 +84,23 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
 - The task may still say what to type ("type `Asha Rao`, then `19`") and the EXPECTED OUTPUT label says
   "when the user types ...". A new Run button must use RunConsole.jsx, never `tests[0].inputs`.
 
+## Member list after a dot: show only (Aishu, 2026-12-23)
+
+- **What:** typing a dot after an object or class name (`price.`, `s1.`, `Math.`) opens a list of its fields and
+  methods, as Eclipse does: signature, return type, a short meaning; it narrows as the student types.
+- **It never types (firm rule from Aishu).** No click, Enter or Tab puts anything in the code; keys work as if the
+  list were not there; it never takes the focus; Esc hides it until the next dot. Never add completion.
+- **On/off rule, in one place:** `src/kit/memberListRule.js`. On: Module 7 onwards, the Toolkit, the whole lab. Off:
+  Modules 1-6, Thinking I, CA3 assignments and tests. A Crucible follows its module's number (Module 2: off). A
+  teacher account: on everywhere. TRACE IT editors hold output, not Java: never.
+- **Files (`src/kit/`):** `javaMembers.js` (light reader: own classes, inheritance, private, static or object, arrays,
+  chains, half-typed code; an unknown type gives no list, never a guess), `javaCatalogue.js` (library classes),
+  `useMemberList.js` (opens, narrows, closes), `MemberList.jsx` (the box, drawn on `document.body`; loaded on demand,
+  so the Node tools do not load react-dom). `CodeEditor.jsx` takes the prop `members`.
+- **A lesson or lab program that uses a new library class or method: add it to `src/kit/javaCatalogue.js`** with a
+  plain-English meaning. `node tools/test-member-list.mjs` "types" every lesson and lab program where the list is on
+  and names each member that is missing. Run it after changing a program. Front end only: no `.gs` file.
+
 ## Type-friendly characters
 
 Checking is character by character, so every line a student types must use
