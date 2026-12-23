@@ -470,7 +470,10 @@ these `.gs` files into Apps Script and deploys ONE new version:
   (sessions 15-24). **Built 2026-12-20: 47 slides**, in Foothold order, speaker notes on every slide.
   Slide 46 lists the question bank's 12 Unit II questions: change it when the bank changes. It was built with
   pptxgenjs scripts that are not in the repo, so a later edit means changing the .pptx directly.
-- **Two versions of each deck (Aishu, 2026-12-20).** The deck above is Aishu's own (it points to Foothold
+- **From Unit IV on, only ONE version: the one for other teachers, with no reference to Foothold (Aishu, 2026-12-23:
+  "that is a different thing, this is a different thing").** This replaces the two-version rule below, which now only
+  explains the Unit II and III files. Do not put Aishu's own Unit II deck back in its folder (asked and declined).
+- **Two versions of each deck (Units II and III only; Aishu, 2026-12-20).** The deck above is Aishu's own (it points to Foothold
   lessons and the site); never overwrite it. Other teachers get `..._for_teachers.pptx` beside it, with no
   mention of Foothold: lesson/module numbers became session numbers (S15...), "8.T/9.T" tags became sessions,
   hands-on tasks say "in the lab", the site link is gone. Built by `python tools/deck-unit2-for-teachers.py
@@ -486,7 +489,7 @@ these `.gs` files into Apps Script and deploys ONE new version:
 
 - **From Unit III on, a deck is a script in `tools/decks/`** (change the script and rebuild, never the .pptx).
   `kit.cjs` = the look and the helpers; `unit3.cjs` = the programs (`P`) and the slides; copy it for `unit4.cjs`. One
-  script makes both versions: `F(own, teachers)` holds text that differs. In a program `//!` highlights a line,
+  script builds the teachers' version only (`F(own, teachers)` in `unit3.cjs` picks the second text; new decks do not need it). In a program `//!` highlights a line,
   `//x` marks a wrong line, `//---` splits it over two panels.
   - Build: `npm install --prefix <temp folder> pptxgenjs`, then
     `NODE_PATH=<temp folder>/node_modules node tools/decks/build.cjs unit3 "javacoursedocument/Unit 3"`. "May not fit"
@@ -496,8 +499,12 @@ these `.gs` files into Apps Script and deploys ONE new version:
     `~/.p2/pool/plugins/org.eclipse.justj...`). GUI programs of Unit V need a screenshot instead.
   - Then export the slides to pictures with PowerPoint and look at every one, and scan the teachers' copy as above.
   - Race programs need big numbers on a real computer (1000 deposits each, not 100), or the race does not show.
-- Slide 48 of the Unit III deck ("Likely exam questions") comes from Theory Corners 10.T and 11.T, because Module 3 of the
-  question bank is still empty (so are 4 and 5). When Aishu fills it, bring the slide in line.
+- **Question bank Modules 3, 4 and 5 (= syllabus Units III, IV, V) are empty: Claude writes them (Aishu, 2026-12-23), then
+  the Theory Corners follow the bank.** Unit III from Modules 10 and 11 (can be done now); Unit IV after Module 12 is
+  pushed; Unit V after Module 13. For each unit: (1) fill its module in `Unit 1/CSE23CT105 JAVA QB.docx` in the same layout as
+  Modules 1 and 2 (programs by topic, then the theory questions), every program a Foothold exercise; (2) give every theory
+  question a long answer or a Differences sort in that unit's Theory Corners (10.T, 11.T; 12.T; 13.T); (3) bring the
+  "Likely exam questions" slide of the unit's deck in line (Unit III: slide 48, now taken from 10.T and 11.T) and rebuild.
 
 ## Solution books for Modules 1-7 (Aishu, 2026-12-20)
 
