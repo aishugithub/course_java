@@ -2,11 +2,16 @@
 // A plain textarea with a highlighted <pre> behind it (no autocomplete, no
 // AI): Tab = 4 spaces, Enter keeps indentation (+4 after an opening {),
 // Shift+Tab dedents, Ctrl/Cmd+Enter runs. Paste can be blocked so learners
-// build the typing habit.
+// build the typing habit. `members`: a list of what follows a dot opens while
+// typing (MemberList.jsx). It only shows; nothing in it is ever put in the code.
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { T, CODE_FONT, tint } from "./theme.js";
 import { GAP_RE } from "./typeLines.js";
+import { useMemberList } from "./useMemberList.js";
+
+// If it cannot be loaded (offline, an old page after a new version), the editor works without it.
+const MemberList = lazy(() => import("./MemberList.jsx").catch(() => ({ default: () => null })));
 
 const KW = new Set("abstract assert boolean break byte case catch char class continue default do double else enum extends final finally float for if implements import instanceof int interface long new package private protected public return short static super switch this throw throws try var void while true false null".split(" "));
 const BI = new Set("System String Scanner Math Integer Double Character Boolean Object out in println print printf nextInt nextLine nextDouble next length charAt equals main args".split(" "));
@@ -31,15 +36,17 @@ function highlight(code) {
 
 const LINE_H = 22;
 
-export default function CodeEditor({ value, onChange, onRun, allowPaste = false, minLines = 6, readOnly = false, label = "Main.java" }) {
+export default function CodeEditor({ value, onChange, onRun, allowPaste = false, minLines = 6, readOnly = false, label = "Main.java", members = false }) {
   const ta = useRef(null);
   const pre = useRef(null);
   const gut = useRef(null);
   const [toast, setToast] = useState("");
   const lines = Math.max(minLines, value.split("\n").length);
+  const list = useMemberList(members && !readOnly, value);
 
   const edit = (next, selStart, selEnd = selStart) => {
     onChange(next);
+    list.typed(next, selEnd);
     requestAnimationFrame(() => { if (ta.current) { ta.current.selectionStart = selStart; ta.current.selectionEnd = selEnd; } });
   };
 
@@ -63,11 +70,13 @@ export default function CodeEditor({ value, onChange, onRun, allowPaste = false,
       return;
     }
     onChange(v);
+    list.typed(v, caret);
   };
 
   const onKeyDown = (e) => {
     const el = e.target, s = el.selectionStart, en = el.selectionEnd;
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); onRun?.(); return; }
+    if (e.key === "Escape") list.hide(); // the only key the member list listens to
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); list.close(); onRun?.(); return; }
     // A ✎ placeholder line (half-filled TYPE IT): the first key typed on it replaces it.
     if (s === en && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === "Backspace" || e.key === "Delete")) {
       const ls = value.lastIndexOf("\n", s - 1) + 1;
@@ -175,6 +184,7 @@ export default function CodeEditor({ value, onChange, onRun, allowPaste = false,
           <textarea
             ref={ta} value={value} readOnly={readOnly}
             onChange={onInput} onKeyDown={readOnly ? undefined : onKeyDown}
+            onSelect={(e) => list.moved(e.target.selectionStart, e.target.selectionEnd)} onBlur={list.close}
             onScroll={sync} onPaste={block} onDrop={block}
             spellCheck={false} autoCorrect="off" autoCapitalize="off" autoComplete="off" data-gramm="false"
             aria-label="Java code editor"
@@ -183,6 +193,7 @@ export default function CodeEditor({ value, onChange, onRun, allowPaste = false,
           />
         </div>
       </div>
+      {list.open && <Suspense fallback={null}><MemberList list={list.open} pre={pre} ta={ta} /></Suspense>}
       {toast && (
         <div style={{ position: "absolute", left: "50%", bottom: 12, transform: "translateX(-50%)", background: T.navy, color: "#fff", padding: "8px 14px", borderRadius: 8, fontSize: 13, boxShadow: "0 4px 14px rgba(0,0,0,.18)", whiteSpace: "nowrap" }}>
           {toast}

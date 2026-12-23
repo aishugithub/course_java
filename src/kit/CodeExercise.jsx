@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CodeEditor from "./CodeEditor.jsx";
 import { runJava, onStatus, warmUp } from "./javaRunner.js";
 import { coach, norm } from "./javaCoach.js";
+import { memberListOn } from "./memberListRule.js";
 import { grade } from "./grade.js";
 import { starterOf } from "./typeLines.js";
 import { T, CODE_FONT, MONO, tint } from "./theme.js";
@@ -332,7 +333,8 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
         {/* ── right: editor + terminal ── */}
         <div style={{ minWidth: 0 }}>
           {predict && <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, marginBottom: 4 }}>YOUR PREDICTION — TYPE THE OUTPUT, LINE BY LINE</div>}
-          <CodeEditor value={code} onChange={setCode} onRun={predict ? check : () => run()} allowPaste={spec.allowPaste || teacher} minLines={spec.minLines || (predict ? 4 : 6)} />
+          <CodeEditor value={code} onChange={setCode} onRun={predict ? check : () => run()} allowPaste={spec.allowPaste || teacher} minLines={spec.minLines || (predict ? 4 : 6)}
+            members={!predict && memberListOn({ unitId, exam: !!exam, teacher })} />
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
             {!predict && <button onClick={() => run()} disabled={!!busy || pyStatus === "failed"} style={btn(T.navy, "#fff", !!busy)}>{busy === "run" ? "Running…" : "▶ Run"}</button>}
             <button onClick={check} disabled={!!busy || pyStatus === "failed"} style={btn(T.green, "#fff", !!busy)}>{busy === "check" ? "Checking…" : predict ? "✓ Check my prediction" : "✓ Check my answer"}</button>

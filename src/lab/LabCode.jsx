@@ -8,6 +8,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import CodeEditor from "../kit/CodeEditor.jsx";
+import { memberListOn } from "../kit/memberListRule.js";
 import { onStatus, warmUp } from "../kit/javaRunner.js";
 import { coach, norm } from "../kit/javaCoach.js";
 import { T, CODE_FONT, MONO, tint } from "../kit/theme.js";
@@ -239,8 +240,8 @@ export default function LabCode({ unitId, index, count, part, starter, passed, o
 
         <div style={{ minWidth: 0 }}>
           {teacher
-            ? <CodeEditor value={code} onChange={setCode} onRun={() => run()} minLines={18} label={part.file} allowPaste />
-            : <PasteBlockedEditor value={code} onChange={setCode} onRun={() => run()} minLines={18} label={part.file} onBlocked={(via) => onPaste?.(via)} />}
+            ? <CodeEditor value={code} onChange={setCode} onRun={() => run()} minLines={18} label={part.file} members={memberListOn({ unitId, teacher })} allowPaste />
+            : <PasteBlockedEditor value={code} onChange={setCode} onRun={() => run()} minLines={18} label={part.file} members={memberListOn({ unitId, teacher })} onBlocked={(via) => onPaste?.(via)} />}
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
             <button onClick={() => run()} disabled={!!busy || status === "failed"} style={btn(T.navy, "#fff", !!busy)}>{busy === "run" ? "Running…" : "▶ Run"}</button>
             <button onClick={check} disabled={!!busy || status === "failed"} style={btn(T.green, "#fff", !!busy)}>{busy === "check" ? "Checking…" : "✓ Check my program"}</button>
