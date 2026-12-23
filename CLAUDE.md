@@ -476,6 +476,28 @@ these `.gs` files into Apps Script and deploys ONE new version:
   hands-on tasks say "in the lab", the site link is gone. Built by `python tools/deck-unit2-for-teachers.py
   <original> <copy>` (python-pptx; replaces exact slide labels and the whole notes of the slides it lists).
   After changing the original, re-run it, then scan the copy for `foothold|lesson|module|github|[0-9].T`.
+- **Units III, IV and V, one by one as their modules get built (Aishu, 2026-12-23).** Each in its own fresh session:
+
+  | Deck | From Foothold | Sessions | Status |
+  |---|---|---|---|
+  | Unit III: overloading, this/super, overriding, exceptions, threads, locks, nested classes | Modules 10, 11 | 25-31 | **Built 2026-12-23**, 49 slides, `javacoursedocument/Unit 3/` |
+  | Unit IV: files, cloning, reflection, serialization, generics | Module 12 | 32-37 | after Module 12 is pushed |
+  | Unit V: frames, fonts, colours, shapes, layouts, events | Module 13 | 38-45 | after Module 13 is pushed |
+
+- **From Unit III on, a deck is a script in `tools/decks/`** (change the script and rebuild, never the .pptx).
+  `kit.cjs` = the look and the helpers; `unit3.cjs` = the programs (`P`) and the slides; copy it for `unit4.cjs`. One
+  script makes both versions: `F(own, teachers)` holds text that differs. In a program `//!` highlights a line,
+  `//x` marks a wrong line, `//---` splits it over two panels.
+  - Build: `npm install --prefix <temp folder> pptxgenjs`, then
+    `NODE_PATH=<temp folder>/node_modules node tools/decks/build.cjs unit3 "javacoursedocument/Unit 3"`. "May not fit"
+    is only an estimate: look at the slide.
+  - Programs: `JAVA=<java.exe, 17 or newer> node tools/decks/run-programs.cjs unit3` compiles and runs every program and
+    compares it with the output on the slide (the Java 8 on the PATH is too old; Eclipse has a newer one under
+    `~/.p2/pool/plugins/org.eclipse.justj...`). GUI programs of Unit V need a screenshot instead.
+  - Then export the slides to pictures with PowerPoint and look at every one, and scan the teachers' copy as above.
+  - Race programs need big numbers on a real computer (1000 deposits each, not 100), or the race does not show.
+- Slide 48 of the Unit III deck ("Likely exam questions") comes from Theory Corners 10.T and 11.T, because Module 3 of the
+  question bank is still empty (so are 4 and 5). When Aishu fills it, bring the slide in line.
 
 ## Solution books for Modules 1-7 (Aishu, 2026-12-20)
 
@@ -623,7 +645,7 @@ together. The lab covers syllabus Units I-V; the modules so far stop partway thr
      The engine jar was not rebuilt (no JDK 17 here).
    - **Exp 5** (3 small programs) and **Exp 7** (3); Exp 7's model program: the lambda became `CountTask implements
      Runnable` (6 steps; `docs/LAB_ALGORITHM_CHANGES.md`). Starters and LabSolutions.gs rebuilt.
-4. Module 12 + Exp 6, 8. 5. Module 13 + Exp 9, 10.
+4. Module 12 + Exp 6, 8. 5. Module 13 + Exp 9, 10. (After each: the unit deck, see "Course sources and unit decks".)
 
 **Checks:** extend `labSelfTest` to the small programs (each solution passes, each starter fails), `labRenderCheck`
 (the new tab too), `editorCheck()`, and `selfTest` / `renderCheck` for every changed lesson. Then commit, push and
