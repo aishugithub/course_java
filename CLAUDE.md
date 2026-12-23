@@ -500,12 +500,13 @@ these `.gs` files into Apps Script and deploys ONE new version:
     `~/.p2/pool/plugins/org.eclipse.justj...`). GUI programs of Unit V need a screenshot instead.
   - Then export the slides to pictures with PowerPoint and look at every one, and scan the teachers' copy as above.
   - Race programs need big numbers on a real computer (1000 deposits each, not 100), or the race does not show.
-- **Question bank Modules 3, 4 and 5 (= syllabus Units III, IV, V) are empty: Claude writes them (Aishu, 2026-12-23), then
-  the Theory Corners follow the bank.** Unit III from Modules 10 and 11 (can be done now); Unit IV after Module 12 is
+- **Question bank Modules 3, 4 and 5 (= syllabus Units III, IV, V): Claude writes them (Aishu, 2026-12-23), then
+  the Theory Corners follow the bank.** **Unit III done 2026-12-23** (23 programs, 12 theory questions; answers in 10.T
+  and 11.T, new ones on overloading, this and super, nested vs inner class; deck slide 48 lists the bank). Unit IV after Module 12 is
   pushed; Unit V after Module 13. For each unit: (1) fill its module in `Unit 1/CSE23CT105 JAVA QB.docx` in the same layout as
   Modules 1 and 2 (programs by topic, then the theory questions), every program a Foothold exercise; (2) give every theory
   question a long answer or a Differences sort in that unit's Theory Corners (10.T, 11.T; 12.T; 13.T); (3) bring the
-  "Likely exam questions" slide of the unit's deck in line (Unit III: slide 48, now taken from 10.T and 11.T) and rebuild.
+  "Likely exam questions" slide of the unit's deck in line (Unit III: slide 48) and rebuild.
 
 ## Modules 14 and 15: core Java beyond the syllabus (approved by Aishu 2026-12-23, not built yet)
 

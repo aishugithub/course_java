@@ -240,6 +240,35 @@ class Counter {
     }
 }`;
 
+const NESTED_PROGRAM = `class Bank {
+    private int balance = 500;
+    private static String branch = "City Branch";
+
+    class Teller {
+        void deposit(int amount) {
+            balance = balance + amount;
+            System.out.println("Balance = " + balance);
+        }
+    }
+
+    static class Info {
+        void show() {
+            System.out.println("Branch: " + branch);
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Bank.Info info = new Bank.Info();
+        info.show();
+
+        Bank b = new Bank();
+        Bank.Teller t = b.new Teller();
+        t.deposit(100);
+    }
+}`;
+
 export const ANSWERS = [
   {
     id: "life", tab: "Thread life cycle", source: SRC, marks: "5 or 14 marks",
@@ -333,6 +362,38 @@ export const ANSWERS = [
     ],
     check: { short: "race condition, definition with the lock, synchronized method program, synchronized block, ReentrantLock with finally, deadlock.", full: "the lost-update trace, static synchronized, tryLock and fairness, the comparison table, deadlock conditions and prevention." },
   },
+  {
+    id: "nested", tab: "Nested vs inner class", source: SRC, marks: "5 or 14 marks",
+    q: "Differentiate between a nested class and an inner class with an example.",
+    three: "A class written inside another class is a nested class. If it is static (static nested class) it needs no outer object and can use only the outer class's static members directly. If it is not static it is an inner class: it belongs to one outer object and can use all its members, even private ones.",
+    parts: [
+      { h: "Definition",
+        core: ["A **nested class** is a class **declared inside another class** (the outer class). A nested class declared with **static** is a **static nested class**; one declared **without static** is an **inner class**. So every inner class is a nested class, but not every nested class is an inner class."],
+        more: ["Real-life example: a bank's printed information leaflet is about the bank as a whole (static nested class); a teller works at the counter of one particular branch and handles its cash (inner class)."] },
+      { h: "Types of nested classes",
+        core: [{ pre: "                 Nested class\n                /            \\\n   static nested class     inner class (non-static)\n                          /        |         \\\n                    member       local     anonymous\n                 (in a class) (in a method) (no name)", title: "Draw this tree" }] },
+      { h: "Static nested class",
+        core: ["Made **without an object of the outer class**: `new Outer.Nested()`. It can use the outer class's **static members** directly, private ones too, but **not its instance fields**.",
+          { code: "Bank.Info info = new Bank.Info();" }] },
+      { h: "Inner class",
+        core: ["Made **from an object of the outer class**: `outer.new Inner()`. It can use **all the members** of that outer object, **including private** ones.",
+          { code: "Bank b = new Bank();\nBank.Teller t = b.new Teller();" }],
+        more: ["The inner object keeps a hidden reference to its outer object, written `Outer.this`. When Teller says `balance`, Java reads `Bank.this.balance`."] },
+      { h: "Program with both",
+        core: [{ code: NESTED_PROGRAM, out: "Branch: City Branch\nBalance = 600" }],
+        more: ["`Info` is static, so it is made with no Bank object. `Teller` needs the object `b`, and changes `b`'s private balance. If Info tried to use `balance`, the program would not compile."] },
+      { h: "Static nested class vs inner class",
+        core: [{ table: [["Point", "Static nested class", "Inner class"], ["Declared", "With `static`", "Without `static`"], ["Outer object", "Not needed", "Needed"], ["Creating an object", "`new Bank.Info()`", "`b.new Teller()`"], ["Can use directly", "Only static members of the outer class", "All members of the outer object"], ["Link to an outer object", "None", "`Outer.this`"], ["Use it for", "A helper that needs no particular outer object", "A helper that works on one outer object's data"]] }] },
+      { h: "Local and anonymous classes", full: true,
+        core: ["A **local class** is declared inside a method and can be used only there. An **anonymous class** has no name: it is declared and created in one expression, often for a Runnable.",
+          { code: "public class Main {\n    public static void main(String[] args) throws InterruptedException {\n        Runnable job = new Runnable() {\n            public void run() {\n                System.out.println(\"Bell rings\");\n            }\n        };\n        Thread t = new Thread(job);\n        t.start();\n        t.join();\n    }\n}", out: "Bell rings" }] },
+      { h: "Advantages",
+        core: ["Classes that belong together stay together, a helper class is hidden from the rest of the program, and an inner class can work on private data without public setters."] },
+      { h: "Conclusion",
+        core: ["Use a static nested class when the helper needs no particular outer object, and an inner class when it must work with one outer object's data."] },
+    ],
+    check: { short: "definition, the types tree, how each object is made, one program with both and its output, the comparison table.", full: "the bank example, Outer.this, how the program runs, local and anonymous classes." },
+  },
 ];
 
 // ── Program finder ──
@@ -343,6 +404,7 @@ const QB = [
   ["Show a thread's states", "getState() before start and after join, isAlive()", "Lesson 11.3"],
   ["Race on a shared counter", "two threads, read-yield-write, total less than expected", "Lesson 11.4"],
   ["Synchronized counter / bank deposit", "synchronized method, total always right", "Lesson 11.4, Lab Exp 7"],
+  ["Booking hall with a synchronized block", "check and update the seats inside synchronized (this) { ... }", "Lesson 11.4"],
   ["Deadlock and its fix", "two locks taken in opposite orders; fix: same order", "Lesson 11.5"],
   ["ReentrantLock counter", "lock(); try { ... } finally { unlock(); }", "Lesson 11.5"],
   ["Inner class as a Runnable", "outer.new Inner(), uses the outer object's fields", "Lesson 11.6"],
@@ -386,18 +448,18 @@ const sections = [
     ],
   },
   {
-    label: "Long Answer", kicker: "LONG ANSWER", title: "Life cycle · Creating threads · Synchronization",
+    label: "Long Answer", kicker: "LONG ANSWER", title: "Life cycle · Creating threads · Synchronization · Nested classes",
     blocks: [
-      <P>The three long-answer questions on threads (syllabus Unit III). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds the extra programs, diagrams and tables.</P>,
+      <P>The four long-answer questions on threads and nested classes (question bank, syllabus Unit III). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds the extra programs, diagrams and tables.</P>,
       <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">Memory trick for the states: <strong>"New Runners Block, Wait, Time-out, Terminate"</strong>: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED.</Note>,
       <KeyIdea>Definition + diagram + each part with a code line + a program with output = a complete answer.</KeyIdea>,
     ],
   },
   {
-    label: "Programs", kicker: "PROGRAM QUESTIONS", title: "Ten programs, one key idea each",
+    label: "Programs", kicker: "PROGRAM QUESTIONS", title: "Eleven programs, one key idea each",
     blocks: [
-      <P>The programs from the course plan (sessions 29 to 31) and the lab. Before tapping, say the one idea that cracks it:</P>,
+      <P>The programs of the question bank for sessions 29 to 31, and the lab. Before tapping, say the one idea that cracks it:</P>,
       <Finder />,
       <KeyIdea>In a thread program the output order can change. In the exam, say so under the output: "the order of the two threads' lines may vary".</KeyIdea>,
     ],
