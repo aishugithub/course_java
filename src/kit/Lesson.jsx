@@ -20,10 +20,9 @@ const GLOBAL_CSS = `
   .fh-lesson { --pad: clamp(16px, 3.2vw, 44px); }
   .fh-ex { display: grid; grid-template-columns: minmax(260px, 5fr) minmax(0, 7fr); gap: 22px; align-items: start; }
   .fh-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .fh-tabs::-webkit-scrollbar { display: none; }
   .fh-lesson code { font-family: ${CODE_FONT}; font-size: .92em; background: ${T.deep}; color: ${T.orange}; padding: 1px 6px; border-radius: 4px; }
   .fh-lesson button:focus-visible, .fh-lesson textarea:focus-visible { outline: 2px solid ${T.amber}; outline-offset: 2px; }
-  @media (max-width: 920px) { .fh-ex, .fh-two { grid-template-columns: 1fr; } }
+  @media (max-width: 920px) { .fh-ex, .fh-two { grid-template-columns: minmax(0, 1fr); } }
   .fh-pdf-short { display: none; }
   @media (max-width: 640px) { .fh-pdf-long, .fh-pdf-msg { display: none; } .fh-pdf-short { display: inline; } }
 `;
@@ -262,7 +261,7 @@ export default function LessonShell({ unitId, crumb, title, sections: allSection
             <div style={{ height: "100%", width: `${pct * 100}%`, background: T.green, transition: "width .4s" }} />
           </div>
           {/* tabs */}
-          <div className="fh-tabs" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "8px var(--pad)", scrollbarWidth: "none" }}>
+          <div className="fh-tabs" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "8px var(--pad)" }}>
             {tabs.map((t, i) => {
               const on = i === active;
               const done = i < sections.length ? sectionSpecs(i).length > 0 && sectionDone(i) : !!quizResult;

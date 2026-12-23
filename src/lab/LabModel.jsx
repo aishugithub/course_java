@@ -78,7 +78,7 @@ function ModelProgram({ code, part, index, count, size, setSize }) {
 
   return (
     <div ref={box} data-model-program style={{ background: T.card, border: `1.5px solid ${T.amber}`, borderRadius: 14, padding: full ? "18px 26px" : 18, marginTop: 18,
-      ...(full ? { position: "fixed", inset: 0, zIndex: 3000, overflow: "auto", boxSizing: "border-box", borderRadius: 0, marginTop: 0, border: "none" } : {}) }}>
+      ...(full ? { position: "fixed", inset: 0, zIndex: 3000, overflow: "auto", display: "flex", flexDirection: "column", boxSizing: "border-box", borderRadius: 0, marginTop: 0, border: "none" } : {}) }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
         <span style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1.2, fontWeight: 700, color: "#fff", background: T.navy, padding: "3px 8px", borderRadius: 5 }}>
           MODEL PROGRAM{count > 1 ? ` · PROGRAM ${index + 1} OF ${count}` : ""}
@@ -93,7 +93,8 @@ function ModelProgram({ code, part, index, count, size, setSize }) {
         </span>
       </div>
       {copied && <div role="status" style={{ fontSize: 13, fontWeight: 700, color: copied.startsWith("Copied") ? T.green : T.red, marginBottom: 8 }}>{copied}</div>}
-      <div style={{ background: T.codeBg, border: `1px solid ${T.borderStrong}`, borderRadius: 10, overflow: "auto", ...(full ? {} : { maxHeight: "78vh" }) }}>
+      <div style={{ background: T.codeBg, border: `1px solid ${T.borderStrong}`, borderRadius: 10, overflow: "auto", // The box always ends inside the screen, so its sideways scroll bar is in view.
+        ...(full ? { flex: "0 1 auto", minHeight: 160 } : { maxHeight: "max(220px, calc(var(--fh-vh, 1vh) * 100 - 150px))" }) }}>
         <pre data-model-code style={{ margin: 0, padding: "12px 0", fontFamily: CODE_FONT, fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "calt" 0',
           fontSize: fs, lineHeight: 1.5, color: C.text, display: "table", minWidth: "100%", tabSize: 4 }}>
           {lines.map((l, n) => (

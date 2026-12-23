@@ -479,7 +479,7 @@ function AppViews() {
             is untouched byte-for-byte. Tune 1.25 here if it feels off. */}
         <style>{`
           @media (min-width: 1200px) {
-            .lesson-viewport:not(:has(.fh-lesson)) { zoom: 1.25; }
+            .lesson-viewport:not(:has(.fh-lesson)) { zoom: 1.25; --fh-vh: .8vh; }
           }
         `}</style>
         <div style={{ position: 'fixed', top: 12, left: 12, zIndex: 1000 }}>
