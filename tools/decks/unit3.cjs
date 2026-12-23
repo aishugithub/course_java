@@ -1744,26 +1744,26 @@ If more than a third of the class misses one, go back to that slide: 1 'The jump
     ["Which call makes a new thread?", ["t.start()", "t.run()", "t.join()", "new Thread()"], 1],
     ["Where should lock.unlock() go?", ["Before lock.lock()", "On the last line of the try", "In main", "In a finally block"]]], "Answers: 1 b, 2 c, 3 a, 4 d");
 
-  s = slide({ title: "Likely exam questions: Unit III", tag: "EXAM", src: "Theory Corners 10.T and 11.T (and 9.T for this and super)", notes:
-F(`Questions 1 to 6 are long answers. Each has a 'Key points only' (5 marks) and a 'Full answer' (14 marks; 12 in the CA test) version in Foothold: 1 to 3 in Theory Corner 10.T, 4 to 6 in 11.T, with the examiner's checklist.
+  s = slide({ title: "Likely exam questions: the Unit III question bank", tag: "EXAM", src: "Theory Corners 10.T and 11.T", notes:
+F(`Source: Module 3 (= syllabus Unit III) of CSE23CT105 JAVA QB.docx. Questions 1 to 9 are long answers. Each has a 'Key points only' (5 marks) and a 'Full answer' (14 marks; 12 in the CA test) version in Foothold: 1 to 5 in Theory Corner 10.T, 6 to 9 in 11.T, with the examiner's checklist. Questions 10 to 12 are in the Differences tabs of 10.T and 11.T.
 
-The 'Differentiate' pairs are practised in the Differences tabs of 10.T and 11.T, and this vs super in 9.T.
+`, `Source: the Unit III section of the course question bank. Questions 1 to 9 are long answers (5 marks: the key points; 14 marks: the full answer; 12 in the CA test). The tag beside each question is the session that teaches it.
 
-The Module 3 (Unit III) part of the shared question bank, CSE23CT105 JAVA QB.docx, is still empty. This list comes from the Theory Corners; update this slide when the bank is filled.
+A good 14-mark answer: a definition, an example program with its output, a diagram or table, and a one-line conclusion. Underline the keywords.
 
-`, `Questions 1 to 6 are long answers: 5 marks (the key points) or 14 marks (12 in the CA test).
+Questions 10 to 12 (differentiate): answer as a table of 5 or 6 rows. Other pairs worth practising: throw and throws; final and finally; Thread and Runnable; start() and run().
 
-The Unit III part of the shared question bank is not filled yet. This list covers every topic in the syllabus line; compare it with the bank once it is ready.
-
-`) + `Programs to practise:
-1 Method overloading: area of a square and a rectangle. 2 Constructor overloading: Student with this(...). 3 Method overriding: animal sounds. 4 Run-time polymorphism: shapes and area. 5 Divide by zero with try, catch, finally. 6 Several catch blocks. 7 User-defined exception: bank withdrawal. 8 Voting age check with your own exception. 9 A thread by extending Thread. 10 A thread by implementing Runnable. 11 Two threads: count up and count down. 12 Show a thread's states. 13 A race on a shared counter. 14 A synchronized bank deposit. 15 Deadlock and its fix. 16 A counter with ReentrantLock. 17 Inner class as a Runnable.` });
-  s.card(0.6, 1.3, 7.75, 4.6); s.head(0.85, 1.5, 7.25, "LONG ANSWERS  •  5 OR 14 MARKS", C.navy);
-  [["What is polymorphism? Explain compile-time and run-time polymorphism with examples.", F("10.T", "S25-26")], ["What is exception handling? Explain try, catch, finally, throw and throws.", F("10.T", "S27-28")], ["How do you create a user-defined exception? Explain with a program.", F("10.T", "S28")], ["What is a thread? Explain its life cycle with a neat diagram.", F("11.T", "S29")], ["What are the two ways of creating a thread? Explain with examples.", F("11.T", "S29")], ["What is synchronization? Explain synchronized methods, blocks and ReentrantLock. What is a deadlock?", F("11.T", "S30-31")]].forEach(([q, t], i) => {
-    const y = 2.02 + i * 0.64, c = i < 3 ? C.blue : C.purple; s.num(0.85, y + 0.04, i + 1, c); s.text(1.4, y, 5.7, 0.5, q, { fontSize: 13, valign: "middle" }); s.head(7.25, y + 0.07, 0.85, t, c);
+`) + `Program questions in the bank, by topic. Overloading: area of a square and a rectangle; largest of two and of three numbers; Student with three constructors. Overriding: animal sounds; total area of a list of shapes; Student with toString() and equals(). Super and this: a square is a rectangle, with this(...). Exception handling: average with 0 subjects (try, catch, finally); several catch blocks; ticket cost from typed text (NumberFormatException); bank withdrawal (LowBalanceException); voting age check (AgeException); marks outside 0 to 100 (IllegalArgumentException); ticket counter with SoldOutException. Threads: a bell thread by extending Thread; a countdown by implementing Runnable; a thread's states. Synchronization: two depositors and a synchronized method; a booking hall and a synchronized block; deadlock and its correction. Reentrant locks: a counter with ReentrantLock; the ticket rush. Nested and inner classes: Bank with an inner Teller and a static nested Receipt.` });
+  s.card(0.6, 1.3, 7.75, 4.65); s.head(0.85, 1.45, 7.25, "LONG ANSWERS  •  5 OR 14 MARKS", C.navy);
+  [["What is polymorphism? Explain compile-time and runtime polymorphism with examples.", F("10.T", "S25-26")], ["Explain method overloading and constructor overloading with examples.", F("10.T", "S25")], ["Explain the uses of the this and super keywords with examples.", F("10.T", "S25")], ["What is exception handling? Explain try, catch, finally, throw and throws with an example.", F("10.T", "S27-28")], ["How do you create a user-defined exception in Java? Explain with a program.", F("10.T", "S28")], ["What is a thread? Explain the life cycle of a thread with a neat diagram.", F("11.T", "S29")], ["What are the two ways of creating a thread in Java? Explain each with an example.", F("11.T", "S29")], ["What is synchronization? Explain synchronized methods, synchronized blocks and ReentrantLock with examples. What is a deadlock?", F("11.T", "S30-31")], ["Differentiate between a nested class and an inner class with an example.", F("11.T", "S31")]].forEach(([q, t], i) => {
+    const y = 1.86 + i * 0.445, c = i < 5 ? C.blue : C.purple; s.num(0.85, y + 0.02, i + 1, c); s.text(1.4, y, 5.75, 0.42, q, { fontSize: 12, valign: "middle" }); s.head(7.25, y + 0.06, 0.85, t, c);
   });
-  s.list(8.55, 1.3, 4.2, 3.35, "DIFFERENTIATE", "1B8D99", ["Overloading and overriding", "this and super", "Checked and unchecked exceptions", "throw and throws; final and finally", "Thread and Runnable; start() and run()", "synchronized and ReentrantLock", "Static nested and inner class"], { size: 12.5 });
-  s.list(8.55, 4.8, 4.2, 1.1, "PROGRAMS", C.green, ["17 programs: list in the notes."], { size: 12.5 });
-  s.key(6.05, F("Every long answer has a model answer in Foothold Theory Corners 10.T and 11.T.", "5 marks: the key points. 14 marks: definition, diagram, program with output, conclusion."));
+  s.card(8.55, 1.3, 4.2, 2.55); s.head(8.8, 1.45, 3.7, "DIFFERENTIATE", "1B8D99");
+  ["Differentiate method overloading and method overriding.", "Differentiate checked and unchecked exceptions.", "Differentiate synchronized and ReentrantLock."].forEach((q, i) => {
+    const y = 1.95 + i * 0.6; s.num(8.8, y + 0.05, i + 10, "1B8D99"); s.text(9.35, y, 3.2, 0.5, q, { fontSize: 12.5, valign: "middle" });
+  });
+  s.list(8.55, 4.0, 4.2, 1.95, "PROGRAMS", C.green, ["23 programs in the bank, covering every topic of the unit.", "The full list is in the notes."], { size: 12.5 });
+  s.key(6.05, F("Every long answer has a model answer in Foothold Theory Corners 10.T and 11.T.", "5 marks: the key points. 14 marks: definition, program with output, diagram or table, conclusion."));
 
   s = slide({ title: "Summary: Unit III on one slide", tag: "WRAP UP", src: "Modules 10 and 11", notes:
 `Close the unit by asking students to give one sentence for each bullet without looking.
