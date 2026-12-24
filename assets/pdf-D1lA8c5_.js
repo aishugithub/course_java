@@ -1,0 +1,19 @@
+const b=595.28,B=841.89,y={text:"F1",bold:"F2",code:"F3",italic:"F4",codeBold:"F5"},F={F1:"Helvetica",F2:"Helvetica-Bold",F3:"Courier",F4:"Helvetica-Oblique",F5:"Courier-Bold"},T=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584],C=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584],m={"€":128,"…":133,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"™":153},S={"▶":"","►":"","✎":"*","₹":"Rs.","→":"->","←":"<-","⇒":"=>","≤":"<=","≥":">=","≠":"!=","≈":"~","✓":"v","✔":"v","✗":"x","✘":"x",ℹ:"","⊃":"contains","⊂":"is inside","▎":"","▲":"","▼":"","↺":"","⚡":"","✍":"","›":">","‹":"<","−":"-"," ":" "," ":" "," ":" "},E=new Set;function P(l){let t="";for(const e of String(l??"").replace(/\t/g,"    ").replace(/\r/g,"")){const n=e.codePointAt(0);n>=32&&n<127?t+=e:m[e]?t+=String.fromCharCode(m[e]):S[e]!==void 0?t+=P(S[e]):n>=160&&n<256?t+=e:n>65535||n>=9728&&n<10240||n>=65024&&n<65040||n===8205?t+="":n<32?t+=" ":(E.add(e),t+="?")}return t}function O(l,t,e){if(t==="F3"||t==="F5")return l.length*.6*e;const n=t==="F2"?C:T;let o=0;for(let r=0;r<l.length;r++){const a=l.charCodeAt(r);o+=a>=32&&a<=126?n[a-32]:556}return o/1e3*e}const A=l=>l.replace(/[\\()]/g,t=>"\\"+t).replace(/[\x80-\xff]/g,t=>"\\"+t.charCodeAt(0).toString(8).padStart(3,"0")),c=l=>(Math.round(l*100)/100).toString(),u=l=>{const t=l.replace("#","");return[0,2,4].map(e=>c(parseInt(t.slice(e,e+2),16)/255)).join(" ")};function w({title:l="Foothold"}={}){const t=[];let e=null;return{addPage(){e=[],t.push(e)},get pageCount(){return t.length},text(n,o,r,{font:a="F1",size:$=10,color:d="#1B2A41"}={}){e.push(`BT ${u(d)} rg /${a} ${c($)} Tf ${c(o)} ${c(r)} Td (${A(n)}) Tj ET`)},rect(n,o,r,a,$){e.push(`${u($)} rg ${c(n)} ${c(o)} ${c(r)} ${c(a)} re f`)},line(n,o,r,a,{color:$="#1B2A41",width:d=.6,dash:p}={}){e.push(`q ${u($)} RG ${c(d)} w [${p?p.map(c).join(" "):""}] 0 d ${c(n)} ${c(o)} m ${c(r)} ${c(a)} l S Q`)},poly(n,{fill:o,stroke:r,width:a=.8}={}){const $=n.map(([p,g],i)=>`${c(p)} ${c(g)} ${i?"l":"m"}`).join(" ")+" h",d=o&&r?"B":o?"f":"S";e.push(`q ${o?u(o)+" rg ":""}${r?u(r)+" RG ":""}${c(a)} w ${$} ${d} Q`)},output(){const n=[],o=s=>(n.push(s),n.length),r=o(null),a=o(null),d=Object.keys(F).map(s=>[s,o(`<< /Type /Font /Subtype /Type1 /BaseFont /${F[s]} /Encoding /WinAnsiEncoding >>`)]).map(([s,f])=>`/${s} ${f} 0 R`).join(" "),p=t.map(s=>{const f=s.join(`
+`),R=o(`<< /Length ${f.length} >>
+stream
+${f}
+endstream`);return o(`<< /Type /Page /Parent ${a} 0 R /MediaBox [0 0 ${595.28} ${841.89}] /Resources << /Font << ${d} >> >> /Contents ${R} 0 R >>`)});n[r-1]=`<< /Type /Catalog /Pages ${a} 0 R >>`,n[a-1]=`<< /Type /Pages /Kids [${p.map(s=>`${s} 0 R`).join(" ")}] /Count ${p.length} >>`;const g=o(`<< /Title (${A(P(l))}) /Producer (Foothold) >>`);let i=`%PDF-1.4
+%âãÏÓ
+`;const h=[];n.forEach((s,f)=>{h.push(i.length),i+=`${f+1} 0 obj
+${s}
+endobj
+`});const j=i.length;i+=`xref
+0 ${n.length+1}
+0000000000 65535 f 
+`+h.map(s=>`${String(s).padStart(10,"0")} 00000 n 
+`).join(""),i+=`trailer
+<< /Size ${n.length+1} /Root ${r} 0 R /Info ${g} 0 R >>
+startxref
+${j}
+%%EOF
+`;const x=new Uint8Array(i.length);for(let s=0;s<i.length;s++)x[s]=i.charCodeAt(s)&255;return x}}}export{y as F,B as P,b as a,w as c,P as t,O as w};
