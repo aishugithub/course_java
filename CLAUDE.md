@@ -543,7 +543,9 @@ in its own fresh session:
 
 - Whenever a class test is built (Units II to V are still to come), build its **retest** with it: a second test on the same
   topics with new questions, in its own module, `defaultOff: true`, `retestOf: [...]`, like the Unit I Retest above.
-- As of 2026-12-24 only syllabus Unit I has tests, a retest and assignments (CA3, CA3R, CA3A). Units II to V have none.
+- Unit I has all of it (CA3, CA3R, CA3A). **Unit II tests and retest built 2026-12-24:** modules `T2` and `T2R`, units
+  `UnitT2_1` (Syntax, 15), `UnitT2_2` (Logic, 15), `UnitT2_3` (retest, 20 + 20), on Modules 8 and 9. Every tracing program was run
+  and the code options compiled with real Java. Still to build: the Unit II assignments, and everything for Units III to V.
 - **Pattern for each of Units II to V (approved by Aishu 2026-12-24): the Unit I pattern.** Two tests, one retest and two
   assignments per unit, built like CA3, CA3R and CA3A.
 
