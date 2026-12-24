@@ -349,6 +349,66 @@ const METHOD_PROGRAM = `public class Main {
     }
 }`;
 
+const STREAM_PROGRAM = `import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        try (FileWriter w = new FileWriter("word.txt")) {
+            w.write("Java");
+        }
+
+        try (FileReader r = new FileReader("word.txt")) {
+            int c;
+            while ((c = r.read()) != -1) {
+                System.out.print((char) c + " ");
+            }
+        }
+        System.out.println("<- characters");
+
+        try (FileInputStream in = new FileInputStream("word.txt")) {
+            int b;
+            while ((b = in.read()) != -1) {
+                System.out.print(b + " ");
+            }
+        }
+        System.out.println("<- bytes");
+    }
+}`;
+
+const BOUND_PROGRAM = `import java.util.*;
+
+public class Main {
+    static <T extends Number> double half(T n) {
+        return n.doubleValue() / 2;
+    }
+
+    static void show(List<?> list) {
+        System.out.println(list.size() + " items: " + list);
+    }
+
+    static double total(List<? extends Number> list) {
+        double sum = 0;
+        for (Number n : list) {
+            sum = sum + n.doubleValue();
+        }
+        return sum;
+    }
+
+    static void addMarks(List<? super Integer> list) {
+        list.add(78);
+        list.add(91);
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Half = " + half(91));
+        List<Number> marks = new ArrayList<>();
+        addMarks(marks);
+        marks.add(80.5);
+        show(marks);
+        System.out.println("Total = " + total(marks));
+    }
+}`;
+
 export const ANSWERS = [
   {
     id: "files", tab: "File handling", source: SRC, marks: "5 or 14 marks",
@@ -379,6 +439,35 @@ export const ANSWERS = [
         core: ["File handling makes data permanent: open a stream, write or read in a loop until the end, and close it. Use character streams for text and byte streams for everything else."] },
     ],
     check: { short: "definition and need, two kinds of stream, FileWriter and append, BufferedReader until null, IOException, a program with output.", full: "the stream tree, the File methods table, buffer, the byte-copy program." },
+  },
+  {
+    id: "streams", tab: "Byte vs character streams", source: SRC, marks: "5 or 14 marks",
+    q: "Explain byte streams and character streams in Java with examples.",
+    three: "A stream is a flow of data between a program and a source or destination such as a file. Byte streams (InputStream, OutputStream) carry 8-bit bytes and suit any data: images, audio, saved objects. Character streams (Reader, Writer) carry 16-bit characters and suit text.",
+    parts: [
+      { h: "Definition of a stream",
+        core: ["A **stream** is a **flow of data** between a program and a source or destination, such as a file. An **input stream** brings data into the program; an **output stream** takes data out. The classes are in the package **java.io**."],
+        more: ["Real-life example: a water pipe. The water flows one way, in order, and the tap must be closed at the end."] },
+      { h: "Diagram",
+        core: [{ pre: STREAM_TREE, title: "Main stream classes of java.io" }] },
+      { h: "Byte streams",
+        core: ["Carry data as **8-bit bytes**. The parent classes are the abstract classes **InputStream** and **OutputStream**. `read()` returns one byte as an int from 0 to 255, or **-1** at the end. They suit **any file**: images, audio, video and saved objects.",
+          { code: "FileInputStream in = new FileInputStream(\"photo.jpg\");\nFileOutputStream out = new FileOutputStream(\"copy.jpg\");", noRun: true }] },
+      { h: "Character streams",
+        core: ["Carry data as **16-bit Unicode characters**. The parent classes are the abstract classes **Reader** and **Writer**. `read()` returns one character as an int, or **-1** at the end. They suit **text files**, because they change bytes to characters and back.",
+          { code: "FileReader r = new FileReader(\"notes.txt\");\nFileWriter w = new FileWriter(\"notes.txt\", true);     // true: append", noRun: true }] },
+      { h: "Program: one file, read both ways",
+        core: [{ code: STREAM_PROGRAM, out: "J a v a <- characters\n74 97 118 97 <- bytes" },
+          "The character stream gives the letters; the byte stream gives the numbers stored in the file: J is stored as 74."] },
+      { h: "Byte stream versus character stream",
+        core: [{ table: [["Point", "Byte stream", "Character stream"], ["Unit of data", "8-bit byte", "16-bit character"], ["Parent classes", "InputStream, OutputStream", "Reader, Writer"], ["File classes", "FileInputStream, FileOutputStream", "FileReader, FileWriter"], ["Used for", "Any data: images, audio, objects", "Text"], ["Changes bytes to characters", "No", "Yes"]] }] },
+      { h: "Buffered and bridge streams", full: true,
+        core: ["**BufferedReader** and **BufferedInputStream** read a large piece at a time and keep it in memory, so the disk is used less often. BufferedReader also gives **readLine()**.",
+          "**InputStreamReader** is the bridge from bytes to characters: `new BufferedReader(new InputStreamReader(System.in))` reads lines from the keyboard."] },
+      { h: "Conclusion",
+        core: ["Use a character stream for text and a byte stream for everything else, and close every stream, best with **try-with-resources**."] },
+    ],
+    check: { short: "definition of a stream, both kinds with parent classes and file classes, a program with output, the comparison table.", full: "the stream tree, the water-pipe example, buffered streams, InputStreamReader." },
   },
   {
     id: "clone", tab: "Shallow vs deep cloning", source: SRC, marks: "5 or 14 marks",
@@ -495,6 +584,34 @@ export const ANSWERS = [
     ],
     check: { short: "definition, need with ClassCastException, generic class program, generic method, bounded type, advantages.", full: "two type parameters, wildcards, no primitives, type erasure." },
   },
+  {
+    id: "bounds", tab: "Bounded types and wildcards", source: SRC, marks: "5 or 14 marks",
+    q: "Explain bounded types and wildcards in generics with examples.",
+    three: "A bounded type limits a type parameter: <T extends Number> accepts only Number and its subclasses, so Number's methods can be called. A wildcard ? stands for an unknown type: List<?> is a list of any type, List<? extends Number> has an upper bound, and List<? super Integer> has a lower bound.",
+    parts: [
+      { h: "Need",
+        core: ["In a plain `<T>` the compiler knows nothing about T, so only the methods of **Object** can be called. A **bound** tells the compiler what T can do, and refuses the wrong types."] },
+      { h: "Bounded type parameter",
+        core: ["Written `<T extends Parent>`. T may be **Parent or any subclass of it**, and the parent's methods can be used on T. The word **extends** is used for an interface too.",
+          { code: "static <T extends Number> double half(T n) {\n    return n.doubleValue() / 2;\n}\n\nhalf(91);          // allowed: Integer is a Number\nhalf(\"Asha\");      // compile-time error: String is not a Number", noRun: true }],
+        more: ["More than one bound is joined with `&`, the class first: `<T extends Number & Comparable<T>>`.",
+          "`<T extends Comparable<T>>` accepts every type that can be compared, so a method that finds the largest item may call compareTo()."] },
+      { h: "Wildcard",
+        core: ["The question mark **?** is the **wildcard**: it stands for an **unknown type**. It is used where a generic type is **used**, mostly in a method's parameter, not where a class or method declares its type parameter.",
+          "It is needed because `List<Integer>` is **not** a `List<Number>`, although Integer is a subclass of Number."] },
+      { h: "Three kinds of wildcard",
+        core: [{ table: [["Kind", "Written", "Accepts", "What it allows"], ["Unbounded", "`List<?>`", "A list of any type", "Read the items as Object"], ["Upper bound", "`List<? extends Number>`", "Number or a subclass", "Read the items as Number; no adding"], ["Lower bound", "`List<? super Integer>`", "Integer or a parent class", "Add Integers; read as Object"]] }] },
+      { h: "Program",
+        core: [{ code: BOUND_PROGRAM, out: "Half = 45.5\n3 items: [78, 91, 80.5]\nTotal = 249.5" }],
+        more: ["The one list is a `List<Number>`. It passes as `List<? super Integer>` (Number is a parent of Integer), as `List<?>` and as `List<? extends Number>`."] },
+      { h: "Which bound to choose", full: true,
+        core: ["Remember **PECS: Producer Extends, Consumer Super**. A list that **gives** you items takes `? extends`; a list that **receives** items takes `? super`.",
+          "Real-life example: a fruit seller's basket you only take from may hold any one kind of fruit (extends); a basket you put apples into must accept apples: an apple basket or a fruit basket (super)."] },
+      { h: "Conclusion",
+        core: ["Bounded types and wildcards keep generic code flexible and safe: the bound says which types are allowed, and the compiler checks it."] },
+    ],
+    check: { short: "why a bound is needed, <T extends Number> with an example, the wildcard, the three kinds in a table, a program with output.", full: "more than one bound, List<Integer> is not a List<Number>, PECS." },
+  },
 ];
 
 // ── Program finder ──
@@ -504,9 +621,12 @@ const QB = [
   ["Count lines and words in a file", "readLine() until null, split(\" \").length", "Lesson 12.2"],
   ["Average and topper from a marks file", "split(\",\"), Integer.parseInt", "Lesson 12.2"],
   ["Shallow and deep clone of an object", "super.clone(); then clone the inner object", "Lesson 12.3, Lab Exp 8"],
+  ["Deep clone of an object that holds a list", "new ArrayList<>(list) inside clone()", "Lesson 12.3"],
   ["List the fields and methods of a class", "getDeclaredFields(), getDeclaredMethods()", "Lesson 12.4"],
   ["Call a method whose name is typed in", "getMethod(name).invoke(obj)", "Lesson 12.4"],
+  ["Read a private field", "getDeclaredField, setAccessible(true), get(obj)", "Lesson 12.4"],
   ["Store a Student object in a file, read it back", "implements Serializable, writeObject, readObject", "Lesson 12.5, Lab Exp 6"],
+  ["Save a whole list of students", "one writeObject(list), then a cast on readObject()", "Lesson 12.5"],
   ["Generic class for any type", "class Box<T> with put and get", "Lesson 12.6"],
   ["Largest item of any array", "<T extends Comparable<T>>, compareTo", "Lesson 12.6"],
 ];
@@ -548,18 +668,18 @@ const sections = [
     ],
   },
   {
-    label: "Long Answer", kicker: "LONG ANSWER", title: "Files · Cloning · Reflection · Serialization · Generics",
+    label: "Long Answer", kicker: "LONG ANSWER", title: "Files · Streams · Cloning · Reflection · Serialization · Generics",
     blocks: [
-      <P>One long question for each topic of syllabus Unit IV. Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds the extra programs, diagrams and tables.</P>,
+      <P>The seven long-answer questions of the question bank (syllabus Unit IV). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds the extra programs, diagrams and tables.</P>,
       <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">Three marker-like words are easy to mix up: <strong>Cloneable</strong> allows copying, <strong>Serializable</strong> allows saving, <strong>Comparable</strong> has a method to write (compareTo).</Note>,
       <KeyIdea>Definition + diagram + each part with a code line + a program with output = a complete answer.</KeyIdea>,
     ],
   },
   {
-    label: "Programs", kicker: "PROGRAM QUESTIONS", title: "Ten programs, one key idea each",
+    label: "Programs", kicker: "PROGRAM QUESTIONS", title: "Thirteen programs, one key idea each",
     blocks: [
-      <P>The programs from the course plan (sessions 32 to 37) and the lab. Before tapping, say the one idea that cracks it:</P>,
+      <P>The main programs of the question bank for sessions 32 to 37, and the lab. Before tapping, say the one idea that cracks it:</P>,
       <Finder />,
       <KeyIdea>In a file program, always show the exception handling: a try-with-resources with catch (IOException e), or throws IOException on main.</KeyIdea>,
     ],
