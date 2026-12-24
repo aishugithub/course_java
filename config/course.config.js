@@ -353,6 +353,35 @@ const COURSE_CONFIG = {
           blurb: "\"Explain inheritance and its types\", abstract class vs interface, three uses of final: exam answers, part by part." },
       ],
     },
+    // The Unit II class tests and their retest (2026-12-24), like CA3 and CA3R:
+    // off until the teacher opens them, out of the course %.
+    {
+      moduleId:    "T2",
+      label:       "UNIT II TEST",
+      moduleTitle: "Unit II Tests",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "Two class tests, 15 questions each (Test 1: 15 minutes, Test 2: 20 minutes), on Modules 8 and 9. One attempt each: sign in first.",
+      units: [
+        { unitId: "UnitT2_1", title: "Unit II Test 1: Java Syntax", optional: true, test: true, tag: "TEST 1 · 15 QUESTIONS · 15 MIN",
+          blurb: "Is this correct Java? Methods, constructors, access, static, inheritance, abstract classes, final and interfaces." },
+        { unitId: "UnitT2_2", title: "Unit II Test 2: Logic and Tracing", optional: true, test: true, tag: "TEST 2 · 15 QUESTIONS · 20 MIN",
+          blurb: "Follow the objects: which method runs, and what it does to each object, in order." },
+      ],
+    },
+    {
+      moduleId:    "T2R",
+      label:       "UNIT II RETEST",
+      moduleTitle: "Unit II Retest",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "A second chance at the Unit II tests: one test on Modules 8 and 9, 40 questions in 45 minutes. If it is higher, it replaces your Test 1 + Test 2 mark. One attempt: sign in first.",
+      units: [
+        { unitId: "UnitT2_3", title: "Retest: All of Unit II", optional: true, test: true, retestOf: ["UnitT2_1", "UnitT2_2"],
+          tag: "RETEST · 40 QUESTIONS · 45 MIN",
+          blurb: "20 Syntax and 20 Logic questions, mixed. You see your Syntax and Logic scores at the end." },
+      ],
+    },
     {
       moduleId:    "M10",
       moduleTitle: "Polymorphism and Exceptions",
