@@ -382,6 +382,22 @@ const COURSE_CONFIG = {
           blurb: "20 Syntax and 20 Logic questions, mixed. You see your Syntax and Logic scores at the end." },
       ],
     },
+    // The Unit II assignments (2026-12-24), like CA3A: off until the teacher opens
+    // them, out of the course %. Goes right after module T2R (before M10).
+    {
+      moduleId:    "T2A",
+      label:       "UNIT II ASSIGNMENT",
+      moduleTitle: "Unit II Assignments",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "Two assignments on syllabus Unit II (Modules 8 and 9), 20 questions each: 10 to choose the answer, 10 programs to write. Everyone can finish: a wrong answer brings a hint, and any program can be guided line by line. One sitting each: sign in first.",
+      units: [
+        { unitId: "UnitT2A_1", title: "Unit II Assignment 1: Java Syntax", optional: true, test: true, tag: "ASSIGNMENT 1 · 20 QUESTIONS · 60 MIN",
+          blurb: "Methods, constructors, private fields, static, extends and super, abstract classes and interfaces: choose the right Java, then write it." },
+        { unitId: "UnitT2A_2", title: "Unit II Assignment 2: Logic and Coding", optional: true, test: true, tag: "ASSIGNMENT 2 · 20 QUESTIONS · 120 MIN",
+          blurb: "Follow the objects, then write ten programs that think: marks, a cash machine, primes, cabs, parcels, wages and offers." },
+      ],
+    },
     {
       moduleId:    "M10",
       moduleTitle: "Polymorphism and Exceptions",
@@ -430,6 +446,51 @@ const COURSE_CONFIG = {
           blurb: "Thread life cycle, two ways to make a thread, synchronization, ReentrantLock and deadlock: exam answers, part by part." },
       ],
     },
+    // The Unit III class tests and their retest (2026-12-24), like CA3 and CA3R:
+    // off until the teacher opens them, out of the course %.
+    {
+      moduleId:    "T3",
+      label:       "UNIT III TEST",
+      moduleTitle: "Unit III Tests",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "Two class tests, 15 questions each (Test 1: 15 minutes, Test 2: 20 minutes), on Modules 10 and 11. One attempt each: sign in first.",
+      units: [
+        { unitId: "UnitT3_1", title: "Unit III Test 1: Java Syntax", optional: true, test: true, tag: "TEST 1 · 15 QUESTIONS · 15 MIN",
+          blurb: "Is this correct Java? Overloading, overriding, exceptions, threads, synchronized, locks and nested classes." },
+        { unitId: "UnitT3_2", title: "Unit III Test 2: Logic and Tracing", optional: true, test: true, tag: "TEST 2 · 15 QUESTIONS · 20 MIN",
+          blurb: "Which version runs, where the exception goes, and what each thread does, in order." },
+      ],
+    },
+    {
+      moduleId:    "T3R",
+      label:       "UNIT III RETEST",
+      moduleTitle: "Unit III Retest",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "A second chance at the Unit III tests: one test on Modules 10 and 11, 40 questions in 45 minutes. If it is higher, it replaces your Test 1 + Test 2 mark. One attempt: sign in first.",
+      units: [
+        { unitId: "UnitT3_3", title: "Retest: All of Unit III", optional: true, test: true, retestOf: ["UnitT3_1", "UnitT3_2"],
+          tag: "RETEST · 40 QUESTIONS · 45 MIN",
+          blurb: "20 Syntax and 20 Logic questions, mixed. You see your Syntax and Logic scores at the end." },
+      ],
+    },
+    // The Unit III class assignments (2026-12-24), like CA3A. Insert after Module 11
+    // (and after the Unit III tests and retest), before Module 12.
+    {
+      moduleId:    "T3A",
+      label:       "UNIT III ASSIGNMENT",
+      moduleTitle: "Unit III Assignments",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "Two assignments on syllabus Unit III (Modules 10 and 11), 20 questions each: 10 to choose the answer, 10 programs to write. Everyone can finish: a wrong answer brings a hint, and any program can be guided line by line. One sitting each: sign in first.",
+      units: [
+        { unitId: "UnitT3A_1", title: "Unit III Assignment 1: Java Syntax", optional: true, test: true, tag: "ASSIGNMENT 1 · 20 QUESTIONS · 60 MIN",
+          blurb: "Overloading, overriding, this and super, exceptions, threads and locks: choose the right Java, then write it." },
+        { unitId: "UnitT3A_2", title: "Unit III Assignment 2: Logic and Coding", optional: true, test: true, tag: "ASSIGNMENT 2 · 20 QUESTIONS · 120 MIN",
+          blurb: "Trace which method runs and where an exception goes, then write ten programs that think: your own exceptions, shared adding, locks and inner classes." },
+      ],
+    },
     {
       moduleId:    "M12",
       moduleTitle: "Files, Copies and Generics",
@@ -452,6 +513,50 @@ const COURSE_CONFIG = {
           blurb: "Save the class, load it tomorrow, correct a mark, keep the old record, and print a report for the office." },
         { unitId: "Unit12_T", title: "Theory Corner",
           blurb: "File handling, shallow vs deep cloning, reflection, serialization and generics: exam answers, part by part." },
+      ],
+    },
+    // The Unit IV class tests and their retest (2026-12-24), like CA3 and CA3R:
+    // off until the teacher opens them, out of the course %. Insert after module M12.
+    {
+      moduleId:    "T4",
+      label:       "UNIT IV TEST",
+      moduleTitle: "Unit IV Tests",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "Two class tests, 15 questions each (Test 1: 15 minutes, Test 2: 20 minutes), on Module 12. One attempt each: sign in first.",
+      units: [
+        { unitId: "UnitT4_1", title: "Unit IV Test 1: Java Syntax", optional: true, test: true, tag: "TEST 1 · 15 QUESTIONS · 15 MIN",
+          blurb: "Is this correct Java? Files, cloning, reflection, serialization and generics." },
+        { unitId: "UnitT4_2", title: "Unit IV Test 2: Logic and Tracing", optional: true, test: true, tag: "TEST 2 · 15 QUESTIONS · 20 MIN",
+          blurb: "Follow the data: what goes into the file, which copy shares what, and what comes back." },
+      ],
+    },
+    {
+      moduleId:    "T4R",
+      label:       "UNIT IV RETEST",
+      moduleTitle: "Unit IV Retest",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "A second chance at the Unit IV tests: one test on Module 12, 40 questions in 45 minutes. If it is higher, it replaces your Test 1 + Test 2 mark. One attempt: sign in first.",
+      units: [
+        { unitId: "UnitT4_3", title: "Retest: All of Unit IV", optional: true, test: true, retestOf: ["UnitT4_1", "UnitT4_2"],
+          tag: "RETEST · 40 QUESTIONS · 45 MIN",
+          blurb: "20 Syntax and 20 Logic questions, mixed. You see your Syntax and Logic scores at the end." },
+      ],
+    },
+    // The Unit IV assignments (2026-12-24), like CA3A: off until the teacher opens them.
+    {
+      moduleId:    "T4A",
+      label:       "UNIT IV ASSIGNMENT",
+      moduleTitle: "Unit IV Assignments",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "Two assignments on syllabus Unit IV (Module 12), 20 questions each: 10 to choose the answer, 10 programs to write. Everyone can finish: a wrong answer brings a hint, and any program can be guided line by line. One sitting each: sign in first.",
+      units: [
+        { unitId: "UnitT4A_1", title: "Unit IV Assignment 1: Java Syntax", optional: true, test: true, tag: "ASSIGNMENT 1 · 20 QUESTIONS · 60 MIN",
+          blurb: "Files, cloning, reflection, serialization and generics: choose the right Java, then write it." },
+        { unitId: "UnitT4A_2", title: "Unit IV Assignment 2: Logic and Coding", optional: true, test: true, tag: "ASSIGNMENT 2 · 20 QUESTIONS · 120 MIN",
+          blurb: "Trace programs the way Java does, then write ten programs that think: search a file, copy bytes, deep copies, saved lists and generic classes." },
       ],
     },
     {
@@ -478,6 +583,50 @@ const COURSE_CONFIG = {
           blurb: "Tea, coffee or juice? Three buttons, three growing bars and a winner: all six topics in one window." },
         { unitId: "Unit13_T", title: "Theory Corner",
           blurb: "Frames, fonts and colours, shapes, layout managers and event handling: exam answers, part by part." },
+      ],
+    },
+    // The Unit V class tests and their retest (2026-12-24), like T2 and T2R:
+    // off until the teacher opens them, out of the course %.
+    {
+      moduleId:    "T5",
+      label:       "UNIT V TEST",
+      moduleTitle: "Unit V Tests",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "Two class tests, 15 questions each (Test 1: 15 minutes, Test 2: 20 minutes), on Module 13. One attempt each: sign in first.",
+      units: [
+        { unitId: "UnitT5_1", title: "Unit V Test 1: Java Syntax", optional: true, test: true, tag: "TEST 1 · 15 QUESTIONS · 15 MIN",
+          blurb: "Is this correct Java? Frames, fonts, colours, shapes, layouts, events, mouse and keys." },
+        { unitId: "UnitT5_2", title: "Unit V Test 2: Logic and Tracing", optional: true, test: true, tag: "TEST 2 · 15 QUESTIONS · 20 MIN",
+          blurb: "Follow the clicks: what the window shows and what is printed, step by step." },
+      ],
+    },
+    {
+      moduleId:    "T5R",
+      label:       "UNIT V RETEST",
+      moduleTitle: "Unit V Retest",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "A second chance at the Unit V tests: one test on Module 13, 40 questions in 45 minutes. If it is higher, it replaces your Test 1 + Test 2 mark. One attempt: sign in first.",
+      units: [
+        { unitId: "UnitT5_3", title: "Retest: All of Unit V", optional: true, test: true, retestOf: ["UnitT5_1", "UnitT5_2"],
+          tag: "RETEST · 40 QUESTIONS · 45 MIN",
+          blurb: "20 Syntax and 20 Logic questions, mixed. You see your Syntax and Logic scores at the end." },
+      ],
+    },
+    // The Unit V assignments (2026-12-24), like CA3A: off until the teacher opens them.
+    {
+      moduleId:    "T5A",
+      label:       "UNIT V ASSIGNMENT",
+      moduleTitle: "Unit V Assignments",
+      icon:        "",
+      defaultOff:  true,
+      blurb: "Two assignments on syllabus Unit V (Module 13), 20 questions each: 10 to choose the answer, 10 programs to write, most of them with a real window. Everyone can finish: a wrong answer brings a hint, and any program can be guided line by line. One sitting each: sign in first.",
+      units: [
+        { unitId: "UnitT5A_1", title: "Unit V Assignment 1: Java Syntax", optional: true, test: true, tag: "ASSIGNMENT 1 · 20 QUESTIONS · 60 MIN",
+          blurb: "Frames, panels, fonts, colours, shapes, layouts and listeners: choose the right Java, then build ten small windows." },
+        { unitId: "UnitT5A_2", title: "Unit V Assignment 2: Logic and Coding", optional: true, test: true, tag: "ASSIGNMENT 2 · 20 QUESTIONS · 120 MIN",
+          blurb: "Trace clicks, colours and coordinates, then write ten windows that react: buttons, lists, drawings from loops, the mouse and the keys." },
       ],
     },
     // ── The lab (CSE23CL105). Off until the teacher switches it on in the admin

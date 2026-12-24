@@ -5,10 +5,13 @@
 // The student types only the code lines, one at a time; each line is shown
 // with what it does and why. Spaces do not matter (outside "quotes"); every
 // other character does. The indentation is put in for them. When the last
-// line is typed, the program runs and its output is shown.
+// line is typed, the program runs and its output is shown. gui: true (a window
+// program, Unit V assignments): the finished window opens in a "Your window" box.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { runJava } from "./javaRunner.js";
+import { runProgram } from "./javaWindow.js";
+import { useJavaWindow, WindowBox } from "./WindowBox.jsx";
 import { T, CODE_FONT, MONO, tint } from "./theme.js";
 
 // [{ line, notes[], gap }] from a program with comments.
@@ -69,7 +72,7 @@ export function autoNote(line) {
 
 const indentOf = (l) => l.match(/^\s*/)[0];
 
-export default function GuidedTyping({ solution, inputs = [], step = 0, onStep, onDone, done = false }) {
+export default function GuidedTyping({ solution, inputs = [], step = 0, onStep, onDone, done = false, gui = false }) {
   const steps = useMemo(() => guideSteps(solution), [solution]);
   const n = steps.length;
   const at = done ? n : Math.min(step, n);
@@ -78,13 +81,21 @@ export default function GuidedTyping({ solution, inputs = [], step = 0, onStep, 
   const [run, setRun] = useState(null);         // null | "busy" | result
   const inputRef = useRef(null);
   const paneRef = useRef(null);
+  const win = useJavaWindow(gui);
 
   useEffect(() => { setTyped(""); setTried(false); inputRef.current?.focus({ preventScroll: true }); }, [at]);
   useEffect(() => { if (paneRef.current) paneRef.current.scrollTop = paneRef.current.scrollHeight; }, [at]);
   useEffect(() => {
     if (at < n || run) return;
     setRun("busy");
-    runJava(solution, { inputs, timeoutMs: 8000 }).then(setRun, () => setRun({ stdout: "", error: { type: "the program could not run here" } }));
+    const go = async () => {
+      if (!gui) return runJava(solution, { inputs, timeoutMs: 8000 });
+      await win.show();
+      const res = await runProgram(solution, { inputs, timeoutMs: 20000, gui });
+      win.watch(true);
+      return res;
+    };
+    go().then(setRun, () => setRun({ stdout: "", error: { type: "the program could not run here" } }));
   }, [at, n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cur = steps[at];
@@ -159,10 +170,11 @@ export default function GuidedTyping({ solution, inputs = [], step = 0, onStep, 
           <div style={{ background: T.termBg, borderRadius: 10, padding: "10px 14px", minHeight: 50 }}>
             {run === "busy" || !run
               ? <div style={{ color: "#8EA0BF", fontFamily: CODE_FONT, fontSize: 13 }}>⏳ Running your program…</div>
-              : <pre style={{ margin: 0, fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap", color: run.error ? T.termErr : T.termText }}>{run.stdout || (run.error ? `(${run.error.type})` : "(the program printed nothing)")}</pre>}
+              : <pre style={{ margin: 0, fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap", color: run.error ? T.termErr : T.termText }}>{(run.stdout + (gui ? win.live : "")) || (run.error ? `(${run.error.type})` : gui ? "(your window is open below)" : "(the program printed nothing)")}</pre>}
           </div>
         </div>
       )}
+      {gui && <div style={{ display: cur ? "none" : "block" }}><WindowBox win={win} /></div>}
     </div>
   );
 }

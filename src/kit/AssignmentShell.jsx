@@ -183,11 +183,11 @@ function ProgramQuestion({ q, it, setIt }) {
         <div style={{ fontSize: 14.5, color: T.slate, lineHeight: 1.65 }}>{spec.task}</div>
         {t0?.expect !== undefined && (
           <div style={{ marginTop: 10 }}>
-            <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, marginBottom: 4 }}>EXPECTED OUTPUT{t0.inputs?.length ? ` (when the user types ${t0.inputs.map((x) => `"${x}"`).join(", ")})` : ""}</div>
+            <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.2, color: T.bronze, marginBottom: 4 }}>{t0.look ? "WHAT THE CHECKER SHOULD SEE" : "EXPECTED OUTPUT"}{t0.inputs?.length ? ` (when the user types ${t0.inputs.map((x) => `"${x}"`).join(", ")})` : ""}</div>
             <pre style={{ margin: 0, fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: 13.5, lineHeight: 1.55, background: T.termBg, color: T.termText, borderRadius: 8, padding: "10px 12px", whiteSpace: "pre-wrap" }}>{norm(t0.expect) || " "}</pre>
           </div>
         )}
-        <GuidedTyping solution={spec.solution} inputs={t0?.inputs || []} step={it?.gstep || 0} done={!!it?.done}
+        <GuidedTyping solution={spec.solution} gui={!!spec.gui} inputs={t0?.inputs || []} step={it?.gstep || 0} done={!!it?.done}
           onStep={(n) => setIt((cur) => ({ ...cur, gstep: n }))} onDone={() => setIt((cur) => ({ ...cur, done: true }))} />
       </>
     );
@@ -195,7 +195,7 @@ function ProgramQuestion({ q, it, setIt }) {
   return (
     <>
       <CodeExercise key={spec.id} spec={spec} solved={!!it?.done}
-        exam={{ code: it?.code ?? "", setCode: (c) => setIt((cur) => ({ ...cur, code: c })), hints: it?.hints || 0,
+        exam={{ code: it?.code ?? spec.starter ?? "", setCode: (c) => setIt((cur) => ({ ...cur, code: c })), hints: it?.hints || 0,
           onHints: (n) => { if (n > (it?.hints || 0)) setIt((cur) => (cur.done ? cur : { ...cur, hints: Math.max(cur.hints || 0, n) })); } }}
         onPass={(p) => setIt((cur) => ({ ...cur, done: true, hints: Math.max(cur.hints || 0, p?.hints || 0), checks: p?.attempts || 0, runs: p?.runs || 0 }))} />
       {!it?.done && (

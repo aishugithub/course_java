@@ -486,8 +486,8 @@ these `.gs` files into Apps Script and deploys ONE new version:
   | Deck | From Foothold | Sessions | Status |
   |---|---|---|---|
   | Unit III: overloading, this/super, overriding, exceptions, threads, locks, nested classes | Modules 10, 11 | 25-31 | **Built 2026-12-23**, 49 slides, `javacoursedocument/Unit 3/` |
-  | Unit IV: files, cloning, reflection, serialization, generics | Module 12 | 32-37 | Module 12 pushed 2026-12-23: the deck can be built now |
-  | Unit V: frames, fonts, colours, shapes, layouts, events | Module 13 | 38-45 | Module 13 pushed 2026-12-23: the deck can be built now |
+  | Unit IV: files, cloning, reflection, serialization, generics | Module 12 | 32-37 | **Built 2026-12-24**, 36 slides, `tools/decks/unit4.cjs`, `javacoursedocument/Unit 4/` |
+  | Unit V: frames, fonts, colours, shapes, layouts, events | Module 13 | 38-45 | **Built 2026-12-24**, 42 slides, `tools/decks/unit5.cjs` (window pictures: `shoot-windows.cjs`), `javacoursedocument/Unit 5/` |
 
 - **From Unit III on, a deck is a script in `tools/decks/`** (change the script and rebuild, never the .pptx).
   `kit.cjs` = the look and the helpers; `unit3.cjs` = the programs (`P`) and the slides; copy it for `unit4.cjs`. One
@@ -505,7 +505,7 @@ these `.gs` files into Apps Script and deploys ONE new version:
   the Theory Corners follow the bank.** **Unit III done 2026-12-23** (23 programs, 12 theory questions; answers in 10.T
   and 11.T, new ones on overloading, this and super, nested vs inner class; deck slide 48 lists the bank). **Unit IV done 2026-12-24** (23 programs, 12 theory
   questions; answers in 12.T, new ones on byte vs character streams, and bounded types and wildcards; the Unit IV deck, when
-  built, lists the bank on its exam slide). Unit V can be done now (Module 13 pushed 2026-12-23). For each unit: (1) fill its module in `Unit 1/CSE23CT105 JAVA QB.docx` in the same layout as
+  built, lists the bank on its exam slide). **Unit V done 2026-12-24** (22 programs, 12 theory questions; answers in 13.T). For each unit: (1) fill its module in `Unit 1/CSE23CT105 JAVA QB.docx` in the same layout as
   Modules 1 and 2 (programs by topic, then the theory questions), every program a Foothold exercise; (2) give every theory
   question a long answer or a Differences sort in that unit's Theory Corners (10.T, 11.T; 12.T; 13.T); (3) bring the
   "Likely exam questions" slide of the unit's deck in line (Unit III: slide 48) and rebuild.
@@ -545,7 +545,10 @@ in its own fresh session:
   topics with new questions, in its own module, `defaultOff: true`, `retestOf: [...]`, like the Unit I Retest above.
 - Unit I has all of it (CA3, CA3R, CA3A). **Unit II tests and retest built 2026-12-24:** modules `T2` and `T2R`, units
   `UnitT2_1` (Syntax, 15), `UnitT2_2` (Logic, 15), `UnitT2_3` (retest, 20 + 20), on Modules 8 and 9. Every tracing program was run
-  and the code options compiled with real Java. Still to build: the Unit II assignments, and everything for Units III to V.
+  and the code options compiled with real Java. **Units II to V complete 2026-12-24:**
+  tests `T3`-`T5`, retests `T3R`-`T5R` (units `UnitT<n>_1`, `_2`, `_3`), assignments `T2A`-`T5A` (`UnitT<n>A_1`, `_2`).
+- An assignment program may have a `starter` (shown in the editor by `AssignmentShell.jsx`), and `gui: true` programs open their
+  window at the end of the line-by-line guide (`GuidedTyping.jsx`).
 - **Pattern for each of Units II to V (approved by Aishu 2026-12-24): the Unit I pattern.** Two tests, one retest and two
   assignments per unit, built like CA3, CA3R and CA3A.
 

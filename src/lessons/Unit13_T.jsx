@@ -307,6 +307,98 @@ public class Main {
     }
 }`;
 
+const FORM_PROGRAM = `import java.awt.event.*;
+import javax.swing.*;
+
+public class Main extends JPanel implements ActionListener {
+    JTextField name = new JTextField(10);
+    JComboBox<String> branch = new JComboBox<>(new String[] {"Cyber", "AIML", "IoT"});
+    JCheckBox hostel = new JCheckBox("Hostel");
+    JButton show = new JButton("Show");
+    JLabel result = new JLabel("Fill in the form");
+
+    public Main() {
+        add(new JLabel("Name:"));
+        add(name);
+        add(branch);
+        add(hostel);
+        add(show);
+        add(result);
+        show.addActionListener(this);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        String text = name.getText() + ", " + branch.getSelectedItem();
+        if (hostel.isSelected()) {
+            text = text + ", hostel";
+        }
+        result.setText(text);
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Student Form");
+        frame.add(new Main());
+        frame.setSize(460, 120);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`;
+const FORM_PIC = `+--------------------------------------------------+
+| Student Form                             _ [] X  |
++--------------------------------------------------+
+| Name: [Asha______] [AIML  v] [x] Hostel ( Show ) |
+|               Asha, AIML, hostel                 |
++--------------------------------------------------+`;
+
+const INPUT_PROGRAM = `import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+class Board extends JPanel implements MouseListener, KeyListener {
+    int x = 100, y = 60;
+
+    Board() {
+        setFocusable(true);
+        addMouseListener(this);
+        addKeyListener(this);
+    }
+
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        g.setColor(Color.RED);
+        g.fillOval(x - 10, y - 10, 20, 20);
+    }
+
+    public void mousePressed(MouseEvent e) {
+        x = e.getX();
+        y = e.getY();
+        requestFocusInWindow();
+        repaint();
+    }
+    public void mouseReleased(MouseEvent e) { }
+    public void mouseClicked(MouseEvent e) { }
+    public void mouseEntered(MouseEvent e) { }
+    public void mouseExited(MouseEvent e) { }
+
+    public void keyPressed(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.VK_LEFT) x = x - 10;
+        if (e.getKeyCode() == KeyEvent.VK_RIGHT) x = x + 10;
+        repaint();
+    }
+    public void keyReleased(KeyEvent e) { }
+    public void keyTyped(KeyEvent e) { }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Mouse and Keys");
+        frame.add(new Board());
+        frame.setSize(300, 200);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`;
+
 export const ANSWERS = [
   {
     id: "frames", tab: "Frames and components", source: SRC, marks: "5 or 14 marks",
@@ -334,6 +426,37 @@ export const ANSWERS = [
         core: ["A Swing window is built from a JFrame, panels and components. The frame is created hidden, filled, and shown last with setVisible(true)."] },
     ],
     check: { short: "definition, five steps, component and container, table of components, program with a drawing of the window.", full: "AWT and Swing, the class tree, extending JFrame, the methods table." },
+  },
+  {
+    id: "components", tab: "Swing components", source: SRC, marks: "5 or 14 marks",
+    q: "Explain the common Swing components (JLabel, JTextField, JCheckBox, JComboBox, JButton) with a program.",
+    three: "Components are the visible parts of a window, in the package javax.swing. JLabel shows text, JTextField takes one line of input, JCheckBox is on or off, JComboBox lets the user choose one item from a list, and JButton is clicked to start an action. They are added to a panel, and the panel to a frame.",
+    parts: [
+      { h: "Definition",
+        core: ["A **component** is a part of a window that the user can see or use. Swing components are classes of **javax.swing**, and their names begin with **J**. Each is made with `new` and put into a container with `add()`."] },
+      { h: "JLabel",
+        core: ["Shows a line of text that the user cannot edit. The program can change it with **setText()**.",
+          { code: "JLabel result = new JLabel(\"Fill in the form\");\nresult.setText(\"Saved\");", noRun: true }] },
+      { h: "JTextField",
+        core: ["A box for **one line of input**. The number in the constructor is its width in columns. **getText()** always returns a **String**.",
+          { code: "JTextField name = new JTextField(10);\nString s = name.getText();", noRun: true }],
+        more: ["A number must be converted: `int n = Integer.parseInt(field.getText());`. Text that is not a number throws **NumberFormatException**."] },
+      { h: "JCheckBox",
+        core: ["A small box that is **ticked or not**. **isSelected()** returns true or false. Several check boxes can be ticked together."] },
+      { h: "JComboBox",
+        core: ["A **drop-down list** from which one item is chosen. **getSelectedItem()** gives the item, **getSelectedIndex()** its position, counted from 0.",
+          { code: "String[] names = {\"Cyber\", \"AIML\", \"IoT\"};\nJComboBox<String> branch = new JComboBox<>(names);", noRun: true }] },
+      { h: "JButton",
+        core: ["A button to be **clicked**. A click makes an **ActionEvent**, which goes to the listener registered with **addActionListener()**."] },
+      { h: "Program",
+        core: [{ code: FORM_PROGRAM, gui: true }, { pre: FORM_PIC, title: "Output after typing Asha, choosing AIML, ticking Hostel and clicking Show" }] },
+      { h: "Summary table", full: true,
+        core: [{ table: [["Component", "Use", "Read or change it with"], ["JLabel", "shows text", "setText()"], ["JTextField", "one line of input", "getText(), setText()"], ["JCheckBox", "yes or no", "isSelected(), setSelected()"], ["JComboBox", "one choice from a list", "getSelectedItem(), getSelectedIndex()"], ["JButton", "starts an action", "addActionListener()"]] }],
+        more: ["Real-life example: an admission form. The printed words are labels, the blanks are text fields, the tick boxes are check boxes, and handing it in is the button."] },
+      { h: "Conclusion",
+        core: ["Labels show, fields, check boxes and combo boxes take input, and buttons act. A form is made by putting them on a panel and reading them when the button is clicked."] },
+    ],
+    check: { short: "definition, each of the five components with its main method, a program with a sketch of its window.", full: "converting text to a number, the summary table, the admission-form example." },
   },
   {
     id: "style", tab: "Fonts and colours", source: SRC, marks: "5 or 14 marks",
@@ -441,6 +564,34 @@ export const ANSWERS = [
     ],
     check: { short: "definition, source, event object and listener with the diagram, three steps, table of listeners, program.", full: "the watchman example, adapter classes with a mouse program, advantages." },
   },
+  {
+    id: "input", tab: "Mouse and key events", source: SRC, marks: "5 or 14 marks",
+    q: "Explain the handling of mouse events and key events in Java with a program.",
+    three: "A mouse action makes a MouseEvent, handled by a MouseListener with five methods such as mousePressed(); getX() and getY() give the position. A key action makes a KeyEvent, handled by a KeyListener with three methods such as keyPressed(); getKeyCode() tells which key. The listeners are registered with addMouseListener() and addKeyListener().",
+    parts: [
+      { h: "Definition",
+        core: ["A **mouse event** happens when the user presses, releases, clicks or moves the mouse over a component. A **key event** happens when a key is pressed or released. The classes **MouseEvent** and **KeyEvent** are in **java.awt.event**."] },
+      { h: "MouseListener",
+        core: [{ table: [["Method", "Called when"], ["mousePressed(MouseEvent e)", "a mouse button goes down"], ["mouseReleased(MouseEvent e)", "the button comes up"], ["mouseClicked(MouseEvent e)", "it was pressed and released at one place"], ["mouseEntered(MouseEvent e)", "the pointer comes over the component"], ["mouseExited(MouseEvent e)", "the pointer leaves the component"]] },
+          "`e.getX()` and `e.getY()` give the position of the pointer inside the component."],
+        more: ["Movement has its own interface, **MouseMotionListener**: mouseMoved() and mouseDragged()."] },
+      { h: "KeyListener",
+        core: [{ table: [["Method", "Called when"], ["keyPressed(KeyEvent e)", "any key goes down, arrow keys too"], ["keyReleased(KeyEvent e)", "the key comes up"], ["keyTyped(KeyEvent e)", "a key that gives a character was typed"]] },
+          "`e.getKeyCode()` gives the key as a constant such as **KeyEvent.VK_LEFT**; `e.getKeyChar()` gives the character."] },
+      { h: "Steps",
+        core: ["(1) Implement the listener interface. (2) Write **all** its methods; those not needed stay empty. (3) Register: `addMouseListener(this);` and `addKeyListener(this);` (4) If the picture must change, change the values and call **repaint()**."] },
+      { h: "Focus",
+        core: ["Key events go only to the component that has the **focus**. A JPanel does not get it by itself: call **setFocusable(true)**, and `requestFocusInWindow()` when needed."] },
+      { h: "Program",
+        core: [{ code: INPUT_PROGRAM, gui: true }, "The window shows a red ball. A mouse press **moves the ball to the pointer**; the left and right arrow keys move it 10 pixels at a time."] },
+      { h: "Adapter classes", full: true,
+        core: ["The six empty methods in the program are there only because the interfaces ask for them. With **MouseAdapter** and **KeyAdapter**, which already have empty methods, only the needed ones are overridden.",
+          { code: MOUSE_PROGRAM, gui: true }] },
+      { h: "Conclusion",
+        core: ["Mouse and key events follow the same model as a button click: a source, an event object and a registered listener. The event object says where or which key, and repaint() shows the result."] },
+    ],
+    check: { short: "both event classes, the methods of MouseListener and KeyListener, getX, getY and getKeyCode, registration, program with a sketch.", full: "MouseMotionListener, focus, adapter classes with a program." },
+  },
 ];
 
 // ── Program finder ──
@@ -448,12 +599,16 @@ const QB = [
   ["Create a window with a label and a button", "JFrame, JPanel, add, setVisible(true)", "Lesson 13.1"],
   ["Show text in a chosen font", "setFont(new Font(name, style, size))", "Lesson 13.2"],
   ["Coloured text on a coloured background", "setForeground, setBackground, setOpaque(true)", "Lesson 13.3"],
+  ["Traffic signal: three lamps", "an array of Color, a loop, setOpaque(true)", "Lesson 13.3"],
   ["Draw a house or a flag", "paintComponent, fillRect, fillPolygon", "Lesson 13.4"],
   ["Compare Flow, Border and Grid layouts", "setLayout(new ...), nested panels", "Lesson 13.5"],
+  ["Sign-in form", "a GridLayout panel inside a BorderLayout frame", "Lesson 13.5"],
   ["Count the clicks of a button", "actionPerformed: count++, setText", "Lesson 13.6"],
+  ["One listener for two buttons", "if (e.getSource() == red)", "Lesson 13.6"],
   ["Add two numbers from text fields", "Integer.parseInt(field.getText()), catch NumberFormatException", "Lesson 13.6"],
   ["Draw a dot where the mouse is pressed", "mousePressed: e.getX(), e.getY(), repaint()", "Lesson 13.7"],
   ["Move a box with the arrow keys", "setFocusable(true), keyPressed, KeyEvent.VK_LEFT", "Lesson 13.7"],
+  ["Bar chart and poll", "int h = votes[i] * 15; fillRect; repaint() after a vote", "Lesson 13.8"],
   ["Currency converter with a GUI", "JComboBox, getSelectedIndex, a rates array", "Lab Exp 9"],
   ["Change the font and colours of a text", "JCheckBox isSelected, Font.BOLD | Font.ITALIC", "Lab Exp 10"],
 ];
@@ -495,18 +650,18 @@ const sections = [
     ],
   },
   {
-    label: "Long Answer", kicker: "LONG ANSWER", title: "Frames · Fonts and colours · Shapes · Layouts · Events",
+    label: "Long Answer", kicker: "LONG ANSWER", title: "Frames · Components · Fonts and colours · Shapes · Layouts · Events · Mouse and keys",
     blocks: [
-      <P>One long question for each topic of syllabus Unit V. Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds the extra programs, diagrams and tables.</P>,
+      <P>The seven long-answer questions of the question bank (syllabus Unit V). Pick a question, write your answer on paper, then compare. <strong>Key points only</strong> is the short, to-the-point answer; <strong>Full answer</strong> adds the extra programs, diagrams and tables.</P>,
       <ExamAnswers answers={ANSWERS} />,
       <Note color={T.purple} icon="💡">The output of a window program is a <strong>window</strong>. In the exam, sketch it: a box with the title on top and the parts in their places. It takes a minute and earns marks.</Note>,
       <KeyIdea>Definition + diagram + each part with a code line + a program with a sketch of its window = a complete answer.</KeyIdea>,
     ],
   },
   {
-    label: "Programs", kicker: "PROGRAM QUESTIONS", title: "Eleven programs, one key idea each",
+    label: "Programs", kicker: "PROGRAM QUESTIONS", title: "Fifteen programs, one key idea each",
     blocks: [
-      <P>The programs from the course plan (sessions 38 to 45) and the lab. Before tapping, say the one idea that cracks it:</P>,
+      <P>The main programs of the question bank for sessions 38 to 45, and the lab. Before tapping, say the one idea that cracks it:</P>,
       <Finder />,
       <KeyIdea>In every GUI program write the imports, the five frame lines and, for events, the registration. These are the lines students forget.</KeyIdea>,
     ],
