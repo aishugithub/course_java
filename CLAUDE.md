@@ -503,8 +503,9 @@ these `.gs` files into Apps Script and deploys ONE new version:
   - Race programs need big numbers on a real computer (1000 deposits each, not 100), or the race does not show.
 - **Question bank Modules 3, 4 and 5 (= syllabus Units III, IV, V): Claude writes them (Aishu, 2026-12-23), then
   the Theory Corners follow the bank.** **Unit III done 2026-12-23** (23 programs, 12 theory questions; answers in 10.T
-  and 11.T, new ones on overloading, this and super, nested vs inner class; deck slide 48 lists the bank). Unit IV after Module 12 is
-  pushed; Unit V can be done now (Module 13 pushed 2026-12-23). For each unit: (1) fill its module in `Unit 1/CSE23CT105 JAVA QB.docx` in the same layout as
+  and 11.T, new ones on overloading, this and super, nested vs inner class; deck slide 48 lists the bank). **Unit IV done 2026-12-24** (23 programs, 12 theory
+  questions; answers in 12.T, new ones on byte vs character streams, and bounded types and wildcards; the Unit IV deck, when
+  built, lists the bank on its exam slide). Unit V can be done now (Module 13 pushed 2026-12-23). For each unit: (1) fill its module in `Unit 1/CSE23CT105 JAVA QB.docx` in the same layout as
   Modules 1 and 2 (programs by topic, then the theory questions), every program a Foothold exercise; (2) give every theory
   question a long answer or a Differences sort in that unit's Theory Corners (10.T, 11.T; 12.T; 13.T); (3) bring the
   "Likely exam questions" slide of the unit's deck in line (Unit III: slide 48) and rebuild.
@@ -537,6 +538,14 @@ in its own fresh session:
 - `--run` (preview config `solution-book-run`, then open `http://localhost:5180/__solution-book`) runs
   every solution in the real CheerpJ engine, checks it against its test (all 153 passed 2026-12-20) and
   keeps the outputs in `<outDir>/outputs.json`. Re-run it after changing a lesson's program.
+
+## Every test has a parallel retest (Aishu, 2026-12-24)
+
+- Whenever a class test is built (Units II to V are still to come), build its **retest** with it: a second test on the same
+  topics with new questions, in its own module, `defaultOff: true`, `retestOf: [...]`, like the Unit I Retest above.
+- As of 2026-12-24 only syllabus Unit I has tests, a retest and assignments (CA3, CA3R, CA3A). Units II to V have none.
+- **Pattern for each of Units II to V (approved by Aishu 2026-12-24): the Unit I pattern.** Two tests, one retest and two
+  assignments per unit, built like CA3, CA3R and CA3A.
 
 ## Class assignments: CA3 Component 2 (built 2026-12-21)
 
