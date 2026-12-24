@@ -539,6 +539,17 @@ in its own fresh session:
   every solution in the real CheerpJ engine, checks it against its test (all 153 passed 2026-12-20) and
   keeps the outputs in `<outDir>/outputs.json`. Re-run it after changing a lesson's program.
 
+## Tests and retests are kept off GitHub until test day (Aishu, 2026-12-24)
+
+- This repo is public, and the site's own files carry the answers too. So the Unit I tests and retest and the tests and retests of
+  Units II to V live only on her laptop, outside this repo: `C:\aishu\courses\course_java_private_tests\` (`lessons/`, and
+  `course.config.full.js` with their module entries). **Never commit them unless she asks for that test.**
+- On test day, when she asks: copy that test's page into `src/lessons/`, put its module entry back in `config/course.config.js`,
+  push, and she opens it in the admin console. After the test, take it out again. New tests are built in the private folder.
+- `UnitCA3_1` and `UnitCA3_2` are empty pages here (15 numbered questions, no text): students have marks for them, and the class
+  dashboard needs the units. For an absent student, copy the real page over the empty one, push, then put the empty one back.
+- Assignments stay on the site (her decision): they teach the answers anyway.
+
 ## Every test has a parallel retest (Aishu, 2026-12-24)
 
 - Whenever a class test is built (Units II to V are still to come), build its **retest** with it: a second test on the same

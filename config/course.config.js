@@ -279,22 +279,6 @@ const COURSE_CONFIG = {
           blurb: "Type \"pen 2 12.50\" and the program reads the text, prices it exactly and adds up the bill. Every tool in one program." },
       ],
     },
-    // The Unit I retest (2026-12-21): for students who want to improve their CA3
-    // Component 1 mark. `retestOf`: on the class dashboard its mark, scaled to the
-    // total of those tests, replaces their sum when it is higher.
-    {
-      moduleId:    "CA3R",
-      label:       "CA3 RETEST",
-      moduleTitle: "CA3 Component 1 Retest",
-      icon:        "",
-      defaultOff:  true,
-      blurb: "A second chance at CA3 Component 1: one test on all of Unit I (Modules 1 to 7 and Thinking I, arrays included), 40 questions in 45 minutes. If it is higher, it replaces your Test 1 + Test 2 mark. One attempt: sign in first.",
-      units: [
-        { unitId: "UnitCA3_3", title: "Retest: All of Unit I", optional: true, test: true, retestOf: ["UnitCA3_1", "UnitCA3_2"],
-          tag: "RETEST · 40 QUESTIONS · 45 MIN",
-          blurb: "20 Syntax and 20 Logic questions, mixed: correct Java, tracing, Scanner and arrays. You see your Syntax and Logic scores at the end." },
-      ],
-    },
     {
       moduleId:    "CA3A",
       label:       "CA3 ASSIGNMENT",
@@ -351,35 +335,6 @@ const COURSE_CONFIG = {
           blurb: "Abstract Person, Student and Staff, a Payable contract and one loop that greets everyone. The whole module in one program." },
         { unitId: "Unit9_T", title: "Theory Corner",
           blurb: "\"Explain inheritance and its types\", abstract class vs interface, three uses of final: exam answers, part by part." },
-      ],
-    },
-    // The Unit II class tests and their retest (2026-12-24), like CA3 and CA3R:
-    // off until the teacher opens them, out of the course %.
-    {
-      moduleId:    "T2",
-      label:       "UNIT II TEST",
-      moduleTitle: "Unit II Tests",
-      icon:        "",
-      defaultOff:  true,
-      blurb: "Two class tests, 15 questions each (Test 1: 15 minutes, Test 2: 20 minutes), on Modules 8 and 9. One attempt each: sign in first.",
-      units: [
-        { unitId: "UnitT2_1", title: "Unit II Test 1: Java Syntax", optional: true, test: true, tag: "TEST 1 · 15 QUESTIONS · 15 MIN",
-          blurb: "Is this correct Java? Methods, constructors, access, static, inheritance, abstract classes, final and interfaces." },
-        { unitId: "UnitT2_2", title: "Unit II Test 2: Logic and Tracing", optional: true, test: true, tag: "TEST 2 · 15 QUESTIONS · 20 MIN",
-          blurb: "Follow the objects: which method runs, and what it does to each object, in order." },
-      ],
-    },
-    {
-      moduleId:    "T2R",
-      label:       "UNIT II RETEST",
-      moduleTitle: "Unit II Retest",
-      icon:        "",
-      defaultOff:  true,
-      blurb: "A second chance at the Unit II tests: one test on Modules 8 and 9, 40 questions in 45 minutes. If it is higher, it replaces your Test 1 + Test 2 mark. One attempt: sign in first.",
-      units: [
-        { unitId: "UnitT2_3", title: "Retest: All of Unit II", optional: true, test: true, retestOf: ["UnitT2_1", "UnitT2_2"],
-          tag: "RETEST · 40 QUESTIONS · 45 MIN",
-          blurb: "20 Syntax and 20 Logic questions, mixed. You see your Syntax and Logic scores at the end." },
       ],
     },
     // The Unit II assignments (2026-12-24), like CA3A: off until the teacher opens
@@ -446,35 +401,6 @@ const COURSE_CONFIG = {
           blurb: "Thread life cycle, two ways to make a thread, synchronization, ReentrantLock and deadlock: exam answers, part by part." },
       ],
     },
-    // The Unit III class tests and their retest (2026-12-24), like CA3 and CA3R:
-    // off until the teacher opens them, out of the course %.
-    {
-      moduleId:    "T3",
-      label:       "UNIT III TEST",
-      moduleTitle: "Unit III Tests",
-      icon:        "",
-      defaultOff:  true,
-      blurb: "Two class tests, 15 questions each (Test 1: 15 minutes, Test 2: 20 minutes), on Modules 10 and 11. One attempt each: sign in first.",
-      units: [
-        { unitId: "UnitT3_1", title: "Unit III Test 1: Java Syntax", optional: true, test: true, tag: "TEST 1 · 15 QUESTIONS · 15 MIN",
-          blurb: "Is this correct Java? Overloading, overriding, exceptions, threads, synchronized, locks and nested classes." },
-        { unitId: "UnitT3_2", title: "Unit III Test 2: Logic and Tracing", optional: true, test: true, tag: "TEST 2 · 15 QUESTIONS · 20 MIN",
-          blurb: "Which version runs, where the exception goes, and what each thread does, in order." },
-      ],
-    },
-    {
-      moduleId:    "T3R",
-      label:       "UNIT III RETEST",
-      moduleTitle: "Unit III Retest",
-      icon:        "",
-      defaultOff:  true,
-      blurb: "A second chance at the Unit III tests: one test on Modules 10 and 11, 40 questions in 45 minutes. If it is higher, it replaces your Test 1 + Test 2 mark. One attempt: sign in first.",
-      units: [
-        { unitId: "UnitT3_3", title: "Retest: All of Unit III", optional: true, test: true, retestOf: ["UnitT3_1", "UnitT3_2"],
-          tag: "RETEST · 40 QUESTIONS · 45 MIN",
-          blurb: "20 Syntax and 20 Logic questions, mixed. You see your Syntax and Logic scores at the end." },
-      ],
-    },
     // The Unit III class assignments (2026-12-24), like CA3A. Insert after Module 11
     // (and after the Unit III tests and retest), before Module 12.
     {
@@ -513,35 +439,6 @@ const COURSE_CONFIG = {
           blurb: "Save the class, load it tomorrow, correct a mark, keep the old record, and print a report for the office." },
         { unitId: "Unit12_T", title: "Theory Corner",
           blurb: "File handling, shallow vs deep cloning, reflection, serialization and generics: exam answers, part by part." },
-      ],
-    },
-    // The Unit IV class tests and their retest (2026-12-24), like CA3 and CA3R:
-    // off until the teacher opens them, out of the course %. Insert after module M12.
-    {
-      moduleId:    "T4",
-      label:       "UNIT IV TEST",
-      moduleTitle: "Unit IV Tests",
-      icon:        "",
-      defaultOff:  true,
-      blurb: "Two class tests, 15 questions each (Test 1: 15 minutes, Test 2: 20 minutes), on Module 12. One attempt each: sign in first.",
-      units: [
-        { unitId: "UnitT4_1", title: "Unit IV Test 1: Java Syntax", optional: true, test: true, tag: "TEST 1 · 15 QUESTIONS · 15 MIN",
-          blurb: "Is this correct Java? Files, cloning, reflection, serialization and generics." },
-        { unitId: "UnitT4_2", title: "Unit IV Test 2: Logic and Tracing", optional: true, test: true, tag: "TEST 2 · 15 QUESTIONS · 20 MIN",
-          blurb: "Follow the data: what goes into the file, which copy shares what, and what comes back." },
-      ],
-    },
-    {
-      moduleId:    "T4R",
-      label:       "UNIT IV RETEST",
-      moduleTitle: "Unit IV Retest",
-      icon:        "",
-      defaultOff:  true,
-      blurb: "A second chance at the Unit IV tests: one test on Module 12, 40 questions in 45 minutes. If it is higher, it replaces your Test 1 + Test 2 mark. One attempt: sign in first.",
-      units: [
-        { unitId: "UnitT4_3", title: "Retest: All of Unit IV", optional: true, test: true, retestOf: ["UnitT4_1", "UnitT4_2"],
-          tag: "RETEST · 40 QUESTIONS · 45 MIN",
-          blurb: "20 Syntax and 20 Logic questions, mixed. You see your Syntax and Logic scores at the end." },
       ],
     },
     // The Unit IV assignments (2026-12-24), like CA3A: off until the teacher opens them.
@@ -583,35 +480,6 @@ const COURSE_CONFIG = {
           blurb: "Tea, coffee or juice? Three buttons, three growing bars and a winner: all six topics in one window." },
         { unitId: "Unit13_T", title: "Theory Corner",
           blurb: "Frames, fonts and colours, shapes, layout managers and event handling: exam answers, part by part." },
-      ],
-    },
-    // The Unit V class tests and their retest (2026-12-24), like T2 and T2R:
-    // off until the teacher opens them, out of the course %.
-    {
-      moduleId:    "T5",
-      label:       "UNIT V TEST",
-      moduleTitle: "Unit V Tests",
-      icon:        "",
-      defaultOff:  true,
-      blurb: "Two class tests, 15 questions each (Test 1: 15 minutes, Test 2: 20 minutes), on Module 13. One attempt each: sign in first.",
-      units: [
-        { unitId: "UnitT5_1", title: "Unit V Test 1: Java Syntax", optional: true, test: true, tag: "TEST 1 · 15 QUESTIONS · 15 MIN",
-          blurb: "Is this correct Java? Frames, fonts, colours, shapes, layouts, events, mouse and keys." },
-        { unitId: "UnitT5_2", title: "Unit V Test 2: Logic and Tracing", optional: true, test: true, tag: "TEST 2 · 15 QUESTIONS · 20 MIN",
-          blurb: "Follow the clicks: what the window shows and what is printed, step by step." },
-      ],
-    },
-    {
-      moduleId:    "T5R",
-      label:       "UNIT V RETEST",
-      moduleTitle: "Unit V Retest",
-      icon:        "",
-      defaultOff:  true,
-      blurb: "A second chance at the Unit V tests: one test on Module 13, 40 questions in 45 minutes. If it is higher, it replaces your Test 1 + Test 2 mark. One attempt: sign in first.",
-      units: [
-        { unitId: "UnitT5_3", title: "Retest: All of Unit V", optional: true, test: true, retestOf: ["UnitT5_1", "UnitT5_2"],
-          tag: "RETEST · 40 QUESTIONS · 45 MIN",
-          blurb: "20 Syntax and 20 Logic questions, mixed. You see your Syntax and Logic scores at the end." },
       ],
     },
     // The Unit V assignments (2026-12-24), like CA3A: off until the teacher opens them.
