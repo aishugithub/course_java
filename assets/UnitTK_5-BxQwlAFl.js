@@ -1,0 +1,91 @@
+import{j as e,r as p}from"./index-BBA-k3iv.js";import{L as C,P as y,N as S,K as f,b as j}from"./Lesson-D8n16b2K.js";import{T as t,C as h,t as b}from"./CodeExercise-UW3DOjoI.js";import"./programs-DqY4jRIF.js";const c=(i,l=t.navy)=>({padding:"7px 13px",borderRadius:999,cursor:"pointer",fontFamily:"inherit",fontSize:13.5,border:`1.5px solid ${i?l:t.border}`,background:i?l:t.card,color:i?"#fff":t.slate}),M={fontFamily:h,fontVariantLigatures:"none",fontSize:13.5,background:t.codeBg,border:`1px solid ${t.border}`,borderRadius:10,padding:"8px 12px",margin:"8px 0",lineHeight:1.6,overflowX:"auto",whiteSpace:"pre"},z=i=>({background:t.termBg,color:i?t.termErr:t.termText,fontFamily:h,fontSize:13,borderRadius:8,padding:"8px 12px",whiteSpace:"pre-wrap"}),w=i=>`[${i.join(", ")}]`,u=["Asha","Ravi","Meena","Kiran","Divya","Arjun","Nila"];function O(){const[i,l]=p.useState(4),r=i>5;return e.jsxs("div",{style:{margin:"6px 0 10px"},children:[e.jsxs("div",{style:{display:"flex",gap:8,flexWrap:"wrap"},children:[e.jsx("button",{disabled:i>=u.length,onClick:()=>l(i+1),style:j(i>=u.length?t.muted:t.amber,t.navy,i>=u.length),children:"+ a new student joins"}),e.jsx("button",{onClick:()=>l(4),style:j(t.card,t.navy),children:"Reset"})]}),e.jsxs("div",{style:{display:"grid",gap:12,gridTemplateColumns:"repeat(auto-fit, minmax(270px, 1fr))",marginTop:12},children:[e.jsxs("div",{style:{border:`2px solid ${r?t.red:t.border}`,borderRadius:10,padding:10},children:[e.jsx("div",{style:{fontFamily:h,fontSize:13},children:"String[] names = new String[5];"}),e.jsx("div",{style:{display:"flex",gap:3,margin:"8px 0"},children:Array.from({length:5},(o,n)=>e.jsx("div",{style:{flex:1,minWidth:0,textAlign:"center",fontFamily:h,fontSize:12,border:`1.5px solid ${t.teal}`,borderRadius:4,padding:"4px 0",background:n<i?b(t.teal,"18"):t.card},children:n<i?u[n]:"null"},n))}),r&&e.jsx("div",{style:z(!0),children:`names[5] = "${u[5]}";
+ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 5`})]}),e.jsxs("div",{style:{border:`2px solid ${t.green}`,borderRadius:10,padding:10},children:[e.jsx("div",{style:{fontFamily:h,fontSize:13},children:"ArrayList<String> names = new ArrayList<>();"}),e.jsx("div",{style:{display:"flex",gap:3,flexWrap:"wrap",margin:"8px 0"},children:u.slice(0,i).map(o=>e.jsx("div",{style:{padding:"4px 8px",fontFamily:h,fontSize:12,border:`1.5px solid ${t.green}`,borderRadius:4,background:b(t.green,"14")},children:o},o))}),e.jsxs("div",{style:{fontFamily:h,fontSize:13,color:t.green},children:["names.size() is ",i]})]})]}),e.jsx("div",{style:{fontSize:14,color:r?t.red:t.slate,marginTop:8},children:r?"The array was made for 5, and that's final (Lesson 7.1). The ArrayList just grew: inside, it makes a bigger array and copies the names across, so you never have to.":"Add students past 5."})]})}const A=[45,12,78];function E(){const[i,l]=p.useState(A),[r,o]=p.useState([]),[n,g]=p.useState(30),[a,R]=p.useState(1),x=(s,d)=>{const m=d([...i]);m.err?o([...r.slice(-4),{code:s,out:m.err,err:!0}]):(m.list&&l(m.list),o([...r.slice(-4),{code:s,out:m.out??w(m.list||i)}]))},v=(s,d)=>s<0||s>=d?{err:`IndexOutOfBoundsException: Index ${s} out of bounds for length ${d}`}:null;return e.jsxs("div",{style:{margin:"6px 0 10px"},children:[e.jsxs("div",{style:{display:"flex",gap:3,flexWrap:"wrap",margin:"4px 0 10px"},children:[i.map((s,d)=>e.jsxs("div",{style:{textAlign:"center",border:`2px solid ${t.blue}`,borderRadius:6,padding:"4px 10px",background:b(t.blue,"0C")},children:[e.jsx("div",{style:{fontFamily:h,fontWeight:700},children:s}),e.jsx("div",{style:{fontSize:10.5,color:t.muted},children:d})]},d)),i.length===0&&e.jsx("span",{style:{color:t.muted,fontFamily:h},children:"[] (empty)"})]}),e.jsxs("div",{style:{display:"flex",gap:14,flexWrap:"wrap",fontSize:14,marginBottom:8},children:[e.jsxs("label",{children:["value v ",e.jsx("input",{type:"number",value:n,onChange:s=>g(Number(s.target.value)),style:{width:70}})]}),e.jsxs("label",{children:["index i ",e.jsx("input",{type:"number",value:a,onChange:s=>R(Number(s.target.value)),style:{width:60}})]})]}),e.jsxs("div",{style:{display:"flex",gap:6,flexWrap:"wrap"},children:[e.jsx("button",{onClick:()=>x(`list.add(${n});`,s=>({list:[...s,n]})),style:c(!1,t.green),children:"add(v)"}),e.jsx("button",{onClick:()=>x(`list.add(${a}, ${n});`,s=>a<0||a>s.length?v(a,s.length):{list:[...s.slice(0,a),n,...s.slice(a)]}),style:c(!1,t.green),children:"add(i, v)"}),e.jsx("button",{onClick:()=>x(`list.get(${a})`,s=>v(a,s.length)||{out:String(s[a])}),style:c(!1,t.blue),children:"get(i)"}),e.jsx("button",{onClick:()=>x(`list.set(${a}, ${n});`,s=>v(a,s.length)||{list:s.map((d,m)=>m===a?n:d)}),style:c(!1,t.blue),children:"set(i, v)"}),e.jsx("button",{onClick:()=>x(`list.remove(${a});`,s=>v(a,s.length)||{list:s.filter((d,m)=>m!==a)}),style:c(!1,t.red),children:"remove(i)"}),e.jsx("button",{onClick:()=>x("list.size()",s=>({out:String(s.length)})),style:c(!1,t.purple),children:"size()"}),e.jsx("button",{onClick:()=>x(`list.contains(${n})`,s=>({out:String(s.includes(n))})),style:c(!1,t.purple),children:"contains(v)"}),e.jsx("button",{onClick:()=>x(`list.indexOf(${n})`,s=>({out:String(s.indexOf(n))})),style:c(!1,t.purple),children:"indexOf(v)"}),e.jsx("button",{onClick:()=>{l(A),o([])},style:j(t.card,t.navy),children:"Reset"})]}),e.jsx("div",{style:{...z(!1),marginTop:10,minHeight:40},children:r.length===0?e.jsx("span",{style:{color:t.muted},children:"Press a method. Try get(5), add(1, v), remove(0)."}):r.map((s,d)=>e.jsxs("div",{children:[e.jsx("span",{style:{color:t.termIn},children:s.code}),"  →  ",e.jsx("span",{style:{color:s.err?t.termErr:t.termText},children:s.out})]},d))})]})}function $(){const[i,l]=p.useState("index"),r=[10,1,20],o=i==="index"?[10,20]:[10,20];return e.jsxs("div",{style:{margin:"6px 0 10px"},children:[e.jsx("div",{style:M,children:`ArrayList<Integer> list = new ArrayList<>();   // Integer, not int (Lesson TK.1)
+list.add(10);    // autoboxed into an Integer
+list.add(1);
+list.add(20);
+int first = list.get(0);   // unboxed back into an int`}),e.jsxs("div",{style:{display:"flex",gap:6,flexWrap:"wrap",marginTop:6},children:[e.jsx("button",{onClick:()=>l("index"),style:c(i==="index",t.blue),children:"list.remove(1);"}),e.jsx("button",{onClick:()=>l("value"),style:c(i==="value",t.purple),children:"list.remove(Integer.valueOf(1));"})]}),e.jsxs("div",{style:{display:"flex",gap:10,alignItems:"center",margin:"10px 0",fontFamily:h},children:[e.jsx("span",{children:w(r)}),e.jsx("span",{style:{color:t.muted},children:"→"}),e.jsx("strong",{children:w(o)})]}),e.jsx("div",{style:{fontSize:14,color:t.slate},children:i==="index"?"An int argument means an INDEX: remove the element at index 1. Here that happens to be the value 1, so it looks right...":"An Integer argument means a VALUE: remove the first element equal to 1. Same result here, but start with [10, 20, 1] and try both in your head: remove(1) takes away 20."})]})}const P=[["Its size is fixed when it is made","a"],["It grows and shrinks","l"],["marks.length","a"],["marks.size()","l"],["marks[2]","a"],["marks.get(2)","l"],["Can hold int directly","a"],["Holds objects only, so Integer","l"],["Prints as [I@1b6d3586 with println","a"],["Prints as [45, 12, 78] with println","l"]];function W(){const[i,l]=p.useState({});return e.jsx("div",{style:{margin:"6px 0 10px",display:"grid",gap:6},children:P.map(([r,o])=>{const n=i[r],g=n===o;return e.jsxs("div",{style:{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap",border:`1.5px solid ${n?g?t.green:t.red:t.border}`,borderRadius:10,padding:"6px 10px",background:g?b(t.green,"08"):t.card},children:[e.jsx("span",{style:{flex:"1 1 240px",fontSize:14,fontFamily:/\(|\[/.test(r)&&!/ /.test(r)?h:"inherit"},children:r}),g?e.jsxs("span",{style:{fontSize:13,color:t.green,fontWeight:700},children:["✓ ",o==="a"?"Array":"ArrayList"]}):e.jsxs(e.Fragment,{children:[e.jsx("button",{onClick:()=>l({...i,[r]:"a"}),style:c(!1,t.teal),children:"Array"}),e.jsx("button",{onClick:()=>l({...i,[r]:"l"}),style:c(!1,t.blue),children:"ArrayList"}),n&&e.jsx("span",{style:{fontSize:12.5,color:t.red},children:"Not that one"})]})]},r)})})}const L=`import java.util.ArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList<String> names = new ArrayList<>();
+        names.add("Asha");
+        names.add("Ravi");
+        names.add("Meena");
+        System.out.println(names + " size " + names.size());
+        names.add(1, "Kiran");
+        names.set(0, "Asha R");
+        names.remove("Ravi");
+        System.out.println(names);
+        for (String n : names) {
+            System.out.println("Hello, " + n);
+        }
+        System.out.println("Has Meena? " + names.contains("Meena"));
+    }
+}`,F=`import java.util.ArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList<Integer> list = new ArrayList<>();
+        list.add(10);
+        list.add(20);
+        list.add(30);
+        list.remove(1);
+        System.out.println(list);
+        list.remove(Integer.valueOf(10));
+        System.out.println(list);
+        list.add(0, 5);
+        System.out.println(list.get(0) + list.get(1));
+        System.out.println(list.size());
+        System.out.println(list.indexOf(30));
+    }
+}`,T=`import java.util.ArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList<Integer> marks = new ArrayList<>();
+        marks.add(78);
+        marks.add(91);
+        marks.add(64);
+        int total = 0;
+        for (int i = 0; i < marks.length; i++) {
+            total = total + marks[i];
+        }
+        System.out.println("Total: " + total);
+    }
+}`,I=`import java.util.ArrayList;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("How many marks? ");
+        int n = sc.nextInt();
+        System.out.print("Marks: ");
+        ArrayList<Integer> marks = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            marks.add(sc.nextInt());
+        }
+        // remove every mark below 40 (walk from the end!)
+        System.out.println("Passed: " + marks);
+        System.out.println("Count: " + marks.size());
+    }
+}`,N={listTyped:{id:"listTyped",kind:"type",title:"A class list that grows",task:e.jsxs(e.Fragment,{children:[e.jsx("strong",{children:"The question:"})," keep a class list in an ArrayList: add three names, print the list and its size, slip a name in at index 1, rename the first, remove Ravi, greet everyone with a for-each loop and check whether Meena is there."]}),show:L,typeLines:[3,5,6,10,14],solution:L,hints:["Line 3 is the class line: public class Main {",'ArrayList<String> names = new ArrayList<>();  then  names.add("Asha");','names.add(1, "Kiran");  inserts at index 1;  for (String n : names) {  visits each name.'],tests:[{expect:`[Asha, Ravi, Meena] size 3
+[Asha R, Kiran, Meena]
+Hello, Asha R
+Hello, Kiran
+Hello, Meena
+Has Meena? true`}],requires:[{re:/ArrayList\s*<\s*String\s*>/,msg:"The list is an ArrayList<String>."}]},listPredict:{id:"listPredict",kind:"predict",title:"Predict: remove by index or by value?",task:e.jsxs(e.Fragment,{children:[e.jsx("strong",{children:"The question:"})," a list of 10, 20, 30 loses one element by index and one by value, gains 5 at the front, and is asked for a sum, its size and where 30 is. What are the five lines?"]}),code:F,solution:`[10, 30]
+[30]
+35
+2
+1`,hints:["remove(1) removes INDEX 1 (the 20). remove(Integer.valueOf(10)) removes the VALUE 10.","add(0, 5) gives [5, 30]: 5 + 30 = 35 (both unboxed to int), size 2, and 30 is at index 1."]},fixTotal:{id:"fixTotal",kind:"fix",title:"Bug: array habits on a list",task:e.jsxs(e.Fragment,{children:[e.jsx("strong",{children:"The question:"})," add up three marks kept in an ArrayList and print ",e.jsx("code",{children:"Total: 233"}),". The loop was written for an array, so it doesn't compile. Use the ArrayList way to ask for the size and to read element i."]}),starter:T,solution:T.replace("marks.length","marks.size()").replace("marks[i]","marks.get(i)"),hints:["An ArrayList has no .length: ask marks.size().","No [i] either: marks.get(i)."],tests:[{expect:"Total: 233"}],requires:[{re:/marks\s*\.\s*size\s*\(\s*\)/,msg:"Use marks.size()."},{re:/marks\s*\.\s*get\s*\(/,msg:"Read element i with marks.get(i)."}]},passMake:{id:"passMake",kind:"make",title:"Make: keep only the passes",task:e.jsxs(e.Fragment,{children:[e.jsx("strong",{children:"The question:"})," read n marks into an ArrayList, then remove every mark below 40 so only the passes stay. Walk from the last index down to 0: when you remove an element, the ones after it move one place left, so walking forward would skip one. When you run it, type ",e.jsx("code",{children:"5"}),", then ",e.jsx("code",{children:"35 80 20 55 39"}),": ",e.jsx("code",{children:"Passed: [80, 55]"}),"."]}),starter:I,solution:I.replace("        // remove every mark below 40 (walk from the end!)",`        for (int i = marks.size() - 1; i >= 0; i--) {
+            if (marks.get(i) < 40) {
+                marks.remove(i);
+            }
+        }`),hints:["for (int i = marks.size() - 1; i >= 0; i--) {","if (marks.get(i) < 40) {  then  marks.remove(i);  (an int i: remove by index)"],tests:[{inputs:["5","35 80 20 55 39"],expect:`How many marks? 5
+Marks: 35 80 20 55 39
+Passed: [80, 55]
+Count: 2`},{inputs:["4","10 20 30 90"],expect:`How many marks? 4
+Marks: 10 20 30 90
+Passed: [90]
+Count: 1`,hidden:!0,why:"Three fails in a row: walking forward skips the one after each removal. Walk from the end."}],requires:[{re:/\.remove\s*\(/,msg:"Remove the low marks with marks.remove(i)."}]}},k=N,H=[{label:"The Need",kicker:"WHY ARRAYLIST?",title:"The sixth student",blocks:[e.jsx(y,{children:"An array's size is fixed the moment it is made. But students join, orders arrive, numbers are typed until the user says stop. Add students to both:"}),e.jsx(O,{}),e.jsxs(S,{color:t.orange,icon:"🧵",children:["In C you would ",e.jsx("code",{children:"malloc"})," a bigger block, copy everything across with a loop, and ",e.jsx("code",{children:"free"})," the old one yourself, every time. ",e.jsx("code",{children:"java.util.ArrayList"})," does that for you."]}),e.jsxs(f,{children:["An ",e.jsx("strong",{children:"ArrayList"})," is a list that grows and shrinks. You never say how big it will be."]})]},{label:"Methods",kicker:"TRY THEM",title:"add, get, set, remove, size",blocks:[e.jsxs(y,{children:["Everything you did with ",e.jsx("code",{children:"[ ]"})," on an array, a list does with a method. Pick a value and an index, then press the methods. Watch the indexes move:"]}),e.jsx(E,{}),e.jsxs(f,{children:[e.jsx("code",{children:"add(v)"})," at the end, ",e.jsx("code",{children:"add(i, v)"})," in between, ",e.jsx("code",{children:"get(i)"})," reads, ",e.jsx("code",{children:"set(i, v)"})," changes, ",e.jsx("code",{children:"remove(i)"})," takes out, ",e.jsx("code",{children:"size()"})," counts. Indexes start at 0, as in arrays."]})]},{label:"Integer Inside",kicker:"WRAPPERS AGAIN",title:"ArrayList<Integer>, and the remove(1) trap",blocks:[e.jsxs(y,{children:["The word in the angle brackets says what the list holds. It must be a class, so a list of whole numbers is ",e.jsx("code",{children:"ArrayList<Integer>"})," (Lesson TK.1), and Java boxes and unboxes as you add and get. One trap, because remove has two versions (overloading, Lesson 10.1):"]}),e.jsx($,{}),e.jsxs(S,{color:t.blue,icon:"🔤",children:["The ",e.jsx("code",{children:"<Integer>"})," part is called a ",e.jsx("strong",{children:"generic"}),' type. The full story of generics comes with syllabus Unit IV; for now read it as "a list of Integers".']}),e.jsxs(f,{children:["On an ",e.jsx("code",{children:"ArrayList<Integer>"}),", ",e.jsx("code",{children:"remove(1)"})," removes index 1; ",e.jsx("code",{children:"remove(Integer.valueOf(1))"})," removes the value 1."]})]},{label:"Array vs List",kicker:"COMPARE",title:"Which one is it?",blocks:[e.jsx(y,{children:"Arrays are still the right tool when the size is known (a 3 × 3 matrix, 7 days of the week). Sort each statement:"}),e.jsx(W,{}),e.jsxs(y,{children:["Walking a list looks like walking an array, with ",e.jsx("code",{children:"size()"})," and ",e.jsx("code",{children:"get(i)"}),", or with the for-each loop of Lesson 7.2: ",e.jsx("code",{children:"for (int m : marks)"}),"."]}),e.jsxs(f,{children:["Array: fixed size, ",e.jsx("code",{children:"a.length"}),", ",e.jsx("code",{children:"a[i]"}),", primitives allowed. ArrayList: grows, ",e.jsx("code",{children:"list.size()"}),", ",e.jsx("code",{children:"list.get(i)"}),", objects only."]})]},{label:"Code It",kicker:"HANDS ON",title:"Lists that grow and shrink",blocks:[e.jsx(y,{children:"Type a class list, predict remove by index and by value, fix array habits, and make a list that keeps only the passes."}),k.listTyped,k.listPredict,k.fixTotal,k.passMake,e.jsx(f,{children:"Next, Lesson TK.6, the capstone: read a shopping list as text, price it exactly and add up the bill with every tool of this module."})]}],K=[{q:"list is [4, 8, 15]. After list.add(1, 6); it is…",options:["[6, 4, 8, 15]","[4, 6, 8, 15]","[4, 8, 15, 6]","[4, 6, 15]"],answer:1,explain:"add(i, v) inserts at index 1 and moves the rest one place right."},{q:"How many elements does an ArrayList called list have?",options:["list.length","list.length()","list.size()","list.count"],answer:2,explain:"Arrays have .length, Strings have length(), lists have size()."},{q:"Why is it ArrayList<Integer> and not ArrayList<int>?",options:["Integer is faster","A list can hold objects only","int is too small","Both are fine"],answer:1,explain:"Collections hold references; Integer wraps an int in an object."},{q:"list is [7, 3, 9]. list.remove(0); then list.get(0) is…",options:["7","3","9","IndexOutOfBoundsException"],answer:1,explain:"Removing index 0 shifts 3 and 9 one place left, so 3 is now at index 0."}];function D(i){return e.jsx(C,{...i,unitId:"UnitTK_5",crumb:"TOOLKIT › LESSON TK.5",title:"A Row That Grows: ArrayList",sections:H,quiz:K,next:{title:"Lesson TK.6 — Capstone: The Stationery Shop Bill",text:"Text in, exact money out: every tool of the Toolkit in one program."}})}export{N as EXERCISES,D as default};
