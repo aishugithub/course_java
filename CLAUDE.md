@@ -526,7 +526,7 @@ in its own fresh session:
 - **First step of each:** check in the browser engine that the features work (records and streams need testing in CheerpJ).
 - Not planned yet: making your own packages, the debugger, JUnit, thread pools, JDBC (databases; hard to run in the browser).
 
-## Solution books for Modules 1-7 (Aishu, 2026-12-20)
+## Solution books for Modules 1-13 (Aishu, 2026-12-20, 2026-12-25)
 
 - Students solved many programs before saved programs went live, so each module gets a **solution book**
   PDF to hand out later (Aishu decides when). Modules 1-7 and Thinking I (arrays = Module 7 is the last;
@@ -538,6 +538,9 @@ in its own fresh session:
 - `--run` (preview config `solution-book-run`, then open `http://localhost:5180/__solution-book`) runs
   every solution in the real CheerpJ engine, checks it against its test (all 153 passed 2026-12-20) and
   keeps the outputs in `<outDir>/outputs.json`. Re-run it after changing a lesson's program.
+- **Modules 8-13 added 2026-12-25** (Aishu): `--modules M8,M9,M10,M11,M12,M13`. All 313 programs of Modules 1-13 were run in real Java
+  (JDK 21) and pass their tests. Module 13 also prints a picture of each window from `<outDir>/windows.json`
+  (`{ "Unit13_1:hello": { w, h, z, title } }`, z = zlib RGB in base64; `image()` in `src/shell/pdf.js`).
 
 ## Tests and retests are kept off GitHub until test day (Aishu, 2026-12-24)
 

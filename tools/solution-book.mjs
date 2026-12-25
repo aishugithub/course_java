@@ -114,6 +114,9 @@ try {
 
   // ── Outputs: run them all now (--run), or an earlier run, or the tests' expected output ──
   const outFile = join(OUT, 'outputs.json');
+  // Pictures of the windows of Module 13's programs (real Java): { key: { w, h, z } }, see pdf.js image().
+  const winFile = join(OUT, 'windows.json');
+  const windows = existsSync(winFile) ? JSON.parse(readFileSync(winFile, 'utf8')) : {};
   let outputs = existsSync(outFile) ? JSON.parse(readFileSync(outFile, 'utf8')) : {};
   if (RUN) {
     programs = all.map(({ unitId, spec }) => ({
@@ -140,7 +143,7 @@ try {
 
   for (const book of books) {
     PDF.unmapped.clear();
-    const r = writeBook(PDF, starterOf, book, outputs, keyOf, CONFIG);
+    const r = writeBook(PDF, starterOf, book, outputs, keyOf, CONFIG, windows);
     writeFileSync(join(OUT, r.fileName), r.bytes);
     check(!PDF.unmapped.size, `${r.fileName}: ${r.programs} programs, ${r.pages} pages${PDF.unmapped.size ? ', missing characters: ' + [...PDF.unmapped].join(' ') : ''}`);
   }
@@ -197,7 +200,7 @@ function unitLabel(unitId) {
   return 'Lesson ' + unitId.replace(/^Unit/, '').replace('_', '.');
 }
 
-function writeBook(PDF, starterOf, { mod, units }, outputs, keyOf, CONFIG) {
+function writeBook(PDF, starterOf, { mod, units }, outputs, keyOf, CONFIG, windows = {}) {
   const { createPdf, toWin, widthOf, PAGE_W, PAGE_H, FONTS } = PDF;
   const C = { ink: '#16294A', text: '#1B2A41', slate: '#4A5568', muted: '#7A8599', bronze: '#9A6B2F', green: '#1E7B4F', red: '#B4322E', amber: '#B26A00', teal: '#127A7A', blue: '#2557A7', purple: '#6B46A8', orange: '#C05621', codeBg: '#F6F3EC', mark: '#FBE7C2', outBg: '#EEF4EE', rule: '#E2DCCD', band: '#FBF7EE', lineNo: '#A0A8B8' };
   const KINDS = { type: ['TYPE IT', C.blue], write: ['WRITE IT', C.green], fix: ['FIX IT', C.red], complete: ['COMPLETE IT', C.purple], modify: ['MODIFY IT', C.orange], make: ['MAKE IT', C.amber], predict: ['TRACE IT', C.teal] };
@@ -370,11 +373,27 @@ function writeBook(PDF, starterOf, { mod, units }, outputs, keyOf, CONFIG) {
           const what = spec.kind === 'fix' ? 'THE FIXED PROGRAM' : open ? 'ONE POSSIBLE ANSWER' : 'SOLUTION';
           label(what + (d.added.size ? ' (highlighted: the lines you type or change)' : ''), C.green, spec.solution);
           code(spec.solution, { marks: d.added, bar: C.green });
-          const shown = out && !out.error ? out.stdout : t && typeof t.expect === 'string' ? t.expect : null;
+          const win = windows[keyOf(u.unitId, spec)];
+          if (win) {
+            const k = Math.min(0.72, WIDTH / win.w, 260 / win.h), w = win.w * k, h = win.h * k;
+            const bar = 14;   // the title bar is drawn here: the picture is the inside of the window
+            room(h + bar + 40);
+            label('THE WINDOW IT OPENS', C.slate);
+            y -= h + bar + 3;
+            pdf.rect(M - 0.8, y - 0.8, w + 1.6, h + bar + 1.6, C.muted);
+            pdf.rect(M, y + h, w, bar, C.ink);
+            pdf.text(toWin(win.title || ''), M + 6, y + h + 4, { font: FONTS.bold, size: 8, color: '#FFFFFF' });
+            pdf.text('x', M + w - 11, y + h + 4.5, { font: FONTS.bold, size: 8, color: '#FFFFFF' });
+            pdf.image(win, M, y, w, h);
+            y -= 10;
+          }
+          const order = !win && spec.expectNote;   // threads: one possible order
+          const shown = order ? order.sample : out && !out.error ? out.stdout : t && typeof t.expect === 'string' ? t.expect : null;
           if (shown != null && String(shown).trim()) {
             const inputs = (t && t.inputs) || [];
-            label(inputs.length ? `OUTPUT (the user types: ${inputs.join(', ')})` : 'OUTPUT', C.slate, shown);
+            label(t && t.look ? 'WHAT THE CHECKER SEES IN THE WINDOW' : order ? 'OUTPUT (one possible order)' : inputs.length ? `OUTPUT (the user types: ${inputs.join(', ')})` : 'OUTPUT', C.slate, shown);
             code(shown, { numbers: false, bg: C.outBg, bar: C.slate });
+            if (order && order.note) para(plain(order.note), { size: 9.3, color: C.slate });
           }
         }
         const hints = (spec.hints || []).map(plain).filter(Boolean);
