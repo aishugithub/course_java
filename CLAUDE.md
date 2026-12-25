@@ -457,7 +457,7 @@ these `.gs` files into Apps Script and deploys ONE new version:
 ## Course sources and unit decks for other teachers (Aishu, 2026-12-20)
 
 - **Sources** are in `javacoursedocument/` (syllabus PDF, `4. Course_plan_JAVA.docx` with the session plan,
-  `Unit 1/` decks, `Unit 1/CSE23CT105 JAVA QB.docx` = the shared question bank, whose "Module N" means
+  `Unit 1/` decks, `CSE23CT105 JAVA QB.docx` = the shared question bank, whose "Module N" means
   syllabus Unit N). Not read from Google Drive.
 - **Question bank Module 2 (= syllabus Unit II) filled 2026-12-20** in the same layout as Module 1: programs by
   topic + 12 theory questions. Every theory question has a long answer in Theory Corner 8.T or 9.T (or a
@@ -505,7 +505,7 @@ these `.gs` files into Apps Script and deploys ONE new version:
   the Theory Corners follow the bank.** **Unit III done 2026-12-23** (23 programs, 12 theory questions; answers in 10.T
   and 11.T, new ones on overloading, this and super, nested vs inner class; deck slide 48 lists the bank). **Unit IV done 2026-12-24** (23 programs, 12 theory
   questions; answers in 12.T, new ones on byte vs character streams, and bounded types and wildcards; the Unit IV deck, when
-  built, lists the bank on its exam slide). **Unit V done 2026-12-24** (22 programs, 12 theory questions; answers in 13.T). For each unit: (1) fill its module in `Unit 1/CSE23CT105 JAVA QB.docx` in the same layout as
+  built, lists the bank on its exam slide). **Unit V done 2026-12-24** (22 programs, 12 theory questions; answers in 13.T). For each unit: (1) fill its module in `CSE23CT105 JAVA QB.docx` in the same layout as
   Modules 1 and 2 (programs by topic, then the theory questions), every program a Foothold exercise; (2) give every theory
   question a long answer or a Differences sort in that unit's Theory Corners (10.T, 11.T; 12.T; 13.T); (3) bring the
   "Likely exam questions" slide of the unit's deck in line (Unit III: slide 48) and rebuild.
