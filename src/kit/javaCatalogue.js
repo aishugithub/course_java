@@ -78,6 +78,10 @@ export const CATALOGUE = {
     charAt(int) : char | the character at that index
     deleteCharAt(int) : StringBuilder | removes the character at that index
     toString() : String | the finished text as a String
+    append(Object) : StringBuilder | adds anything at the end, as text
+    setCharAt(int, char) : void | replaces the character at that index
+    indexOf(String) : int | where this text starts, -1 if it is not there
+    setLength(int) : void | cuts the text to this length; 0 empties it
   `,
   "Math extends Object": `
     static max(int, int) : int | the larger of two whole numbers
@@ -192,7 +196,15 @@ export const CATALOGUE = {
   "Comparable<T>": `
     compareTo(T) : int | negative = smaller, 0 = same, positive = larger
   `,
-  "Iterable<T>": ``,
+  "Iterable<T>": `
+    iterator() : Iterator<T> | walks from the first item to the last
+    forEach(Consumer) : void | does something with every item
+  `,
+  "Iterator<E>": `
+    hasNext() : boolean | is there another item?
+    next() : E | moves on and gives the next item
+    remove() : void | takes out the item that next() gave last
+  `,
   "Runnable": `
     run() : void | the job the thread will do
   `,
@@ -287,6 +299,8 @@ export const CATALOGUE = {
     static equals(int[], int[]) : boolean | same length and same values?
     static deepToString(Object[]) : String | a 2-D array as text
     static binarySearch(int[], int) : int | finds a value fast (the array must be sorted first)
+    static asList(Object...) : List | the items as a list of fixed size
+    static stream(Object[]) : Stream | a stream of the items
   `,
   "Collection<E> extends Iterable<E>": `
     size() : int | how many items are in it
@@ -294,6 +308,12 @@ export const CATALOGUE = {
     contains(Object) : boolean | is this item in it?
     add(E) : boolean | puts an item in
     clear() : void | removes every item
+    addAll(Collection) : boolean | adds every item of the other collection
+    removeAll(Collection) : boolean | removes every item that is in the other collection
+    retainAll(Collection) : boolean | keeps only the items that are in the other collection too
+    containsAll(Collection) : boolean | is every item of the other collection in it?
+    removeIf(Predicate) : boolean | removes every item that passes the test
+    stream() : Stream<E> | a stream of the items, for filter, map and sorted
   `,
   "List<E> extends Collection<E>": `
     add(E) : boolean | adds an item at the end
@@ -308,10 +328,39 @@ export const CATALOGUE = {
     isEmpty() : boolean | true when there are no items
     clear() : void | removes every item
     static of(E...) : List<E> | a fixed list of these items
+    lastIndexOf(Object) : int | the last index of this item, -1 if it is not there
+    subList(int, int) : List<E> | the part from the first index up to, not including, the second
+    sort(Comparator) : void | puts the list in the order the Comparator says; null = natural order
+    replaceAll(UnaryOperator) : void | changes every item with the rule
+    static of(E...) : List<E> | a ready list that can never be changed
   `,
   "ArrayList<E> extends Object, List<E>": `
     toString() : String | the list as text: [5, 2, 9]
   `,
+  "Queue<E> extends Collection<E>": `
+    offer(E) : boolean | joins the queue
+    poll() : E | takes out the one in front; null if the queue is empty
+    peek() : E | looks at the one in front without taking it out; null if empty
+    remove() : E | takes out the one in front; an exception if the queue is empty
+  `,
+  "Deque<E> extends Queue<E>": `
+    push(E) : void | puts it on top of the stack (at the front)
+    pop() : E | takes the top one off; an exception if there is none
+    addFirst(E) : void | adds at the front
+    addLast(E) : void | adds at the back
+    peekFirst() : E | looks at the front one; null if empty
+    peekLast() : E | looks at the back one; null if empty
+    pollFirst() : E | takes out the front one; null if empty
+    pollLast() : E | takes out the back one; null if empty
+  `,
+  "ArrayDeque<E> extends Object, Deque<E>": ``,
+  "LinkedList<E> extends Object, List<E>, Deque<E>": `
+    getFirst() : E | the first item
+    getLast() : E | the last item
+    removeFirst() : E | takes out the first item
+    removeLast() : E | takes out the last item
+  `,
+  "PriorityQueue<E> extends Object, Queue<E>": ``,
   "Set<E> extends Collection<E>": `
     add(E) : boolean | puts the item in; false if an equal one is already there
     contains(Object) : boolean | is an equal item in the set?
@@ -319,9 +368,23 @@ export const CATALOGUE = {
     remove(Object) : boolean | takes the item out
     isEmpty() : boolean | true when there are no items
     clear() : void | removes every item
+    static of(E...) : Set<E> | a ready set that can never be changed
   `,
   "HashSet<E> extends Object, Set<E>": `
     toString() : String | the set as text (in no fixed order)
+  `,
+  "LinkedHashSet<E> extends HashSet<E>": ``,
+  "TreeSet<E> extends Object, Set<E>": `
+    first() : E | the smallest item
+    last() : E | the largest item
+    higher(E) : E | the next larger item, null if there is none
+    lower(E) : E | the next smaller item, null if there is none
+    ceiling(E) : E | this item, or the next larger one
+    floor(E) : E | this item, or the next smaller one
+    headSet(E) : Set<E> | every item smaller than this one
+    tailSet(E) : Set<E> | this item and every larger one
+    descendingSet() : Set<E> | the items from largest to smallest
+    toString() : String | the set as text, in order
   `,
   "Collections extends Object": `
     static sort(List) : void | puts the list in order, smallest first
@@ -330,6 +393,11 @@ export const CATALOGUE = {
     static reverse(List) : void | turns the list back to front
     static swap(List, int, int) : void | swaps the items at two indexes
     static shuffle(List) : void | mixes the list in random order
+    static frequency(Collection, Object) : int | how many times this item is in it
+    static binarySearch(List, Object) : int | finds an item fast (the list must be sorted first)
+    static reverseOrder() : Comparator | the natural order turned round: largest first
+    static addAll(Collection, Object...) : boolean | adds all these items
+    static unmodifiableList(List) : List | a view of the list that cannot be changed
   `,
   "Random extends Object": `
     nextInt(int) : int | a random whole number from 0 up to, not including, this one
@@ -406,7 +474,7 @@ export const CATALOGUE = {
     static FLOOR : RoundingMode | always to the smaller number
     static CEILING : RoundingMode | always to the larger number
   `,
-  "HashMap<K, V> extends Object": `
+  "Map<K, V>": `
     put(K, V) : V | stores the value under that key (an old value is replaced)
     get(Object) : V | the value under that key, null if there is none
     getOrDefault(Object, V) : V | the value under that key, or the second one if there is none
@@ -415,6 +483,180 @@ export const CATALOGUE = {
     size() : int | how many pairs
     isEmpty() : boolean | no pairs at all?
     keySet() : Set<K> | all the keys, for a for-each loop
+    values() : Collection<V> | all the values
+    entrySet() : Set<Entry<K, V>> | all the pairs, for a for-each loop
+    containsValue(Object) : boolean | is this value in it? (looks at every pair)
+    putIfAbsent(K, V) : V | stores the value only if the key is new
+    merge(K, V, BiFunction) : V | stores the value, or joins it to the old one with the rule
+    forEach(BiConsumer) : void | does something with every key and value
+    clear() : void | removes every pair
+    static of(K, V) : Map<K, V> | a ready map that can never be changed
+    static Entry : Entry | one pair: a key with its value
+  `,
+  "Entry<K, V>": `
+    getKey() : K | the key of this pair
+    getValue() : V | the value of this pair
+    setValue(V) : V | changes the value of this pair in the map
+  `,
+  "HashMap<K, V> extends Object, Map<K, V>": ``,
+  "LinkedHashMap<K, V> extends HashMap<K, V>": ``,
+  "TreeMap<K, V> extends Object, Map<K, V>": `
+    firstKey() : K | the smallest key
+    lastKey() : K | the largest key
+    floorKey(K) : K | this key, or the next smaller one
+    ceilingKey(K) : K | this key, or the next larger one
+  `,
+  "Comparator<T>": `
+    compare(T, T) : int | less than 0: the first comes first; more than 0: the second
+    reversed() : Comparator<T> | the same order turned round
+    thenComparing(Function) : Comparator<T> | what decides when the first rule says equal
+    static comparing(Function) : Comparator | orders by the value this function gives
+    static comparingInt(ToIntFunction) : Comparator | orders by the int this function gives
+    static reverseOrder() : Comparator | largest first
+    static naturalOrder() : Comparator | smallest first
+  `,
+
+  // ── java.util.function (Module 15) ──
+  "Predicate<T>": `
+    test(T) : boolean | does it pass?
+    and(Predicate) : Predicate<T> | passes only if both tests pass
+    or(Predicate) : Predicate<T> | passes if at least one test passes
+    negate() : Predicate<T> | the opposite test
+  `,
+  "Function<T, R>": `
+    apply(T) : R | gives the changed value
+    andThen(Function) : Function<T, Object> | first this one, then the other
+  `,
+  "BiFunction<T, U, R>": `
+    apply(T, U) : R | gives the result for the two values
+  `,
+  "UnaryOperator<T> extends Function<T, T>": ``,
+  "BinaryOperator<T> extends BiFunction<T, T, T>": ``,
+  "ToIntFunction<T>": `
+    applyAsInt(T) : int | gives the int for this value
+  `,
+  "Consumer<T>": `
+    accept(T) : void | does its work with this value
+  `,
+  "BiConsumer<T, U>": `
+    accept(T, U) : void | does its work with these two values
+  `,
+  "Supplier<T>": `
+    get() : T | gives a value
+  `,
+
+  // ── java.util.stream (Module 15) ──
+  "Stream<T>": `
+    filter(Predicate) : Stream<T> | lets only the items through that pass the test
+    map(Function) : Stream | changes every item
+    sorted() : Stream<T> | in order, smallest first
+    sorted(Comparator) : Stream<T> | in the order the Comparator says
+    distinct() : Stream<T> | each different item once
+    limit(long) : Stream<T> | only the first few
+    skip(long) : Stream<T> | leaves out the first few
+    takeWhile(Predicate) : Stream<T> | goes on until one item fails the test
+    peek(Consumer) : Stream<T> | looks at each item on its way
+    mapToInt(ToIntFunction) : IntStream | changes every item into an int
+    forEach(Consumer) : void | does something with every item, and ends the stream
+    toList() : List<T> | the items as a list that cannot be changed
+    collect(Collector) : Object | gathers the items as the Collector says
+    count() : long | how many items came through
+    reduce(T, BinaryOperator) : T | joins all items into one, two at a time
+    max(Comparator) : Optional<T> | the largest item, if there is one
+    min(Comparator) : Optional<T> | the smallest item, if there is one
+    findFirst() : Optional<T> | the first item, if there is one
+    anyMatch(Predicate) : boolean | does at least one item pass?
+    allMatch(Predicate) : boolean | do all items pass?
+    noneMatch(Predicate) : boolean | does no item pass?
+    static of(T...) : Stream<T> | a stream of these items
+    static iterate(T, UnaryOperator) : Stream<T> | an endless stream: start, then the rule again and again
+  `,
+  "IntStream": `
+    sum() : int | all of them added up
+    average() : OptionalDouble | the average, if there is at least one
+    max() : OptionalInt | the largest, if there is one
+    min() : OptionalInt | the smallest, if there is one
+    count() : long | how many
+    map(IntUnaryOperator) : IntStream | changes every number
+    filter(IntPredicate) : IntStream | lets only the numbers through that pass the test
+    forEach(IntConsumer) : void | does something with every number
+    static range(int, int) : IntStream | from the first up to, not including, the second
+    static rangeClosed(int, int) : IntStream | from the first up to and including the second
+  `,
+  "Collectors extends Object": `
+    static toList() : Collector | gathers the items in a list
+    static toSet() : Collector | gathers the items in a set
+    static joining(String) : Collector | joins texts with this between them
+    static groupingBy(Function) : Collector | a map: each group with the list of its items
+    static groupingBy(Function, Collector) : Collector | a map: each group with what the second Collector makes of it
+    static groupingBy(Function, Supplier, Collector) : Collector | the same, in the kind of map you choose
+    static counting() : Collector | how many items
+    static summingInt(ToIntFunction) : Collector | adds up one int of every item
+    static averagingInt(ToIntFunction) : Collector | the average of one int of every item
+  `,
+  "Collector": ``,
+  "Optional<T> extends Object": `
+    isPresent() : boolean | is there a value in the box?
+    isEmpty() : boolean | is the box empty?
+    get() : T | the value; an exception if the box is empty
+    orElse(T) : T | the value, or this one if the box is empty
+    map(Function) : Optional | changes the value, if there is one
+    ifPresent(Consumer) : void | does something with the value, if there is one
+  `,
+  "OptionalDouble extends Object": `
+    isPresent() : boolean | is there a value in the box?
+    getAsDouble() : double | the value; an exception if the box is empty
+    orElse(double) : double | the value, or this one if the box is empty
+  `,
+  "OptionalInt extends Object": `
+    isPresent() : boolean | is there a value in the box?
+    getAsInt() : int | the value; an exception if the box is empty
+    orElse(int) : int | the value, or this one if the box is empty
+  `,
+
+  // ── java.time (Module 15) ──
+  "LocalDate extends Object, Comparable<LocalDate>": `
+    static of(int, int, int) : LocalDate | the date with this year, month and day
+    static parse(String) : LocalDate | reads a date written like 2026-01-15
+    static now() : LocalDate | today
+    plusDays(long) : LocalDate | a new date, so many days later
+    plusWeeks(long) : LocalDate | a new date, so many weeks later
+    plusMonths(long) : LocalDate | a new date, so many months later
+    plusYears(long) : LocalDate | a new date, so many years later
+    minusDays(long) : LocalDate | a new date, so many days earlier
+    getDayOfWeek() : DayOfWeek | MONDAY, TUESDAY and so on
+    getDayOfMonth() : int | the day, 1 to 31
+    getMonth() : Month | JANUARY, FEBRUARY and so on
+    getMonthValue() : int | the month as a number, 1 to 12
+    getYear() : int | the year
+    lengthOfMonth() : int | how many days this month has
+    isLeapYear() : boolean | does this year have a 29 February?
+    isBefore(LocalDate) : boolean | is it earlier than the other date?
+    isAfter(LocalDate) : boolean | is it later than the other date?
+    format(DateTimeFormatter) : String | the date as text, in your pattern
+  `,
+  "DayOfWeek extends Object, Comparable<DayOfWeek>": `
+    static SATURDAY : DayOfWeek | Saturday
+    static SUNDAY : DayOfWeek | Sunday
+    static MONDAY : DayOfWeek | Monday
+    getValue() : int | 1 for Monday up to 7 for Sunday
+  `,
+  "Month extends Object, Comparable<Month>": `
+    getValue() : int | 1 for January up to 12 for December
+  `,
+  "Period extends Object": `
+    static between(LocalDate, LocalDate) : Period | the time between two dates in years, months and days
+    getYears() : int | the full years
+    getMonths() : int | the months left over
+    getDays() : int | the days left over
+  `,
+  "ChronoUnit extends Object": `
+    static DAYS : ChronoUnit | counts in days
+    static WEEKS : ChronoUnit | counts in weeks
+    between(LocalDate, LocalDate) : long | how many full units from the first date to the second
+  `,
+  "DateTimeFormatter extends Object": `
+    static ofPattern(String) : DateTimeFormatter | a format such as dd/MM/yyyy
   `,
 
   // ── java.util.concurrent ──

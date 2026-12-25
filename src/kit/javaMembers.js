@@ -166,13 +166,25 @@ function read(code) {
   });
 
   const classes = [];
-  // class / interface / enum Name<T> extends A implements B {
+  // class / interface / enum / record Name<T> extends A implements B {
   toks.forEach((t, i) => {
-    if (t.k !== "id" || !["class", "interface", "enum"].includes(t.t) || toks[i - 1]?.t === "." || !isName(toks[i + 1])) return;
+    if (t.k !== "id" || !(["class", "interface", "enum"].includes(t.t) || (t.t === "record" && ["(", "<"].includes(toks[i + 2]?.t))) || toks[i - 1]?.t === "." || !isName(toks[i + 1])) return;
     const c = { name: toks[i + 1].t, kind: t.t, generics: [], supers: [], members: [], outer: null, block: null, isStatic: false, access: "package" };
     for (let j = i - 1; j >= 0 && MODS.has(toks[j].t); j--) { if (toks[j].t === "static") c.isStatic = true; if (["private", "public", "protected"].includes(toks[j].t)) c.access = toks[j].t; }
     let j = i + 2;
     if (toks[j]?.t === "<") { const r = readType(toks, i + 1); if (r) { c.generics = r[0].args.map((a) => a.name); j = r[1]; } }
+    // record Book(String title, int price): each part is a private field and a method title()
+    if (t.t === "record" && toks[j]?.t === "(" && mate[j] > 0) {
+      const end = mate[j];
+      for (let k = j + 1; k < end;) {
+        const r = readType(toks, k);
+        if (!r || !isName(toks[r[1]])) { k++; continue; }
+        const part = { name: toks[r[1]].t, type: r[0], isStatic: false, at: r[1] };
+        c.members.push({ ...part, kind: "field", access: "private", note: "" }, { ...part, kind: "method", params: [], access: "public", note: "reads this part of the record" });
+        k = r[1] + 1;
+      }
+      j = end + 1;
+    }
     while (toks[j] && (toks[j].t === "extends" || toks[j].t === "implements" || toks[j].t === ",")) {
       const r = readType(toks, j + 1);
       if (!r) break;
@@ -262,7 +274,7 @@ function read(code) {
       const close = mate[n + 1];
       const after = close >= 0 ? toks[close + 1]?.t : null;
       const isDecl = mods.length || (inParen < 0 && (after === "{" || after === "throws" || (inIface && block === cls?.block)));
-      if (!isDecl || !cls || type.name === "var") return;
+      if (!isDecl || !cls || type.name === "var" || type.name === "record") return;
       const params = [];
       let j = n + 2;
       while (close >= 0 && j < close) {

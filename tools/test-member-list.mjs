@@ -164,8 +164,16 @@ class Hod extends Staff { void sign() { } }`;
   has(main('BigDecimal a = new BigDecimal("1");\n        System.out.println(a.|\n        int n = 1;'), ['add']);
   has(main('BigDecimal a = new BigDecimal("1")\n        a.|'), ['add'], [], 'a missing ;');
 
+  // records: each part is a private field and a method with the same name
+  const REC = 'record Book(String title, int price) {\n    boolean cheap() { return price < 300; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Book b = new Book("Java", 250);\n        b|\n    }\n}';
+  has(REC.replace('b|', 'b.|'), ['title', 'price', 'cheap', 'equals', 'toString'], [], 'a record');
+  has(REC.replace('b|', 'b.title().|'), ['length', 'charAt'], [], 'the String part of a record');
+  // containers keep their types
+  has('import java.util.*;\npublic class Main {\n    void f(Map<String, List<Integer>> m) {\n        m.get("a").|\n    }\n}', ['add', 'size', 'sort'], [], 'a map of lists');
+  has('import java.util.*;\npublic class Main {\n    void f(Map<String, Integer> m) {\n        for (Map.Entry<String, Integer> e : m.entrySet()) {\n            e.|\n        }\n    }\n}', ['getKey', 'getValue'], [], 'an entry');
+
   // ── the on/off rule ──
-  for (const id of ['Unit7_0', 'Unit7_1', 'Unit8_2', 'Unit9_1', 'Unit10_7', 'Unit11_3', 'Unit12_1', 'UnitTK_4', 'LabExp1', 'LabExp10', 'Unit7_C'])
+  for (const id of ['Unit7_0', 'Unit7_1', 'Unit8_2', 'Unit9_1', 'Unit10_7', 'Unit11_3', 'Unit12_1', 'Unit14_1', 'Unit15_9', 'UnitTK_4', 'LabExp1', 'LabExp10', 'Unit7_C'])
     check(memberListOn({ unitId: id }), `on in ${id}`);
   for (const id of ['Unit1_1', 'Unit2_C', 'Unit3_1', 'Unit6_6', 'UnitCT1_2', 'UnitCA3_1', 'UnitCA3A_1', 'UnitCA3A_2', '', undefined]) {
     check(!memberListOn({ unitId: id }), `off in ${id}`);
@@ -205,6 +213,9 @@ class Hod extends Staff { void sign() { } }`;
       if (m[1] === 'new') continue; // outer.new Inner()
       const before = line.slice(0, m.index);
       if (/\/\//.test(before) || (before.match(/"/g) || []).length % 2) continue; // a comment or a text
+      // the parameter of a lambda, w -> w.length(): its type is not written, so no list (never a guess)
+      const own = before.match(/(?:^|[^\w.)\]])([A-Za-z_]\w*)(?:\.\w+\(\))*$/);
+      if (own && new RegExp(`(?:\\b${own[1]}|\\((?:\\w+, )*${own[1]}(?:, \\w+)*\\)) ->`).test(code)) continue;
       dots += 1;
       // The dot has just been typed: the rest of the line is not there yet.
       const typed = code.slice(0, p) + code.slice(base + line.length);

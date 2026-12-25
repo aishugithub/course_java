@@ -69,6 +69,8 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
 | 11 | 11.1 [1,6,7,12,13] · 11.2 [1,6,15,17,19], twoHello [3,13,14,16,18] · 11.3 [4,14,15,18] · 11.4 [4,9,20,29,33] · 11.5 [5,8,14,37,46] · 11.6 [12,20,28,30,36] · 11.7 [14,25,35,53,61,62] |
 | 12 | 12.1 [7,9,10,15,16] · 12.2 [6,11,13,14,15] · 12.3 [3,13,18,32,34] · 12.4 [16,17,19,22,24] · 12.5 [8,12,25,31,36] · 12.6 [1,5,14,20,27,28] · 12.7 [4,16,29,38,45,62,65] |
 | 13 | 13.1 [4,6,7,8,10] · 13.2 [5,7,8,9] · 13.3 [8,9,10,11,16] · 13.4 [4,6,9,13,17,18] · 13.5 [7,8,10,12,16,17] · 13.6 [4,12,15,16,17,18] · 13.7 [9,10,11,13,14,19] · 13.8 bars [4,14,17,18,19,24], poll [33,35,37,41,49,50,53,56] |
+| 14 | 14.1 [5,6,11,15,17] · 14.2 [6,8,10,16,18] · 14.3 [7,8,12,16,17] · 14.4 [6,7,13,14,16] · 14.5 [8,9,10,12,16] · 14.6 [6,17,18,26,28,41] · 14.7 [8,9,11,13,16,20] · 14.8 [3,16,28,30,37,42,57,75] |
+| 15 | 15.1 [1,2,11,13,16] · 15.2 [1,2,6,16,17,21] · 15.3 [1,3,9,13,14] · 15.4 [1,2,6,11,13,21] · 15.5 [8,10,11,16,18,22] · 15.6 [11,12,13,15,16,18,21] · 15.7 [12,13,14,18,19,23,26] · 15.8 [7,8,9,11,12,13,19] · 15.9 [6,20,28,34,38,47,50,53] |
 | Toolkit | TK.1 [1,6,7,11,12] · TK.2 [2,4,6,7,8] · TK.3 [5,6,7,11,12] · TK.4 [6,9,13,17,18] · TK.5 [3,5,6,10,14] · TK.6 [6,12,16,20,21,23,28] |
 
 ## ▶ Run is a plain Java run; only ✓ Check uses the test input (Aishu, 2026-12-21)
@@ -107,7 +109,7 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
 
 - **What:** two forms, both marked "OK to skip". A **note** (closed until clicked, 2-4 sentences) at the end of a lesson
   page; a **page** (tab "Extra Mile (optional)" after Quiz & Finish) with an idea and one harder program. Every module
-  with lessons has at least one page (24 pages, 54 notes on 2026-12-23, Module 13 included).
+  with lessons has at least one page (28 pages, 64 notes on 2026-12-25, Module 15 included).
 - **Never required:** not in the course %, the lesson's "programs written", the module PDF, solution books, tests or
   assignments; it never locks anything. No later lesson may depend on one: if it does, the idea belongs in a lesson.
 - **Content only for the curious:** why it works this way, what happens inside Java, a famous puzzle. Never more of the
@@ -118,7 +120,7 @@ Lines chosen so far (keep the rotation going in Module 10 and later):
   `sections.jsx` (pages; the part to type is written between « and », `fill()` makes solution and starter),
   `notes.jsx` (`page` = the lesson page number). Drawn by `src/kit/ExtraMile.jsx` and `Lesson.jsx`; lesson files are not
   touched. Done = the program is solved, saved as `<unitId>@ex:<xm id>` like any program.
-- **A new module** (14 is next) gets at least one page and some notes. Then: `node tools/test-extra-mile.mjs`,
+- **A new module** gets at least one page and some notes. Then: `node tools/test-extra-mile.mjs`,
   `node tools/test-member-list.mjs`, and `selfTest(unitId)` (it includes the lesson's Extra Mile program).
 - **Teacher:** `ClassDashboard.gs` has an "Extra Miles" column (Students view; Export to Excel names which). Live when
   Aishu pastes it; the site works without it.
@@ -510,20 +512,28 @@ these `.gs` files into Apps Script and deploys ONE new version:
   question a long answer or a Differences sort in that unit's Theory Corners (10.T, 11.T; 12.T; 13.T); (3) bring the
   "Likely exam questions" slide of the unit's deck in line (Unit III: slide 48) and rebuild.
 
-## Modules 14 and 15: core Java beyond the syllabus (approved by Aishu 2026-12-23, not built yet)
+## Modules 14 and 15: core Java beyond the syllabus (built 2026-12-25)
 
 **Why:** the syllabus ends with Module 13, but anyone who learns Java from Foothold must also get the topics that every
-Java job and interview uses. A search of the lessons on 2026-12-23 found them missing. Build after Module 13, each module
-in its own fresh session:
+Java job and interview uses.
 
-- **Module 14, Collections:** List (ArrayList in full, LinkedList), Set (HashSet, TreeSet), Map (HashMap, TreeMap),
-  Queue and Deque, Iterator, sorting objects with Comparable and Comparator, the Collections class, which one to choose.
-  TK.5 already teaches ArrayList basics; 10.7 only shows a picture of a HashSet.
-- **Module 15, Modern Java:** lambdas and functional interfaces, method references, streams (filter, map, sorted,
-  collect), enums, records, StringBuilder, varargs, dates (LocalDate). Lambdas are only touched in 11.6.
-- Outside the syllabus: open to everyone, not in the course %, tests, question bank or unit decks. Otherwise the same rules as
-  any module (TYPE IT rules, member list catalogue, Extra Mile, selfTest).
-- **First step of each:** check in the browser engine that the features work (records and streams need testing in CheerpJ).
+- **Module 14** `M14` "Collections: The Right Container": `src/lessons/Unit14_1.jsx`...`Unit14_8.jsx` (List and LinkedList;
+  sets; maps; Queue, Deque, PriorityQueue; Iterator; Comparable and Comparator; the Collections class and which container to
+  choose; capstone "The Fest Registration Desk").
+- **Module 15** `M15` "Modern Java": `Unit15_1.jsx`...`Unit15_9.jsx` (StringBuilder and varargs; enums and the arrow switch;
+  records; lambdas; java.util.function and `::`; streams; collecting and Optional; LocalDate; capstone "The Canteen Report").
+  Enums and records come before the streams, because the stream programs use records.
+- **Outside the syllabus:** open to everyone; every unit has `optional: true`, which keeps it out of the course %, "CONTINUE
+  HERE" and the class dashboard's %. Not in tests, question bank or decks. Lessons 14.1 and 15.1 say so (`Beyond`).
+  `Dashboard.jsx` counts the lessons of a module in which all units are optional ("3/8"), as it does for tests.
+- **No Theory Corner:** each capstone has an "Interview Corner" page (ten questions, think first, then open the answer).
+  No solution book yet. (Both chosen by Claude on 2026-12-25; Aishu may change them.)
+- **Shared parts:** `src/kit/traceBits.jsx` (`md` for `code` and **bold** in a plain text, `StepTrace`, `Compare`, `SortIt`,
+  `Interview`, `Cells`). Good for any later lesson.
+- **Engine:** all of it works in CheerpJ (Java 17): records, streams, arrow switch, java.time. Not there: what came after Java 17
+  (`list.getFirst()` on a List, `reversed()` on a List, record patterns).
+- **Member list:** `javaMembers.js` understands records; the catalogue has the collections, java.util.function, streams and
+  java.time. The parameter of a lambda (`w -> w.length()`) gets no list: its type is not written.
 - Not planned yet: making your own packages, the debugger, JUnit, thread pools, JDBC (databases; hard to run in the browser).
 
 ## Solution books for Modules 1-13 (Aishu, 2026-12-20, 2026-12-25)

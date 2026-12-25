@@ -951,4 +951,151 @@ System.out.println("Leftmost: " + low + ", rightmost: " + high);
 System.out.println("Turned round: " + turns + " times");`, expect: "Timer running: true\nLeftmost: 0, rightmost: 250\nTurned round: 6 times" }],
     },
   },
+
+  Unit14_3: {
+    text: [
+      <>Your browser keeps the pictures of the last pages, so that they needn't be loaded again. But its memory is limited. When it is full, something must go. What? The thing that nobody has used for the <strong>longest time</strong>.</>,
+      <>This is called an <strong>LRU cache</strong> (least recently used). Big companies love to ask for it in interviews. In Java it takes ten lines, because <code>LinkedHashMap</code> can do nearly everything already.</>,
+    ],
+    code: { title: "Two secrets of LinkedHashMap", code: `super(16, 0.75f, true);    // true: a key that is used moves to the end
+removeEldestEntry(...)     // asked after every put: shall the oldest one go?` },
+    more: [<>16 and 0.75 are the usual numbers for the size of the hash table and for how full it may get before it grows. Only the <code>true</code> is special here.</>],
+    idea: <>You didn't write a cache. You took a class that was almost one, and overrode the single method in which it differs. That is what inheritance is good at.</>,
+    spec: {
+      id: "xmRecent", kind: "complete", title: "Only the last three",
+      task: <>{Q} which three pages are still in memory after A, B, C, a second look at A, and then D? There is room for three. Complete <code>removeEldestEntry</code>: the oldest one must go when there are more pairs than <code>room</code>.</>,
+      ...fill(`import java.util.LinkedHashMap;
+import java.util.Map;
+
+class Recent<K, V> extends LinkedHashMap<K, V> {
+    private int room;
+
+    Recent(int room) {
+        super(16, 0.75f, true);
+        this.room = room;
+    }
+
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return «size() > room»;
+    }
+}
+
+${inMain(`Recent<String, String> pages = new Recent<>(3);
+pages.put("A", "news");
+pages.put("B", "music");
+pages.put("C", "maps");
+pages.get("A");
+pages.put("D", "mail");
+System.out.println(pages.keySet());
+System.out.println("B is still there: " + pages.containsKey("B"));`)}`, "false"),
+      hints: ["The class is a map itself, so it can ask for its own size().", "return size() > room;"],
+      tests: [{ expect: "[C, A, D]\nB is still there: false" }],
+      requires: [{ re: /size\s*\(\s*\)/, msg: "Compare size() with room." }],
+    },
+  },
+
+  Unit14_5: {
+    text: [
+      <>Remove inside a for-each loop, and you get a ConcurrentModificationException. Always? <strong>No.</strong> And that makes this bug so nasty: a test with the wrong numbers finds nothing.</>,
+      <>Look at the two questions that the hidden iterator asks. <code>hasNext()</code> only compares its position with the size of the list. The check "was the list changed?" is made in <code>next()</code>.</>,
+    ],
+    code: { title: "Inside ArrayList, made simple", code: `boolean hasNext() { return position != size; }
+
+E next() {
+    if (somebody changed the list) throw new ConcurrentModificationException();
+    ...
+}` },
+    more: [<>Java's documentation says it plainly: this exception is thrown on a "best-effort basis". It is there to help you find bugs. A program must never rely on it.</>],
+    idea: <>"It ran without an error" doesn't mean "it is right". Here one item was never looked at, and nobody was told.</>,
+    spec: {
+      id: "xmEscape", kind: "predict", title: "Who was never asked?",
+      task: <>{Q} the loop prints each number and removes 20. After that the position is 2, and the size is 2 as well. What does <code>hasNext()</code> say now? What are the three lines?</>,
+      code: inMain(`List<Integer> list = new ArrayList<>(List.of(10, 20, 30));
+for (Integer x : list) {
+    System.out.println("I see " + x);
+    if (x == 20) {
+        list.remove(x);
+    }
+}
+System.out.println(list);`, "", "import java.util.ArrayList;\nimport java.util.List;\n\n"),
+      solution: "I see 10\nI see 20\n[10, 30]",
+      hints: ["10 and 20 were visited, so the position is 2.", "hasNext() asks: is 2 different from the size 2? No. The loop ends, and next() with its check is never called."],
+    },
+  },
+
+  Unit15_2: {
+    text: [
+      <>An enum constant can carry a number. Can it also carry <strong>behaviour</strong>? PLUS should add, TIMES should multiply. A switch would do it, but then the rule stands far away from the constant.</>,
+      <>Java lets each constant have a body of its own. The enum declares an <code>abstract</code> method, and every constant <strong>must</strong> write it. Forget one, and the program doesn't compile.</>,
+    ],
+    code: { title: "A constant with a body", code: `PLUS("+") {
+    int run(int a, int b) { return a + b; }
+},` },
+    idea: <>Add a new operation, and the compiler reminds you of everything it needs. With a switch you would have to remember it yourself.</>,
+    spec: {
+      id: "xmOps", kind: "complete", title: "A calculator in an enum",
+      task: <>{Q} what do 7 and 3 give with every operation? PLUS and MINUS are ready. Write the bodies of TIMES and REST, the remainder of a division. The loop finds the new constants by itself.</>,
+      ...fill(`enum Op {
+    PLUS("+") {
+        int run(int a, int b) {
+            return a + b;
+        }
+    },
+    MINUS("-") {
+        int run(int a, int b) {
+            return a - b;
+        }
+    },
+    TIMES("*") {
+        int run(int a, int b) {
+            return «a * b»;
+        }
+    },
+    REST("%") {
+        int run(int a, int b) {
+            return «a % b»;
+        }
+    };
+
+    private final String sign;
+
+    Op(String sign) {
+        this.sign = sign;
+    }
+
+    String sign() {
+        return sign;
+    }
+
+    abstract int run(int a, int b);
+}
+
+${inMain(`for (Op op : Op.values()) {
+    System.out.println("7 " + op.sign() + " 3 = " + op.run(7, 3));
+}`)}`, "0"),
+      hints: ["TIMES multiplies: return a * b;", "The remainder of a division is a % b."],
+      tests: [{ expect: "7 + 3 = 10\n7 - 3 = 4\n7 * 3 = 21\n7 % 3 = 1" }],
+    },
+  },
+
+  Unit15_6: {
+    text: [
+      <>A stream needs no list. <code>Stream.iterate(1, x -&gt; x * 2)</code> begins with 1 and doubles it, for ever: 1, 2, 4, 8... It is <strong>endless</strong>, and still the program doesn't hang. Streams are lazy: each number is made only when somebody asks for it.</>,
+      <>Now take a sheet of paper, 0.1 mm thick, and fold it in the middle. It is 0.2 mm thick, then 0.4 mm. How often must you fold it until it reaches the Moon, 384400 km away?</>,
+    ],
+    code: { title: "Two ways to stop an endless stream", code: `.limit(10)                     // after ten numbers
+.takeWhile(x -> x < 1000)      // as soon as one is not below 1000` },
+    more: [<>In real life you will hardly get past seven folds. In 2002 the American school student Britney Gallivan folded a very long roll of paper twelve times, and worked out a formula for how much paper that takes.</>],
+    idea: <>Doubling looks harmless and then explodes. It is the same reason why binary search needs only 20 looks for a million items, read backwards.</>,
+    spec: {
+      id: "xmMoon", kind: "complete", title: "How many folds to the Moon?",
+      task: <>{Q} how many times must you fold? In units of 0.1 mm, the paper is 1 thick and the Moon is 3844000000000 away. Start an endless stream at <code>1L</code> that doubles, take the numbers while they are smaller than <code>moon</code>, and count them.</>,
+      ...fill(inMain(`long moon = 3844000000000L;
+long folds = «Stream.iterate(1L, x -> x * 2).takeWhile(x -> x < moon).count()»;
+System.out.println("Folds to the Moon: " + folds);`, "", "import java.util.stream.Stream;\n\n"), "0"),
+      hints: ["The endless part: Stream.iterate(1L, x -> x * 2)", "Then .takeWhile(x -> x < moon) and .count()"],
+      tests: [{ expect: "Folds to the Moon: 42" }],
+      requires: [{ re: /Stream\s*\.\s*iterate\s*\(/, msg: "Make the numbers with Stream.iterate." }],
+    },
+  },
 };
