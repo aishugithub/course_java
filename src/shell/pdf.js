@@ -61,6 +61,7 @@ const rgb = (hex) => { const h = hex.replace('#', ''); return [0, 2, 4].map((i) 
 
 export function createPdf({ title = 'Foothold' } = {}) {
   const pages = [];
+  const images = [];
   let ops = null;
   return {
     addPage() { ops = []; pages.push(ops); },
@@ -71,6 +72,12 @@ export function createPdf({ title = 'Foothold' } = {}) {
       ops.push(`BT ${rgb(color)} rg /${font} ${num(size)} Tf ${num(x)} ${num(y)} Td (${esc(s)}) Tj ET`);
     },
     rect(x, y, w, h, color) { ops.push(`${rgb(color)} rg ${num(x)} ${num(y)} ${num(w)} ${num(h)} re f`); },
+    // A picture: { w, h, z } with z = the RGB pixels, zlib-compressed, in base64 (solution books only).
+    image(img, x, y, w, h) {
+      let n = images.indexOf(img);
+      if (n < 0) n = images.push(img) - 1;
+      ops.push(`q ${num(w)} 0 0 ${num(h)} ${num(x)} ${num(y)} cm /Im${n} Do Q`);
+    },
     // A straight line; dash: e.g. [3, 2] for a dashed line.
     line(x1, y1, x2, y2, { color = '#1B2A41', width = 0.6, dash } = {}) {
       ops.push(`q ${rgb(color)} RG ${num(width)} w [${dash ? dash.map(num).join(' ') : ''}] 0 d ${num(x1)} ${num(y1)} m ${num(x2)} ${num(y2)} l S Q`);
@@ -89,10 +96,14 @@ export function createPdf({ title = 'Foothold' } = {}) {
       const pagesObj = add(null);
       const fontIds = Object.keys(BASE_FONTS).map((k) => [k, add(`<< /Type /Font /Subtype /Type1 /BaseFont /${BASE_FONTS[k]} /Encoding /WinAnsiEncoding >>`)]);
       const fontRes = fontIds.map(([k, id]) => `/${k} ${id} 0 R`).join(' ');
+      const imgRes = images.map((im, i) => {
+        const data = atob(im.z);
+        return `/Im${i} ${add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ${data.length} >>\nstream\n${data}\nendstream`)} 0 R`;
+      }).join(' ');
       const kids = pages.map((p) => {
         const stream = p.join('\n');
         const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
-        return add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << ${fontRes} >> >> /Contents ${content} 0 R >>`);
+        return add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << ${fontRes} >>${imgRes ? ` /XObject << ${imgRes} >>` : ''} >> /Contents ${content} 0 R >>`);
       });
       objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
       objs[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
