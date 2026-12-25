@@ -31,6 +31,10 @@ export const EXTRA_MILES = {
   Unit12_5: { id: "xmFreeze", title: "A deep copy without writing clone()" },
   Unit13_4: { id: "xmChakra", title: "Twenty-four spokes with one loop" },
   Unit13_7: { id: "xmBall", title: "A picture that moves by itself" },
+  Unit14_3: { id: "xmRecent", title: "A memory that forgets the right thing" },
+  Unit14_5: { id: "xmEscape", title: "The exception that didn't come" },
+  Unit15_2: { id: "xmOps", title: "Constants that can calculate" },
+  Unit15_6: { id: "xmMoon", title: "Fold a paper to the Moon" },
 };
 
 export const mileKey = (unitId) => (EXTRA_MILES[unitId] ? `${unitId}@ex:${EXTRA_MILES[unitId].id}` : "");

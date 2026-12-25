@@ -390,8 +390,8 @@ export default function Dashboard({ student, completedUnits, onSelectUnit, onReq
           {MODULES.map((mod, mIdx) => {
             const accent = mod.labRecord ? D.blue : MODULE_COLORS[mIdx % MODULE_COLORS.length];
             // In the e-Lab Record every unit is required lab work.
-            // A test module (CA3) counts its tests, though they stay out of the course %.
-            const required = mod.labRecord || mod.units.every(u => u.test) ? mod.units : mod.units.filter(u => !u.optional);
+            // A module with only optional units (tests, Modules 14 and 15) counts them, though they stay out of the course %.
+            const required = mod.labRecord || mod.units.every(u => u.optional) ? mod.units : mod.units.filter(u => !u.optional);
             const isDone = (u) => (mod.labRecord ? labUnitDone(u.unitId, doneSet)
               : doneSet.has(u.unitId) || (u.test && takenNow(completedUnits, u.unitId)));
             const modDone = required.filter(isDone).length;
