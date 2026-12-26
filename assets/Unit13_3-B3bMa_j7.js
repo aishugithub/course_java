@@ -1,0 +1,106 @@
+import{j as e,r as w}from"./index-muF8u6X1.js";import{L as E,P as g,N as p,K as d}from"./Lesson-PmfRnOP-.js";import{F as u,T as a,C as T}from"./CodeExercise-D0OuKm7k.js";import{r as C,S as c,a as k,p as m,s as v}from"./lessonBits-Ck9_shn1.js";import"./programs-BUd-P_wI.js";const b=[["RED",255,0,0],["GREEN",0,255,0],["BLUE",0,0,255],["YELLOW",255,255,0],["CYAN",0,255,255],["MAGENTA",255,0,255],["ORANGE",255,200,0],["PINK",255,175,175],["WHITE",255,255,255],["LIGHT_GRAY",192,192,192],["GRAY",128,128,128],["DARK_GRAY",64,64,64],["BLACK",0,0,0]];function S(){const[t,o]=w.useState([255,153,51]),l=r=>n=>o(t.map((i,j)=>j===r?n:i)),h=b.find(([,r,n,i])=>r===t[0]&&n===t[1]&&i===t[2]);return e.jsxs("div",{style:{margin:"6px 0 10px"},children:[e.jsxs("div",{style:C,children:[e.jsxs("div",{style:{display:"grid",gap:4},children:[e.jsx(c,{label:"Red",value:t[0],min:0,max:255,onChange:l(0),col:"#C62828"}),e.jsx(c,{label:"Green",value:t[1],min:0,max:255,onChange:l(1),col:"#2E7D32"}),e.jsx(c,{label:"Blue",value:t[2],min:0,max:255,onChange:l(2),col:"#1565C0"})]}),e.jsx("div",{style:{width:150,height:92,borderRadius:12,border:`1px solid ${a.borderStrong}`,background:`rgb(${t})`}})]}),e.jsx("div",{style:k,children:`Color mine = new Color(${t.join(", ")});${h?`    // the same as Color.${h[0]}`:""}`}),e.jsx("div",{style:{display:"flex",gap:5,flexWrap:"wrap"},children:b.map(([r,...n])=>e.jsxs("button",{onClick:()=>o(n),style:{display:"flex",alignItems:"center",gap:6,padding:"4px 9px",borderRadius:8,border:`1px solid ${a.border}`,background:a.card,cursor:"pointer",fontFamily:T,fontSize:12,color:a.slate},children:[e.jsx("span",{style:{width:14,height:14,background:`rgb(${n})`,border:"1px solid #888",display:"inline-block"}}),r]},r))})]})}function O(){const[t,o]=w.useState(!1);return e.jsxs("div",{style:{margin:"6px 0 10px"},children:[e.jsxs("div",{style:{display:"flex",gap:6},children:[e.jsx("button",{onClick:()=>o(!1),style:m(!t,a.red),children:"Without setOpaque"}),e.jsx("button",{onClick:()=>o(!0),style:m(t,a.green),children:"With setOpaque(true)"})]}),e.jsxs("div",{style:C,children:[e.jsx("div",{style:{...k,flex:"1 1 290px"},children:`JLabel fee = new JLabel("Fees due", JLabel.CENTER);
+fee.setForeground(Color.RED);
+fee.setBackground(Color.YELLOW);${t?`
+fee.setOpaque(true);`:""}`}),e.jsx(u,{title:"Fees",width:220,height:70,style:{background:t?"#ff0":"#eee",display:"flex",alignItems:"center",justifyContent:"center",color:"#f00",fontWeight:700},children:"Fees due"})]}),e.jsx("div",{style:v,children:t?"Opaque means: not see-through. Now the label paints its own background.":"A label is see-through, like a sticker on glass. It has a background colour, but it doesn't paint it."})]})}const x=`import java.awt.Color;
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Badge");
+        JLabel badge = new JLabel("Volunteer", JLabel.CENTER);
+        Color navy = new Color(0, 0, 128);
+        badge.setForeground(Color.WHITE);
+        badge.setBackground(navy);
+        badge.setOpaque(true);
+        frame.add(badge);
+        frame.setSize(260, 140);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+        System.out.println("Blue in navy: " + navy.getBlue());
+    }
+}`,f=`import java.awt.Color;
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Fees");
+        JLabel fee = new JLabel("Last date: Friday", JLabel.CENTER);
+        fee.setForeground(Color.RED);
+        fee.setBackground(Color.YELLOW);
+        frame.add(fee);
+        frame.setSize(280, 130);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`,L=`import java.awt.Color;
+
+public class Main {
+    public static void main(String[] args) {
+        Color c = new Color(255, 0, 0);
+        System.out.println(c == Color.RED);
+        System.out.println(c.equals(Color.RED));
+        Color d = new Color(200, 100, 50);
+        d.darker();
+        System.out.println(d.getRed());
+        Color grey = new Color(90, 90, 90);
+        System.out.println(grey.getRed() + grey.getBlue());
+    }
+}`,F=`import java.awt.Color;
+import javax.swing.*;
+
+public class Main {
+    static JLabel lamp(String text, Color c) {
+        JLabel l = new JLabel(text);
+        l.setOpaque(true);
+        l.setBackground(c);
+        return l;
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Signal");
+        JPanel panel = new JPanel();
+        panel.setBackground(Color.DARK_GRAY);
+        panel.add(lamp("  STOP  ", Color.RED));
+        panel.add(lamp("  WAIT  ", Color.YELLOW));
+        panel.add(lamp("  GO  ", Color.GREEN));
+        frame.add(panel);
+        frame.setSize(300, 100);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`,A=`import java.awt.Color;
+import javax.swing.*;
+
+public class Main {
+    static JLabel lamp(String text, Color c) {
+        JLabel l = new JLabel(text);
+        // make the label opaque, and give it the background c
+
+        return l;
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Signal");
+        JPanel panel = new JPanel();
+        // panel: background DARK_GRAY
+        // add three lamps: "  STOP  " red, "  WAIT  " yellow, "  GO  " green
+
+        frame.add(panel);
+        frame.setSize(300, 100);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}`,y=`javax.swing.JLabel l = FhT.find(f, javax.swing.JLabel.class, 1);
+System.out.println(l.getText() + ": text " + FhT.colour(l.getForeground()) + ", background you see " + FhT.pixel(l, 3, 3));`,J={badge:{id:"badge",kind:"type",gui:!0,title:"A navy badge",task:e.jsxs(e.Fragment,{children:[e.jsx("strong",{children:"The question:"})," Java has no ",e.jsx("code",{children:"Color.NAVY"}),". Can you mix one? Navy is red 0, green 0, blue 128. Use it behind white text on a volunteer's badge, and print how much blue is in it."]}),show:x,typeLines:[8,9,10,11,16],solution:x,picture:e.jsx(u,{title:"Badge",width:210,height:85,style:{background:"#000080",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:13},children:"Volunteer"}),tests:[{label:"Your label",look:y,expect:`Blue in navy: 128
+Volunteer: text white, background you see 0,0,128`}],hints:["Color navy = new Color(0, 0, 128);","badge.setForeground(Color.WHITE);  then  badge.setBackground(navy);",'badge.setOpaque(true);  and line 16:  System.out.println("Blue in navy: " + navy.getBlue());']},fixFees:{id:"fixFees",kind:"fix",gui:!0,title:"Bug: the yellow that won't show",task:e.jsxs(e.Fragment,{children:[e.jsx("strong",{children:"The question:"})," the notice should be red on yellow. The text is red, but the background stays grey. What does a label need before it paints its background?"]}),starter:f,solution:f.replace("        frame.add(fee);",`        fee.setOpaque(true);
+        frame.add(fee);`),tests:[{label:"Your label",look:y,expect:"Last date: Friday: text red, background you see yellow"}],hints:["A JLabel is see-through until you say otherwise.","fee.setOpaque(true);"]},traceColour:{id:"traceColour",kind:"predict",gui:!0,title:"Predict: colours are objects",task:e.jsxs(e.Fragment,{children:[e.jsx("strong",{children:"The question:"})," a ",e.jsx("code",{children:"Color"})," is an object, and like a String it never changes. Remember ",e.jsx("code",{children:"=="})," and ",e.jsx("code",{children:"equals"}),", and watch what happens to the result of ",e.jsx("code",{children:"darker()"}),". What is printed?"]}),code:L,solution:`false
+true
+200
+180`,hints:["== asks: the same object? equals asks: the same colour?","darker() returns a new colour. Nobody keeps it, and d stays as it was."]},signal:{id:"signal",kind:"complete",gui:!0,title:"A traffic signal",task:e.jsxs(e.Fragment,{children:[e.jsx("strong",{children:"The question:"})," how do you make three coloured lamps without writing the same lines three times? Finish the method ",e.jsx("code",{children:"lamp"}),", then add STOP (red), WAIT (yellow) and GO (green) to a dark grey panel."]}),starter:A,solution:F,picture:e.jsx(u,{title:"Signal",width:250,height:48,style:{background:"#404040",display:"flex",justifyContent:"center",gap:6,paddingTop:6,fontSize:12.5,fontWeight:700},children:[["STOP","#f00"],["WAIT","#ff0"],["GO","#0f0"]].map(([t,o])=>e.jsx("span",{style:{background:o,padding:"1px 9px",height:17},children:t},t))}),tests:[{label:"Your three lamps",look:`for (int i = 1; i <= 3; i++) {
+javax.swing.JLabel l = FhT.find(f, javax.swing.JLabel.class, i);
+System.out.println(l.getText().trim() + ": " + FhT.pixel(l, 1, 1));
+}
+System.out.println("Behind them: " + FhT.colour(FhT.find(f, javax.swing.JPanel.class, 1).getBackground()));`,expect:`STOP: red
+WAIT: yellow
+GO: green
+Behind them: dark gray`}],hints:["In lamp: l.setOpaque(true);  l.setBackground(c);","panel.setBackground(Color.DARK_GRAY);  A panel is opaque already.",'panel.add(lamp("  STOP  ", Color.RED));  and two more like it.']}},s=J,R=[{label:"Red, Green, Blue",kicker:"THREE LAMPS IN EVERY DOT",title:"Every colour is three numbers",blocks:[e.jsx(g,{children:"Look at a TV screen through a drop of water: every dot is really a red, a green and a blue lamp. How strongly each one shines, from 0 (off) to 255 (full), decides the colour you see. Mix some, or start from one of Java's ready-made colours:"}),e.jsx(S,{}),e.jsxs(p,{color:a.orange,icon:"🚧",children:["A number outside 0 to 255, as in ",e.jsx("code",{children:"new Color(300, 0, 0)"}),", throws an ",e.jsx("code",{children:"IllegalArgumentException"})," when the program runs. Java spells it ",e.jsx("code",{children:"Color"}),", without a u."]}),e.jsx(d,{children:"new Color(red, green, blue), each from 0 to 255. All 0 is black, all 255 is white, all equal is a grey."})]},{label:"Paint the Parts",kicker:"FRONT AND BACK",title:"setForeground, setBackground, and the see-through label",blocks:[e.jsxs(g,{children:["Every component has two colours. The ",e.jsx("strong",{children:"foreground"})," is for its text. The ",e.jsx("strong",{children:"background"})," is for what lies behind it. Then comes a surprise that catches everybody once:"]}),e.jsx(O,{}),e.jsxs(p,{color:a.red,icon:"⚠️",children:["For the frame itself, colour what is inside it: ",e.jsx("code",{children:"frame.getContentPane().setBackground(Color.CYAN);"}),". ",e.jsx("code",{children:"frame.setBackground(...)"})," alone shows nothing, because the content pane lies on top."]}),e.jsx(d,{children:"Panels and buttons paint their background. A JLabel does so only after setOpaque(true)."})]},{label:"Code It",kicker:"HANDS ON",title:"Add some colour",blocks:[s.badge,s.fixFees,s.traceColour,s.signal,e.jsx(d,{children:"Labels and panels are rectangles. For circles, roofs and flags you draw yourself: that's next."})]}],B=[{q:"Which colour is new Color(255, 255, 0)?",options:["White","Yellow","Green","Orange"],answer:1,explain:"Red and green light together make yellow."},{q:"label.setBackground(Color.PINK) has no effect that you can see. Why?",options:["Pink is not a Java colour","setBackground works only on frames","A JLabel is not opaque by default","The text is in the way"],answer:2,explain:"Call label.setOpaque(true), and it paints its background."},{q:"What happens at new Color(0, 0, 256)?",options:["IllegalArgumentException when it runs","A compile error","The brightest blue","It becomes 0"],answer:0,explain:"It compiles, because 256 is a fine int. Color checks the range when it is made."},{q:"Which method changes the colour of a button's text?",options:["setColor","setBackground","setTextColor","setForeground"],answer:3,explain:"The foreground is the text; the background is what lies behind it."}];function G(t){return e.jsx(E,{...t,unitId:"Unit13_3",crumb:"MODULE 13 › LESSON 13.3",title:"Mix Your Own: Colours",sections:R,quiz:B,next:{title:"Lesson 13.4 — Draw It Yourself: Shapes",text:"A blank panel, a pen called Graphics, and a y that grows downwards. Draw a house, then the flag."}})}export{J as EXERCISES,G as default};
