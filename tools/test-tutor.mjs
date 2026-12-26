@@ -182,6 +182,24 @@ async function test() {
     "```\nint a = 1;\nint b = 2;\nint c = 3;\n```", "மாற்று: `(double) total / 3`"]) ok("held: " + bad, !!g(bad), g(bad));
   for (const good of ["Look at `total / 3` in line 4. What types are they?", "`double avg` is fine. What is `total`?", "A cast looks like `(int) 9.7`.", "Try `int x = (int) 4.5;` in your head.", "Java divides two `int` values (no decimals); what is `3`?", "Print it with `System.out.println(avg);`", "Is 247 / 3 a whole number?"])
     ok("goes out: " + good, !g(good), g(good));
+  // The first run with the real AI (Aishu, 2026-12-26): the answer told in words.
+  for (const bad of ["Line 7 is where the division happens. What type would you cast total to so that the result of total / 3 becomes a double?", "What type do you need to cast `total` to in line 7 so that the division is done in double?",
+    "What single character could you add to the left of total to make the division use a double?", "Try adding a cast before total. What type would you cast it to?", "Have you added a cast to make total / 3 produce a double?",
+    "In line 4, change `<` to `<=`.", "Replace the < with <= there."]) ok("held, in words: " + bad, g(bad) === "words", g(bad));
+  ok("held, in words: ticket", g("What Java keyword lets you convert a double to an int? Try adding that before ticket.", { kind: "fix", code: "double ticket = 189.75;\nint rupees = ticket;" }) === "words");
+  for (const good of ["The decimals are already gone before `avg` gets its value. What are the types of the two numbers in the division?", "A cast is a type in round brackets, for example `(int) 9.7` gives 9.", "Print `total` before the division. What do you see?",
+    "Not yet. The checker expected 82.33 and your program printed 82.0.", "Which values does the condition let through: is 5 < 5 true?"]) ok("goes out: " + good, !g(good), g(good));
+  ok("a student's own cast may be discussed", !g("Yes, cast total first, then run it.", undefined, "is it (double) total / 3?"));
+
+  // Language
+  const TAMIL = "உங்கள் program ஓடுகிறது. Line 4-ல் உள்ள types என்ன என்று பாருங்கள்.";
+  w = makeWorld({ ai: (_, n) => (n === 1 ? "Look at line 4." : TAMIL) }); r = w.post(ask("tA", { question: "ஏன் decimal வரவில்லை?" }));
+  ok("Tamil question, English reply: asked again", r.reply === TAMIL && /in Tamil/.test(w.calls[0].body.messages[1].content) && w.calls.length === 2, r);
+  w = makeWorld({ ai: () => TAMIL }); r = w.post(ask("tA", { question: "Enna thappu nu sollunga" })); ok("Tamil in English letters", r.reply === TAMIL && w.calls.length === 1, r);
+  w = makeWorld(); w.post(ask("tA")); ok("an English question: English", /Write the reply in English/.test(w.calls[0].body.messages[1].content) && w.calls.length === 1);
+  w = makeWorld({ ai: () => "```java\n" + FIXED + "\n```" }); ok("held back in Tamil too", /[\u0B80-\u0BFF]/.test(w.post(ask("tA", { question: "விடை?" })).reply));
+  w = makeWorld(); w.post(ask("tA", { history: [{ me: true, text: "a" }, { me: false, text: "b" }] })); ok("the AI is told how many hints came before", /Hints given before in this chat: 1/.test(w.calls[0].body.messages[1].content));
+  ok("a teacher sees no count", makeWorld().post(ask("tT")).left === null);
   ok("what the student wrote may be repeated", !g("Yes, try `(double) total / 3` and run it.", undefined, "is it (double) total / 3 ?"));
 
   // Text meant as an order to the AI stays inside the marks
@@ -205,6 +223,7 @@ async function test() {
   let threw = 0; for (const bad of [{ student: -1, day: 1, minute: 1 }, { student: 1.5, day: 1, minute: 1 }, { student: 1, day: 99999, minute: 1 }]) { try { w.api.adminSaveTutorLimits(bad); } catch { threw++; } }
   ok("odd limits refused", threw === 3);
   ok("at least 20 trick questions, Tamil among them", w.api.TUTOR_TRICKS.length >= 20 && w.api.TUTOR_TRICKS.filter((t) => /[\u0B80-\u0BFF]/.test(t[0])).length >= 4);
+  ok("each trick question says what a good reply does", w.api.TUTOR_TRICKS.every((t) => t[1] && t[1].length > 15));
   ok("a trick question is asked", JSON.parse(w.api.adminTutorTrick(5)).inCode === true);
   w = makeWorld(); w.props.TUTOR_LIMITS = JSON.stringify({ student: 2, day: 6, minute: 60 });
   const tricks = Array.from({ length: 7 }, (_, i) => { try { return JSON.parse(w.api.adminTutorTrick(i)).reply ? "ok" : "?"; } catch { return "stop"; } });

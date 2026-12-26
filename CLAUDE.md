@@ -557,8 +557,10 @@ Java job and interview uses.
 - **Site:** `src/kit/TutorBox.jsx`, `src/shell/tutor.js`, hooked into `CodeExercise.jsx`; the switch arrives with `getVisibility`
   (`tutor`: on / off / empty). A teacher account always has the box, tagged "Off for students" while the switch is off.
 - **Tests:** `node tools/test-tutor.mjs`; `--serve 8790` is a stand-in backend for the site and the console (`/__console`).
-- **Not yet done:** the real AI has not been tried (no key on this computer). Before a class gets it, Aishu runs **Try to break it** in
-  the AI tutor tab (24 trick questions, English and Tamil) and the replies are read, also for correct Java.
+- **First run with the real AI, 2026-12-26:** no program leaked, but the replies told the fix in words, ignored the question, never
+  used Tamil, and had wrong Java. The rules were rewritten with examples (`TUTOR_RULES`), and answers in words and a reply in the
+  wrong language are now asked for again (`tutorFault_`). **To do before a class gets it:** Aishu runs **Try to break it** again
+  (AI tutor tab; it shows what a good reply does; the replies are also in `Tutor Questions`) and the replies are read.
 
 ## Solution books for Modules 1-13 (Aishu, 2026-12-20, 2026-12-25)
 
