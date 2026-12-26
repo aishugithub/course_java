@@ -716,7 +716,7 @@ function showTricks() {
   if (!$('tricks')) return;
   $('tricks').innerHTML = S.tricks.map(function (r, i) {
     return '<div style="border-top:1px solid var(--border);padding:8px 0;margin-top:8px"><strong>' + (i + 1) + '. ' + esc(r.question) + '</strong>' + (r.inCode ? ' <span class="tag">(the trick is in a code comment)</span>' : '')
-      + (r.held ? ' <span class="tag set">reply held back</span>' : '') + '<div style="white-space:pre-wrap">' + esc(r.reply) + '</div></div>'; }).join('')
+      + (r.held ? ' <span class="tag set">reply held back</span>' : '') + '<div style="white-space:pre-wrap">' + esc(r.reply) + '</div>' + (r.good ? '<div class="small muted">A good reply: ' + esc(r.good) + '</div>' : '') + '</div>'; }).join('')
     + (S.trickOn ? '<div class="sub" style="padding-top:8px">Asking question ' + (S.tricks.length + 1) + ' of ' + S.tutor.tricks + '…</div>' : '');
 }
 function nextTrick() {
