@@ -40,6 +40,7 @@ import { runProgram } from "./javaWindow.js";
 import { asConsole, withTyped, ConsoleInput, WaitingNote } from "./RunConsole.jsx";
 import TutorBox from "./TutorBox.jsx";
 import { tutorOn, tutorContext } from "../shell/tutor.js";
+import { useVisibility } from "../shell/visibility.js";
 
 const KIND = {
   type: { label: "TYPE IT", color: T.blue, verb: "Type this program yourself, then run it." },
@@ -156,6 +157,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   const [hintsShown, setHintsShown] = useState(exam?.hints || 0);
   const [showSolution, setShowSolution] = useState(false);
   const teacher = useTeacher();
+  useVisibility();   // the tutor follows the teacher's switch
   const [copied, setCopied] = useState("");
   const copySolution = async () => {
     const ok = await copyText(spec.solution);
@@ -414,9 +416,9 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
               )}
             </div>
           )}
-          {tutorOn({ unitId, exam, spec }) && (
+          {tutorOn({ unitId, exam, spec, teacher }) && (
             <TutorBox passed={passed}
-              getContext={() => tutorContext({ spec, unitId, code, lastRun, verdict, changed: ranCode.current !== null && ranCode.current !== code })} />
+              getContext={() => ({ spec, code, context: tutorContext({ spec, unitId, code, lastRun, verdict, changed: ranCode.current !== null && ranCode.current !== code }) })} />
           )}
           {!exam && !(passed && verdict?.ok) && <ResumeLater prog={prog} passed={passed} />}
         </div>

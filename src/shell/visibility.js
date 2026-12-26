@@ -48,6 +48,10 @@ const cached = readCache();
 let states = cached.states || {};
 let own = cached.own && typeof cached.own === 'object' ? cached.own : {};
 let version = 0;
+// The AI tutor for this learner: 'on', 'off', or '' (signed out, or a backend without a
+// tutor). Never kept on the device: with no answer from the backend there is no tutor.
+let tutor = '';
+export const tutorSwitch = () => tutor;
 const listeners = new Set();
 // Nobody signed in? Set again by refreshVisibility at every sign-in and sign-off.
 let guest = !loadSession();
@@ -108,10 +112,12 @@ export function useVisibility() {
 // or All classes when signed out). On failure, keep what we have.
 export async function refreshVisibility(student) {
   const isGuest = !student;
+  if (tutor) { tutor = ''; version += 1; listeners.forEach((f) => f()); }
   if (isGuest !== guest) { guest = isGuest; version += 1; listeners.forEach((f) => f()); }
   const r = await fetchVisibility(student && student.token);
   if (!r || !r.success || !r.states || typeof r.states !== 'object') return false;
   const mine = r.own && typeof r.own === 'object' ? r.own : {};
+  tutor = !isGuest && (r.tutor === 'on' || r.tutor === 'off') ? r.tutor : '';
   setVisibilityStates(r.states, mine);
   try { localStorage.setItem(CACHE_KEY, JSON.stringify({ states: r.states, own: mine, cls: r.cls || '', at: new Date().toISOString() })); } catch { /* storage blocked */ }
   return true;

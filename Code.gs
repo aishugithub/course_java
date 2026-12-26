@@ -8,6 +8,10 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  // The AI tutor (Tutor.gs) waits some seconds for its answer. It is answered before the
+  // lock is taken, so nobody's save or sign-in waits for it.
+  const tutor = tutorPost_(e);
+  if (tutor) return ContentService.createTextOutput(JSON.stringify(tutor)).setMimeType(ContentService.MimeType.JSON);
   const lock = LockService.getScriptLock();
   const locked = lock.tryLock(10000);
   try {
@@ -25,6 +29,16 @@ function doPost(e) {
   } finally {
     if (locked) lock.releaseLock();
   }
+}
+
+// The reply to a tutor question, or null for every other request.
+function tutorPost_(e) {
+  let body = null;
+  try { body = JSON.parse(e.postData.contents); } catch (err) { return null; }
+  if (!body || body.action !== 'tutor') return null;
+  if (typeof handleTutor !== 'function') return { success: false, message: 'Unknown action' };
+  try { return handleTutor(body); }
+  catch (err) { console.error('tutor: ' + err); return { success: false, code: 'DOWN' }; }
 }
 
 function handleRequest(params) {

@@ -86,6 +86,9 @@ export const changePassword = (student, oldPassword, newPassword) =>
 // a slow backend never holds the page up (visibility.js keeps the last answer).
 export const fetchVisibility = (token) => post('getVisibility', token ? { token } : {}, 8000);
 
+// The AI tutor (Tutor.gs, src/shell/tutor.js). It thinks for some seconds, so a long timeout.
+export const postTutor = (student, payload) => post('tutor', { token: student.token, ...payload }, 45000);
+
 // Saved programs (Programs.gs, src/shell/programs.js). getPrograms reads the
 // student's rows for one or more lessons / lab experiments; savePrograms keeps
 // drafts ("Resume later") or solved copies. A backend without Programs.gs

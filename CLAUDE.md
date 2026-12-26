@@ -536,20 +536,27 @@ Java job and interview uses.
   java.time. The parameter of a lambda (`w -> w.length()`) gets no list: its type is not written.
 - Not planned yet: making your own packages, the debugger, JUnit, thread pools, JDBC (databases; hard to run in the browser).
 
-## AI tutor (being built from 2026-12-26, on branch `ai-tutor`)
+## AI tutor in the lessons (built 2026-12-26)
 
-- **Never push it to `main` before Aishu's yes** (the exception to "Finishing a task"). The brief is `Java_AI_Tutor_Brief.md`
-  (on her laptop, not in git).
-- **Decided by Aishu:** start on Groq's free plan (about 80 questions a day and 3 a minute for the whole account, shared with
-  AVPS if it is the same account); move to the paid plan soon after it works.
-- **Settings suggested by Claude, Aishu may change them:** lessons only (no lab, Extra Mile, Crucible; never tests or
-  assignments); 5 questions a day per student, 75 in total; she sees counts only, no questions stored; Tamil answer to a Tamil
-  question; off for a class while a class test or an assignment is open.
-- **Step 1 built 2026-12-26:** `src/kit/TutorBox.jsx` (the box), `src/shell/tutor.js` (`tutorOn` = where it shows,
-  `tutorContext` = what is sent, never the solution or hints; `askTutor`), hooked into `CodeExercise.jsx`. Replies are pretend,
-  only in Lesson 4.2 and only on the dev server. Typing `/busy`, `/off`, `/session` or `/down` shows that message.
-- **Next: `Tutor.gs`** with a stand-in backend. In `doPost` answer the tutor before the script lock; count questions under a
-  different lock; cap how many run at once (Google allows 30 requests at once for the whole site).
+- **What:** "💬 Ask the tutor" under every lesson program: a nudge about the student's own mistake, never the answer. It knows the
+  task, the code and the error. Off until Aishu switches it on (admin console, **AI tutor** tab).
+- **Decided by Aishu:** Groq's free plan first (about 80 questions a day and 3 a minute for the whole account, which it shares
+  with AVPS: the same key), the paid plan soon after. The brief `Java_AI_Tutor_Brief.md` ("Paying for Groq") has the steps.
+- **Settings suggested by Claude, Aishu may change them:** lessons only (`TUTOR_UNITS`; no lab, Extra Mile, Crucible, Theory
+  Corner); 5 questions a day per student, 75 in total, 3 a minute (paid: try 10, 300, 30; changed in the console); counts only,
+  no questions kept (tab `Tutor`: time, login, lesson, exercise, result); Tamil answer to a Tamil question.
+- **Off by itself** for a class while a class test or assignment module (`M:CA...`, `M:T<n>...`) is on, and for 7 days for a student
+  who has one opened by name. **A new test module must keep an id like that**, or `tutorBlock_` does not see it.
+- **Backend `Tutor.gs`:** key in Script Property `GROQ_API_KEY` (Aishu puts it there; never ask for it), model in `TUTOR_MODEL` or the
+  Script Property `GROQ_MODEL`. `doPost` answers it BEFORE the script lock; counting uses the user lock. Google runs 30 requests
+  at once for the whole site, so keep the limit per minute. No key or an old backend: no box, all as before.
+- **Two checks on each reply:** `tutorGivesAway_` (Tutor.gs: whole programs, new code made with the student's own names; asks the AI
+  once more, then a safe line) and `leaks` (`src/shell/tutor.js`: compares with the model solution, which is never sent).
+- **Site:** `src/kit/TutorBox.jsx`, `src/shell/tutor.js`, hooked into `CodeExercise.jsx`; the switch arrives with `getVisibility`
+  (`tutor`: on / off / empty). A teacher account always has the box, tagged "Off for students" while the switch is off.
+- **Tests:** `node tools/test-tutor.mjs`; `--serve 8790` is a stand-in backend for the site and the console (`/__console`).
+- **Not yet done:** the real AI has not been tried (no key on this computer). Before a class gets it, Aishu runs **Try to break it** in
+  the AI tutor tab (24 trick questions, English and Tamil) and the replies are read, also for correct Java.
 
 ## Solution books for Modules 1-13 (Aishu, 2026-12-20, 2026-12-25)
 
