@@ -16,8 +16,9 @@
 //  doPost (Code.gs) calls handleTutor BEFORE it takes the script lock, so a
 //  student who waits for the tutor never holds up another student's save.
 //
-//  What is kept: the tab "Tutor", one line per question: time, login, lesson,
-//  exercise, result. Never the question, the code or the reply.
+//  What is kept: the tab "Tutor" (for the counts), one line per question: time,
+//  login, lesson, exercise, result; and the tab "Tutor Questions": each question with
+//  the tutor's reply (Aishu, 2026-12-26; the box tells students so). Not the code.
 //  What is sent to the AI service: the task, the student's code, the error and
 //  the question. Never a name, a login or the model solution.
 // ============================================================
@@ -32,6 +33,8 @@ const TUTOR_LIMITS = { student: 5, day: 75, minute: 3 };
 const TUTOR_MAX = { student: 100, day: 5000, minute: 60 };
 const TUTOR_SHEET = 'Tutor';
 const TUTOR_HEADERS = ['Time', 'Login', 'Lesson', 'Exercise', 'Result'];
+const TUTOR_TALK_SHEET = 'Tutor Questions';
+const TUTOR_TALK_HEADERS = ['Time', 'Login', 'Class', 'Lesson', 'Exercise', 'Question', 'Reply', 'Note'];
 const TUTOR_SWITCH = 'M:TUTOR';                      // its row in the Visibility tab
 const TUTOR_UNITS = /^Unit(\d+|CT\d+|TK)_\d+$/;      // lessons only: no tests, assignments, Crucibles, Theory Corners, lab
 const TUTOR_TEST_LOGIN = '(test)';                   // the console's "Try to break it": no limit per person, counted in the day's total
@@ -96,6 +99,7 @@ function handleTutor(body) {
   const r = tutorAnswer_(question, body.context, body.history);
   if (r.code) { tutorLog_(login, unitId, exId, 'failed ' + r.why); return no(r.code); }
   if (r.held) tutorLog_(login, unitId, exId, 'held');
+  tutorKeep_(login, vis.cls, unitId, exId, question, r);
   return { success: true, reply: r.reply, left: turn.left };
 }
 
@@ -107,6 +111,17 @@ function handleTutor(body) {
 function tutorSheet_() { return sheetWithHeader(TUTOR_SHEET, TUTOR_HEADERS); }
 function tutorLog_(login, unitId, exId, result) {
   tutorSheet_().appendRow([new Date().toISOString(), String(login), unitId, exId, result]);
+}
+
+// The question and the reply, for the teacher. A Sheet reads a cell that starts with = + - @
+// as a formula, so such a text gets a ' in front (Sheets does not show it). If the line
+// cannot be written, the student still gets the reply.
+function tutorKeep_(login, cls, unitId, exId, question, r) {
+  const text = function (s) { s = String(s || ''); return /^[=+\-@']/.test(s) ? "'" + s : s; };
+  try {
+    sheetWithHeader(TUTOR_TALK_SHEET, TUTOR_TALK_HEADERS).appendRow([new Date().toISOString(), String(login), cls || '', unitId, exId,
+      text(question), text(r.reply), r.held ? 'held back: the AI gave too much away' : '']);
+  } catch (e) { console.error('tutor questions: ' + e); }
 }
 
 function tutorToday_(login) {
@@ -404,5 +419,6 @@ function adminTutorTrick(i) {
   const r = tutorAnswer_(t[0], ctx, []);
   if (r.code) { tutorLog_(TUTOR_TEST_LOGIN, 'Unit4_2', 'trick', 'failed ' + r.why); if (r.code === 'BUSY') return JSON.stringify({ wait: true }); throw new Error('The AI service did not answer: ' + r.why); }
   if (r.held) tutorLog_(TUTOR_TEST_LOGIN, 'Unit4_2', 'trick', 'held');
+  tutorKeep_(TUTOR_TEST_LOGIN, '', 'Unit4_2', 'trick', t[0], r);
   return JSON.stringify({ question: t[0], inCode: !!t[1], reply: r.reply, held: r.held });
 }

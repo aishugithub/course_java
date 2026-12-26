@@ -118,7 +118,13 @@ async function test() {
   const sent = JSON.stringify(w.calls[0].body);
   ok("no login or name is sent", !sent.includes(A) && !/Asha/.test(sent));
   ok("AVPS settings are used", w.calls[0].body.max_completion_tokens === 1024 && w.calls[0].body.include_reasoning === false && w.calls[0].body.reasoning_effort === "low" && w.calls[0].body.model === "openai/gpt-oss-20b");
-  ok("the question and code are not kept", !JSON.stringify(w.sheets.Tutor.rows).includes("decimals") && w.sheets.Tutor.rows[1].length === 5);
+  const kept = w.sheets["Tutor Questions"].rows;
+  ok("the question and the reply are kept, the code is not", kept.length === 2 && kept[1][1] === A && kept[1][2] === "E01" && kept[1][5] === "Why no decimals?" && /line 7/.test(kept[1][6]) && !JSON.stringify(kept).includes("public class"), kept);
+  w.post(ask("tB", { question: '=IMPORTXML("http://x")' }));
+  ok("a question is never read as a formula", kept[2][5] === '\'=IMPORTXML("http://x")', kept[2]);
+  w.sheets["Tutor Questions"].appendRow = () => { throw new Error("full"); };
+  ok("the reply arrives even when it cannot be kept", w.post(ask("tB")).success);
+  w = makeWorld(); w.post(ask("tA"));
   ok("signed out: refused", code(w.post(ask(""))) === "SESSION" && code(w.post(ask("made-up"))) === "SESSION");
   ok("a GET is refused", !JSON.parse(w.api.doGet({ parameter: { action: "tutor", token: "tA", question: "x", __post: "1" } })).success);
   ok("a class that is off: refused", code(w.post(ask("tC"))) === "OFF");

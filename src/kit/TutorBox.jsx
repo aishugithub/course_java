@@ -63,7 +63,7 @@ export default function TutorBox({ getContext, passed }) {
         <button onClick={() => setOpen(false)} aria-label="Close the tutor" style={{ border: "none", background: "none", color: T.slate, fontSize: 18, lineHeight: 1, cursor: "pointer", padding: 4 }}>×</button>
       </div>
       <div style={{ fontSize: 12.5, color: T.slate, lineHeight: 1.5, margin: "2px 0 8px" }}>
-        It gives hints, not answers, and it can be wrong. Your question and your code go to an AI service, without your name.
+        It gives hints, not answers, and it can be wrong. Your question and your code go to an AI service, without your name. Your teacher can see your questions and the replies.
       </div>
 
       <div ref={list} role="log" aria-live="polite" style={{ maxHeight: "min(320px, calc(var(--fh-vh, 1vh) * 50))", overflowY: "auto" }}>
