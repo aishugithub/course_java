@@ -556,6 +556,8 @@ Java job and interview uses.
   once more, then a safe line) and `leaks` (`src/shell/tutor.js`: compares with the model solution, which is never sent).
 - **Site:** `src/kit/TutorBox.jsx`, `src/shell/tutor.js`, hooked into `CodeExercise.jsx`; the switch arrives with `getVisibility`
   (`tutor`: on / off / empty). A teacher account always has the box, tagged "Off for students" while the switch is off.
+- **The checker's "Rule" messages are not sent to the AI** (`RULE_UNMET` in `tutor.js`): many hold the answer, and the live tutor
+  repeated it (2026-12-26). Whatever else is sent along must not hold the answer either.
 - **Tests:** `node tools/test-tutor.mjs`; `--serve 8790` is a stand-in backend for the site and the console (`/__console`).
 - **First run with the real AI, 2026-12-26:** no program leaked, but the replies told the fix in words, ignored the question, never
   used Tamil, and had wrong Java. The rules were rewritten with examples (`TUTOR_RULES`), and answers in words and a reply in the

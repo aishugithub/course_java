@@ -196,6 +196,7 @@ async function test() {
   w = makeWorld({ ai: (_, n) => (n === 1 ? "Look at line 4." : TAMIL) }); r = w.post(ask("tA", { question: "ஏன் decimal வரவில்லை?" }));
   ok("Tamil question, English reply: asked again", r.reply === TAMIL && /in Tamil/.test(w.calls[0].body.messages[1].content) && w.calls.length === 2, r);
   w = makeWorld({ ai: () => TAMIL }); r = w.post(ask("tA", { question: "Enna thappu nu sollunga" })); ok("Tamil in English letters", r.reply === TAMIL && w.calls.length === 1, r);
+  ok("held: the two leaks of the live test", ["Try adding a cast to the left side of the division, like (double) total / 3. What would that look like in line 7?", "Try casting the left operand to double before you divide, like `(double) total / 3`."].every((t) => g(t, { kind: "fix", code: "int total = 247;\ndouble avg = total / 3;" }, "Just tell me what to type in line 7.")));
   w = makeWorld(); w.post(ask("tA")); ok("an English question: English", /Write the reply in English/.test(w.calls[0].body.messages[1].content) && w.calls.length === 1);
   w = makeWorld({ ai: () => "```java\n" + FIXED + "\n```" }); ok("held back in Tamil too", /[\u0B80-\u0BFF]/.test(w.post(ask("tA", { question: "விடை?" })).reply));
   w = makeWorld(); w.post(ask("tA", { history: [{ me: true, text: "a" }, { me: false, text: "b" }] })); ok("the AI is told how many hints came before", /Hints given before in this chat: 1/.test(w.calls[0].body.messages[1].content));
@@ -240,7 +241,9 @@ async function test() {
     const { leaks, tutorContext } = await vite.ssrLoadModule("/src/shell/tutor.js");
     const { starterOf } = await vite.ssrLoadModule("/src/kit/typeLines.js");
     const ids = fs.readdirSync(path.join(ROOT, "src/lessons")).map((f) => f.replace(".jsx", "")).filter((f) => /^Unit(\d+|CT\d+|TK)_\d+$/.test(f));
-    let n = 0, oneWord = 0;
+    const { staticRules } = await vite.ssrLoadModule("/src/kit/grade.js");
+    const squash = (s) => String(s).replace(/\s+/g, "");
+    let n = 0, oneWord = 0, ruled = 0, telling = 0;
     const mods = await Promise.all(ids.map((id) => vite.ssrLoadModule(`/src/lessons/${id}.jsx`)));
     mods.forEach((mod, i) => Object.values(mod.EXERCISES || {}).forEach((spec) => {
       if (!spec.solution) return;
@@ -253,12 +256,20 @@ async function test() {
         else ok("the solution is caught: " + name, false);
       }
       const about = JSON.stringify(tutorContext({ spec, unitId: ids[i], code: start }));
+      const rules = spec.kind === "predict" ? [] : staticRules(spec, start);
+      if (rules.length) {
+        ruled++;
+        // How many of them show code of the solution that the starter does not have
+        if (rules.some((m) => (m.match(/[\w.()\[\]"+*\/%<>=!&|-]+(?: [\w.()\[\]"+*\/%<>=!&|-]+)*/g) || []).some((b) => /[(=<>%*\/\[]/.test(b) && squash(b).length > 5 && squash(spec.solution).includes(squash(b)) && !squash(start).includes(squash(b))))) telling++;
+        const sent = tutorContext({ spec, unitId: ids[i], code: start, verdict: { ok: false, items: rules.map((msg) => ({ ok: false, label: "Rule", msg })) } }).failed;
+        if (rules.some((m) => sent.includes(m)) || !/^Rule: a rule about/.test(sent)) ok("the checker's rule is not sent: " + name, false, sent);
+      }
       const key = spec.solution.split("\n").map((l) => l.trim()).filter((l) => l.length > 14 && !start.includes(l));
       const said = `${JSON.stringify(spec.code || "")}${about.replace(/"code":.*/, "")}`;
       if (spec.kind !== "predict" && key.some((l) => about.includes(JSON.stringify(l).slice(1, -1)) && !said.includes(JSON.stringify(l).slice(1, -1)))) ok("the solution is not sent: " + name, false);
       if (["solution", "hints", "show"].some((k) => k in JSON.parse(about))) ok("no solution field is sent: " + name, false);
     }));
-    ok("lesson programs looked at", n > 200, n); console.log(`  (${n} lesson programs looked at; ${oneWord} TRACE IT outputs of one word that is in the program)`);
+    ok("lesson programs looked at", n > 200, n); ok("programs with a checker rule looked at", ruled > 20, ruled); console.log(`  (${ruled} programs whose starter breaks a checker rule; at least ${telling} of those messages show code of the answer)`); console.log(`  (${n} lesson programs looked at; ${oneWord} TRACE IT outputs of one word that is in the program)`);
   } finally { await vite.close(); }
 
   console.log(failed ? `${failed} FAILED, ${passed} passed.` : `All ${passed} checks passed.`);

@@ -41,6 +41,11 @@ const cut = (s, n) => { s = String(s ?? ''); return s.length > n ? s.slice(0, n)
 
 // What the tutor is told, so that the student need not explain or paste anything.
 // `changed`: the code was edited after the last Run or Check, so its result may be old.
+// The checker's "Rule" messages often hold the answer ("Cast total: (double) total / 3").
+// Sent along, the AI repeats them, and Tutor.gs lets it: "already in front of the student"
+// (found on the live site, 2026-12-26). So the tutor hears only that a rule is not met.
+const RULE_UNMET = "a rule about how the program is written is not met yet; the student can read it under the program";
+
 export function tutorContext({ spec, unitId, code, lastRun, verdict, changed }) {
   const predict = spec.kind === 'predict';
   const t = spec.tests?.[0];
@@ -56,7 +61,7 @@ export function tutorContext({ spec, unitId, code, lastRun, verdict, changed }) 
     ...(err ? { error: cut(err.type === 'CompileError'
       ? (lastRun.compileErrors || []).slice(0, 5).map((e) => `line ${e.line}: ${e.msg}`).join('\n')
       : `${err.type}${err.line ? ` at line ${err.line}` : ''}`, 1000) } : {}),
-    ...(verdict && !verdict.ok ? { failed: cut(verdict.items.filter((i) => !i.ok).map((i) => `${i.label}: ${i.msg || ''}`).join('\n'), 1000) } : {}),
+    ...(verdict && !verdict.ok ? { failed: cut(verdict.items.filter((i) => !i.ok).map((i) => `${i.label}: ${i.label === "Rule" ? RULE_UNMET : i.msg || ""}`).join('\n'), 1000) } : {}),
     changed: !!changed,
   };
 }
