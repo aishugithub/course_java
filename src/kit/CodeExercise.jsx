@@ -38,6 +38,8 @@ import { copyText } from "./copyText.js";
 import { useJavaWindow, WindowBox } from "./WindowBox.jsx";
 import { runProgram } from "./javaWindow.js";
 import { asConsole, withTyped, ConsoleInput, WaitingNote } from "./RunConsole.jsx";
+import TutorBox from "./TutorBox.jsx";
+import { tutorOn, tutorContext } from "../shell/tutor.js";
 
 const KIND = {
   type: { label: "TYPE IT", color: T.blue, verb: "Type this program yourself, then run it." },
@@ -162,6 +164,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
   };
   const [passed, setPassed] = useState(solved);
   const errorsSeen = useRef([]);
+  const ranCode = useRef(null);   // the code of the last Run or Check (for the tutor)
   const runs = useRef(0);
 
   // Effort since the last report (see "Effort tracking" above).
@@ -223,7 +226,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
     if (busy) return;
     const more = typeof line === "string";
     typedIn.current = more ? [...typedIn.current, line] : [];
-    setBusy("run"); setVerdict(null);
+    setBusy("run"); setVerdict(null); ranCode.current = code;
     if (more) setLastRun((r) => withTyped(r, line));
     else { runs.current++; stat.current.runs++; }
     const res = asConsole(await exec(typedIn.current));
@@ -233,7 +236,7 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
 
   const check = async () => {
     if (busy) return;
-    setBusy("check"); runs.current++;
+    setBusy("check"); runs.current++; ranCode.current = code;
     if (gui) { win.watch(false); await win.show(); }
     const { ok, items, coach: errCoach, first, errors } = await grade(spec, code, { onPhase: setPhase });
     errorsSeen.current.push(...errors);
@@ -410,6 +413,10 @@ export default function CodeExercise({ spec, solved = false, onPass, onReport, s
                 </>
               )}
             </div>
+          )}
+          {tutorOn({ unitId, exam, spec }) && (
+            <TutorBox passed={passed}
+              getContext={() => tutorContext({ spec, unitId, code, lastRun, verdict, changed: ranCode.current !== null && ranCode.current !== code })} />
           )}
           {!exam && !(passed && verdict?.ok) && <ResumeLater prog={prog} passed={passed} />}
         </div>

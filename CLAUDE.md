@@ -536,6 +536,21 @@ Java job and interview uses.
   java.time. The parameter of a lambda (`w -> w.length()`) gets no list: its type is not written.
 - Not planned yet: making your own packages, the debugger, JUnit, thread pools, JDBC (databases; hard to run in the browser).
 
+## AI tutor (being built from 2026-12-26, on branch `ai-tutor`)
+
+- **Never push it to `main` before Aishu's yes** (the exception to "Finishing a task"). The brief is `Java_AI_Tutor_Brief.md`
+  (on her laptop, not in git).
+- **Decided by Aishu:** start on Groq's free plan (about 80 questions a day and 3 a minute for the whole account, shared with
+  AVPS if it is the same account); move to the paid plan soon after it works.
+- **Settings suggested by Claude, Aishu may change them:** lessons only (no lab, Extra Mile, Crucible; never tests or
+  assignments); 5 questions a day per student, 75 in total; she sees counts only, no questions stored; Tamil answer to a Tamil
+  question; off for a class while a class test or an assignment is open.
+- **Step 1 built 2026-12-26:** `src/kit/TutorBox.jsx` (the box), `src/shell/tutor.js` (`tutorOn` = where it shows,
+  `tutorContext` = what is sent, never the solution or hints; `askTutor`), hooked into `CodeExercise.jsx`. Replies are pretend,
+  only in Lesson 4.2 and only on the dev server. Typing `/busy`, `/off`, `/session` or `/down` shows that message.
+- **Next: `Tutor.gs`** with a stand-in backend. In `doPost` answer the tutor before the script lock; count questions under a
+  different lock; cap how many run at once (Google allows 30 requests at once for the whole site).
+
 ## Solution books for Modules 1-13 (Aishu, 2026-12-20, 2026-12-25)
 
 - Students solved many programs before saved programs went live, so each module gets a **solution book**
