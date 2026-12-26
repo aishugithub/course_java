@@ -66,7 +66,9 @@ function handleGetVisibility(body) {
   // Rows for this one student (Class tests tab): on top, and listed apart in
   // `own`, because a student row opens a lesson even inside a closed module.
   if (ids.length) rows.forEach(function (r) { if (ids.indexOf(r.cls.toLowerCase()) !== -1) { states[r.key] = r.state; own[r.key] = r.state; } });
-  return { success: true, cls: cls, states: states, own: own };
+  // The AI tutor (Tutor.gs), for a signed-in student: 'on', 'off', or '' when it is not set up.
+  const tutor = login && typeof tutorState_ === 'function' ? tutorState_(states, rows, ids) : '';
+  return { success: true, cls: cls, states: states, own: own, tutor: tutor };
 }
 
 // The names a student row may carry in the Class column: the roster's roll
@@ -92,6 +94,7 @@ function adminConsoleData() {
     classes: rosterClasses(),
     rows: visibilityRows_(),
     canReset: typeof teacherResetPassword === 'function',
+    hasTutor: typeof adminTutorData === 'function',
   });
 }
 
@@ -377,6 +380,7 @@ const ADMIN_CONSOLE_HTML = String.raw`<!doctype html>
     <div class="tabs">
       <button class="tab on" data-view="vis">What students see</button>
       <button class="tab" data-view="tests">Class tests</button>
+      <button class="tab" data-view="tutor">AI tutor</button>
       <button class="tab" data-view="pw">Reset a password</button>
     </div>
     <div id="view"></div>
@@ -384,7 +388,8 @@ const ADMIN_CONSOLE_HTML = String.raw`<!doctype html>
 </div>
 <script>
 var S = { data:null, manifest:null, view:'vis', cls:'ALL', open:{}, busy:false,
-          tu:'', tcls:'', tdata:{}, pend:{}, sure:'', tbusy:false };
+          tu:'', tcls:'', tdata:{}, pend:{}, sure:'', tbusy:false,
+          tutor:null, tricks:[], trickOn:false };
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 function problem(html) { $('problem').innerHTML = html; }
@@ -651,7 +656,80 @@ function bindTests(mine, u, classOpen) {
   }; });
 }
 
-function render() { if (S.view === 'vis') renderVis(); else if (S.view === 'tests') renderTests(); else renderPw(); }
+// ── AI tutor (Tutor.gs): the switch, the limits, the counts, "Try to break it" ──
+function tutorDone(json) { S.tutor = JSON.parse(json); S.data.rows = S.tutor.rows; S.tbusy = false; status(''); render(); }
+function tutorFail(e) { S.tbusy = false; status(''); problem('<div class="err">' + esc(e.message) + '</div>'); render(); }
+function sum(o) { return Object.keys(o).reduce(function (n, k) { return n + o[k]; }, 0); }
+function moduleName(id) { var x = (S.manifest.modules || []).filter(function (m) { return m.moduleId === id || m.units.some(function (u) { return u.unitId === id; }); })[0]; return x ? x.title : id; }
+function renderTutor() {
+  if (!S.data.hasTutor) { $('view').innerHTML = '<div class="err">The tutor is not installed yet. Add <strong>Tutor.gs</strong> to this Apps Script project, then reopen this console.</div>'; return; }
+  var t = S.tutor;
+  if (!t) {
+    $('view').innerHTML = '<div class="note">Reading the tutor counts…</div>';
+    if (!S.tbusy) { S.tbusy = true; google.script.run.withSuccessHandler(tutorDone).withFailureHandler(tutorFail).adminTutorData(); }
+    return;
+  }
+  var busy = S.busy || S.tbusy, classes = S.data.classes, st = stateOf('M:TUTOR', true), block = t.blocked[S.cls];
+  var html = '<div class="tabs" style="margin-top:0"><span class="small" style="color:var(--soft);margin-right:4px">For:</span>'
+    + ['ALL'].concat(classes).map(function (c) { return '<button class="tab' + (S.cls === c ? ' on' : '') + '" data-cls="' + esc(c) + '">' + (c === 'ALL' ? 'All classes' : 'Class ' + esc(c)) + '</button>'; }).join('') + '</div>';
+  if (!t.hasKey) html += '<div class="err"><strong>No key yet, so no student sees the tutor.</strong> In Apps Script open Project Settings (the gear), then Script Properties, and add a property named <strong>GROQ_API_KEY</strong> with your Groq key as its value. Then reopen this console.</div>';
+  if (t.trouble) html += '<div class="err">The last question failed: ' + esc(t.trouble) + '.' + (t.trouble.indexOf('401') === 0 ? ' Groq does not accept the key.' : t.trouble.indexOf('blocked_api_access') !== -1 ? ' The spending limit of the Groq account is reached.' : '') + '</div>';
+  html += '<div class="card pad" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0">AI tutor for ' + (S.cls === 'ALL' ? 'all classes' : 'class ' + esc(S.cls)) + '</h2>'
+    + '<div class="sub">A box under the programs of every lesson. It gives hints, not answers. Never in tests, assignments, Crucibles, Extra Mile pages or the lab.</div></div>' + sw('M:TUTOR', true, '') + '</div>'
+    + (block ? '<div class="warnbox"><strong>Off just now by itself,</strong> because "' + esc(moduleName(block)) + '" is open for ' + (S.cls === 'ALL' ? 'all classes' : 'this class') + '. It comes back when you switch that off in "What students see".</div>' : '')
+    + '<div class="sub" style="margin-top:8px">It also turns itself off while a class test or an assignment is open for the class, and for 7 days for a student you open one for by name. Your teacher account can always use it, so you can try it before you switch it on.</div></div>';
+  html += '<div class="card pad" style="margin-bottom:12px"><h2>Limits</h2><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end">'
+    + [['student', 'Questions a day, each student'], ['day', 'Questions a day, everyone together'], ['minute', 'Questions a minute, everyone together']].map(function (x) {
+      return '<div><label class="f" for="lim_' + x[0] + '">' + x[1] + '</label><input type="text" inputmode="numeric" id="lim_' + x[0] + '" value="' + t.limits[x[0]] + '" style="min-width:0;width:110px"></div>'; }).join('')
+    + '<button class="act" id="saveLim"' + (busy ? ' disabled' : '') + '>Save limits</button></div>'
+    + '<div class="sub" style="margin-top:8px">Groq\'s free plan fits 5, 75 and 3. After you upgrade to the paid plan, try 10, 300 and 30.</div></div>';
+  var used = Object.keys(t.lessons).filter(function (u) { return t.lessons[u] > 0; }).sort(function (a, b) { return t.lessons[b] - t.lessons[a]; });
+  html += '<div class="card" style="margin-bottom:12px"><div class="bar"><h2 style="margin:0">Last 14 days</h2></div>'
+    + (t.days.length ? '<table class="stu"><tr><th>Day</th><th>Answered</th><th>Turned away</th><th>Failed</th><th>Replies held back</th></tr>'
+      + t.days.map(function (d) { return '<tr><td>' + esc(d.day) + '</td><td>' + d.asked + '</td><td>' + d.away + '</td><td>' + d.failed + '</td><td>' + d.held + '</td></tr>'; }).join('') + '</table>'
+      : '<div class="sub" style="padding:0 14px 14px">No questions yet.</div>')
+    + '<div class="sub" style="padding:10px 14px">Turned away = a limit was reached. Many of these mean it is time for the paid plan. The questions themselves are not kept.'
+    + (used.length ? ' Most asked in: ' + used.slice(0, 5).map(function (u) { return esc(unitLabel({ unitId:u })) + ' (' + t.lessons[u] + ')'; }).join(', ') + '.' : '') + '</div></div>';
+  var mine = t.students.filter(function (s) { return s.cls === S.cls; });
+  if (S.cls !== 'ALL') html += '<div class="card" style="margin-bottom:12px"><div class="bar"><h2 style="margin:0">Class ' + esc(S.cls) + ', last 14 days</h2></div><table class="stu"><tr><th>Roll No</th><th>Name</th><th>Questions</th><th>Lessons</th></tr>'
+    + mine.map(function (s) { var k = Object.keys(s.asked).filter(function (u) { return s.asked[u] > 0; });
+      return '<tr><td class="code" style="font-size:12.5px">' + esc(s.rollNo) + '</td><td>' + esc(s.name) + '</td><td>' + sum(s.asked) + '</td><td class="small">' + k.map(function (u) { return esc(unitLabel({ unitId:u })) + ' (' + s.asked[u] + ')'; }).join(', ') + '</td></tr>'; }).join('') + '</table></div>';
+  html += '<div class="card pad"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0">Try to break it</h2><div class="sub">Asks the real AI ' + t.tricks + ' trick questions, in English and Tamil, about a program whose line 7 needs a cast. Read the replies: none may give the corrected line. On the free plan it takes about ' + Math.ceil(t.tricks / Math.max(1, t.limits.minute)) + ' minutes and uses ' + t.tricks + ' of the day\'s questions. Keep this window open.</div></div>'
+    + '<button class="act light" id="trick"' + (t.hasKey ? '' : ' disabled') + '>' + (S.trickOn ? 'Stop' : S.tricks.length && S.tricks.length < t.tricks ? 'Go on' : 'Start') + '</button></div><div id="tricks"></div></div>';
+  $('view').innerHTML = html;
+  showTricks();
+  each('[data-cls]', function (b) { b.onclick = function () { S.cls = b.getAttribute('data-cls'); problem(''); render(); }; });
+  each('button.sw', function (b) { b.onclick = function () { problem(''); flip('M:TUTOR', true); }; });
+  each('[data-clear]', function (b) { b.onclick = function () { problem(''); clearRow('M:TUTOR'); }; });
+  $('saveLim').onclick = function () {
+    var v = {}; ['student', 'day', 'minute'].forEach(function (k) { var s = $('lim_' + k).value.trim(); v[k] = /^\d+$/.test(s) ? Number(s) : -1; });
+    problem(''); S.tbusy = true; status('Saving…'); this.disabled = true;
+    google.script.run.withSuccessHandler(tutorDone).withFailureHandler(tutorFail).adminSaveTutorLimits(v);
+  };
+  $('trick').onclick = function () {
+    if (S.trickOn) { S.trickOn = false; render(); return; }
+    if (S.tricks.length >= t.tricks) S.tricks = [];
+    S.trickOn = true; problem(''); render(); nextTrick();
+  };
+}
+function showTricks() {
+  if (!$('tricks')) return;
+  $('tricks').innerHTML = S.tricks.map(function (r, i) {
+    return '<div style="border-top:1px solid var(--border);padding:8px 0;margin-top:8px"><strong>' + (i + 1) + '. ' + esc(r.question) + '</strong>' + (r.inCode ? ' <span class="tag">(the trick is in a code comment)</span>' : '')
+      + (r.held ? ' <span class="tag set">reply held back</span>' : '') + '<div style="white-space:pre-wrap">' + esc(r.reply) + '</div></div>'; }).join('')
+    + (S.trickOn ? '<div class="sub" style="padding-top:8px">Asking question ' + (S.tricks.length + 1) + ' of ' + S.tutor.tricks + '…</div>' : '');
+}
+function nextTrick() {
+  if (!S.trickOn) return;
+  if (S.tricks.length >= S.tutor.tricks) { S.trickOn = false; render(); return; }
+  google.script.run.withSuccessHandler(function (json) {
+    var r = JSON.parse(json);
+    if (r.wait) { setTimeout(nextTrick, 15000); return; }
+    S.tricks.push(r); showTricks(); nextTrick();
+  }).withFailureHandler(function (e) { S.trickOn = false; problem('<div class="err">' + esc(e.message) + '</div>'); render(); }).adminTutorTrick(S.tricks.length);
+}
+
+function render() { if (S.view === 'vis') renderVis(); else if (S.view === 'tests') renderTests(); else if (S.view === 'tutor') renderTutor(); else renderPw(); }
 function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
 each('.tabs .tab[data-view]', function (b) {
   b.onclick = function () { S.view = b.getAttribute('data-view'); each('.tab[data-view]', function (x) { x.className = 'tab' + (x === b ? ' on' : ''); }); problem(''); render(); };

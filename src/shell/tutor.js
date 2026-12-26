@@ -1,29 +1,32 @@
 // ============================================================
 //  TUTOR.JS — the AI tutor: where it may appear, what it is told about the
-//  exercise, and how a question is sent. The box itself is kit/TutorBox.jsx.
-//
-//  STEP 1 (2026-12-26): replies are PRETEND ones, made here, and the box shows
-//  only on a local development server. The published site shows nothing.
-//  Next step: Tutor.gs on the backend answers, and askTutor() posts to it.
+//  exercise, and how a question is sent. The box itself is kit/TutorBox.jsx;
+//  the backend (key, limits, rules for the AI, check of each reply) is Tutor.gs.
 //
 //  Rules (Aishu, 2026-12-26):
 //  - Lessons only: never class tests, retests or assignments; not the lab,
-//    Extra Mile pages or Crucibles for now.
+//    Extra Mile pages or Crucibles for now. The backend refuses those too.
+//  - Signed-in students only, and only while the teacher's switch is on
+//    (admin console, AI tutor tab). A teacher account always has it.
 //  - Hints only, never the full program. The box never types into the editor.
 //  - What is sent never holds the model solution, the lesson's own hints, the
-//    lines a TYPE IT student has to type, or the student's name or login.
+//    lines a TYPE IT student has to type, or the student's name.
 // ============================================================
 
-import { useSyncExternalStore } from 'react';
 import { norm } from '../kit/javaCoach.js';
+import { postTutor } from './api.js';
+import { loadSession } from './session.js';
+import { tutorSwitch } from './visibility.js';
+import { useSyncExternalStore } from 'react';
 
-const PILOT = ['Unit4_2'];
+const LESSON = /^Unit(\d+|CT\d+|TK)_\d+$/;   // the same rule as TUTOR_UNITS in Tutor.gs
 export const MAX_QUESTION = 500;
-export const DAILY_LIMIT = 5;   // for each student (Groq free plan); the backend will do the counting
 
-export function tutorOn({ unitId, exam, spec }) {
-  if (!import.meta.env.DEV) return false;
-  return !exam && PILOT.includes(unitId) && !/^xm/.test(spec.id);   // xm...: Extra Mile programs
+// A component that calls this also calls useVisibility() and useTeacher(), to follow the switch.
+export function tutorOn({ unitId, exam, spec, teacher }) {
+  if (exam || !LESSON.test(unitId || '') || /^xm/.test(spec.id)) return false;   // xm...: Extra Mile programs
+  const s = tutorSwitch();
+  return s === 'on' || (s === 'off' && !!teacher);
 }
 
 // The words of a piece of JSX (a task is written as JSX).
@@ -58,43 +61,53 @@ export function tutorContext({ spec, unitId, code, lastRun, verdict, changed }) 
   };
 }
 
-// The friendly line for each way a question can fail.
+// The friendly line for each way a question can fail (the codes of Tutor.gs).
 export const TROUBLE = {
-  busy: 'The tutor is busy with other students. Please try again in a minute.',
-  limit: 'You have used all your tutor questions for today. The hints under the task are still there, and you get new questions tomorrow.',
-  off: 'The tutor is switched off just now. The hints under the task are still there.',
-  session: 'Your sign-in has expired. Sign in again to ask the tutor.',
-  down: 'The tutor cannot answer just now. Please try again later. Everything else works as usual.',
+  BUSY: 'The tutor is busy with other students. Please try again in a minute.',
+  LIMIT: 'You have used all your tutor questions for today. The hints under the task are still there, and you get new questions tomorrow.',
+  FULL: 'The tutor has answered all the questions it can for today. The hints under the task are still there. Please try again tomorrow.',
+  OFF: 'The tutor is switched off just now. The hints under the task are still there.',
+  SESSION: 'Your sign-in has expired. Sign in again to ask the tutor.',
+  DOWN: 'The tutor cannot answer just now. Please try again later. Everything else works as usual.',
 };
 
-// Questions left today: one number, shown by every tutor box on the page.
-let left = DAILY_LIMIT;
+// Questions left today: one number, shown by every tutor box on the page. null: not known yet.
+let left = null;
 const watchers = new Set();
 function setLeft(n) { left = n; watchers.forEach((f) => f()); }
 export const useQuestionsLeft = () =>
   useSyncExternalStore((f) => { watchers.add(f); return () => watchers.delete(f); }, () => left);
 
-// ── Pretend replies (step 1 only) ──
-function pretend(question, ctx) {
-  const q = question.toLowerCase();
-  if (/\b(full|whole|complete|entire)\b.*\b(code|program|answer|solution)\b|\bgive me the (code|answer|solution)\b/.test(q))
-    return 'I can\'t give you the program, but I can help you find the next step. Which line are you least sure about?';
-  if (ctx.kind === 'predict')
-    return 'Take the program one line at a time and write down each variable\'s value and its type. At which line do you stop being sure?';
-  if (ctx.error)
-    return `Java stopped with this message:\n${ctx.error.split('\n')[0]}\nRead that line of your code slowly. What type is the value, and what type is the box it goes into?`;
-  if (ctx.failed)
-    return 'Your program runs, so the grammar is fine. Compare your output with the expected one. Which line of your code makes the first part that differs, and what are the types on its right side?';
-  return 'Press ▶ Run first and read what Java says. Then tell me which part surprised you.';
+// The last check on a reply, here because the model solution never leaves the site: does it
+// hold a line of the solution (TRACE IT: of the output) that the student has not got yet?
+const squash = (s) => String(s || '').replace(/\s+/g, '');
+export function leaks(reply, spec, code) {
+  // All of it, in order, though each line alone is already in front of the student.
+  const all = squash(spec.solution);
+  if (/\n/.test(String(spec.solution || '').trim()) && squash(reply).includes(all) && !squash(code).includes(all)) return true;
+  const wanted = String(spec.solution || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  if (spec.kind === 'predict') {
+    const given = `${spec.code}\n${code}\n${plainText(spec.task)}`;
+    const holds = (text, line) => new RegExp(`(^|[^\\w.-])${line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w]|\\.\\d)`).test(text);
+    return wanted.some((l) => holds(reply, l) && !holds(given, l));
+  }
+  const text = squash(reply), mine = squash(code) + squash(plainText(spec.task));
+  return wanted.map(squash).some((l) => l.length >= 8 && text.includes(l) && !mine.includes(l));
 }
+const HELD = 'That reply would have given too much away, so I held it back. Which line are you working on, and what do you think each part of that line does?';
 
 // Resolves to { ok: true, reply } or { ok: false, why } with why a key of TROUBLE.
-// Pretend mode: typing /busy, /off, /session or /down shows that message.
-export async function askTutor({ question, context }) {
-  await new Promise((r) => setTimeout(r, 900));
-  const cmd = /^\/(busy|off|session|down)$/.exec(question.trim());
-  if (cmd) return { ok: false, why: cmd[1] };
-  if (left <= 0) return { ok: false, why: 'limit' };
-  setLeft(left - 1);
-  return { ok: true, reply: pretend(question, context) };
+// history: the earlier turns, [{ me, text }].
+export async function askTutor({ question, context, history, spec, code }) {
+  const student = loadSession();
+  if (!student) return { ok: false, why: 'SESSION' };
+  const { unitId, exId, ...about } = context;
+  const r = await postTutor(student, { unitId, exId, question, context: about, history });
+  if (!r || !r.success || !r.reply) {
+    const why = r && TROUBLE[r.code] ? r.code : 'DOWN';
+    if (why === 'LIMIT') setLeft(0);
+    return { ok: false, why };
+  }
+  if (typeof r.left === 'number') setLeft(r.left);
+  return { ok: true, reply: leaks(r.reply, spec, code) ? HELD : r.reply };
 }

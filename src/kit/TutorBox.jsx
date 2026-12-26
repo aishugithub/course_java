@@ -6,12 +6,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { T, CODE_FONT, tint } from "./theme.js";
-import { askTutor, useQuestionsLeft, DAILY_LIMIT, MAX_QUESTION, TROUBLE } from "../shell/tutor.js";
+import { askTutor, useQuestionsLeft, MAX_QUESTION, TROUBLE } from "../shell/tutor.js";
+import { tutorSwitch } from "../shell/visibility.js";
+import { OffTag } from "../shell/TeacherBanner.jsx";
 
 // `code` between backticks in a reply is shown in the code font; nothing else is formatted.
 const withCode = (text) => text.split(/`([^`\n]+)`/).map((s, i) =>
   i % 2 ? <code key={i} style={{ fontFamily: CODE_FONT, fontVariantLigatures: "none", fontSize: "0.94em" }}>{s}</code> : s);
 
+// getContext(): { spec, code, context } as they are at the moment of asking.
 export default function TutorBox({ getContext, passed }) {
   const [open, setOpen] = useState(false);
   const [talk, setTalk] = useState([]);   // [{ me, text, trouble }]
@@ -34,12 +37,12 @@ export default function TutorBox({ getContext, passed }) {
     setText(""); setBusy(true);
     setTalk((t) => [...t, { me: true, text: question }]);
     let r;
-    try { r = await askTutor({ question, context: getContext() }); } catch { r = { ok: false, why: "down" }; }
+    try { r = await askTutor({ question, ...getContext(), history: talk.filter((m) => !m.trouble).slice(-4).map(({ me, text: said }) => ({ me: !!me, text: said })) }); } catch { r = { ok: false, why: "DOWN" }; }
     if (!alive.current) return;
     setBusy(false);
     if (r.ok) { setTalk((t) => [...t, { text: r.reply }]); return; }
     // Not answered: the question goes back into the field, so nothing is typed twice.
-    setTalk((t) => [...t.slice(0, -1), { trouble: true, text: TROUBLE[r.why] || TROUBLE.down }]);
+    setTalk((t) => [...t.slice(0, -1), { trouble: true, text: TROUBLE[r.why] || TROUBLE.DOWN }]);
     setText((now) => now || question);
   };
 
@@ -55,8 +58,8 @@ export default function TutorBox({ getContext, passed }) {
     <section data-tutor aria-label="Ask the tutor" style={{ marginTop: 12, background: tint(T.purple, "0C"), border: `1px solid ${tint(T.purple, "55")}`, borderRadius: 10, padding: "10px 12px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <strong style={{ fontSize: 14.5, color: T.purple }}>💬 Ask the tutor</strong>
-        <span style={{ fontSize: 11.5, fontWeight: 700, color: T.bronze, border: `1px solid ${T.bronze}`, borderRadius: 5, padding: "1px 6px" }}>Practice replies, no AI yet</span>
-        <span style={{ marginLeft: "auto", fontSize: 12.5, color: T.slate }}>{left} of {DAILY_LIMIT} questions left today</span>
+        {tutorSwitch() === "off" && <OffTag />}
+        <span style={{ marginLeft: "auto", fontSize: 12.5, color: T.slate }}>{left === null ? "" : `${left} question${left === 1 ? "" : "s"} left today`}</span>
         <button onClick={() => setOpen(false)} aria-label="Close the tutor" style={{ border: "none", background: "none", color: T.slate, fontSize: 18, lineHeight: 1, cursor: "pointer", padding: 4 }}>×</button>
       </div>
       <div style={{ fontSize: 12.5, color: T.slate, lineHeight: 1.5, margin: "2px 0 8px" }}>
