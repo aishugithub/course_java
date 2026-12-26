@@ -688,7 +688,7 @@ function renderTutor() {
     + (t.days.length ? '<table class="stu"><tr><th>Day</th><th>Answered</th><th>Turned away</th><th>Failed</th><th>Replies held back</th></tr>'
       + t.days.map(function (d) { return '<tr><td>' + esc(d.day) + '</td><td>' + d.asked + '</td><td>' + d.away + '</td><td>' + d.failed + '</td><td>' + d.held + '</td></tr>'; }).join('') + '</table>'
       : '<div class="sub" style="padding:0 14px 14px">No questions yet.</div>')
-    + '<div class="sub" style="padding:10px 14px">Turned away = a limit was reached. Many of these mean it is time for the paid plan. The questions themselves are not kept.'
+    + '<div class="sub" style="padding:10px 14px">Turned away = a limit was reached. Many of these mean it is time for the paid plan. Each question and the tutor\'s reply are in the tab <strong>Tutor Questions</strong> of the Sheet.'
     + (used.length ? ' Most asked in: ' + used.slice(0, 5).map(function (u) { return esc(unitLabel({ unitId:u })) + ' (' + t.lessons[u] + ')'; }).join(', ') + '.' : '') + '</div></div>';
   var mine = t.students.filter(function (s) { return s.cls === S.cls; });
   if (S.cls !== 'ALL') html += '<div class="card" style="margin-bottom:12px"><div class="bar"><h2 style="margin:0">Class ' + esc(S.cls) + ', last 14 days</h2></div><table class="stu"><tr><th>Roll No</th><th>Name</th><th>Questions</th><th>Lessons</th></tr>'
