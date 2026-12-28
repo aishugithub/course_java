@@ -28,6 +28,12 @@
 //   - a question may name its part (part: "Syntax" / "Logic", the Unit I
 //     retest, 2026-12-21): each question shows its part, and the result gives
 //     the score of each part (also in the quiz_result event as `parts`).
+//   - kept in the backend (`server` instead of `quiz`, Tests.gs, 2026-12-28): the
+//     site then holds no question and no answer. Start asks for the questions,
+//     Submit sends the picks to be marked, and the right answers come only with
+//     the published review or for a teacher account (src/shell/serverTests.js).
+//     The questions arrive in this student's own order, so `answers` counts
+//     questions and options as they are on the screen.
 // The module that holds a test is defaultOff in course.config.js: the
 // teacher opens it from the admin console when the class sits the test.
 
@@ -38,6 +44,8 @@ import { logEvent } from "../shell/analytics.js";
 import { useTeacher } from "../shell/role.js";
 import { testOpen, reviewPublished, useVisibility } from "../shell/visibility.js";
 import { attemptOf, markOf, earlierMark, answersOf, markRecord, answersRecord, encodeAnswers } from "./testAttempts.js";
+import { startTest, deliver, testResult } from "../shell/serverTests.js";
+import { readJson, writeJson } from "./deviceStore.js";
 import { TeacherTag } from "../shell/TeacherBanner.jsx";
 import { useProctor, WARNINGS } from "./proctor.js";
 
@@ -48,8 +56,6 @@ function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^=
 function rng(seed) { let a = seed; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function shuffled(n, rand) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
-const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
 // The score of each part, in the order the parts first appear: [{ part, score, total }].
 // `right(i)`: was question i answered right? [] when the questions name no part.
 function partScores(questions, right) {
@@ -64,6 +70,7 @@ function partScores(questions, right) {
   });
   return out;
 }
+const partRows = (parts) => Object.entries(parts || {}).map(([part, [score, total]]) => ({ part, score, total }));
 const PART_COLOR = { Syntax: T.blue, Logic: T.purple };
 function PartTag({ part }) {
   if (!part) return null;
@@ -173,31 +180,53 @@ function Review({ questions, ans }) {
   );
 }
 
-export default function TestShell({ unitId, crumb, title, about, minutes = 30, quiz: questions, student, challengeProgress = [], onStageComplete, onUnitComplete }) {
+// Why the backend did not give the questions.
+const START_ERRORS = {
+  CLOSED: "Your teacher has not opened this test for you. If you should take it, ask your teacher to open it for you, then press Start again.",
+  OVER: "Your time for this test is over. If you took it on another computer, open the course there so that your answers are sent. Tell your teacher.",
+  SESSION: "Your sign-in has expired. Go back to the dashboard, sign off and sign in again. Then open the test.",
+  NO_PAPER: "This test is not ready on the course server yet. Please tell your teacher.",
+};
+const startError = (r) => START_ERRORS[r?.code] || (r?.network || r?.code === "DOWN" ? "The course server could not be reached. Check your internet connection and press Start again." : START_ERRORS.NO_PAPER);
+
+const NO_QUESTIONS = [];
+
+export default function TestShell({ unitId, crumb, title, about, minutes: minutesSet = 30, quiz, server = null, student, challengeProgress = [], onStageComplete, onRecorded, onUnitComplete }) {
   const teacher = useTeacher();
   useVisibility();   // re-render when the teacher opens/closes the test or publishes the review
   const login = student?.rollNo || "";
-  const total = questions.length;
   // The attempt the student is on (a retest from the teacher starts attempt 2, ...).
   const attempt = teacher ? 1 : attemptOf(challengeProgress, unitId);
   const key = `fh-test:${login || "guest"}:${unitId}` + (attempt > 1 ? `:try${attempt}` : "");
 
-  // Per-student order of questions and of the options inside each question.
+  const [saved, setSaved] = useState(() => readJson(key));          // { startedAt, answers, result }; a server test: serverTests.js
+  const [savedKey, setSavedKey] = useState(key);
+  if (savedKey !== key) { setSavedKey(key); setSaved(readJson(key)); }   // a retest arrived while the page was open
+  const questions = server ? saved?.paper || NO_QUESTIONS : quiz;
+  const total = server ? questions.length || server.questions : questions.length;
+  const minutes = (server && saved?.minutes) || minutesSet;
+
+  // Per-student order of questions and of the options inside each question. A server
+  // test arrives shuffled already.
   const order = useMemo(() => {
+    if (server) return questions.map((q, qi) => ({ qi, opts: q.options.map((_, i) => i) }));
     const rand = rng(hash(`${login}|${unitId}`));
     const qs = shuffled(total, rand);
     return qs.map((qi) => ({ qi, opts: shuffled(questions[qi].options.length, rand) }));
-  }, [login, unitId, total, questions]);
+  }, [login, unitId, total, questions, server]);
 
-  const [saved, setSaved] = useState(() => readJson(key));          // { startedAt, answers, result }
-  const [savedKey, setSavedKey] = useState(key);
-  if (savedKey !== key) { setSavedKey(key); setSaved(readJson(key)); }   // a retest arrived while the page was open
   const [cur, setCur] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(null);                     // null | "busy" | "ok" | "fail"
   const [view, setView] = useState("test");                         // teacher: "test" | "key"
   const submittedRef = useRef(false);
+  const [starting, setStarting] = useState(false);                  // server test: waiting for the questions
+  const [startProblem, setStartProblem] = useState("");
+  const [full, setFull] = useState(null);                           // server test: the reply of testResult
+  const [fullFailed, setFullFailed] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   // The account already holds an attempt (another computer, or a cleared browser).
   const accountMark = markOf(challengeProgress, unitId, attempt);
@@ -207,10 +236,41 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
   const review = teacher || reviewPublished(unitId);
   const answers = saved?.answers || {};
   const result = saved?.result || null;
-  const started = !!saved?.startedAt && !result;
+  const waiting = !!saved?.out && !result;                          // server test: submitted, not marked yet
+  const started = !!saved?.startedAt && !result && !waiting && (!server || questions.length > 0);
   const left = started ? Math.min(minutes * 60000, saved.startedAt + minutes * 60000 - now) : minutes * 60000;
 
   const store = (next) => { setSaved(next); writeJson(key, next); };
+
+  // A server test: the questions come now, and the server's clock is the one that counts.
+  const startServer = async () => {
+    if (starting) return;
+    proctor.enterFs();   // needs the student's own click, so before the wait
+    setStarting(true); setStartProblem("");
+    const r = await startTest(student, unitId, () => alive.current);
+    if (!alive.current) return;
+    setStarting(false);
+    if (r.success) {
+      const t = Date.now();
+      setNow(t); submittedRef.current = false;
+      store({ server: 1, unitId, startedAt: t - r.usedMs, minutes: r.minutes, attempt: r.attempt, resumed: r.resumed, paper: r.questions, answers: {}, ...(r.order ? { order: r.order } : {}) });
+      setCur(0); window.scrollTo({ top: 0 });
+      return;
+    }
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    if (r.code === "DONE") store({ server: 1, unitId, attempt: r.attempt, result: { score: r.score, total: r.total, ...(r.parts ? { parts: r.parts } : {}), attempt: r.attempt } });
+    else setStartProblem(startError(r));
+  };
+
+  // The picks go to the server until it takes them. The mark comes back.
+  const deliverNow = async (state) => {
+    setSending("busy");
+    const r = await deliver(student, key, state);
+    if (!alive.current) return;
+    if (!r.ok) { setSending("fail"); return; }
+    setSaved(r.state); setSending("ok");
+    if (!teacher) onRecorded?.(r.records);
+  };
 
   const start = () => { proctor.enterFs(); const t = Date.now(); setNow(t); store({ startedAt: t, answers: {} }); setCur(0); window.scrollTo({ top: 0 }); };
   const choose = (qi, oi) => store({ ...saved, answers: { ...answers, [qi]: oi } });
@@ -231,8 +291,17 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
   // `closed`: pushed out for leaving the page after the last warning (`warnNow`: the count
   // that did it; the proctor's state has not re-rendered yet).
   const submit = (auto = false, closed = false, warnNow = null) => {
-    if (submittedRef.current || !saved?.startedAt || saved.result) return;
+    if (submittedRef.current || !saved?.startedAt || saved.result || saved.out) return;
     submittedRef.current = true;
+    if (server) {
+      const out = { picks: questions.map((_, i) => answers[i] ?? null), warn: warnNow ?? proctor.warnings, closed, auto, answered: Object.keys(answers).length };
+      const next = { ...saved, out };
+      store(next);
+      setConfirming(false);
+      window.scrollTo({ top: 0 });
+      deliverNow(next);
+      return;
+    }
     let score = 0;
     const wrong = [];
     questions.forEach((q, i) => { if (answers[i] === q.answer) score += 1; else wrong.push(i + 1); });
@@ -268,10 +337,33 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
   }, [started]);
   useEffect(() => { if (started && left <= 0) submit(true); }); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A server test submitted earlier that has not reached the server: send it now, and
+  // again after a while (a different while on each computer) as long as the page is open.
+  useEffect(() => {
+    if (!server || !waiting || !student || sending === "busy") return undefined;
+    if (sending === null) { deliverNow(saved); return undefined; }
+    const id = setTimeout(() => deliverNow(saved), 5000 + Math.random() * 10000);
+    return () => clearTimeout(id);
+  }, [server, waiting, student, sending]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A server test: the answer key (teacher), the published review, or the score of each part.
+  const partsMissing = !!server?.parts && !result?.parts;
+  const wantFull = !!server && !!student && (teacher ? view === "key" || (review && !!result) : doneInAccount && (review || partsMissing));
+  useEffect(() => { setFull(null); setFullFailed(false); }, [key, review, teacher]);
+  useEffect(() => {
+    if (!wantFull || full || fullFailed) return undefined;
+    let on = true;
+    testResult(student, unitId).then((r) => { if (on) { if (r?.success) setFull(r); else setFullFailed(true); } });
+    return () => { on = false; };
+  }, [wantFull, full, fullFailed, unitId, student]);
+  const fromServer = (show) => (full?.questions ? show(full)
+    : fullFailed || full ? <Note color={T.red} icon="📡">The course server did not send this just now. <button onClick={() => { setFull(null); setFullFailed(false); }} style={{ background: "none", border: "none", color: T.blue, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 14.5, padding: 0 }}>Try again</button></Note>
+    : <P>⏳ Getting it from the course server…</P>);
+
   // Answers for the review: this computer's copy of a submitted paper when its
   // score agrees, else the account's (any computer). A copy found here that
   // the account lacks (a test sat before answers were saved) is sent up once.
-  const localAns = result ? (result.ans || encodeAnswers(answers, total)) : null;
+  const localAns = result && !server ? (result.ans || encodeAnswers(answers, total)) : null;
   const localOk = localAns && [...localAns].filter((c, i) => c === String(questions[i].answer)).length === result.score
     && (!accountMark || accountMark.score === result.score);
   const accountAns = answersOf(challengeProgress, unitId, attempt);
@@ -285,7 +377,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
   }, [teacher, student, localOk, accountMark, accountAns, sending]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answeredCount = Object.keys(answers).length;
-  const partList = partScores(questions, () => false);
+  const partList = server ? Object.entries(server.parts || {}).map(([part, n]) => ({ part, total: n })) : partScores(questions, () => false);
   const low = started && left < 5 * 60000;
 
   // ── Header ──
@@ -317,12 +409,22 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
 
   let body;
   if (teacher && view === "key") {
-    body = <><H kicker="TEACHER ACCOUNT">Answer key</H><P>Questions in their original order. Each student sees them in a shuffled order, with the options shuffled too; the class dashboard names wrong answers by these numbers.</P><AnswerKey questions={questions} /></>;
+    body = <><H kicker="TEACHER ACCOUNT">Answer key</H><P>Questions in their original order. Each student sees them in a shuffled order, with the options shuffled too; the class dashboard names wrong answers by these numbers.</P>{server ? fromServer((f) => <AnswerKey questions={f.questions} />) : <AnswerKey questions={questions} />}</>;
   } else if (!student) {
     body = (
       <Card color={T.amber} bg={tint(T.amber, "12")}>
         <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 6 }}>🔐 Sign in to take this test</div>
         <P>This is a class test: your mark goes to your teacher, so it needs your account. Go back to the dashboard and sign in first.</P>
+      </Card>
+    );
+  } else if (waiting) {
+    body = (
+      <Card color={T.amber} bg={tint(T.amber, "12")}>
+        <div style={{ fontWeight: 700, fontSize: 22, margin: "0 0 6px" }}>{sending === "fail" ? "📡 Your answers are not sent yet" : "⏳ Sending your answers…"}</div>
+        {saved.out.closed && <Note color={T.red} icon="⚠️">You left the test page again after {WARNINGS} warnings, so your test was submitted with the answers you had given.</Note>}
+        {!saved.out.closed && saved.out.auto && <P>Time ran out, so the test was submitted with the answers you had given.</P>}
+        <P>You answered {saved.out.answered} of {total} questions. Your score shows here as soon as the course server has marked them.</P>
+        {sending === "fail" && <Note color={T.red} icon="📡">The course server could not be reached just now. Your answers are kept on this computer and are sent again by themselves. <strong>Keep this page open</strong>, or press <button onClick={() => deliverNow(saved)} style={{ background: "none", border: "none", color: T.blue, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 14.5, padding: 0 }}>Try again now</button>. If it does not work, tell your teacher before you leave.</Note>}
       </Card>
     );
   } else if (result) {
@@ -332,10 +434,10 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
         <div style={{ fontWeight: 700, fontSize: 22, margin: "4px 0 6px" }}>Test submitted{result.closed ? "" : result.auto ? " (time ran out)" : ""}</div>
         {result.closed && <Note color={T.red} icon="⚠️">You left the test page again after {WARNINGS} warnings, so your test was submitted with the answers you had given.</Note>}
         <div style={{ fontSize: 30, fontWeight: 700, margin: "4px 0 10px" }}>Your score: {result.score} / {result.total}</div>
-        <PartLine parts={result.parts ? Object.entries(result.parts).map(([part, [score, total]]) => ({ part, score, total })) : partScores(questions, (i) => localAns && localAns.charAt(i) === String(questions[i].answer))} />
-        <P>You answered {result.answered} of {result.total} questions.{review ? "" : " The review (the right answers, and which of yours were right) opens here once your teacher publishes it, after everyone in your class has taken the test."}</P>
+        <PartLine parts={result.parts ? partRows(result.parts) : server ? partRows(full?.parts) : partScores(questions, (i) => localAns && localAns.charAt(i) === String(questions[i].answer))} />
+        <P>{result.answered === undefined ? "" : `You answered ${result.answered} of ${result.total} questions.`}{review ? "" : " The review (the right answers, and which of yours were right) opens here once your teacher publishes it, after everyone in your class has taken the test."}</P>
         {teacher ? (
-          <Note color={T.blue} icon="🎓">Teacher account: this try is not recorded. <button onClick={() => { submittedRef.current = false; proctor.reset(); store(null); }} style={{ background: "none", border: "none", color: T.blue, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 14.5, padding: 0 }}>Take it again</button></Note>
+          <Note color={T.blue} icon="🎓">Teacher account: this try is not recorded. <button onClick={() => { submittedRef.current = false; proctor.reset(); setSending(null); store(null); }} style={{ background: "none", border: "none", color: T.blue, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", fontSize: 14.5, padding: 0 }}>Take it again</button></Note>
         ) : sending === "busy" ? (
           <P>⏳ Saving your answers in your account…</P>
         ) : sending === "fail" ? (
@@ -352,7 +454,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
         <div style={{ height: 26 }} /><H kicker="REVIEW">Your answers, question by question</H>
         {teacher && <div style={{ marginBottom: 10 }}><TeacherTag /></div>}
         <P>The questions are in the paper's own order (you saw them shuffled), with the options as written in the paper.</P>
-        <Review questions={questions} ans={reviewAns} />
+        {server ? fromServer((f) => <Review questions={f.questions} ans={f.ans} />) : <Review questions={questions} ans={reviewAns} />}
       </>
     );
   } else if (doneInAccount && !teacher) {
@@ -361,14 +463,15 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
         <Card color={T.green}>
           <div style={{ fontWeight: 700, fontSize: 19, marginBottom: 6 }}>✅ You have already taken this test</div>
           <div style={{ fontSize: 22, fontWeight: 700, margin: "4px 0 10px" }}>Your score: {accountMark.score} / {accountMark.total}</div>
-          {reviewAns && <PartLine parts={partScores(questions, (i) => reviewAns.charAt(i) === "c" || reviewAns.charAt(i) === String(questions[i].answer))} />}
+          {server && <PartLine parts={partRows(full?.parts)} />}
+          {!server && reviewAns && <PartLine parts={partScores(questions, (i) => reviewAns.charAt(i) === "c" || reviewAns.charAt(i) === String(questions[i].answer))} />}
           <P>{review ? "Your teacher has published the review: it is below." : "A test can be taken once. The review (the right answers, and which of yours were right) opens here once your teacher publishes it, after everyone in your class has taken the test."}</P>
           <button onClick={() => onUnitComplete?.({ test: true })} style={btnStyle(T.green)}>Back to the dashboard</button>
         </Card>
         {review && <>
           <div style={{ height: 26 }} /><H kicker="REVIEW">Your answers, question by question</H>
           <P>The questions are in the paper's own order (you saw them shuffled), with the options as written in the paper.</P>
-          <Review questions={questions} ans={reviewAns} />
+          {server ? fromServer((f) => <Review questions={f.questions} ans={f.ans} />) : <Review questions={questions} ans={reviewAns} />}
         </>}
       </>
     );
@@ -401,7 +504,9 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
           </ul>
         </Card>
         {teacher && <Note color={T.blue} icon="🎓">Teacher account: you can try the test; your try is not recorded. The <strong>Answer key</strong> tab above has every answer with its explanation.</Note>}
-        <button onClick={start} style={{ ...btnStyle(T.green), marginTop: 16, fontSize: 16, padding: "13px 26px" }}>Start the test in full screen →</button>
+        {startProblem && <Note color={T.red} icon="⚠️">{startProblem}</Note>}
+        <button onClick={server ? startServer : start} disabled={starting} style={{ ...btnStyle(T.green), marginTop: 16, fontSize: 16, padding: "13px 26px" }}>{starting ? "⏳ Getting your questions…" : "Start the test in full screen →"}</button>
+        {starting && <P>Please wait, and do not close the page. When the whole class starts together this can take up to a minute.</P>}
       </>
     );
   } else {
@@ -409,6 +514,7 @@ export default function TestShell({ unitId, crumb, title, about, minutes = 30, q
     const q = questions[qi];
     body = (
       <div style={{ maxWidth: 860 }}>
+        {saved.resumed && <Note color={T.amber} icon="ℹ️">You had already started this test, and its clock kept running. Answers you gave on another computer or in another browser are not here: give them again.</Note>}
         {/* question palette */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 18 }} aria-label="Questions">
           {order.map((o, i) => {

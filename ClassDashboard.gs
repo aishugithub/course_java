@@ -159,6 +159,7 @@ function fhRaw_() {
       const res = { score: Number(d.score) || 0, total: Number(d.total), wrong: Array.isArray(d.wrong) ? d.wrong.slice(0, 50).map(Number) : [] };
       if (d.effort && typeof d.effort === 'object') res.effort = { label: d.effort.label, act: d.effort.act, away: d.effort.away, leaves: d.effort.leaves, lq: d.effort.lq, flags: d.effort.flags };   // CA assignments
       if (d.warn) res.warn = Number(d.warn) || 0;   // proctored tests (src/kit/proctor.js): warnings for leaving the page
+      if (d.late) res.late = Number(d.late) || 0;   // marked in Tests.gs: minutes the answers arrived after the time ended
       if (d.closed) res.closed = true;              // ... and submitted for leaving again after the last warning
       const q = u.quiz[unit];
       if (!q) u.quiz[unit] = { first: res, last: res, best: res.score, n: 1 };
@@ -203,13 +204,15 @@ function fhManifest_(sites) {
       const r = UrlFetchApp.fetch(site + 'course-manifest.json?t=' + Date.now(), { muteHttpExceptions: true, followRedirects: true });
       if (r.getResponseCode() !== 200) continue;
       const m = JSON.parse(r.getContentText());
-      if (m && m.modules) return m;
+      if (m && m.modules) return typeof testManifest_ === 'function' ? testManifest_(m) : m;   // Tests.gs: the questions of the tests kept there
     } catch (e) { /* try the next address */ }
   }
   return null;
 }
 
 function fhLoad_() {
+  // A mark that Tests.gs could not write to the Progress tab is put there first.
+  if (typeof testRepair_ === 'function') { try { testRepair_(); } catch (e) { console.error('testRepair_: ' + e); } }
   const raw = fhRaw_();
   return { raw: raw, manifest: fhManifest_(raw.sites) };
 }
@@ -257,6 +260,7 @@ function fhAnalyse_(raw, manifest) {
       var unit = { id: u.unitId, title: u.title, code: code, lesson: lesson, modId: mod.moduleId, modShort: short, modTitle: mod.title, modOff: !!mod.defaultOff,
         defaultOff: !!u.defaultOff, optional: !!u.optional, crucible: /_C$/.test(u.unitId), quiz: u.quiz || [], order: units.length, programs: [],
         // A class test (TestShell): marked by the manifest, or by its module (CA1, CA2, CA3 ...) on an older manifest.
+        server: !!u.server,   // kept and marked in Tests.gs
         test: !!u.test || /^CA\d+$/i.test(String(mod.moduleId)),
         // The part of each question ("Syntax" / "Logic": the Unit I retest), and the
         // tests a retest stands in for (its scaled mark replaces their sum when higher).
@@ -273,7 +277,13 @@ function fhAnalyse_(raw, manifest) {
     });
   });
 
-  var testUnits = units.filter(function (u) { return u.test; }), isTest = {};
+  // A test marked in Tests.gs waits in the list of lessons long before its day. Until it is
+  // opened for somebody or somebody has a mark for it, it is left out of the tables and Total.
+  var touched = {};
+  (raw.vis || []).forEach(function (r) { if (r.state === 'on') touched[r.key] = true; });
+  Object.keys(raw.progress || {}).forEach(function (l) { Object.keys(raw.progress[l]).forEach(function (k) { var at = k.indexOf('@test'); if (at > 0) touched['U:' + k.slice(0, at)] = true; }); });
+  var testUnits = units.filter(function (u) { return u.test && (!u.server || touched['U:' + u.id] || touched['M:' + u.modId]); }), isTest = {};
+  units.forEach(function (u) { if (u.test) isTest[u.id] = true; });
   testUnits.forEach(function (u) { isTest[u.id] = true; });
 
   // Which units and programs are switched on for a class (Admin console).
@@ -418,7 +428,7 @@ function fhAnalyse_(raw, manifest) {
       rec.wrong = q ? (rec.attempt > 1 ? q.last.wrong : q.first.wrong) : null;   // null: not known (the event did not arrive)
       rec.effort = q ? fhEffort_((rec.attempt > 1 ? q.last : q.first).effort) : null;   // CA assignments only
       var qa = q ? (rec.attempt > 1 ? q.last : q.first) : null;                         // proctored tests
-      rec.warn = qa && qa.warn || 0; rec.closed = !!(qa && qa.closed);
+      rec.warn = qa && qa.warn || 0; rec.closed = !!(qa && qa.closed); rec.late = qa && qa.late || 0;
       rec.earlier = earlier.sort(function (a, b) { return a.attempt - b.attempt; }).map(function (x) { return x.score; });
       rec.pct = rec.total ? rec.score / rec.total : 0;
       // Marks per part ({ Syntax: [score, total], ... }), from the wrong questions
@@ -934,6 +944,8 @@ function exportClassWorkbook(choice) {
       if (t.effort.known) headX.push(t.unit.title + ': effort check', t.unit.title + ': rushed questions', t.unit.title + ': minutes on the page / away', t.unit.title + ': times left the page');
       t.proctored = people.some(function (s) { var x = s.tests && s.tests[t.unit.id]; return x && (x.warn || x.closed); });
       if (t.proctored) headX.push(t.unit.title + ': warnings for leaving the page');
+      t.anyLate = people.some(function (s) { var x = s.tests && s.tests[t.unit.id]; return x && x.late; });
+      if (t.anyLate) headX.push(t.unit.title + ': answers arrived late (minutes)');
     });
     if (g.tests.length > 1) headX.push('Total (out of ' + g.tests.reduce(function (n, t) { return coveredX[t.unit.id] ? n : n + (t.unit.retestOf.length ? bestOfX(t) : t.total); }, 0) + ')');
     const rowsX = people.filter(function (s) { return !s.anon; }).map(function (s) {
@@ -953,6 +965,7 @@ function exportClassWorkbook(choice) {
             e ? Math.round(e.act / 60) + ' / ' + Math.round(e.away / 60) : '', e ? (e.leaves ? e.leftText : 0) : '');
         }
         if (t.proctored) row.push(x ? (x.closed ? 'submitted for leaving after ' + Math.min(x.warn, 3) + ' warnings' : x.warn || 0) : '');
+        if (t.anyLate) row.push(x ? x.late || 0 : '');
       });
       if (g.tests.length > 1) row.push(any ? Math.round(n * 100) / 100 : '');
       return row;
@@ -1532,8 +1545,10 @@ function effortChip(e) { return '<span class="st ' + (e.label === 'ok' ? 'done' 
 // Proctored tests (src/kit/proctor.js): warnings for leaving the test page; "submitted for
 // leaving" when the student left again after the last warning.
 function proctorChip(t, sep) {
-  if (!t || (!t.warn && !t.closed)) return '';
-  return sep + (t.closed
+  if (!t) return '';
+  var late = t.late ? sep + '<span class="st hard" title="The answers reached the server ' + t.late + ' minutes after the time of the test ended (no network, or the computer was closed). They are marked; you decide if they count.">late: ' + t.late + ' min</span>' : '';
+  if (!t.warn && !t.closed) return late;
+  return late + sep + (t.closed
     ? '<span class="st stuck" title="Left the test page again after 3 warnings: the test was submitted with the answers given so far">Submitted for leaving the page</span>'
     : '<span class="st hard" title="Warnings for leaving the test page (3 are allowed)">' + t.warn + ' warning' + (t.warn === 1 ? '' : 's') + '</span>');
 }

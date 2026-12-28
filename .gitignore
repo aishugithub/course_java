@@ -10,3 +10,6 @@ docs/CheerpJ_licence_request_email.md
 # Lab model programs: on this machine only, never on GitHub (the repo is public)
 LabSolutions.gs
 src/lab/solutions.js
+
+# The questions and answers of the class tests (tools/build-test-papers.mjs): never on GitHub
+TestPapers*.gs

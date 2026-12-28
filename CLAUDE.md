@@ -346,9 +346,8 @@ The approved design:
 **Whenever Aishu asks for a test or a "quiz" that is a test (marked, sat in class), build it this way.** It is
 proctored by `src/kit/TestShell.jsx` + `src/kit/proctor.js`, so a new test gets all of this by using TestShell:
 
-- **Unit file** `src/lessons/Unit<Id>.jsx` like `UnitCA3_1.jsx`: `const quiz = [...]` with double-quoted `q:`
-  (`{ q, code?, options, answer, explain }`), then `<TestShell {...props} unitId=... crumb=... title=... about=...
-  minutes={N} quiz={quiz} />`. In `config/course.config.js` the module is `defaultOff: true` and each unit
+- **Questions** in the private folder, `lessons/Unit<Id>.jsx`: `const quiz = [...]` of `{ part?, q, code?, options, answer,
+  explain }`; the unit's `server: {...}` in the config (see "Class tests are kept and marked in Apps Script"). In `config/course.config.js` the module is `defaultOff: true` and each unit
   `optional: true, test: true`. Aishu opens it per class or per student in the admin console (Class tests tab).
   Check the answer key in the preview (run every tracing program, compile every syntax option).
 - **Full screen.** "Start the test in full screen" enters full screen. Leaving full screen while staying on the page
@@ -596,16 +595,31 @@ Java job and interview uses.
   (JDK 21) and pass their tests. Module 13 also prints a picture of each window from `<outDir>/windows.json`
   (`{ "Unit13_1:hello": { w, h, z, title } }`, z = zlib RGB in base64; `image()` in `src/shell/pdf.js`).
 
-## Tests and retests are kept off GitHub until test day (Aishu, 2026-12-24)
+## Class tests are kept and marked in Apps Script (Aishu, 2026-12-28)
 
-- This repo is public, and the site's own files carry the answers too. So the Unit I tests and retest and the tests and retests of
-  Units II to V live only on her laptop, outside this repo: `C:\aishu\courses\course_java_private_tests\` (`lessons/`, and
-  `course.config.full.js` with their module entries). **Never commit them unless she asks for that test.**
-- On test day, when she asks: copy that test's page into `src/lessons/`, put its module entry back in `config/course.config.js`,
-  push, and she opens it in the admin console. After the test, take it out again. New tests are built in the private folder.
-- `UnitCA3_1` and `UnitCA3_2` are empty pages here (15 numbered questions, no text): students have marks for them, and the class
-  dashboard needs the units. For an absent student, copy the real page over the empty one, push, then put the empty one back.
-- Assignments stay on the site (her decision): they teach the answers anyway.
+- **Why:** this repo is public, and so is every file the site sends. A question or an answer in either can be read by a
+  student. So no question and no answer of a class test is ever committed, not even on test day.
+- **Where:** the questions are written in `C:\aishu\courses\course_java_private_tests\lessons\Unit<Id>.jsx`
+  (`const quiz = [...]`). `node tools/build-test-papers.mjs C:\aishu\courses\course_java_private_tests` checks them and writes
+  **TestPapers.gs** in its folder `Paste into Apps Script`; Aishu pastes it into Apps Script (and deploys a new version). The unit in `config/course.config.js` has
+  `server: { questions, minutes, crumb, about, parts? }` and no file in `src/lessons`; the page is `src/kit/ServerTest.jsx`.
+- **On the site so far: only the Unit I Retest** (`UnitCA3_3`, new questions written 2026-12-28). The entries of the
+  other tests stay in the private folder (`course.config.full.js`) until Aishu asks for them; an entry needs its `server: {...}`.
+  `UnitCA3_1` and `UnitCA3_2` stay empty pages (15 numbered questions): students have marks for them.
+- **Test day:** nothing is pushed. Aishu opens the test in the admin console, as before.
+- **Backend:** `Tests.gs` (read its header): `testStart` sends the questions without answers, in a random order kept in the tab
+  `Test attempts`, only when the test is open for that student; `testSubmit` marks; `testResult` gives the answers only with a
+  published review, or to a teacher account. Called from `doPost` before the script lock. `Code.gs` refuses `@test` / `@ans` records and
+  `quiz_result` events from a browser for these tests, and every `@retest`. The Progress records and the event are as before.
+- **The clock is the server's.** A reload or another computer goes on with the same clock. To give a student a fresh start (the
+  computer broke), Aishu deletes that student's `start` line in `Test attempts`. A student is one person whatever login is used.
+- **Late answers** (over 2 minutes after the time ended) are marked and shown as "late: n min" on the dashboard; Aishu decides.
+- **Site:** `TestShell.jsx` with `server` instead of `quiz`, `src/shell/serverTests.js`. Answers the server has not taken stay on the
+  device and are sent again by the test page and by `App.jsx` at the next visit; the paper is removed from the device once marked.
+- **Cannot be stopped:** photos of the screen, a second device, and answers passed on after a review is published.
+- Do not add or remove questions of a test that a class has begun; rewording is fine. Assignments stay on the site (her decision).
+- **Tests:** `node tools/test-server-tests.cjs` (made-up paper); `--serve 8787` is a stand-in backend that is as slow and as
+  limited as Apps Script (30 requests at a time).
 
 ## Every test has a parallel retest (Aishu, 2026-12-24)
 

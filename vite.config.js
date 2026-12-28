@@ -168,7 +168,9 @@ function footholdManifest() {
             ...(EXTRA_MILES[u.unitId] ? { extraMile: EXTRA_MILES[u.unitId] } : {}),   // optional page: { id, title }
             tabs: tabs[u.unitId] || [],
             programs: (exercises[u.unitId] || []).filter(x => !x.optional).map(x => ({ id: x.id, title: x.title, kind: x.kind, page: x.page, desc: x.desc })),
-            quiz: quizzes[u.unitId] || [],
+            // A test kept in the backend (Tests.gs): only how many questions it has is public.
+            ...(u.server ? { server: true } : {}),
+            quiz: u.server ? Array.from({ length: u.server.questions }, (_, i) => `Question ${i + 1}`) : quizzes[u.unitId] || [],
             ...(parts[u.unitId] ? { quizParts: parts[u.unitId] } : {}),
             ...(u.retestOf ? { retestOf: u.retestOf } : {}),
           })),

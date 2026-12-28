@@ -12,6 +12,10 @@ function doPost(e) {
   // lock is taken, so nobody's save or sign-in waits for it.
   const tutor = tutorPost_(e);
   if (tutor) return ContentService.createTextOutput(JSON.stringify(tutor)).setMimeType(ContentService.MimeType.JSON);
+  // Class tests (Tests.gs) too: a whole class presses Start in the same minute. They take
+  // the lock themselves, only for the moment a mark is written.
+  const test = typeof testPost_ === 'function' ? testPost_(e) : null;
+  if (test) return ContentService.createTextOutput(JSON.stringify(test)).setMimeType(ContentService.MimeType.JSON);
   const lock = LockService.getScriptLock();
   const locked = lock.tryLock(10000);
   try {
@@ -100,6 +104,16 @@ function routeAction(body) {
 //     change or another redeploy of this file.
 // ------------------------------------------------------------
 function handleLogEvent(body) {
+  // A type or a unit that starts with anything but a letter, digit or _ is not from the
+  // site (a Sheet drops a leading ' and works out a leading =).
+  const odd = function (v) { return v && !/^\w/.test(String(v)); };
+  if (odd(body.eventType) || odd(body.unitId)) return { success: true };
+  // The result of a test marked in Tests.gs comes from there, never from a browser.
+  if (body.eventType === 'quiz_result' && typeof testPaper_ === 'function' && testPaper_(String(body.unitId || ''))) return { success: true };
+  return writeEvent_(body);
+}
+
+function writeEvent_(body) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName('Events');
   if (!sheet) {
@@ -350,6 +364,11 @@ function handleSaveProgress(body) {
   if (typeof wanted === 'string') { try { wanted = JSON.parse(wanted); } catch (e) { wanted = [wanted]; } }
   wanted = wanted.map(String).filter(function (u) { return u && u !== 'undefined' && u.length < 80; }).slice(0, 800);
   if (!wanted.length) return { success: false, message: 'No unit given.' };
+  // Not from the site: a record that starts oddly (a Sheet drops a leading ' and works out
+  // a leading =), a retest, and the mark of a test that Tests.gs marks. Answered as saved,
+  // so a browser does not send them again and again.
+  wanted = wanted.filter(function (u) { return /^\w[\x20-\x7e]*$/.test(u) && !(typeof testRecordRefused_ === 'function' && testRecordRefused_(u)); });
+  if (!wanted.length) return { success: true, message: 'Not recorded.' };
 
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Progress');
   const data  = sheet.getDataRange().getValues();

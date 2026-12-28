@@ -13,6 +13,7 @@
 // ============================================================
 
 import GAS_URL from '../../config/gas.config.js';
+import COURSE_CONFIG from '../../config/course.config.js';
 
 // The Google Apps Script backend is a free deployment and can occasionally be
 // slow or hang. fetch() has no built-in timeout, so a hung request would leave
@@ -88,6 +89,10 @@ export const fetchVisibility = (token) => post('getVisibility', token ? { token 
 
 // The AI tutor (Tutor.gs, src/shell/tutor.js). It thinks for some seconds, so a long timeout.
 export const postTutor = (student, payload) => post('tutor', { token: student.token, ...payload }, 45000);
+
+// Class tests kept and marked in the backend (Tests.gs, src/shell/serverTests.js). A whole
+// class asks at once, so a long timeout.
+export const postTest = (action, student, payload) => post(action, { token: student.token, courseId: COURSE_CONFIG.courseId, ...payload }, 40000);
 
 // Saved programs (Programs.gs, src/shell/programs.js). getPrograms reads the
 // student's rows for one or more lessons / lab experiments; savePrograms keeps

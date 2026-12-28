@@ -12,6 +12,7 @@ import { roleOf, setRoleFrom } from './role.js';
 import TeacherBanner from './TeacherBanner.jsx';
 import { logEvent } from './analytics.js';
 import { certificateStatus } from './completion.js';
+import { deliverWaiting, serverUnit } from './serverTests.js';
 import { refreshVisibility, unitVisible, useVisibility } from './visibility.js';
 import COURSE_CONFIG from '../../config/course.config.js';
 import { LIGHT as DARK, FONT } from './brand.js';
@@ -125,11 +126,18 @@ function AppViews() {
 
   // Units the server did not take (no network, expired sign-in) are kept on
   // this device and sent again here, the next time the server answers.
+  // So are the answers of a class test that is marked in the backend (serverTests.js).
   async function sendUnsent(who) {
+    deliverWaiting(who).then(addRecords);
     const waiting = unsentUnits(who.rollNo);
     if (!waiting.length) return;
     const r = await saveProgressMany(who, COURSE_CONFIG.courseId, waiting);
     if (r && r.success) clearUnsent(who.rollNo);
+  }
+
+  // Records the backend wrote itself (the mark of a class test): shown, not sent.
+  function addRecords(records) {
+    if (records?.length) setCompletedUnits(prev => [...new Set([...prev, ...records])]);
   }
 
   // `program` ({ code }): a solved program's code, riding with its "solved" message.
@@ -273,14 +281,15 @@ function AppViews() {
   async function handleSelectUnit(unitId) {
     const path = lessonPath(unitId);
     // A link to a lesson that does not exist (mistyped or removed): show the dashboard.
-    if (!path) { goTo('#/dashboard'); return; }
+    const onServer = !path && !!serverUnit(unitId);   // a class test kept in the backend has no lesson file
+    if (!path && !onServer) { goTo('#/dashboard'); return; }
     setLoadingLesson(true);
     setLessonError(null);
     setActiveUnit(unitId);
     activeUnitRef.current = unitId;
     goTo(`#/unit/${unitId}`);
     try {
-      const loader = LESSONS[path];
+      const loader = onServer ? () => import('../kit/ServerTest.jsx') : LESSONS[path];
       if (!loader) throw new Error('No lesson file found: ' + unitId);
       const mod = await loader();
       // A resolved import with no default export would leave LessonComponent
@@ -502,10 +511,12 @@ function AppViews() {
           {/* Regular lessons use only the first two props; Crucible units
               also read challengeProgress + onStageComplete for gating. */}
           <LessonComponent
+            unitId={activeUnit}
             student={student}
             onUnitComplete={handleUnitComplete}
             challengeProgress={completedUnits}
             onStageComplete={handleStageComplete}
+            onRecorded={addRecords}
             onSubmitFeedback={handleSubmitFeedback}
           />
         </Suspense>
