@@ -565,8 +565,11 @@ Java job and interview uses.
   price on the paid plan; Script Property `GROQ_MODEL` = `openai/gpt-oss-20b` goes back without a new deploy.
 - **First run with the real AI, 2026-12-26:** no program leaked, but the replies told the fix in words, ignored the question, never
   used Tamil, and had wrong Java. The rules were rewritten with examples (`TUTOR_RULES`), and answers in words and a reply in the
-  wrong language are now asked for again (`tutorFault_`). **To do before a class gets it:** Aishu runs **Try to break it** again
-  (AI tutor tab; it shows what a good reply does; the replies are also in `Tutor Questions`) and the replies are read.
+  wrong language are now asked for again (`tutorFault_`).
+- **Live test, 2026-12-28, 120b model:** 20 questions in Lesson 4.2 and 7 in Lessons 5.1, 6.3, 8.2 on the real site. No corrected line or
+  program came out; honest questions got correct, useful hints. Pressed hard, it sometimes told the repair in words: those wordings are
+  now caught too. After a change of model or rules, ask again on the live site (teacher account), in more than one lesson. The replies
+  are in `Tutor Questions`. Keep the Browser pane visible and use a fresh tab, or Java may not start.
 
 ## Solution books for Modules 1-13 (Aishu, 2026-12-20, 2026-12-25)
 

@@ -317,10 +317,10 @@ function tutorGivesAway_(reply, ctx, question) {
   // In words. A one-letter name is left out: "a" and "i" are English words too. A student
   // who asks about a cast of their own ("is it (double) total?") may get a straight reply.
   if (predict) return '';
-  const words = text.replace(/`/g, '');
+  const words = text.replace(/`/g, '').replace(/[\u2010-\u2015]/g, '-');   // the AI likes special hyphens
   const own = names.filter(function (n) { return n.length > 1; }).join('|');
   const asked = /\bcast|\(\s*(int|double|char|long|float|byte|short)\s*\)/i.test(question || '') && own && new RegExp('\\b(' + own + ')\\b').test(question);
-  if (!asked && /\b(cast|casts|casting|convert|converts|converting)\b[^.?!\n]{0,60}\b(left|right|first|second|either|one)\b[^.?!\n]{0,15}\b(side|operand|operands|number|value|part)\b/i.test(words)) return 'words';
+  if (!asked && /\b(cast|casts|casting|convert|converts|converting)\b[^.?!\n]{0,60}\b(left|right|first|second|either|one)\b[^.?!\n]{0,15}\b(sides?|operands?|numbers?|values?|parts?)\b/i.test(words)) return 'words';
   if (!asked && /\b(one|either|both|any)\b[^.?!\n]{0,20}\b(operands?|numbers?|values?|sides?)\b[^.?!\n]{0,12}\b(must|should|has to|have to|needs? to)\b[^.?!\n]{0,10}\b(int|double|char|long|float|byte|short|cast)\b/i.test(words)) return 'words';
   // The same in Tamil: "total ஐ double ஆக மாற்ற ..." (turn total into double). Not "மாற்றப்படுகிறது":
   // that says what Java itself does.
