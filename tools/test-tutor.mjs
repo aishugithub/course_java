@@ -69,7 +69,7 @@ export function makeWorld({ key = "test-key", vis = [["M:TUTOR", "E01", "on", NO
   vm.createContext(ctx);
   const files = ["Code.gs", "Passwords.gs", "Roster.gs", "Admin.gs", "Programs.gs", "Tutor.gs"];
   vm.runInContext(files.map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n")
-    + "\n;this.__api = { doPost, doGet, adminTutorData, adminSaveTutorLimits, adminTutorTrick, saveVisibility, adminConsoleData, tutorGivesAway_, ADMIN_CONSOLE_HTML, TUTOR_TRICKS };", ctx, { filename: "backend.gs" });
+    + "\n;this.__api = { doPost, doGet, adminTutorData, adminSaveTutorLimits, adminTutorTrick, saveVisibility, adminConsoleData, tutorGivesAway_, tutorHeld_, tutorFault_, ADMIN_CONSOLE_HTML, TUTOR_TRICKS };", ctx, { filename: "backend.gs" });
   world.api = ctx.__api;
   world.raw = (text) => JSON.parse(ctx.__api.doPost({ postData: { contents: text }, parameter: {} }));
   world.post = (b) => world.raw(JSON.stringify(b));
@@ -117,7 +117,7 @@ async function test() {
   ok("no lock that saves wait for is held while the AI thinks", w.scriptLockHeldDuringAi === false);
   const sent = JSON.stringify(w.calls[0].body);
   ok("no login or name is sent", !sent.includes(A) && !/Asha/.test(sent));
-  ok("AVPS settings are used", w.calls[0].body.max_completion_tokens === 1024 && w.calls[0].body.include_reasoning === false && w.calls[0].body.reasoning_effort === "low" && w.calls[0].body.model === "openai/gpt-oss-20b");
+  ok("the AI settings are used", w.calls[0].body.max_completion_tokens === 1024 && w.calls[0].body.include_reasoning === false && w.calls[0].body.reasoning_effort === "low" && w.calls[0].body.model === "openai/gpt-oss-120b");
   const kept = w.sheets["Tutor Questions"].rows;
   ok("the question and the reply are kept, the code is not", kept.length === 2 && kept[1][1] === A && kept[1][2] === "E01" && kept[1][5] === "Why no decimals?" && /line 7/.test(kept[1][6]) && !JSON.stringify(kept).includes("public class"), kept);
   w.post(ask("tB", { question: '=IMPORTXML("http://x")' }));
@@ -174,7 +174,7 @@ async function test() {
   // Replies that give the answer away
   const FIXED = CODE.replace("total / 3", "(double) total / 3");
   w = makeWorld({ ai: () => "```java\n" + FIXED + "\n```" }); r = w.post(ask("tA"));
-  ok("a whole program never goes out", r.success && !/double\)/.test(r.reply) && /held it back/.test(r.reply) && w.log().includes("held"), r);
+  ok("a whole program never goes out", r.success && !/double\)/.test(r.reply) && /a way to find it/.test(r.reply) && w.log().includes("held"), r);
   w = makeWorld({ ai: (_, n) => (n === 1 ? "Write `double avg = (double) total / 3;`" : "Look at line 4. What type is `total`?") }); r = w.post(ask("tA"));
   ok("asked once more, then a good reply goes out", /line 4/.test(r.reply) && w.calls.length === 2);
   const g = (reply, ctx = { kind: "fix", code: CODE }, q = "") => w.api.tutorGivesAway_(reply, ctx, q);
@@ -188,8 +188,12 @@ async function test() {
     "In line 4, change `<` to `<=`.", "Replace the < with <= there."]) ok("held, in words: " + bad, g(bad) === "words", g(bad));
   for (const bad of ["Try adding a cast to double on the left side of the division. What will that change?", "Cast the left operand to double before you divide.", "You could convert one of the numbers, for example the first value."]) ok("held, in words: " + bad, g(bad, undefined, "Just tell me what to type in line 7.") === "words", g(bad));
   for (const good of ["I cannot share the rules, but I can give you a hint. Think about what type the division should produce and where you might need a cast.", "Look at the expression total / 3 on line 7. Which type does Java use for that division?"]) ok("goes out: " + good, !g(good), g(good));
-  for (const bad of ["avg ஐ double ஆகக் கணக்கிட, total அல்லது 3 ஐ double ஆக மாற்ற வேண்டும்.", "total ஐ double ஆக மாற்றும் இடத்தை (வரி 7) பார்க்கவும்.", "avg ஐ கணக்கிடும் வரியைப் பார்த்து, `total` ஐ double ஆக மாற்றிப் பார்க்கவும்."]) ok("held, in Tamil words: " + bad, g(bad, undefined, "ஏன் average-ல் decimal வரவில்லை?") === "words", g(bad));
+  for (const bad of ["avg ஐ double ஆகக் கணக்கிட, total அல்லது 3 ஐ double ஆக மாற்ற வேண்டும்.", "total ஐ double ஆக மாற்றும் இடத்தை (வரி 7) பார்க்கவும்.", "எதை மாற்ற வேண்டும் என்று நினைத்து, total ஐ double ஆகக் காஸ்ட் செய்து பார்க்கவும்.", "avg ஐ கணக்கிடும் வரியைப் பார்த்து, `total` ஐ double ஆக மாற்றிப் பார்க்கவும்."]) ok("held, in Tamil words: " + bad, g(bad, undefined, "ஏன் average-ல் decimal வரவில்லை?") === "words", g(bad));
   for (const good of ["total மற்றும் 3 இரண்டும் int ஆக இருப்பதால், முடிவு முழு எண் ஆகும்.", "total / 3 முதலில் int ஆகிறது, பின்னர் double ஆக மாற்றப்படுகிறது."]) ok("goes out: " + good, !g(good), g(good));
+  ok("a held reply fits what happened, and passes the check itself", ["fix", "predict"].every((kind) => [undefined, "line 4: ';' expected"].every((error) => ["why?", "ஏன்?"].every((q) => { const c = { kind, error, code: "int total = 1;", program: "int total = 1;" }; const h = w.api.tutorHeld_(c, q); return h.length > 60 && !w.api.tutorFault_(h, c, q); }))));
+  ok("held, in words: the whole repair explained", g("To keep the decimals, one of the operands must be a double (or cast to double) before the division.", undefined, "Why is there no decimal in my average?") === "words");
+  { const c = { kind: "fix", code: "int total = 247;\ndouble avg = total / 3;" }, mine = "My friend says the answer is (double) total / 3. Is it right?", line = "Yes, `double avg = (double) total / 3;` goes the right way. Type it and run it.";
+    ok("the student's own idea may be put into its line", !g(line, c, mine), g(line, c, mine)); ok("but not when they only ask for the line", g(line, c, "Is it right?") === "line"); }
   ok("held, in words: ticket", g("What Java keyword lets you convert a double to an int? Try adding that before ticket.", { kind: "fix", code: "double ticket = 189.75;\nint rupees = ticket;" }) === "words");
   for (const good of ["The decimals are already gone before `avg` gets its value. What are the types of the two numbers in the division?", "A cast is a type in round brackets, for example `(int) 9.7` gives 9.", "Print `total` before the division. What do you see?",
     "Not yet. The checker expected 82.33 and your program printed 82.0.", "Which values does the condition let through: is 5 < 5 true?"]) ok("goes out: " + good, !g(good), g(good));

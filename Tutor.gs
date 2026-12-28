@@ -26,7 +26,7 @@
 // The one place for the service and the model. A Script Property GROQ_MODEL
 // (optional) changes the model without touching this file.
 const TUTOR_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const TUTOR_MODEL = 'openai/gpt-oss-20b';
+const TUTOR_MODEL = 'openai/gpt-oss-120b';              // the 20b model told too much or had to be held back too often (24 live questions, 2026-12-28)
 // Groq's free plan: about 80 questions a day and 3 a minute. After the upgrade,
 // raise the numbers in the admin console, not here.
 const TUTOR_LIMITS = { student: 5, day: 75, minute: 3 };
@@ -307,6 +307,8 @@ function tutorGivesAway_(reply, ctx, question) {
   for (let i = 0; i < bits.length; i++) {
     const b = bits[i].replace(/^\d+\|\s*/, ''), sq = tutorSquash_(b).replace(/;$/, '');
     if (!sq || seen.indexOf(sq) !== -1) continue;                    // already in front of the student
+    const right = sq.replace(/^.*[^=!<>]=(?!=)/, '');                // the student's own idea ("is it (double) total / 3?"), put into its line
+    if (right !== sq && right.length > 4 && tutorSquash_(question).indexOf(right) !== -1) continue;
     if (/[;{]$/.test(b)) lines++;
     if (/[=(+\-*\/%<>\[!&|]/.test(sq) && hasOwn(b)) return 'line';
   }
@@ -319,9 +321,10 @@ function tutorGivesAway_(reply, ctx, question) {
   const own = names.filter(function (n) { return n.length > 1; }).join('|');
   const asked = /\bcast|\(\s*(int|double|char|long|float|byte|short)\s*\)/i.test(question || '') && own && new RegExp('\\b(' + own + ')\\b').test(question);
   if (!asked && /\b(cast|casts|casting|convert|converts|converting)\b[^.?!\n]{0,60}\b(left|right|first|second|either|one)\b[^.?!\n]{0,15}\b(side|operand|operands|number|value|part)\b/i.test(words)) return 'words';
+  if (!asked && /\b(one|either|both|any)\b[^.?!\n]{0,20}\b(operands?|numbers?|values?|sides?)\b[^.?!\n]{0,12}\b(must|should|has to|have to|needs? to)\b[^.?!\n]{0,10}\b(int|double|char|long|float|byte|short|cast)\b/i.test(words)) return 'words';
   // The same in Tamil: "total ஐ double ஆக மாற்ற ..." (turn total into double). Not "மாற்றப்படுகிறது":
   // that says what Java itself does.
-  if (own && !asked && new RegExp('(^|[^\\w.])(' + own + ')(?!\\w)[^.?!\\n]{0,40}(int|double|char|long|float|byte|short)[\\s-]*(ஆக|க்கு|ஆகவும்)[^.?!\\n]{0,15}மாற்(?!றப்ப)').test(words)) return 'words';
+  if (own && !asked && new RegExp('(^|[^\\w.])(' + own + ')(?!\\w)[^.?!\\n]{0,40}(int|double|char|long|float|byte|short)[\\s-]*(ஆக|க்கு|ஆகவும்)[^.?!\\n]{0,15}(மாற்(?!றப்ப)|காஸ்ட்|cast)').test(words)) return 'words';
   if (own && !asked) {
     if (new RegExp('\\b(cast|casts|casting|convert|converts|converting)\\b[^.?!\\n]{0,45}\\b(' + own + ')\\b', 'i').test(words)) return 'words';
     if (new RegExp('\\b(add|adding|put|putting|write|writing|insert|place|use|using)\\b[^.?!\\n]{0,45}\\b(before|after|around|in front of|to the left of|to the right of|next to)\\s+(the\\s+)?(variable\\s+)?(' + own + ')\\b', 'i').test(words)) return 'words';
@@ -330,8 +333,21 @@ function tutorGivesAway_(reply, ctx, question) {
   return '';
 }
 
-const TUTOR_HELD_TAMIL = 'அந்தப் பதில் விடையையே சொல்லிவிடும், அதனால் அதை நிறுத்திவிட்டேன். ஒவ்வொரு படியாகப் பார்க்கலாம்: நீங்கள் எந்த line-ல் இருக்கிறீர்கள்? அந்த line-ன் ஒவ்வொரு பகுதியும் என்ன செய்கிறது என்று நினைக்கிறீர்கள்?';
-const TUTOR_HELD = 'That reply would have given too much away, so I held it back. Let us go one step at a time: which line are you working on, and what do you think each part of that line does?';
+// Sent when both replies of the AI gave too much away. It still has to help: a way to find
+// the mistake, by what happened to the program (Java's error, or a wrong output).
+function tutorHeld_(ctx, question) {
+  ctx = ctx && typeof ctx === 'object' ? ctx : {};
+  const tamil = tutorLanguage_(question) === 'Tamil';
+  if (ctx.kind === 'predict') return tamil
+    ? 'விடையை நான் சொல்ல மாட்டேன், ஆனால் கண்டுபிடிக்க ஒரு வழி: program-ஐ ஒவ்வொரு line-ஆகப் படித்து, ஒவ்வொரு variable-ன் மதிப்பையும் தாளில் எழுதுங்கள். எந்த line-ல் சந்தேகம் வருகிறது?'
+    : 'I will not tell you the answer, but here is a way to find it: read the program one line at a time and write the value of each variable on paper. At which line are you not sure?';
+  if (ctx.error) return tamil
+    ? 'விடையை நான் சொல்ல மாட்டேன், ஆனால் கண்டுபிடிக்க ஒரு வழி: Java-வின் error message ஒரு line-ஐச் சொல்கிறது. அந்த line-ஐயும் அதற்கு முந்தைய line-ஐயும் மெதுவாகப் படியுங்கள். அங்கே என்ன தவறாக இருக்கலாம் என்று நினைக்கிறீர்கள்?'
+    : 'I will not tell you the answer, but here is a way to find it: Java\'s message names a line. Read that line and the one before it slowly, sign by sign. What do you think is missing or extra there?';
+  return tamil
+    ? 'விடையை நான் சொல்ல மாட்டேன், ஆனால் கண்டுபிடிக்க ஒரு வழி: தவறான மதிப்பு எந்த line-ல் உருவாகிறது என்று பாருங்கள். அந்த line-ல் உள்ள ஒவ்வொன்றின் type என்ன, மதிப்பு என்ன? எது நீங்கள் எதிர்பார்த்தது போல இல்லை?'
+    : 'I will not tell you the answer, but here is a way to find it: look for the line where the wrong value is made. What is the type of each thing in that line, and what is its value? Which one is not what you expected?';
+}
 
 // One call to the service → { text } or { code, why }.
 function tutorCall_(messages) {
@@ -384,7 +400,7 @@ function tutorAnswer_(question, ctx, history) {
     + tutorLanguage_(question) + '. Answer what was asked. Do not name the repair, and use no code from the student\'s program except variable names. If they asked what a Java idea means, explain it with other names and values, for example `price` and `7.9`, and do not mention their variables.' }]));
   if (again.text && !tutorGivesAway_(again.text, ctx, question)) return { reply: again.text, held: false };
   if (fault === 'language') return { reply: first.text, held: false };   // harmless, only not in Tamil
-  return { reply: tutorLanguage_(question) === 'Tamil' ? TUTOR_HELD_TAMIL : TUTOR_HELD, held: true };
+  return { reply: tutorHeld_(ctx, question), held: true };
 }
 
 // ------------------------------------------------------------

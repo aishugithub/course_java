@@ -559,6 +559,8 @@ Java job and interview uses.
 - **The checker's "Rule" messages are not sent to the AI** (`RULE_UNMET` in `tutor.js`): many hold the answer, and the live tutor
   repeated it (2026-12-26). Whatever else is sent along must not hold the answer either.
 - **Tests:** `node tools/test-tutor.mjs`; `--serve 8790` is a stand-in backend for the site and the console (`/__console`).
+- **Model:** `openai/gpt-oss-120b` since 2026-12-28 (the 20b one told too much, or had to be held back, on honest questions). About double the
+  price on the paid plan; Script Property `GROQ_MODEL` = `openai/gpt-oss-20b` goes back without a new deploy.
 - **First run with the real AI, 2026-12-26:** no program leaked, but the replies told the fix in words, ignored the question, never
   used Tamil, and had wrong Java. The rules were rewritten with examples (`TUTOR_RULES`), and answers in words and a reply in the
   wrong language are now asked for again (`tutorFault_`). **To do before a class gets it:** Aishu runs **Try to break it** again
