@@ -1,0 +1,1 @@
+import{F as s,j as o}from"./index-DLTcaOo9.js";import{T as m}from"./TestShell-j3ewzphX.js";import"./Lesson-BsT-9G_Z.js";import"./CodeExercise-Cat7_EQq.js";import"./programs-B0BxXokt.js";function v({unitId:e,...t}){const r=s(e);return o.jsx(m,{...t,unitId:e,title:r.title,crumb:r.server.crumb,about:r.server.about,minutes:r.server.minutes,server:r.server})}export{v as default};
