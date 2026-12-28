@@ -6,7 +6,7 @@
 //    line from its half-filled start: at each dot the list must offer what the program uses.
 //    A name reported here is a library member to add to src/kit/javaCatalogue.js.
 import { createServer } from 'vite';
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 
 const store = new Map();
 globalThis.location ??= new URL('http://localhost/course_java/');
@@ -189,7 +189,10 @@ class Hod extends Staff { void sign() { } }`;
 
   // ── every real program, typed line by line ──
   const { gapStarter } = await server.ssrLoadModule('/src/kit/typeLines.js');
-  const { SOLUTIONS } = await server.ssrLoadModule('/src/lab/solutions.js');
+  // The lab model programs are kept off GitHub, so a fresh clone does not have them.
+  const haveLab = existsSync('src/lab/solutions.js');
+  if (!haveLab) console.log('src/lab/solutions.js is missing: the lab model programs are left out of this check.');
+  const { SOLUTIONS } = haveLab ? await server.ssrLoadModule('/src/lab/solutions.js') : { SOLUTIONS: {} };
   const { solutionText, gapLines } = await server.ssrLoadModule('/src/lab/gaps.js');
   const { BUILD_UP } = await server.ssrLoadModule('/src/lab/buildUpPrograms.jsx');
   const programs = [];

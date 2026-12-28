@@ -159,8 +159,9 @@ with a Copy button and a Projector view, to project in class or to help a studen
 stuck. Students never see it. The programs are not in the website; your Apps Script sends
 them to teacher accounts only. To switch it on, add two script files, `LabModelPrograms`
 and `LabSolutions`, paste [`LabModelPrograms.gs`](LabModelPrograms.gs) and
-[`LabSolutions.gs`](LabSolutions.gs) into them, and deploy a new version. When the
-lab programs change, paste the new `LabSolutions.gs` over the old one.
+`LabSolutions.gs` into them, and deploy a new version. `LabSolutions.gs` holds the
+answers, so it is not on GitHub: ask the course author for it. When the lab programs
+change, ask for the new one and paste it over the old one.
 
 **Not using the lab?** Do nothing: leave it switched off and do not add
 `LabDashboard.gs`. Students never see it, nothing is logged, and the Lab dashboard menu

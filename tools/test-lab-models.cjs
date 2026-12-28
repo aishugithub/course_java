@@ -14,6 +14,11 @@ const vm = require('vm');
 const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
+const PRIVATE = ['LabSolutions.gs', 'src/lab/solutions.js'].filter((f) => !fs.existsSync(path.join(ROOT, f)));
+if (PRIVATE.length) {
+  console.log(`NOT RUN: ${PRIVATE.join(' and ')} missing. The lab model programs are kept off GitHub (CLAUDE.md); run this where they are.`);
+  process.exit(1);
+}
 let failed = 0, passed = 0;
 function check(name, ok, extra) {
   if (ok) { passed++; console.log('  ok   ' + name); }

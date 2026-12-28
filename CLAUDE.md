@@ -294,11 +294,14 @@ The approved design:
 - **Tests:** `node tools/test-lab-models.cjs` (teacher gets programs; student, no token, made-up token,
   GET, role removed refused; LabSolutions.gs matches solutions.js). After a build, no model program is in
   `dist/` (the site never imports `solutions.js` or `LabSolutions.gs`).
-- **`solutions.js` stays in the public repo (Aishu decided 2026-12-17).** The repository is public, so
-  `src/lab/solutions.js` and `LabSolutions.gs` can be read on GitHub. That is accepted: students can find
-  any answer on Google or from ChatGPT/Claude anyway, so hiding it from this repo alone gains nothing.
-  What matters are the teaching gates (ordering test, typing with paste blocked, progress), which work.
-  Do not git-ignore, move or purge the model programs, and do not propose it again.
+- **The lab model programs are kept off GitHub (Aishu, 2026-12-28; replaces the decision of 2026-12-17).** The repo
+  is public, so `src/lab/solutions.js` and `LabSolutions.gs` are in `.gitignore` and were taken out of the history.
+  The lab manual (`javacoursedocument/6. LAB_MANUAL_OOPs_with_Java.docx`) prints nearly all the same programs and
+  stays public: Aishu's choice, 2026-12-28. The two files stay at the same paths on Aishu's laptop, so the generators and tests work there as
+  before. **Never commit them, not even with `git add -f`,** and never push a branch or tag made before 2026-12-28:
+  it still holds them. Git no longer backs them up: after changing a lab program, copy the files to the private backup.
+  The site build does not need them. In a fresh clone or a cloud session they are missing: `test-lab-models.cjs`
+  says so and stops, `test-member-list.mjs` leaves the lab programs out.
 
 - Teachers project the lab model programs in class and use them to help students who are stuck.
 - A teacher account (Role = Teacher) sees the full model program of every lab experiment; a
