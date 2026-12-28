@@ -547,6 +547,8 @@ Java job and interview uses.
   in the console (tab `Tutor`: time, login, lesson, exercise, result); Tamil answer to a Tamil question.
 - **Questions and replies are logged (Aishu, 2026-12-26)** in the tab `Tutor Questions` (time, login, class, lesson, exercise,
   question, reply; not the code), and the box says so. Using them for research needs ethics approval first.
+- **Tamil is a bonus (Aishu, 2026-12-28):** keep it, but do not spend rounds on perfecting it; hardly any student will need it. Judge the
+  tutor by its English replies. A Tamil reply must still not give the answer away.
 - **Off by itself** for a class while a class test or assignment module (`M:CA...`, `M:T<n>...`) is on, and for 7 days for a student
   who has one opened by name. **A new test module must keep an id like that**, or `tutorBlock_` does not see it.
 - **Backend `Tutor.gs`:** key in Script Property `GROQ_API_KEY` (Aishu puts it there; never ask for it), model in `TUTOR_MODEL` or the
