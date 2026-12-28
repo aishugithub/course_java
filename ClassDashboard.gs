@@ -60,7 +60,7 @@ function onOpen() {
 // The page, with the shared calculations (fhAnalyse_, fhGroup_) put into it,
 // so the screen and the Sheet tabs always count the same way.
 function dashboardHtml_() {
-  const shared = [fhAnalyse_, fhRegCmp_, fhGroup_, fhReach_, fhEffort_].map(function (f) { return f.toString(); }).join('\n\n');
+  const shared = [fhAnalyse_, fhRegCmp_, fhSolved_, fhGroup_, fhReach_, fhEffort_].map(function (f) { return f.toString(); }).join('\n\n');
   return CLASS_DASHBOARD_HTML.replace('/*FH_SHARED*/', function () { return shared; });
 }
 
@@ -95,6 +95,7 @@ function rowsOf(name) {
 //  Reading the Sheet: everything condensed per student (the Events tab can
 //  be long, so it is read once and boiled down here).
 // ------------------------------------------------------------
+const FH_ASKS_READ = 5000;   // lines of the Tutor Questions tab the dashboard reads
 function fhRaw_() {
   const idOf = function (v) { return String(v == null ? '' : v).trim().toLowerCase(); };
   const iso = function (v) { try { return v ? new Date(v).toISOString() : ''; } catch (e) { return ''; } };
@@ -165,6 +166,20 @@ function fhRaw_() {
     }
   });
 
+  // Questions to the AI tutor (Tutor.gs, tab "Tutor Questions"), newest FH_ASKS_READ
+  // lines: login -> [{ k: unit@ex:id, at, q: question, a: reply, held }]. The console's
+  // own test questions and teachers' questions are left out. No tab yet: no questions.
+  const asks = {};
+  const askSh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Tutor Questions');
+  const askLast = askSh ? askSh.getLastRow() : 0;
+  const askFrom = Math.max(2, askLast - FH_ASKS_READ + 1);
+  if (askLast >= 2) askSh.getRange(askFrom, 1, askLast - askFrom + 1, 8).getValues().forEach(function (r) {
+    const u = idOf(r[1]);
+    if (!u || u === '(test)' || teachers[u] || !r[3] || !r[4] || !String(r[5]).trim()) return;
+    (asks[u] = asks[u] || []).push({ k: String(r[3]).trim() + '@ex:' + String(r[4]).trim(), at: iso(r[0]),
+      q: String(r[5]).slice(0, 1000), a: String(r[6] || '').slice(0, 2000), held: /^held/.test(String(r[7] || '')) });
+  });
+
   // Visitors who only looked at the front page are left out.
   Object.keys(ev).forEach(function (k) { if (k.indexOf('anon:') === 0 && !ev[k].work) delete ev[k]; });
 
@@ -172,7 +187,7 @@ function fhRaw_() {
   return {
     now: new Date().toISOString(), tzOff: tzOff,
     sites: [eventsSite, saved].filter(function (s, i, a) { return s && a.indexOf(s) === i; }),
-    students: students, progress: progress, ev: ev,
+    students: students, progress: progress, ev: ev, asks: asks, asksCut: askFrom > 2 ? FH_ASKS_READ : 0,
     roster: (typeof rosterStudents === 'function' ? rosterStudents() : [])     // Roster.gs
       .filter(function (r) { return !teachers[idOf(r.rollNo)] && !teachers[idOf(r.otherLogin)]; }),
     classes: typeof rosterClasses === 'function' ? rosterClasses() : [],       // Roster.gs
@@ -221,7 +236,8 @@ function saveSiteUrl(url) {
 // raw (fhRaw_) + manifest -> one record per student, with the state of every
 // program that is switched on for that student's class.
 //   Program status:  done   solved in 1 to 3 tries, solution not opened
-//                    hard   solved, but after 4+ tries or with the solution opened
+//                    kept   persevered: solved after 4+ tries, solution not opened
+//                    opened solved after opening the solution (however many tries)
 //                    stuck  not solved after 2+ failed checks, 5+ minutes, or the solution opened
 //                    tried  opened and worked on, not solved (less effort than stuck)
 function fhAnalyse_(raw, manifest) {
@@ -302,6 +318,7 @@ function fhAnalyse_(raw, manifest) {
   }
   (raw.students || []).forEach(function (s) { attach(s.id, s.name, s.batch, true, s.login); });
   Object.keys(raw.progress || {}).forEach(function (l) { attach(l, '', '', true); });
+  Object.keys(raw.asks || {}).forEach(function (l) { attach(l, '', '', true); });
   Object.keys(raw.ev || {}).forEach(function (l) {
     if (l.indexOf('anon:') !== 0) { attach(l, '', '', true); return; }
     person(l, { id: l, rollNo: '', name: 'Visitor ' + l.slice(5, 11).toUpperCase(), cls: '', onRoster: false, anon: true, logins: [l], login: '', batch: '', signedUp: false });
@@ -312,6 +329,9 @@ function fhAnalyse_(raw, manifest) {
 
   list.forEach(function (s) {
     // Merge what each of the student's logins left behind.
+    var asks = {}, askN = 0;   // questions to the AI tutor, by program, oldest first
+    s.logins.forEach(function (l) { ((raw.asks || {})[l] || []).forEach(function (a) { (asks[a.k] = asks[a.k] || []).push(a); askN++; }); });
+    Object.keys(asks).forEach(function (k) { asks[k].sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; }); });
     var have = {}, e = { first: '', last: '', days: {}, time: {}, prog: {}, skips: {}, quiz: {} };
     s.logins.forEach(function (l) {
       var pr = (raw.progress || {})[l] || {};
@@ -335,14 +355,14 @@ function fhAnalyse_(raw, manifest) {
     var vis = visOf(s.cls);
 
     // Every program switched on for this student's class.
-    var ps = {}, stuck = 0, tried = 0, hard = 0;
+    var ps = {}, stuck = 0, tried = 0, kept = 0, opened = 0;
     programs.forEach(function (p) {
       if (!vis.progs[p.key]) return;
       var solved = have[p.key], x = e.prog[p.key];
       var worked = x && (x.s >= 10 || x.f > 0 || x.r > 0 || x.v);
       if (!solved && !worked) return;
-      var st = solved ? (x && (x.v || x.f >= 3) ? 'hard' : 'done') : (x.f >= 2 || x.s >= 300 || x.v ? 'stuck' : 'tried');
-      if (st === 'stuck') stuck++; else if (st === 'tried') tried++; else if (st === 'hard') hard++;
+      var st = solved ? (x && x.v ? 'opened' : x && x.f >= 3 ? 'kept' : 'done') : (x.f >= 2 || x.s >= 300 || x.v ? 'stuck' : 'tried');
+      if (st === 'stuck') stuck++; else if (st === 'tried') tried++; else if (st === 'kept') kept++; else if (st === 'opened') opened++;
       ps[p.key] = { st: st, at: solved && solved !== '1' ? solved : '', s: x ? x.s : 0, t: x ? x.f + (solved ? 1 : 0) : 0, r: x ? x.r : 0,
         h: x ? x.h : 0, v: x ? x.v : 0, e: x ? x.e : {}, lf: x ? x.lf : '', n: x ? x.n : 0 };
     });
@@ -440,7 +460,7 @@ function fhAnalyse_(raw, manifest) {
     s.name = s.name || s.login || s.rollNo || s.id;
     s.ps = ps; s.unitFrac = unitFrac; s.quiz = e.quiz; s.timeByUnit = e.time; s.skipsByUnit = e.skips;
     s.pct = pct; s.covered = covered; s.nReq = nReq; s.solved = solvedN; s.total = totalN; s.toGo = totalN - solvedN;
-    s.stuck = stuck; s.tried = tried; s.hard = hard; s.makeSkip = makeSkip; s.crucibles = cr; s.crucTotal = crT;
+    s.stuck = stuck; s.tried = tried; s.kept = kept; s.opened = opened; s.asks = asks; s.askN = askN; s.makeSkip = makeSkip; s.crucibles = cr; s.crucTotal = crT;
     s.feedback = !!have.UnitFB; s.cert = crT > 0 && cr === crT && !!have.UnitFB;
     s.time = time; s.last = last; s.idle = idle; s.status = status; s.d7 = weeks[0]; s.d30 = d30; s.weeks = weeks; s.strip = strip;
     s.quizPct = qt ? qs / qt : null; s.quizN = qn; s.skips = skips; s.tests = tests; s.best = best;
@@ -456,7 +476,7 @@ function fhAnalyse_(raw, manifest) {
   });
 
   list.sort(fhRegCmp_);
-  return { now: now, today: today, modules: modules, units: units, programs: programs, tests: testUnits, people: list, classes: raw.classes || [], visOf: visOf, kinds: KIND };
+  return { now: now, today: today, modules: modules, units: units, programs: programs, tests: testUnits, people: list, classes: raw.classes || [], visOf: visOf, kinds: KIND, asksCut: raw.asksCut || 0 };
 }
 
 // Attendance order: by register number (roll number), numbers compared as
@@ -498,6 +518,9 @@ function fhRegCmp_(a, b) {
   return x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' }) || String(a.name || '').localeCompare(String(b.name || ''));
 }
 
+// Is this program status a solved one?
+function fhSolved_(st) { return st === 'done' || st === 'kept' || st === 'opened'; }
+
 // Figures for one group of students (a class, all classes, ...).
 function fhGroup_(model, people) {
   function median(a) { if (!a.length) return 0; a = a.slice().sort(function (x, y) { return x - y; }); var m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
@@ -516,31 +539,32 @@ function fhGroup_(model, people) {
 
   var byKind = {}, byMod = {}, errAll = {}, errMod = {};
   g.programs = model.programs.map(function (p) {
-    var o = { p: p, eligible: 0, done: 0, hard: 0, stuck: 0, tried: 0, none: 0, secs: [], tries: [], sol: 0, err: {}, lf: {}, who: { hard: [], stuck: [], tried: [] } };
+    var o = { p: p, eligible: 0, done: 0, kept: 0, opened: 0, stuck: 0, tried: 0, none: 0, asks: 0, secs: [], tries: [], sol: 0, err: {}, lf: {}, who: { kept: [], opened: [], stuck: [], tried: [] } };
     people.forEach(function (s) {
       if (!model.visOf(s.cls).progs[p.key]) return;
       o.eligible++;
       var x = s.ps[p.key];
+      o.asks += ((s.asks || {})[p.key] || []).length;
       if (!x) { o.none++; return; }
       o[x.st]++;
       if (o.who[x.st]) o.who[x.st].push(s.name);
-      if (x.st === 'done' || x.st === 'hard') { if (x.s > 0) o.secs.push(x.s); if (x.t > 0) o.tries.push(x.t); }
+      if (fhSolved_(x.st)) { if (x.s > 0) o.secs.push(x.s); if (x.t > 0) o.tries.push(x.t); }
       if (x.v) o.sol++;
       Object.keys(x.e || {}).forEach(function (k) { o.err[k] = (o.err[k] || 0) + x.e[k]; errAll[k] = (errAll[k] || 0) + x.e[k]; (errMod[p.modId] = errMod[p.modId] || {})[k] = ((errMod[p.modId] || {})[k] || 0) + x.e[k]; });
       if ((x.st === 'stuck' || x.st === 'tried') && x.lf) o.lf[x.lf] = (o.lf[x.lf] || 0) + 1;
     });
-    o.solved = o.done + o.hard; o.started = o.solved + o.stuck + o.tried;
+    o.solved = o.done + o.kept + o.opened; o.started = o.solved + o.stuck + o.tried;
     o.medSecs = median(o.secs); o.avgTries = mean(o.tries);
     o.stuckRate = o.started ? (o.stuck + o.tried) / o.started : 0;
     o.solRate = o.started ? o.sol / o.started : 0;
     o.topErr = top(o.err); o.topFail = top(o.lf);
-    o.difficulty = o.started ? o.avgTries + 4 * o.stuckRate + 3 * o.solRate + (o.hard / o.started) * 2 : 0;
+    o.difficulty = o.started ? o.avgTries + 4 * o.stuckRate + 3 * o.solRate + ((o.kept + o.opened) / o.started) * 2 : 0;
 
-    var k = byKind[p.kind] = byKind[p.kind] || { kind: p.kind, label: p.kindLabel, programs: 0, started: 0, solved: 0, stuck: 0, hard: 0, sol: 0, secs: [], tries: [] };
-    k.programs++; k.started += o.started; k.solved += o.solved; k.stuck += o.stuck + o.tried; k.hard += o.hard; k.sol += o.sol;
+    var k = byKind[p.kind] = byKind[p.kind] || { kind: p.kind, label: p.kindLabel, programs: 0, started: 0, solved: 0, stuck: 0, kept: 0, opened: 0, sol: 0, secs: [], tries: [] };
+    k.programs++; k.started += o.started; k.solved += o.solved; k.stuck += o.stuck + o.tried; k.kept += o.kept; k.opened += o.opened; k.sol += o.sol;
     k.secs = k.secs.concat(o.secs); k.tries = k.tries.concat(o.tries);
-    var m = byMod[p.modId] = byMod[p.modId] || { id: p.modId, short: p.modShort, cells: 0, solved: 0, stuck: 0, hard: 0, secs: 0, programs: 0 };
-    if (o.eligible) { m.programs++; m.cells += o.eligible; m.solved += o.solved; m.stuck += o.stuck + o.tried; m.hard += o.hard; o.secs.forEach(function (x) { m.secs += x; }); }
+    var m = byMod[p.modId] = byMod[p.modId] || { id: p.modId, short: p.modShort, cells: 0, solved: 0, stuck: 0, kept: 0, opened: 0, secs: 0, programs: 0 };
+    if (o.eligible) { m.programs++; m.cells += o.eligible; m.solved += o.solved; m.stuck += o.stuck + o.tried; m.kept += o.kept; m.opened += o.opened; o.secs.forEach(function (x) { m.secs += x; }); }
     return o;
   }).filter(function (o) { return o.eligible > 0; });
 
@@ -549,7 +573,7 @@ function fhGroup_(model, people) {
     var x = byKind[k];
     x.medSecs = median(x.secs); x.avgTries = mean(x.tries);
     x.solveRate = x.started ? x.solved / x.started : 0; x.stuckRate = x.started ? x.stuck / x.started : 0;
-    x.hardRate = x.solved ? x.hard / x.solved : 0; x.solRate = x.started ? x.sol / x.started : 0;
+    x.keptRate = x.solved ? x.kept / x.solved : 0; x.openedRate = x.solved ? x.opened / x.solved : 0; x.solRate = x.started ? x.sol / x.started : 0;
     return x;
   }).sort(function (a, b) { return (order.indexOf(a.kind) + 99) % 99 - (order.indexOf(b.kind) + 99) % 99; });
   g.modules = model.modules.map(function (md) {
@@ -736,19 +760,19 @@ function fhWriteTabs_(model, choice) {
     sh.setFrozenRows(0); sh.setFrozenColumns(0);
     return sh;
   }
-  const NAVY = '#16294A', HEAD = '#EDE8DC', GREEN = '#D9EFE2', AMBER = '#FBE7C6', RED = '#F6D3D1', PINK = '#FBEDEC', GREY = '#F1EEE6';
+  const NAVY = '#16294A', HEAD = '#EDE8DC', GREEN = '#D9EFE2', AMBER = '#FBE7C6', BLUE = '#D8E6F4', RED = '#F6D3D1', PINK = '#FBEDEC', GREY = '#F1EEE6';
 
   // ---- Analytics <group>: one row per student ----
   const a = tab('Analytics ' + label);
   const headA = ['Roll No', 'Name', 'Class', 'Status', 'Course progress %', 'Programs solved', 'Programs to go', 'Stuck now (programs)',
-    'Solved after a struggle', 'Stuck on (lesson and program)', 'Crucibles', 'Quiz, first try %', 'Active minutes',
+    'Persevered (solved after 4+ tries)', 'Solved after opening the solution', 'Stuck on (lesson and program)', 'AI tutor questions', 'Crucibles', 'Quiz, first try %', 'Active minutes',
     'Days active this week', 'Days active last week', 'Days active in 30 days', 'Last active', 'Sections skipped', 'Make It skipped (lessons)']
     .concat(model.tests.map(function (u) { return u.title + ' (mark)'; }));
   const rowsA = people.map(function (s) {
     const stuckOn = Object.keys(s.ps).filter(function (k) { return s.ps[k].st === 'stuck'; })
       .map(function (k) { const p = progByKey[k]; return p.code + ' ' + p.title; }).join('; ');
-    return [s.anon ? 'anonymous' : s.rollNo || s.login, s.name, s.anon ? 'Anonymous' : s.cls || 'Not in a class', s.status, Math.round(s.pct * 100), s.solved, s.toGo, s.stuck, s.hard,
-      stuckOn, s.crucibles + ' of ' + s.crucTotal, s.quizPct === null ? '' : Math.round(s.quizPct * 100), Math.round(s.time / 60),
+    return [s.anon ? 'anonymous' : s.rollNo || s.login, s.name, s.anon ? 'Anonymous' : s.cls || 'Not in a class', s.status, Math.round(s.pct * 100), s.solved, s.toGo, s.stuck, s.kept, s.opened,
+      stuckOn, s.askN, s.crucibles + ' of ' + s.crucTotal, s.quizPct === null ? '' : Math.round(s.quizPct * 100), Math.round(s.time / 60),
       s.weeks[0], s.weeks[1], s.d30, s.last ? s.last.slice(0, 10) : 'never', s.skips, s.makeSkip]
       .concat(model.tests.map(function (u) { const x = s.tests[u.id]; return x ? x.score + ' of ' + x.total : s.anon ? '' : 'not sat'; }));
   });
@@ -758,54 +782,58 @@ function fhWriteTabs_(model, choice) {
   a.getRange(4, 1, 1, headA.length).setValues([headA]).setFontWeight('bold').setBackground(HEAD).setWrap(true).setVerticalAlignment('top');
   if (rowsA.length) {
     a.getRange(5, 1, rowsA.length, headA.length).setValues(rowsA).setVerticalAlignment('top');
-    a.getRange(5, 10, rowsA.length, 1).setWrap(true);
+    a.getRange(5, 11, rowsA.length, 1).setWrap(true);
     const bg = rowsA.map(function (r) {
       const row = headA.map(function () { return null; });
       row[3] = r[3] === 'Not signed up' || r[3] === 'Not started' ? RED : r[3] === 'Inactive' ? AMBER : r[3] === 'Finished' ? GREEN : null;
       row[7] = r[7] > 0 ? RED : null;
-      row[8] = r[8] > 0 ? AMBER : null;
+      row[8] = r[8] > 0 ? BLUE : null;
+      row[9] = r[9] > 0 ? AMBER : null;
       return row;
     });
     a.getRange(5, 1, rowsA.length, headA.length).setBackgrounds(bg);
   }
   a.setFrozenRows(4); a.setFrozenColumns(2);
   a.setColumnWidths(1, headA.length, 96);
-  a.setColumnWidth(2, 180); a.setColumnWidth(10, 360);
+  a.setColumnWidth(2, 180); a.setColumnWidth(11, 360);
 
   // ---- Programs <group>: one row per program, one column per student ----
   const b = tab('Programs ' + label);
-  const headB = ['Module', 'Lesson', 'Program', 'Type', 'What the program asks', 'Solved', 'Solved after a struggle', 'Stuck', 'Tried, not solved',
-    'Not started', 'Median minutes to solve', 'Average tries', 'Opened the solution', 'Most common error', 'Where they get stuck'];
+  const headB = ['Module', 'Lesson', 'Program', 'Type', 'What the program asks', 'Solved', 'Persevered (solved after 4+ tries)', 'Solved after opening the solution', 'Stuck', 'Tried, not solved',
+    'Not started', 'Median minutes to solve', 'Average tries', 'Opened the solution (solved or not)', 'Most common error', 'Where they get stuck'];
   const fixed = headB.length;
   const names = people.map(function (s) { return s.name + (s.rollNo ? ' (' + s.rollNo + ')' : ''); });
   const rowsB = [], bgB = [], notesB = [];
   g.programs.forEach(function (o) {
     const p = o.p;
-    const row = [p.modShort, p.code + ' ' + p.unitTitle, p.title, p.kindLabel, p.desc, o.solved, o.hard, o.stuck, o.tried, o.none,
+    const row = [p.modShort, p.code + ' ' + p.unitTitle, p.title, p.kindLabel, p.desc, o.solved, o.kept, o.opened, o.stuck, o.tried, o.none,
       fhMins_(o.medSecs), o.avgTries ? Math.round(o.avgTries * 10) / 10 : '', o.sol, o.topErr ? o.topErr.k : '', o.topFail ? o.topFail.k : ''];
     const bg = row.map(function () { return null; });
-    if (o.stuck) bg[7] = RED;
-    if (o.hard) bg[6] = AMBER;
+    if (o.stuck) bg[8] = RED;
+    if (o.opened) bg[7] = AMBER;
+    if (o.kept) bg[6] = BLUE;
     const notes = [];
     people.forEach(function (s) {
       if (!model.visOf(s.cls).progs[p.key]) { row.push('off'); bg.push(GREY); notes.push(''); return; }
       const x = s.ps[p.key];
       if (!x) { row.push(''); bg.push(null); notes.push(''); return; }
-      const txt = x.st === 'done' || x.st === 'hard' ? 'solved' + (x.t ? ' ' + x.t : '') : x.st + (x.t ? ' ' + x.t : '');
+      const txt = fhSolved_(x.st) ? 'solved' + (x.t ? ' ' + x.t : '') : x.st + (x.t ? ' ' + x.t : '');
       row.push(txt);
-      bg.push(x.st === 'done' ? GREEN : x.st === 'hard' ? AMBER : x.st === 'stuck' ? RED : PINK);
+      bg.push(x.st === 'done' ? GREEN : x.st === 'kept' ? BLUE : x.st === 'opened' ? AMBER : x.st === 'stuck' ? RED : PINK);
       const parts = [p.title, (x.t ? x.t + (x.t === 1 ? ' try' : ' tries') : 'tries not recorded') + (x.s ? ', ' + fhMins_(x.s) + ' min' : '') + (x.r ? ', ' + x.r + ' runs' : '')];
       if (x.h) parts.push(x.h + ' hint' + (x.h > 1 ? 's' : '') + ' opened');
       if (x.v) parts.push('Opened the solution');
       const errs = Object.keys(x.e || {});
       if (errs.length) parts.push('Errors: ' + errs.join(', '));
-      if (x.lf && x.st !== 'done' && x.st !== 'hard') parts.push('Last failed: ' + x.lf);
+      if (x.lf && !fhSolved_(x.st)) parts.push('Last failed: ' + x.lf);
+      const nAsk = ((s.asks || {})[p.key] || []).length;
+      if (nAsk) parts.push('Asked the AI tutor ' + nAsk + (nAsk === 1 ? ' question' : ' questions'));
       notes.push(parts.join('\n'));
     });
     rowsB.push(row); bgB.push(bg); notesB.push(notes);
   });
   b.getRange(1, 1).setValue(label + ': every program').setFontWeight('bold').setFontSize(14).setFontColor(NAVY);
-  b.getRange(2, 1).setValue('Updated ' + stamp + '. In the student columns: solved N = solved in N tries (green), amber = 4 or more tries or the solution opened, '
+  b.getRange(2, 1).setValue('Updated ' + stamp + '. In the student columns: solved N = solved in N tries (green), blue = persevered: solved after 4 or more tries without opening the solution, amber = solved after opening the solution, '
     + 'stuck N = not solved after N failed checks (red), tried = opened but not solved, off = switched off for that class, blank = not started. '
     + 'Hover over a cell for time, hints, errors and the last failed test.').setFontColor('#40506A');
   b.getRange(4, 1, 1, fixed + names.length).setValues([headB.concat(names)]).setFontWeight('bold').setBackground(HEAD).setWrap(true).setVerticalAlignment('top');
@@ -813,12 +841,12 @@ function fhWriteTabs_(model, choice) {
     const width = fixed + names.length;
     b.getRange(5, 1, rowsB.length, width).setValues(rowsB).setBackgrounds(bgB).setVerticalAlignment('top');
     b.getRange(5, 5, rowsB.length, 1).setWrap(true);
-    b.getRange(5, 15, rowsB.length, 1).setWrap(true);
+    b.getRange(5, 16, rowsB.length, 1).setWrap(true);
     if (names.length) b.getRange(5, fixed + 1, rowsB.length, names.length).setNotes(notesB).setHorizontalAlignment('center');
   }
   b.setFrozenRows(4); b.setFrozenColumns(3);
   b.setColumnWidths(1, fixed, 90);
-  b.setColumnWidth(2, 200); b.setColumnWidth(3, 200); b.setColumnWidth(5, 340); b.setColumnWidth(15, 240);
+  b.setColumnWidth(2, 200); b.setColumnWidth(3, 200); b.setColumnWidth(5, 340); b.setColumnWidth(16, 240);
   if (names.length) b.setColumnWidths(fixed + 1, names.length, 84);
 
   return 'Updated the tabs "Analytics ' + label + '" and "Programs ' + label + '" (' + people.length + ' students, ' + g.programs.length + ' programs).';
@@ -943,22 +971,22 @@ function exportClassWorkbook(choice) {
 
   // 2. Students: one row per student
   const headS = ['Reg No', 'Name', 'Email / login', 'Class', 'Status', 'Course progress %', 'Lessons covered (80%+)', 'Lessons required',
-    'Programs solved', 'Programs switched on', 'Programs to go', 'Stuck now', 'Tried, not solved', 'Solved after a struggle', 'Stuck on (lesson and program)',
+    'Programs solved', 'Programs switched on', 'Programs to go', 'Stuck now', 'Tried, not solved', 'Persevered (solved after 4+ tries)', 'Solved after opening the solution', 'Stuck on (lesson and program)',
     'Crucibles done', 'Crucibles', 'Feedback given', 'Certificate', 'Quiz first try %', 'Quizzes taken', 'Active minutes',
     'Days active this week', 'Days active last week', 'Days active 2 weeks ago', 'Days active 3 weeks ago', 'Days active in 30 days',
-    'First active', 'Last active', 'Days since last active', 'Sections skipped', 'Make It skipped (lessons)', 'Extra Miles walked', 'Extra Miles (which)'];
+    'First active', 'Last active', 'Days since last active', 'Sections skipped', 'Make It skipped (lessons)', 'Extra Miles walked', 'Extra Miles (which)', 'AI tutor questions'];
   const rowsS = people.map(function (s) {
     const stuckOn = Object.keys(s.ps).filter(function (k) { return s.ps[k].st === 'stuck'; })
       .map(function (k) { const p = progByKey[k]; return p.code + ' ' + p.title; }).join('; ');
-    return [reg(s), s.name, email(s), cls(s), s.status, pct(s.pct), s.covered, s.nReq, s.solved, s.total, s.toGo, s.stuck, s.tried, s.hard, stuckOn,
+    return [reg(s), s.name, email(s), cls(s), s.status, pct(s.pct), s.covered, s.nReq, s.solved, s.total, s.toGo, s.stuck, s.tried, s.kept, s.opened, stuckOn,
       s.crucibles, s.crucTotal, s.feedback ? 'yes' : 'no', s.cert ? 'yes' : 'no', s.quizPct === null ? '' : pct(s.quizPct), s.quizN, Math.round(s.time / 60),
       s.weeks[0], s.weeks[1], s.weeks[2], s.weeks[3], s.d30, s.first ? s.first.slice(0, 10) : '', s.last ? s.last.slice(0, 10) : 'never',
-      s.idle === null ? '' : s.idle, s.skips, s.makeSkip, s.milesN, s.miles.join('; ')];
+      s.idle === null ? '' : s.idle, s.skips, s.makeSkip, s.milesN, s.miles.join('; '), s.askN];
   });
   const shS = sheet('Students', label + ': students', intro, headS, rowsS, [110, 190, 220, 110]);
   shS.setFrozenColumns(2);
-  if (rowsS.length) shS.getRange(5, 15, rowsS.length, 1).setWrap(true);
-  shS.setColumnWidth(15, 320);
+  if (rowsS.length) shS.getRange(5, 16, rowsS.length, 1).setWrap(true);
+  shS.setColumnWidth(16, 320);
 
   // 3. Lessons: % of each lesson's programs solved, per student
   const lessons = model.units.filter(function (u) { return !u.test && people.some(function (s) { return model.visOf(s.cls).units[u.id]; }); });
@@ -977,7 +1005,7 @@ function exportClassWorkbook(choice) {
     lessons.forEach(function (u) {
       if (!vis.units[u.id]) return;
       const progs = u.programs.filter(function (p) { return vis.progs[p.key]; });
-      const solved = progs.filter(function (p) { const x = s.ps[p.key]; return x && (x.st === 'done' || x.st === 'hard'); }).length;
+      const solved = progs.filter(function (p) { const x = s.ps[p.key]; return x && fhSolved_(x.st); }).length;
       const q = s.quiz[u.id], t = s.timeByUnit[u.id] || 0, sk = s.skipsByUnit[u.id] || 0;
       if (!t && !q && !sk && !solved && !(s.unitFrac[u.id] > 0)) return;
       rowsD.push([reg(s), s.name, cls(s), u.modShort, u.lesson || u.code, u.title, pct(s.unitFrac[u.id] || 0), solved, progs.length, Math.round(t / 6) / 10,
@@ -987,45 +1015,47 @@ function exportClassWorkbook(choice) {
   sheet('Lesson details', label + ': each student in each lesson they opened', intro, headD, rowsD, [110, 190, 110, 90, 110, 240]).setFrozenColumns(2);
 
   // 5. Programs: one row per program, one column per student
-  const headP = ['Module', 'Lesson', 'Program', 'Type', 'What the program asks', 'Students it is on for', 'Solved', 'Solved after a struggle', 'Stuck', 'Tried, not solved',
-    'Not started', 'Median minutes to solve', 'Average tries', 'Opened the solution', 'Most common error', 'Where they get stuck'];
+  const headP = ['Module', 'Lesson', 'Program', 'Type', 'What the program asks', 'Students it is on for', 'Solved', 'Persevered (solved after 4+ tries)', 'Solved after opening the solution', 'Stuck', 'Tried, not solved',
+    'Not started', 'Median minutes to solve', 'Average tries', 'Opened the solution (solved or not)', 'Most common error', 'Where they get stuck', 'AI tutor questions'];
   const fixed = headP.length;
   const rowsP = g.programs.map(function (o) {
     const p = o.p;
-    const row = [p.modShort, p.code + ' ' + p.unitTitle, p.title, p.kindLabel, p.desc, o.eligible, o.solved, o.hard, o.stuck, o.tried, o.none,
-      fhMins_(o.medSecs), o.avgTries ? Math.round(o.avgTries * 10) / 10 : '', o.sol, o.topErr ? o.topErr.k + ' (' + o.topErr.n + ')' : '', o.topFail ? o.topFail.k + ' (' + o.topFail.n + ')' : ''];
+    const row = [p.modShort, p.code + ' ' + p.unitTitle, p.title, p.kindLabel, p.desc, o.eligible, o.solved, o.kept, o.opened, o.stuck, o.tried, o.none,
+      fhMins_(o.medSecs), o.avgTries ? Math.round(o.avgTries * 10) / 10 : '', o.sol, o.topErr ? o.topErr.k + ' (' + o.topErr.n + ')' : '', o.topFail ? o.topFail.k + ' (' + o.topFail.n + ')' : '', o.asks];
     people.forEach(function (s) {
       if (!model.visOf(s.cls).progs[p.key]) { row.push('off'); return; }
       const x = s.ps[p.key];
-      row.push(!x ? '' : x.st === 'done' || x.st === 'hard' ? 'solved' + (x.t ? ' ' + x.t : '') + (x.st === 'hard' ? ' struggled' : '') : x.st + (x.t ? ' ' + x.t : ''));
+      row.push(!x ? '' : fhSolved_(x.st) ? 'solved' + (x.t ? ' ' + x.t : '') + (x.st === 'kept' ? ' persevered' : x.st === 'opened' ? ' opened solution' : '') : x.st + (x.t ? ' ' + x.t : ''));
     });
     return row;
   });
-  const shP = sheet('Programs', label + ': every program', intro + ' Student columns: solved N = solved in N tries, struggled = 4+ tries or the solution opened, stuck N = not solved after N failed checks, tried = opened but not solved, off = switched off, blank = not started.',
+  const shP = sheet('Programs', label + ': every program', intro + ' Student columns: solved N = solved in N tries, persevered = 4+ tries without opening the solution, opened solution = solved after opening it, stuck N = not solved after N failed checks, tried = opened but not solved, off = switched off, blank = not started.',
     headP.concat(people.map(function (s) { return reg(s) + ' ' + s.name; })), rowsP, [80, 200, 200, 90, 320]);
   shP.setFrozenColumns(3);
   if (rowsP.length) shP.getRange(5, 5, rowsP.length, 1).setWrap(true);
 
   // 6. Program attempts: one row per student and program they worked on
-  const headA = ['Reg No', 'Name', 'Class', 'Module', 'Lesson', 'Program', 'Type', 'Status', 'Tries', 'Runs', 'Minutes', 'Hints opened', 'Opened the solution', 'Solved on', 'Errors', 'Last failed test'];
-  const ST = { done: 'solved', hard: 'solved after a struggle', stuck: 'stuck', tried: 'tried, not solved' };
+  const headA = ['Reg No', 'Name', 'Class', 'Module', 'Lesson', 'Program', 'Type', 'Status', 'Tries', 'Runs', 'Minutes', 'Hints opened', 'Opened the solution', 'Solved on', 'Errors', 'Last failed test', 'AI tutor questions', 'What they asked the AI tutor'];
+  const ST = { done: 'solved', kept: 'persevered (solved after 4+ tries)', opened: 'solved after opening the solution', stuck: 'stuck', tried: 'tried, not solved' };
   const rowsA = [];
   people.forEach(function (s) {
     model.programs.forEach(function (p) {
-      const x = s.ps[p.key];
-      if (!x) return;
+      const asked = (s.asks || {})[p.key] || [];
+      if (!s.ps[p.key] && !asked.length) return;
+      const x = s.ps[p.key] || { st: 'asked the AI tutor, no try recorded' };
       rowsA.push([reg(s), s.name, cls(s), p.modShort, p.code + ' ' + p.unitTitle, p.title, p.kindLabel, ST[x.st] || x.st, x.t || '', x.r || '', fhMins_(x.s), x.h || '', x.v ? 'yes' : '',
-        x.at ? x.at.slice(0, 10) : '', Object.keys(x.e || {}).map(function (k) { return k + (x.e[k] > 1 ? ' x' + x.e[k] : ''); }).join(', '), x.st === 'stuck' || x.st === 'tried' ? x.lf || '' : '']);
+        x.at ? x.at.slice(0, 10) : '', Object.keys(x.e || {}).map(function (k) { return k + (x.e[k] > 1 ? ' x' + x.e[k] : ''); }).join(', '), x.st === 'stuck' || x.st === 'tried' ? x.lf || '' : '',
+        asked.length || '', asked.map(function (a, i) { return (i + 1) + '. ' + a.q; }).join('\n').slice(0, 40000)]);
     });
   });
-  sheet('Program attempts', label + ': every program each student worked on', intro, headA, rowsA, [110, 190, 110, 80, 200, 200]).setFrozenColumns(2);
+  sheet('Program attempts', label + ': every program each student worked on', intro, headA, rowsA, [110, 190, 110, 80, 200, 200, 90, 200]).setFrozenColumns(2);
 
   // 7. Exercise types and modules
-  const headK = ['Exercise type', 'Programs', 'Times started', 'Solved %', 'Median minutes to solve', 'Average tries', 'Solved after a struggle %', 'Stuck or tried %', 'Opened the solution %'];
-  const rowsK = g.kinds.map(function (k) { return [k.label, k.programs, k.started, pct(k.solveRate), fhMins_(k.medSecs), k.avgTries ? Math.round(k.avgTries * 10) / 10 : '', pct(k.hardRate), pct(k.stuckRate), pct(k.solRate)]; });
+  const headK = ['Exercise type', 'Programs', 'Times started', 'Solved %', 'Median minutes to solve', 'Average tries', 'Persevered, % of solved', 'Solved after opening the solution, % of solved', 'Stuck or tried %', 'Opened the solution %'];
+  const rowsK = g.kinds.map(function (k) { return [k.label, k.programs, k.started, pct(k.solveRate), fhMins_(k.medSecs), k.avgTries ? Math.round(k.avgTries * 10) / 10 : '', pct(k.keptRate), pct(k.openedRate), pct(k.stuckRate), pct(k.solRate)]; });
   sheet('Exercise types', label + ': by exercise type', intro, headK, rowsK, [160]);
-  const headM = ['Module', 'Title', 'Programs', 'Solved % (all students)', 'Struggled', 'Stuck or tried', 'Average minutes per solved program', 'Most common error'];
-  const rowsM = g.modules.map(function (m) { return [m.short, m.title, m.programs, pct(m.done), m.hard, m.stuck, m.solved ? fhMins_(m.secs / m.solved) : '', m.topErr ? m.topErr.k : '']; });
+  const headM = ['Module', 'Title', 'Programs', 'Solved % (all students)', 'Persevered', 'Solved after opening the solution', 'Stuck or tried', 'Average minutes per solved program', 'Most common error'];
+  const rowsM = g.modules.map(function (m) { return [m.short, m.title, m.programs, pct(m.done), m.kept, m.opened, m.stuck, m.solved ? fhMins_(m.secs / m.solved) : '', m.topErr ? m.topErr.k : '']; });
   sheet('Modules', label + ': by module', intro, headM, rowsM, [100, 260]);
 
   // 8. Quiz questions and errors
@@ -1121,7 +1151,7 @@ const CLASS_DASHBOARD_HTML = String.raw`<!doctype html>
 <style>
   :root { --bg:#F1EEE6; --card:#FFFFFF; --border:#E7E0D2; --ink:#16294A; --soft:#40506A; --muted:#8A97AB;
           --good:#1F7A4D; --warn:#B0651F; --bad:#B0322F; --track:#EDE8DC; --accent:#16294A;
-          --c-done:#D9EFE2; --c-hard:#FBE7C6; --c-stuck:#F6D3D1; --c-tried:#FBEDEC; }
+          --c-done:#D9EFE2; --c-hard:#FBE7C6; --c-kept:#D8E6F4; --kept:#1F4F85; --c-stuck:#F6D3D1; --c-tried:#FBEDEC; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
   .wrap { padding:16px 20px 40px; }
@@ -1151,7 +1181,7 @@ const CLASS_DASHBOARD_HTML = String.raw`<!doctype html>
   .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; border:1px solid var(--border); color:var(--soft); white-space:nowrap; }
   .pill.good { border-color:var(--good); color:var(--good); } .pill.warn { border-color:var(--warn); color:var(--warn); } .pill.bad { border-color:var(--bad); color:var(--bad); }
   .st { display:inline-block; padding:1px 8px; border-radius:6px; font-size:12px; font-weight:600; white-space:nowrap; }
-  .st.done { background:var(--c-done); color:var(--good); } .st.hard { background:var(--c-hard); color:var(--warn); }
+  .st.done { background:var(--c-done); color:var(--good); } .st.hard, .st.opened { background:var(--c-hard); color:var(--warn); } .st.kept { background:var(--c-kept); color:var(--kept); }
   .st.stuck { background:var(--c-stuck); color:var(--bad); } .st.tried { background:var(--c-tried); color:var(--bad); } .st.none { background:var(--track); color:var(--muted); }
   .kind { font-size:11px; font-weight:700; letter-spacing:.5px; color:var(--soft); }
   .muted { color:var(--muted); } .small { font-size:12.5px; }
@@ -1163,7 +1193,7 @@ const CLASS_DASHBOARD_HTML = String.raw`<!doctype html>
   table.map td.cell { padding:0; text-align:center; min-width:34px; font-size:11.5px; font-weight:700; border-left:1px solid #fff; }
   table.map th.ph { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; height:150px; font-weight:600; padding:6px 4px; max-height:150px; overflow:hidden; text-overflow:ellipsis; }
   table.map td.name { position:sticky; left:0; background:var(--card); z-index:1; }
-  .c-done { background:var(--c-done); color:var(--good); } .c-hard { background:var(--c-hard); color:var(--warn); }
+  .c-done { background:var(--c-done); color:var(--good); } .c-opened { background:var(--c-hard); color:var(--warn); } .c-kept { background:var(--c-kept); color:var(--kept); }
   .c-stuck { background:var(--c-stuck); color:var(--bad); } .c-tried { background:var(--c-tried); color:var(--bad); } .c-off { background:repeating-linear-gradient(45deg,#f3f1ec,#f3f1ec 3px,#e9e5dc 3px,#e9e5dc 6px); }
   .legend span { display:inline-block; padding:1px 8px; border-radius:5px; margin-right:6px; font-size:12px; }
   .strip { display:inline-flex; gap:2px; vertical-align:middle; } .strip i { width:8px; height:14px; border-radius:2px; background:var(--track); display:block; } .strip i.on { background:var(--good); }
@@ -1174,6 +1204,9 @@ const CLASS_DASHBOARD_HTML = String.raw`<!doctype html>
   .lesson { background:var(--card); border:1px solid var(--border); border-radius:10px; margin:8px 0; overflow:hidden; }
   .lesson .lh { padding:8px 12px; background:#FAF8F3; border-bottom:1px solid var(--border); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
   .lesson table td { vertical-align:top; } .desc { color:var(--soft); font-size:12.5px; white-space:normal; max-width:520px; }
+  .lesson tr.asked td { background:#F6F9FC; padding:6px 12px 10px; white-space:normal; } .lesson tr.asks0 > td { border-bottom:0; }
+  .ask { border-left:3px solid var(--c-kept); padding:2px 0 2px 10px; margin:6px 0 0; max-width:900px; overflow-wrap:anywhere; } .ask .q { white-space:pre-wrap; }
+  .ask summary { cursor:pointer; color:var(--soft); } .ask .a { white-space:pre-wrap; color:var(--soft); padding:4px 0 0; }
   .days { display:flex; gap:3px; align-items:flex-end; height:70px; } .days div { flex:1; background:var(--good); border-radius:3px 3px 0 0; min-height:2px; opacity:.85; }
   @media (max-width:1000px) { .tiles { grid-template-columns:repeat(3,1fr); } .cols { grid-template-columns:1fr; } }
 </style></head>
@@ -1207,11 +1240,13 @@ const CLASS_DASHBOARD_HTML = String.raw`<!doctype html>
     <div id="view"></div>
     <div class="note">
       <strong>Reading these numbers.</strong> A program is <span class="st done">solved</span> in 1 to 3 tries,
-      <span class="st hard">solved after a struggle</span> with 4 or more tries or the solution opened,
+      <span class="st kept">persevered</span> when it was solved after 4 or more tries without opening the solution,
+      <span class="st opened">opened, then solved</span> when the student opened the solution before solving it, however many tries it took
+      (the column "Opened solution" also counts those who have not solved it yet),
       <span class="st stuck">stuck</span> when it is still unsolved after 2 or more failed checks, 5 minutes of work or the solution opened, and
       <span class="st tried">tried</span> when it was opened and worked on but not solved. Time counts only minutes when the student was typing,
       clicking or scrolling in that program. Time, tries on unsolved programs, hints and quiz answers are recorded from the day this version of the
-      course site was published, so older work shows "–". Lessons and pages switched off for a class do not count against it.
+      course site was published, so older work shows "–". Questions to the AI tutor appear under the program they were asked on, in each student's page. Lessons and pages switched off for a class do not count against it.
     </div>
   </div>
 </div>
@@ -1232,7 +1267,7 @@ function mins(sec) { if (!sec) return '<span class="muted">–</span>'; var m = 
 function ago(iso) { if (!iso) return 'never'; var d = Math.floor((S.model.now - new Date(iso).getTime()) / DAY); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
 function dash(v, f) { return v ? (f ? f(v) : v) : '<span class="muted">–</span>'; }
 function problem(html) { $('problem').innerHTML = html; }
-var ST_LABEL = { done:'solved', hard:'solved after a struggle', stuck:'stuck', tried:'tried, not solved', none:'not started' };
+var ST_LABEL = { done:'solved', kept:'persevered', opened:'opened, then solved', stuck:'stuck', tried:'tried, not solved', none:'not started' };
 function stChip(st) { return '<span class="st ' + st + '">' + ST_LABEL[st] + '</span>'; }
 function statusPill(s) { var c = s.status === 'Finished' ? 'good' : s.status === 'Inactive' ? 'warn' : s.status === 'Not started' || s.status === 'Not signed up' ? 'bad' : ''; return '<span class="pill ' + c + '">' + s.status + '</span>'; }
 function strip(s) { var h = '<span class="strip" title="Last 28 days, oldest on the left">'; for (var i = 0; i < 28; i++) h += '<i class="' + (s.strip.charAt(i) === '1' ? 'on' : '') + '"></i>'; return h + '</span>'; }
@@ -1311,16 +1346,17 @@ function nameCell(s, noReg) { return '<strong>' + esc(s.name) + '</strong>' + (n
 
 // ── Students ──
 function renderStudents() {
-  var cols = [['reg','Reg No'],['name','Student'],['cls','Class'],['pct','Course progress'],['solved','Programs solved',1],['stuck','Stuck now',1],['hard','Struggled',1],['crucibles','Crucibles',1],['milesN','Extra Miles',1],['quizPct','Quiz, first try',1],['time','Active time',1],['d7','Days active (7)',1],['last','Last active'],['status','Status']];
+  var cols = [['reg','Reg No'],['name','Student'],['cls','Class'],['pct','Course progress'],['solved','Programs solved',1],['stuck','Stuck now',1],['kept','Persevered',1],['opened','Opened, then solved',1],['askN','Tutor questions',1],['crucibles','Crucibles',1],['milesN','Extra Miles',1],['quizPct','Quiz, first try',1],['time','Active time',1],['d7','Days active (7)',1],['last','Last active'],['status','Status']];
   var rows = sortBy(shown(), S.sort).map(function (s) {
     return '<tr class="pick" data-id="' + esc(s.id) + '"><td class="small">' + esc(regOf(s)) + '</td><td>' + nameCell(s, true) + '</td><td>' + esc(s.cls || '–') + '</td><td>' + meter(s.pct) + pctTxt(s.pct) + '</td>'
       + '<td class="num">' + s.solved + ' / ' + s.total + '</td><td class="num">' + (s.stuck ? '<span class="st stuck">' + s.stuck + '</span>' : '<span class="muted">0</span>') + '</td>'
-      + '<td class="num">' + (s.hard ? '<span class="st hard">' + s.hard + '</span>' : '<span class="muted">0</span>') + '</td>'
+      + '<td class="num">' + (s.kept ? '<span class="st kept">' + s.kept + '</span>' : '<span class="muted">0</span>') + '</td>'
+      + '<td class="num">' + (s.opened ? '<span class="st opened">' + s.opened + '</span>' : '<span class="muted">0</span>') + '</td><td class="num">' + (s.askN || '<span class="muted">0</span>') + '</td>'
       + '<td class="num">' + s.crucibles + ' / ' + s.crucTotal + '</td><td class="num" title="' + esc(s.miles.join(', ')) + '">' + (s.milesN || '<span class="muted">0</span>') + '</td><td class="num">' + (s.quizPct === null ? '<span class="muted">–</span>' : pctTxt(s.quizPct)) + '</td>'
       + '<td class="num">' + mins(s.time) + '</td><td class="num">' + s.d7 + '</td><td>' + ago(s.last) + '</td><td>' + statusPill(s) + '</td></tr>';
   }).join('');
-  $('view').innerHTML = '<div class="card" style="max-height:470px"><table><thead>' + head(cols, S.sort) + '</thead><tbody>' + (rows || '<tr><td colspan="14" class="muted">No students match.</td></tr>') + '</tbody></table></div>'
-    + '<div class="sub" style="margin-top:6px">Click a student to see every module, lesson and program: what is solved, where they are stuck, time and tries. Students are listed by register number; click a column heading to sort by something else.</div>';
+  $('view').innerHTML = '<div class="card" style="max-height:470px"><table><thead>' + head(cols, S.sort) + '</thead><tbody>' + (rows || '<tr><td colspan="16" class="muted">No students match.</td></tr>') + '</tbody></table></div>'
+    + '<div class="sub" style="margin-top:6px">Click a student to see every module, lesson and program: what is solved, where they are stuck, time, tries and what they asked the AI tutor. Students are listed by register number; click a column heading to sort by something else.</div>';
   bindSort(S.sort); bindPick();
 }
 
@@ -1328,6 +1364,13 @@ function renderStudents() {
 function openStudent(id) {
   S.open = id; renderDetail();
   $('overlay').style.display = 'block'; $('panel').style.display = 'block'; $('panel').scrollTop = 0;
+}
+// The questions a student asked the AI tutor on one program, oldest first; the reply opens on a click.
+function asksHtml(list) {
+  return list.map(function (a) {
+    return '<div class="ask"><div class="q">' + (a.at ? '<span class="muted">' + esc(new Date(a.at).toLocaleString(undefined, { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' })) + '</span> ' : '') + esc(a.q) + '</div>'
+      + (a.a ? '<details><summary>Tutor\'s reply' + (a.held ? ' (a safe hint, because the AI had given too much away)' : '') + '</summary><div class="a">' + esc(a.a) + '</div></details>' : '') + '</div>';
+  }).join('');
 }
 function closeStudent() { S.open = null; $('overlay').style.display = 'none'; $('panel').style.display = 'none'; }
 function renderDetail() {
@@ -1338,9 +1381,10 @@ function renderDetail() {
     + '<span class="muted">' + (s.anon ? 'Anonymous visitor (not signed in), one browser' : esc(s.rollNo || s.login) + ' · ' + esc(s.cls || 'Not in a class')) + '</span> ' + statusPill(s)
     + '<span class="spacer" style="flex:1"></span><button class="act" id="closeP">Close ✕</button></div>'
     + '<div class="sub" style="margin-top:4px">' + pctTxt(s.pct) + ' of the course · ' + s.solved + ' of ' + s.total + ' programs solved · '
-    + '<span class="st stuck">' + s.stuck + ' stuck</span> <span class="st tried">' + s.tried + ' tried</span> <span class="st hard">' + s.hard + ' struggled</span> · '
+    + '<span class="st stuck">' + s.stuck + ' stuck</span> <span class="st tried">' + s.tried + ' tried</span> <span class="st kept">' + s.kept + ' persevered</span> <span class="st opened">' + s.opened + ' opened, then solved</span> · '
+    + (s.askN ? s.askN + (s.askN === 1 ? ' question' : ' questions') + ' to the AI tutor · ' : '')
     + mins(s.time) + ' active · ' + s.d7 + ' days active this week · last active ' + ago(s.last) + '</div>'
-    + '<div class="tabs" style="margin:8px 0 0">' + [['all','Every program'],['open','Not solved yet'],['trouble','Stuck or struggled']].map(function (x) { return '<button class="tab' + (f === x[0] ? ' on' : '') + '" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div><div class="body">';
+    + '<div class="tabs" style="margin:8px 0 0">' + [['all','Every program'],['open','Not solved yet'],['trouble','Stuck, persevered or opened'],['asked','Asked the AI tutor']].map(function (x) { return '<button class="tab' + (f === x[0] ? ' on' : '') + '" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div><div class="body">';
   var mod = null, any = false;
   if ((m.tests || []).length && !s.anon) {
     any = true;
@@ -1361,8 +1405,8 @@ function renderDetail() {
   m.units.forEach(function (u) {
     if (!vis.units[u.id] || u.test) return;
     var progs = u.programs.filter(function (p) { return vis.progs[p.key]; });
-    var rows = progs.map(function (p) { var x = s.ps[p.key]; return { p:p, x:x, st: x ? x.st : 'none' }; }).filter(function (r) {
-      return f === 'all' || (f === 'open' && r.st !== 'done' && r.st !== 'hard') || (f === 'trouble' && (r.st === 'stuck' || r.st === 'tried' || r.st === 'hard'));
+    var rows = progs.map(function (p) { var x = s.ps[p.key]; return { p:p, x:x, st: x ? x.st : 'none', asks: s.asks[p.key] || [] }; }).filter(function (r) {
+      return f === 'all' || (f === 'open' && !fhSolved_(r.st)) || (f === 'trouble' && r.st !== 'done' && r.st !== 'none') || (f === 'asked' && r.asks.length);
     });
     var quiz = s.quiz[u.id], lt = s.timeByUnit[u.id];
     if (!rows.length && (f !== 'all' || (!quiz && !lt && !u.programs.length))) return;
@@ -1376,16 +1420,27 @@ function renderDetail() {
       rows.forEach(function (r) {
         var x = r.x || {};
         var errs = Object.keys(x.e || {}).map(function (k) { return esc(k) + (x.e[k] > 1 ? ' ×' + x.e[k] : ''); }).join(', ');
-        h += '<tr><td>' + stChip(r.st) + '</td><td class="wrapok"><span class="kind">' + esc(r.p.kindLabel) + '</span> <strong>' + esc(r.p.title) + '</strong>'
+        h += '<tr' + (r.asks.length ? ' class="asks0"' : '') + '><td>' + stChip(r.st) + '</td><td class="wrapok"><span class="kind">' + esc(r.p.kindLabel) + '</span> <strong>' + esc(r.p.title) + '</strong>'
           + (r.p.page ? ' <span class="muted small">page ' + r.p.page + '</span>' : '') + '<div class="desc">' + esc(r.p.desc) + '</div></td>'
           + '<td class="num">' + mins(x.s) + '</td><td class="num">' + dash(x.t) + '</td><td class="num">' + dash(x.r) + '</td><td class="num">' + dash(x.h) + '</td>'
-          + '<td>' + (x.v ? '<span class="st hard">opened</span>' : '<span class="muted">–</span>') + '</td>'
-          + '<td class="wrapok small">' + (errs || '<span class="muted">–</span>') + (x.lf && r.st !== 'done' && r.st !== 'hard' ? '<div style="color:var(--bad)">Last failed: ' + esc(x.lf) + '</div>' : '') + '</td></tr>';
+          + '<td>' + (x.v ? '<span class="st opened">opened</span>' : '<span class="muted">–</span>') + '</td>'
+          + '<td class="wrapok small">' + (errs || '<span class="muted">–</span>') + (x.lf && !fhSolved_(r.st) ? '<div style="color:var(--bad)">Last failed: ' + esc(x.lf) + '</div>' : '') + '</td></tr>';
+        if (r.asks.length) h += '<tr class="asked"><td colspan="8" class="small"><strong>Asked the AI tutor' + (r.asks.length > 1 ? ' ' + r.asks.length + ' times' : '') + '</strong>' + asksHtml(r.asks) + '</td></tr>';
       });
       h += '</tbody></table>';
     }
     h += '</div>';
   });
+  // Questions on programs that are not in the lists above (switched off for the class since, or taken out of the course).
+  var shownKeys = {}, rest = '';
+  m.programs.forEach(function (p) { if (vis.progs[p.key]) shownKeys[p.key] = true; });
+  if (f === 'all' || f === 'asked') Object.keys(s.asks).forEach(function (k) {
+    if (shownKeys[k]) return;
+    var p = m.programs.filter(function (q) { return q.key === k; })[0];
+    rest += '<div style="padding:8px 12px"><strong>' + esc(p ? p.code + ' ' + p.title : k.replace('@ex:', ' · ')) + '</strong>' + asksHtml(s.asks[k]) + '</div>';
+  });
+  if (rest) { any = true; h += '<h3>Asked on programs that are switched off now</h3><div class="lesson small">' + rest + '</div>'; }
+  if (m.asksCut) h += '<div class="sub">Only the latest ' + m.asksCut + ' AI tutor questions of the whole course are read here; older ones are in the Tutor Questions tab.</div>';
   if (!any) h += '<div class="muted pad">Nothing to show here.</div>';
   $('panel').innerHTML = h + '</div>';
   $('closeP').onclick = closeStudent;
@@ -1403,7 +1458,7 @@ function renderMap() {
   var progs = g.programs.filter(function (o) { return o.p.modId === S.mapMod; });
   var people = shown();   // attendance order
   var h = '<div class="bar" style="margin-top:0"><select id="mapMod">' + moduleOptions(S.mapMod) + '</select><span class="legend small">'
-    + '<span class="c-done">2</span>solved in 2 tries <span class="c-hard">6</span>struggled <span class="c-stuck">4</span>stuck <span class="c-tried">·</span>tried <span class="c-off">&nbsp;&nbsp;</span>switched off · blank: not started · hover a square for details</span></div>';
+    + '<span class="c-done">2</span>solved in 2 tries <span class="c-kept">6</span>persevered <span class="c-opened">5</span>opened, then solved <span class="c-stuck">4</span>stuck <span class="c-tried">·</span>tried <span class="c-off">&nbsp;&nbsp;</span>switched off · blank: not started · hover a square for details</span></div>';
   h += '<div class="card" style="max-height:520px"><table class="map"><thead><tr><th style="vertical-align:bottom">Student</th>';
   progs.forEach(function (o) { h += '<th class="ph" title="' + esc(o.p.code + ' ' + o.p.title + ' — ' + o.p.desc) + '">' + esc(o.p.code + ' ' + o.p.title) + '</th>'; });
   h += '</tr></thead><tbody>';
@@ -1414,7 +1469,7 @@ function renderMap() {
       if (!vis.progs[o.p.key]) { h += '<td class="cell c-off" title="Switched off for ' + esc(s.cls) + '"></td>'; return; }
       var x = s.ps[o.p.key];
       if (!x) { h += '<td class="cell" title="' + esc(o.p.title) + ': not started"></td>'; return; }
-      var tip = o.p.code + ' ' + o.p.title + '\n' + ST_LABEL[x.st] + (x.t ? ', ' + x.t + (x.t === 1 ? ' try' : ' tries') : '') + (x.s ? ', ' + Math.round(x.s / 6) / 10 + ' min' : '') + (x.h ? ', ' + x.h + ' hints' : '') + (x.v ? ', opened the solution' : '') + (x.lf && (x.st === 'stuck' || x.st === 'tried') ? '\nLast failed: ' + x.lf : '');
+      var tip = o.p.code + ' ' + o.p.title + '\n' + ST_LABEL[x.st] + (x.t ? ', ' + x.t + (x.t === 1 ? ' try' : ' tries') : '') + (x.s ? ', ' + Math.round(x.s / 6) / 10 + ' min' : '') + (x.h ? ', ' + x.h + ' hints' : '') + (x.v ? ', opened the solution' : '') + (s.asks[o.p.key] ? ', asked the AI tutor ' + s.asks[o.p.key].length + 'x' : '') + (x.lf && (x.st === 'stuck' || x.st === 'tried') ? '\nLast failed: ' + x.lf : '');
       h += '<td class="cell c-' + x.st + '" title="' + esc(tip) + '">' + (x.st === 'tried' ? '·' : x.t || '✓') + '</td>';
     });
     h += '</tr>';
@@ -1429,26 +1484,27 @@ function renderMap() {
 function renderPrograms() {
   var g = S.group;
   var list = g.programs.filter(function (o) { return !S.progMod || o.p.modId === S.progMod; });
-  var cols = [['order','Program'],['kind','Type'],['solved','Solved',1],['hard','Struggled',1],['stuck','Stuck',1],['tried','Tried',1],['none','Not started',1],['medSecs','Median time to solve',1],['avgTries','Average tries',1],['sol','Opened solution',1],['err','Most common error'],['difficulty','Where they get stuck']];
+  var cols = [['order','Program'],['kind','Type'],['solved','Solved',1],['kept','Persevered',1],['opened','Opened, then solved',1],['stuck','Stuck',1],['tried','Tried',1],['none','Not started',1],['medSecs','Median time to solve',1],['avgTries','Average tries',1],['sol','Opened solution',1],['asks','Tutor questions',1],['err','Most common error'],['difficulty','Where they get stuck']];
   var key = function (o, k) { return k === 'order' ? o.p.order : k === 'kind' ? o.p.kindLabel : k === 'err' ? (o.topErr ? o.topErr.k : '') : o[k]; };
   var rows = sortBy(list, S.psort, key).map(function (o) {
     var p = o.p, open = S.progOpen === p.key;
     var r = '<tr class="pick" data-p="' + esc(p.key) + '"><td class="wrapok" style="min-width:360px"><span class="muted small">' + esc(p.modShort + ' · ' + p.code) + '</span> <strong>' + esc(p.title) + '</strong><div class="desc">' + esc(p.desc) + '</div></td>'
       + '<td><span class="kind">' + esc(p.kindLabel) + '</span></td><td class="num">' + o.solved + ' / ' + o.eligible + '</td>'
-      + '<td class="num">' + (o.hard ? '<span class="st hard">' + o.hard + '</span>' : '0') + '</td><td class="num">' + (o.stuck ? '<span class="st stuck">' + o.stuck + '</span>' : '0') + '</td>'
+      + '<td class="num">' + (o.kept ? '<span class="st kept">' + o.kept + '</span>' : '0') + '</td><td class="num">' + (o.opened ? '<span class="st opened">' + o.opened + '</span>' : '0') + '</td><td class="num">' + (o.stuck ? '<span class="st stuck">' + o.stuck + '</span>' : '0') + '</td>'
       + '<td class="num">' + (o.tried ? '<span class="st tried">' + o.tried + '</span>' : '0') + '</td><td class="num">' + o.none + '</td>'
-      + '<td class="num">' + mins(o.medSecs) + '</td><td class="num">' + (o.avgTries ? o.avgTries.toFixed(1) : '<span class="muted">–</span>') + '</td><td class="num">' + o.sol + '</td>'
+      + '<td class="num">' + mins(o.medSecs) + '</td><td class="num">' + (o.avgTries ? o.avgTries.toFixed(1) : '<span class="muted">–</span>') + '</td><td class="num">' + o.sol + '</td><td class="num">' + o.asks + '</td>'
       + '<td class="small">' + (o.topErr ? esc(o.topErr.k) + ' <span class="muted">×' + o.topErr.n + '</span>' : '<span class="muted">–</span>') + '</td>'
       + '<td class="wrapok small" style="min-width:160px">' + (o.topFail ? esc(o.topFail.k) + ' <span class="muted">(' + o.topFail.n + ')</span>' : '<span class="muted">–</span>') + '</td></tr>';
-    if (open) r += '<tr><td colspan="12" class="wrapok small" style="background:#FAF8F3">'
+    if (open) r += '<tr><td colspan="14" class="wrapok small" style="background:#FAF8F3">'
       + (o.who.stuck.length ? '<div><span class="st stuck">stuck</span> ' + esc(o.who.stuck.join(', ')) + '</div>' : '')
       + (o.who.tried.length ? '<div><span class="st tried">tried</span> ' + esc(o.who.tried.join(', ')) + '</div>' : '')
-      + (o.who.hard.length ? '<div><span class="st hard">struggled</span> ' + esc(o.who.hard.join(', ')) + '</div>' : '')
-      + (!o.who.stuck.length && !o.who.tried.length && !o.who.hard.length ? '<span class="muted">Nobody has struggled with this one.</span>' : '') + '</td></tr>';
+      + (o.who.kept.length ? '<div><span class="st kept">persevered</span> ' + esc(o.who.kept.join(', ')) + '</div>' : '')
+      + (o.who.opened.length ? '<div><span class="st opened">opened, then solved</span> ' + esc(o.who.opened.join(', ')) + '</div>' : '')
+      + (!o.who.stuck.length && !o.who.tried.length && !o.who.kept.length && !o.who.opened.length ? '<span class="muted">Nobody has struggled with this one.</span>' : '') + '</td></tr>';
     return r;
   }).join('');
-  $('view').innerHTML = '<div class="bar" style="margin-top:0"><select id="progMod">' + moduleOptions(S.progMod, true) + '</select><span class="sub">Sorted hardest first. Click a program to see who is stuck on it.</span></div>'
-    + '<div class="card" style="max-height:520px"><table><thead>' + head(cols, S.psort) + '</thead><tbody>' + (rows || '<tr><td colspan="12" class="muted">No programs.</td></tr>') + '</tbody></table></div>';
+  $('view').innerHTML = '<div class="bar" style="margin-top:0"><select id="progMod">' + moduleOptions(S.progMod, true) + '</select><span class="sub">Sorted hardest first. Click a program to see who is stuck on it, who persevered and who opened the solution.</span></div>'
+    + '<div class="card" style="max-height:520px"><table><thead>' + head(cols, S.psort) + '</thead><tbody>' + (rows || '<tr><td colspan="14" class="muted">No programs.</td></tr>') + '</tbody></table></div>';
   $('progMod').onchange = function () { S.progMod = this.value; render(); };
   Array.prototype.forEach.call(document.querySelectorAll('#view tr[data-p]'), function (tr) { tr.onclick = function () { var k = tr.getAttribute('data-p'); S.progOpen = S.progOpen === k ? null : k; render(); }; });
   bindSort(S.psort);
@@ -1459,15 +1515,15 @@ function renderKinds() {
   var rows = S.group.kinds.map(function (k) {
     return '<tr><td><span class="kind">' + esc(k.label) + '</span></td><td class="num">' + k.programs + '</td><td class="num">' + k.started + '</td>'
       + '<td>' + meter(k.solveRate) + pctTxt(k.solveRate) + '</td><td class="num">' + mins(k.medSecs) + '</td><td class="num">' + (k.avgTries ? k.avgTries.toFixed(1) : '–') + '</td>'
-      + '<td class="num">' + pctTxt(k.hardRate) + '</td><td class="num">' + pctTxt(k.stuckRate) + '</td><td class="num">' + pctTxt(k.solRate) + '</td></tr>';
+      + '<td class="num">' + pctTxt(k.keptRate) + '</td><td class="num">' + pctTxt(k.openedRate) + '</td><td class="num">' + pctTxt(k.stuckRate) + '</td><td class="num">' + pctTxt(k.solRate) + '</td></tr>';
   }).join('');
   var mods = S.group.modules.map(function (md) {
     return '<tr><td><strong>' + esc(md.short) + '</strong> <span class="muted small">' + esc(md.title) + '</span></td><td class="num">' + md.programs + '</td><td>' + meter(md.done) + pctTxt(md.done) + '</td>'
-      + '<td class="num">' + md.hard + '</td><td class="num">' + md.stuck + '</td><td class="num">' + mins(md.solved ? md.secs / Math.max(1, md.solved) : 0) + '</td><td>' + (md.topErr ? esc(md.topErr.k) : '<span class="muted">–</span>') + '</td></tr>';
+      + '<td class="num">' + md.kept + '</td><td class="num">' + md.opened + '</td><td class="num">' + md.stuck + '</td><td class="num">' + mins(md.solved ? md.secs / Math.max(1, md.solved) : 0) + '</td><td>' + (md.topErr ? esc(md.topErr.k) : '<span class="muted">–</span>') + '</td></tr>';
   }).join('');
-  $('view').innerHTML = '<div class="card"><table><thead><tr><th>Exercise type</th><th class="num">Programs</th><th class="num">Times started</th><th>Solved</th><th class="num">Median time to solve</th><th class="num">Average tries</th><th class="num">Solved after a struggle</th><th class="num">Stuck or tried</th><th class="num">Opened solution</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+  $('view').innerHTML = '<div class="card"><table><thead><tr><th>Exercise type</th><th class="num">Programs</th><th class="num">Times started</th><th>Solved</th><th class="num">Median time to solve</th><th class="num">Average tries</th><th class="num">Persevered (of solved)</th><th class="num">Opened, then solved (of solved)</th><th class="num">Stuck or tried</th><th class="num">Opened solution</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
     + '<div class="sub" style="margin:6px 0 14px">Each row adds up every student and every program of that type. The jump from TYPE IT to WRITE IT and MAKE IT shows where the effort really starts.</div>'
-    + '<div class="card"><table><thead><tr><th>Module</th><th class="num">Programs</th><th>Solved (all students)</th><th class="num">Struggled</th><th class="num">Stuck or tried</th><th class="num">Average time per solved program</th><th>Most common error</th></tr></thead><tbody>' + mods + '</tbody></table></div>';
+    + '<div class="card"><table><thead><tr><th>Module</th><th class="num">Programs</th><th>Solved (all students)</th><th class="num">Persevered</th><th class="num">Opened, then solved</th><th class="num">Stuck or tried</th><th class="num">Average time per solved program</th><th>Most common error</th></tr></thead><tbody>' + mods + '</tbody></table></div>';
 }
 
 // ── Class tests (CA tests: one attempt, marks) ──

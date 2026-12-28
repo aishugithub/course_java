@@ -331,6 +331,12 @@ The approved design:
   the test module is switched off again; tests are kept out of "Quiz, first try". Tests:
   `node tools/test-class-tests.cjs` (`... out.html` writes a preview of the dashboard page with fake data).
   Goes live only when Aishu pastes the new `ClassDashboard.gs` and reloads the Sheet.
+- **Persevered, opened, tutor questions (2026-12-28):** "struggled" is two statuses now: `kept` ("persevered": solved
+  after 4+ tries, solution never opened) and `opened` ("opened, then solved": solution opened first, any number of
+  tries). Questions from the `Tutor Questions` tab (newest 5000 lines; no teachers, no `(test)`) stand under the program
+  in the student panel, and in the Excel "Program attempts" sheet. Tries carry no time of their own, so a question
+  cannot be placed between two tries. Tests: `node tools/test-dashboard-asks.cjs` (`... out.html` writes a preview with
+  a made-up class). Goes live when Aishu pastes **ClassDashboard.gs**.
 
 ## How a test is built: proctored, every time (Aishu, 2026-12-21)
 
